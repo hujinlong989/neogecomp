@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
+
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
 - **The King of Fighters '94: Team Edit Edition** is now the hack's version 1.4.2, played from FBNeo's `kof94te` set (KOF '95
   style portraits) beside your `kof94` set: choose the `kof94te` zip, 7z or folder in the launcher. It took only the IPS
