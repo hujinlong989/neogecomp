@@ -25,9 +25,11 @@ namespace {
         return 224 - Word(b, obj + 0x24) - Word(b, obj + 0x28) + Word(b, kStage + 0x28);
     }
     bool FightingNow(const Board &b) {
-        // Both fighters stay allocated between rounds. Their wait for the
-        // start signal separates rounds for replay seeking and training.
-        if (Byte(b, 0x1041A7) != 0x45) return false;
+        // Keep the knockout animation in the round. Waiting for the next
+        // start signal from the instant of KO can exceed the replay timeout.
+        // The fighter's setup and wait routines separate consecutive rounds.
+        const auto task = LongAt(b, kP1);
+        if (task == 0x0049D6 || task == 0x023A20 || task == 0x0246D4 || task == 0x024888) return false;
         // The tutorial runs two CPU fighters with both controller slots cleared.
         return GameRunning(b, kP1) && Byte(b, kStageId) != 0 &&
                Byte(b, kP1 + 0x12) && LongAt(b, kP1);
@@ -127,7 +129,8 @@ namespace {
         f.lifeFull = 0x60;
         f.life = [](const Board &b, int p) {
             const int hp = Byte(b, Block(p) + 0x9A);
-            return hp == 0xFF ? 0 : hp;
+            // The final hit can leave a negative life total.
+            return hp >= 0x80 ? 0 : hp;
         };
         f.setLife = [](Board &b, int p, int hp) { SetByte(b, Block(p) + 0x9A, static_cast<uint8_t>(hp)); };
         f.clockValue = [](const Board &b) { return Word(b, kClock) & 0xFFFF; };
