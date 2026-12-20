@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Real Bout Fatal Fury with training mode and match replays.
+
 - Real Bout Fatal Fury Special with training mode and match replays.
 
 - Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
