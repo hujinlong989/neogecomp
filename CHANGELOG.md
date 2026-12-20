@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Real Bout Fatal Fury Special with training mode and match replays.
+
 - Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
 
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
