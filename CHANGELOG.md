@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Android** (a build from source for now, `tools/release/android.sh`): the launcher and every game in one app for
+  64-bit ARM phones and tablets, with the game's buttons on the screen until a gamepad is used. **Add ROM sets…** copies
+  your sets into the app: choose `neogeo.zip`, the board's BIOS, with them
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
 - **The King of Fighters '94: Team Edit Edition** is now the hack's version 1.4.2, played from FBNeo's `kof94te` set (KOF '95
   style portraits) beside your `kof94` set: choose the `kof94te` zip, 7z or folder in the launcher. It took only the IPS

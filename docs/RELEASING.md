@@ -13,6 +13,7 @@ has been played by hand.
 | `Neogecomp-linux-x86_64.tar.gz` | Linux x86_64, Steam Deck, Steam Machine |
 | `Neogecomp-linux-arm64.tar.gz` | Linux ARM64 (aarch64) |
 | `Neogecomp-windows-x64.zip` | Windows 10 and 11, 64-bit |
+| `Neogecomp-android.apk` | Android 9 or later, 64-bit ARM; not in a release yet: it needs the project's release key, kept outside the repository (every release must carry the same key), then `android` in `all.sh`'s `TARGETS` |
 | `SHA256SUMS.txt` | The four downloads' checksums (not the manifests', which carry their archives' own) |
 | `update-macos.txt`, `update-linux-x86_64.txt`, `update-linux-arm64.txt`, `update-windows-x64.txt` | The launcher's updates: each system's manifest |
 
@@ -31,7 +32,8 @@ launcher is where the manifest has it updates itself (the app's `Contents/MacOS/
 `neogecomp-launcher` at the unpacked folder's top); a build from source says to download the release instead. Each
 release script writes its system's manifest after its archive (`tools/release/lib.sh`, `update_files`), and
 `tools/release/all.sh` checks that each names its archive as it is and this version. A release without them is not
-offered to the launchers, and a release whose `version` line is not its tag is refused by them.
+offered to the launchers, and a release whose `version` line is not its tag is refused by them. The Android app has
+no manifest: it takes the newest release's APK, checks it against `SHA256SUMS.txt` and hands it to Android's installer.
 
 The release's text is `tools/release/notes.sh`'s: the paragraph the version's section of `CHANGELOG.md` begins
 with (the script stops if there is none), the downloads, how to install on each system, and the section's list.

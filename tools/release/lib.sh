@@ -126,15 +126,15 @@ build_programs() {
     fi
     for game in $GAMES; do
         cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
-            $CCACHE_ARGS "$@" >/dev/null
+            $CCACHE_ARGS "$@" >/dev/null || return 1 # (android.sh calls this in an `if`, where set -e does nothing)
         targets=game
         [ "${HEADLESS:-}" != 1 ] || targets="$targets neogecomp-headless"
-        cmake --build "$build/game-$game" --target $targets
+        cmake --build "$build/game-$game" --target $targets || return 1
         echo "$game: built"
     done
     first=$(echo $GAMES | cut -d' ' -f1)
     cmake -S "$ROOT" -B "$build/launcher" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$first" -DWORK_DIR="$empty" \
-        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null
+        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null || return 1
     cmake --build "$build/launcher" --target launcher
 }
 # Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3)

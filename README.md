@@ -238,7 +238,8 @@ for this project; the YM2610 is Aaron Giles's [ymfm](https://github.com/aaronsgi
 make app        # build/collection/Neogecomp.app (macOS)
 ```
 
-CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker
+CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker, and `make android`
+builds an app for 64-bit ARM Android phones and tablets (new, and not in the downloads yet)
 ([docs/BUILDING.md](docs/BUILDING.md)). Without translated code (`tools/translate68k.sh` and `tools/translatez80.sh`
 make it from your own sets) the games run on the interpreters, still faster than the board.
 
