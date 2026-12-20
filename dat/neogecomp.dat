@@ -576,6 +576,25 @@
 		<rom name="089-s1.s1" size="131072" crc="c79fc2c8" sha1="914c224fb3c461a68d7425cae724cf22bd5f985d"/>
 		<rom name="089-m1.m1" size="131072" crc="ff3df7c7" sha1="59d2ef64f734f6026073b365300221909057a512"/>
 	</game>
+	<game name="rbff2" romof="neogeo">
+		<description>Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGM-2400)</description>
+		<year>1998</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="240-p1.p1" size="1048576" crc="80e41205" sha1="8f83eb8ff54be4ec40f8a0dd2cbe56c54908d00a"/>
+		<rom name="240-p2.sp2" size="4194304" crc="960aa88d" sha1="3d9e785891871af90313f178dca2724633406674"/>
+		<rom name="240-v1.v1" size="4194304" crc="f796265a" sha1="736dff37eb91fc856b4d189249fb0de9b6c0813a"/>
+		<rom name="240-v2.v2" size="4194304" crc="2cb3f3bb" sha1="697e677890892f4b028c9a27c66809ca0a8a9b18"/>
+		<rom name="240-v3.v3" size="4194304" crc="8fe1367a" sha1="093d7a4ac2b54ad7ffb2dc316fe29415f7a99535"/>
+		<rom name="240-v4.v4" size="2097152" crc="996704d8" sha1="0bf7a1d0660199dedf3c25be757eeab75cc6147e"/>
+		<rom name="240-c1.c1" size="8388608" crc="effac504" sha1="e36a96e7369b02c7e839b5abf3c6799453ba1927"/>
+		<rom name="240-c2.c2" size="8388608" crc="ed182d44" sha1="a9fc0a3a786bf067c129ec7220df65953dff804f"/>
+		<rom name="240-c3.c3" size="8388608" crc="22e0330a" sha1="0fe7f6a8aeba7f17dbb278e85003969ff10d3cd2"/>
+		<rom name="240-c4.c4" size="8388608" crc="c19a07eb" sha1="139eac8b51cadf328dd42d8109f4e2463f57230c"/>
+		<rom name="240-c5.c5" size="8388608" crc="244dff5a" sha1="156548156d3ceaa808d0053d0749af2526a3943e"/>
+		<rom name="240-c6.c6" size="8388608" crc="4609e507" sha1="bb17f50a377dddb77c1eeda5944a7bcbf0cca5f7"/>
+		<rom name="240-s1.s1" size="131072" crc="da3b40de" sha1="e6bf74e057ac6fe1f249a7547f13ba7fbc694561"/>
+		<rom name="240-m1.m1" size="262144" crc="ed482791" sha1="1f54a45967cb7842c33aa24be322c9f33ff75ac3"/>
+	</game>
 	<game name="rotd" romof="neogeo">
 		<description>Rage of the Dragons (NGM-2640?)</description>
 		<year>2002</year>
