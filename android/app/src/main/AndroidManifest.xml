@@ -36,10 +36,12 @@
         <!-- Landscape, either way up: SDL otherwise lets a resizable window turn with the phone (no Neo Geo game was made
              for a monitor on its side) -->
         <meta-data android:name="SDL_ENV.SDL_ORIENTATIONS" android:value="LandscapeLeft LandscapeRight" />
+        <!-- (singleTop, not singleTask: the app's icon tapped with a game put aside brings the game back; singleTask would
+             end the game, which is over the launcher in the same task) -->
         <activity
             android:name=".LauncherActivity"
             android:label="@string/app_name"
-            android:launchMode="singleTask"
+            android:launchMode="singleTop"
             android:screenOrientation="sensorLandscape"
             android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="true">
