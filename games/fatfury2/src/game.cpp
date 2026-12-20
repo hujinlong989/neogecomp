@@ -25,6 +25,9 @@ namespace {
         return 224 - Word(b, obj + 0x24) - Word(b, obj + 0x28) + Word(b, kStage + 0x28);
     }
     bool FightingNow(const Board &b) {
+        // Both fighters stay allocated between rounds. Their wait for the
+        // start signal separates rounds for replay seeking and training.
+        if (Byte(b, 0x1041A7) != 0x45) return false;
         // The tutorial gives both controllers to the CPU before the numbered rounds.
         return GameRunning(b, kP1) && Byte(b, kPhase) && Byte(b, kRound) &&
                LongAt(b, kP1) && (Byte(b, kP1 + 0x14) == 1 || Byte(b, Block(1) + 0x14) == 2);
