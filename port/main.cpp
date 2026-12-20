@@ -153,7 +153,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "aspect", "overscan", "scaling", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -5159,6 +5159,7 @@ int main(int argc, char **argv) {
     next = std::chrono::steady_clock::now();
     // The FPS counter (Display): frames handed to the screen, counted over the last half second (as Soulcalibur II's)
     const size_t fpsAt = FeatureIndex("fps_counter");
+    const size_t vsyncAt = FeatureIndex("display_vsync");
     uint64_t fpsFrom = SDL_GetTicksNS();
     unsigned fpsFrames = 0;
     double fpsRate = 0;
@@ -7085,7 +7086,8 @@ int main(int argc, char **argv) {
         // the next frame, its controls read where the game reads them, as late before its refresh as the work allows
         const bool paced = arcade.Paced(window, arcadeChoices(), net != nullptr) && !fast && speed == recomp::layout::kFull &&
                            !(stopAfter && !realTime);
-        setVsync(paced);
+        // (or the Display page's VSync, chosen: every picture waits for the screen's refresh, so it never tears)
+        setVsync(paced || (vsyncAt < features.size() && features[vsyncAt]));
         arcade.WorkDone();
         const bool frameCounted = !paused && !menu.IsOpen();
         uint64_t frameWorkNs = 0;
