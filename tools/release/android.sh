@@ -12,8 +12,8 @@
 #
 #   tools/release/android.sh                    every game (GAMES="kof97 garou" for those only: a test)
 #   ROM_SETS=<folder> tools/release/android.sh
-#       a development build with your own ROM sets packed in (the folder's zips of the games built), to try on your
-#       own phone: the app copies them into its folder the first time it opens, set up for every game. Never share
+#       a development build with your own ROM sets packed in (the folder's sets of the games built, zips or folders, and
+#       neogeo, the BIOS), to try on your own phone: the app copies them into its folder the first time it opens, set up for every game. Never share
 #       that APK.
 #
 # Signing: with KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD the APK is signed with that key. They are
@@ -85,11 +85,21 @@ APK="$ARCHIVE-android.apk"
 if [ -n "${ROM_SETS:-}" ]; then
     # (LauncherActivity.java unpacks assets/roms/ and sets up the games roms/games.txt names)
     mkdir -p "$STAGED/assets/roms"
+    # (a set as a zip, or as a folder of its files, zipped here)
+    pack_set() {
+        if [ -f "$ROM_SETS/$1.zip" ]; then
+            cp "$ROM_SETS/$1.zip" "$STAGED/assets/roms/"
+        elif [ -d "$ROM_SETS/$1" ]; then
+            zip -q -r -j "$STAGED/assets/roms/$1.zip" "$ROM_SETS/$1"
+        else
+            return 1
+        fi
+    }
     for game in $GAMES; do
         set=$(sed -n 's/^rom_set = //p' "$ROOT/games/$game/game.cfg" | head -1)
-        [ -f "$ROM_SETS/$set.zip" ] || { echo "error: no $ROM_SETS/$set.zip for $game" >&2; exit 1; }
-        cp "$ROM_SETS/$set.zip" "$STAGED/assets/roms/"
+        pack_set "$set" || { echo "error: no $ROM_SETS/$set.zip or $ROM_SETS/$set/ for $game" >&2; exit 1; }
     done
+    pack_set neogeo || { echo "error: no $ROM_SETS/neogeo.zip or $ROM_SETS/neogeo/: the board's BIOS" >&2; exit 1; }
     printf '%s\n' $GAMES > "$STAGED/assets/roms/games.txt"
     APK="$ARCHIVE-android-with-roms-DO-NOT-SHARE.apk"
     echo "packing the ROM sets in $ROM_SETS: a development build, not to be shared"

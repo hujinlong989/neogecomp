@@ -3,11 +3,15 @@
 //
 // (the decoders themselves are third_party/'s, public domain or MIT-0, compiled here unchanged)
 #include "decoders.h"
+#include "content.h"
 
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <cstring>
 #include <filesystem>
+#include <string>
+#include <vector>
 
 #define STB_VORBIS_NO_PUSHDATA_API
 #include "../third_party/stb_vorbis.c"
@@ -121,17 +125,25 @@ namespace {
         }
     };
 
-    std::unique_ptr<Decoder> OpenVorbis(const std::string &path) {
-        FILE *file = OpenRead(path);
-        if (!file) {
-            return nullptr;
-        }
+    std::unique_ptr<Decoder> OpenVorbis(const std::string &path, std::vector<uint8_t> *bytes) {
         int error = 0;
         auto d = std::make_unique<Vorbis>();
-        d->v = stb_vorbis_open_file(file, 1, &error, nullptr);
-        if (!d->v) {
-            fclose(file);
-            return nullptr;
+        if (bytes) {
+            d->blob = std::move(*bytes);
+            d->v = stb_vorbis_open_memory(d->blob.data(), static_cast<int>(d->blob.size()), &error, nullptr);
+            if (!d->v) {
+                return nullptr;
+            }
+        } else {
+            FILE *file = OpenRead(path);
+            if (!file) {
+                return nullptr;
+            }
+            d->v = stb_vorbis_open_file(file, 1, &error, nullptr);
+            if (!d->v) {
+                fclose(file);
+                return nullptr;
+            }
         }
         const stb_vorbis_info info = stb_vorbis_get_info(d->v);
         d->rate = static_cast<int>(info.sample_rate);
@@ -145,7 +157,7 @@ namespace {
         return d;
     }
 
-    std::unique_ptr<Decoder> OpenFlac(const std::string &path) {
+    std::unique_ptr<Decoder> OpenFlac(const std::string &path, std::vector<uint8_t> *bytes) {
         auto d = std::make_unique<Flac>();
         auto meta = [](void *self, drflac_metadata *block) {
             if (block->type == DRFLAC_METADATA_BLOCK_TYPE_VORBIS_COMMENT) {
@@ -157,11 +169,16 @@ namespace {
                 }
             }
         };
+        if (bytes) {
+            d->blob = std::move(*bytes);
+            d->f = drflac_open_memory_with_metadata(d->blob.data(), d->blob.size(), meta, d.get(), nullptr);
+        } else {
 #ifdef _WIN32
-        d->f = drflac_open_file_with_metadata_w(PathOf(path).wstring().c_str(), meta, d.get(), nullptr);
+            d->f = drflac_open_file_with_metadata_w(PathOf(path).wstring().c_str(), meta, d.get(), nullptr);
 #else
-        d->f = drflac_open_file_with_metadata(path.c_str(), meta, d.get(), nullptr);
+            d->f = drflac_open_file_with_metadata(path.c_str(), meta, d.get(), nullptr);
 #endif
+        }
         if (!d->f) {
             return nullptr;
         }
@@ -172,13 +189,18 @@ namespace {
         return d;
     }
 
-    std::unique_ptr<Decoder> OpenMp3(const std::string &path) {
+    std::unique_ptr<Decoder> OpenMp3(const std::string &path, std::vector<uint8_t> *bytes) {
         auto d = std::make_unique<Mp3>();
+        if (bytes) {
+            d->blob = std::move(*bytes);
+            d->open = drmp3_init_memory(&d->m, d->blob.data(), d->blob.size(), nullptr);
+        } else {
 #ifdef _WIN32
-        d->open = drmp3_init_file_w(&d->m, PathOf(path).wstring().c_str(), nullptr);
+            d->open = drmp3_init_file_w(&d->m, PathOf(path).wstring().c_str(), nullptr);
 #else
-        d->open = drmp3_init_file(&d->m, path.c_str(), nullptr);
+            d->open = drmp3_init_file(&d->m, path.c_str(), nullptr);
 #endif
+        }
         if (!d->open) {
             return nullptr;
         }
@@ -187,13 +209,18 @@ namespace {
         return d;
     }
 
-    std::unique_ptr<Decoder> OpenWav(const std::string &path) {
+    std::unique_ptr<Decoder> OpenWav(const std::string &path, std::vector<uint8_t> *bytes) {
         auto d = std::make_unique<Wav>();
+        if (bytes) {
+            d->blob = std::move(*bytes);
+            d->open = drwav_init_memory(&d->w, d->blob.data(), d->blob.size(), nullptr);
+        } else {
 #ifdef _WIN32
-        d->open = drwav_init_file_w(&d->w, PathOf(path).wstring().c_str(), nullptr);
+            d->open = drwav_init_file_w(&d->w, PathOf(path).wstring().c_str(), nullptr);
 #else
-        d->open = drwav_init_file(&d->w, path.c_str(), nullptr);
+            d->open = drwav_init_file(&d->w, path.c_str(), nullptr);
 #endif
+        }
         if (!d->open) {
             return nullptr;
         }
@@ -206,7 +233,15 @@ namespace {
 
 std::unique_ptr<Decoder> OpenDecoder(const std::string &path) {
     unsigned char head[12] = {};
-    if (FILE *file = OpenRead(path)) {
+    std::vector<uint8_t> bytes; // (a document of the system's, a file of a folder the player chose on Android: content.h, read whole)
+    const bool document = content::IsUri(path);
+    if (document) {
+        bytes = content::Read(path);
+        if (bytes.size() < 4) {
+            return nullptr;
+        }
+        memcpy(head, bytes.data(), std::min(bytes.size(), sizeof(head)));
+    } else if (FILE *file = OpenRead(path)) {
         const size_t got = fread(head, 1, sizeof(head), file);
         fclose(file);
         if (got < 4) {
@@ -215,15 +250,16 @@ std::unique_ptr<Decoder> OpenDecoder(const std::string &path) {
     } else {
         return nullptr;
     }
+    std::vector<uint8_t> *memory = document ? &bytes : nullptr;
     std::unique_ptr<Decoder> d;
     if (memcmp(head, "OggS", 4) == 0) {
-        d = OpenVorbis(path);
+        d = OpenVorbis(path, memory);
     } else if (memcmp(head, "fLaC", 4) == 0) {
-        d = OpenFlac(path);
+        d = OpenFlac(path, memory);
     } else if (memcmp(head, "RIFF", 4) == 0 || memcmp(head, "RF64", 4) == 0) {
-        d = OpenWav(path);
+        d = OpenWav(path, memory);
     } else {
-        d = OpenMp3(path); // (an MP3 starts with a frame or an ID3 tag)
+        d = OpenMp3(path, memory); // (an MP3 starts with a frame or an ID3 tag)
     }
     if (d && (d->rate <= 0 || d->channels <= 0)) {
         d.reset();
