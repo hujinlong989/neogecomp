@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fatal Fury Special with training mode and match replays.
+
 - Fatal Fury 3: Road to the Final Victory with training mode and match replays.
 
 - Real Bout Fatal Fury with training mode and match replays.
