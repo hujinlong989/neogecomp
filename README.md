@@ -32,9 +32,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the fifty games](docs/screenshots/titles.png)
+![The title screens of the fifty-two games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All fifty games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All fifty-two games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -61,6 +61,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
+| **Fatal Fury 3: Road to the Final Victory** | 1995 | SNK | `fatfury3` |
+| **Real Bout Fatal Fury** | 1995 | SNK | `rbff1` |
 | **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
 | **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
