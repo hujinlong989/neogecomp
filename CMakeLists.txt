@@ -205,6 +205,9 @@ target_compile_definitions(game PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
 add_executable(netplay-watch-test EXCLUDE_FROM_ALL tests/netplay_watch_test.cpp port/netplay.cpp
                recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp)
 target_link_libraries(netplay-watch-test PRIVATE neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config SDL3::SDL3)
+# The touch screen's controls (tests/touch_test.cpp, port/touch.h): built only when asked for
+add_executable(touch-test EXCLUDE_FROM_ALL tests/touch_test.cpp port/touch.cpp)
+target_link_libraries(touch-test PRIVATE SDL3::SDL3)
 target_compile_definitions(netplay-watch-test PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
 if(WIN32)
   target_link_libraries(netplay-watch-test PRIVATE ws2_32 iphlpapi)

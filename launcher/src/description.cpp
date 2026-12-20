@@ -257,8 +257,8 @@ launcher::Description describe_game(const char *config) {
     d.bindings = port::MakeBoundTable(2, get("buttons")).table;
     d.controls_heading = "WHILE PLAYING";
 #ifdef __ANDROID__
-    d.controls = {{"Touch", "The game's buttons on the screen, with Coin, Start and Menu (beside the picture held sideways, under it "
-                            "held upright); a finger anywhere else moves the ship as it moves (or an on-screen stick: Touch movement). "
+    d.controls = {{"Touch", "A stick and the game's buttons on the screen, with Coin, Start and Menu; a thumb between two buttons side by "
+                            "side presses both. "
                             "A gamepad's use hides them. Back, a gamepad's Guide, or Start and Select "
                             "together: the in-game menu (save states, speed, features, coin, reset, quit; Menu button, above: "
                             "which gamepad buttons). "

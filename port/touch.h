@@ -8,8 +8,9 @@
 // gamepad or a key is used (and not at all with the Touch controls feature off), and elsewhere only once a touch
 // screen is touched. With no finger on the screen for five seconds they are no longer drawn (the picture whole
 // again); a touch brings them back, and is a press of what is under it, as when they are drawn.
+// A finger between two buttons side by side presses both.
 // In the menu the stick moves through it and the first two buttons choose and go back.
-// Follow the finger (the Touch movement feature's first choice): no stick; a finger put down anywhere away from the
+// Follow the finger (the Touch movement feature's second choice): no stick; a finger put down anywhere away from the
 // buttons moves the player's character (`ship` here, the name from the shooting-game ports it was written for) as it
 // moves, the same distance on the screen, from where the character is (not to under the finger, which would hide it).
 // The character's place is the game's own, read from its memory (its hit box, Game::hitBoxes), and the stick is
@@ -95,7 +96,17 @@ private:
         std::string label;
         bool menu = false;
     };
+    struct Finger {
+        int control; // the stick (-1), the finger followed (kFollowing) or a control
+        int reads;   // frames it has been read in
+        float x, y;  // where it went down, and where it is now
+        float nowX, nowY;
+        int both = -1; // the control pressed with it (HitBoth)
+    };
     int Hit(float x, float y) const;
+    // Between two of the game's buttons, the other one, pressed with the one Hit gives (A+B, C+D: one thumb's); -1: none
+    int HitBoth(float x, float y, int first) const;
+    uint32_t Bits(const Finger &held) const; // (what it presses, the stick aside)
     bool InStick(float x, float y) const;
     uint32_t Steer(bool menuOpen);
     void Changed() {
@@ -113,12 +124,6 @@ private:
     SDL_FRect m_stickArea{};                             // where a finger going down takes the stick
     std::vector<Control> m_controls;
     std::vector<std::string> m_names; // the game's buttons'
-    struct Finger {
-        int control; // the stick (-1), the finger followed (kFollowing) or a control
-        int reads;   // frames it has been read in
-        float x, y;  // where it went down, and where it is now
-        float nowX, nowY;
-    };
     static constexpr int kFollowing = -2;
     // Following the finger: the ship's place and the finger's when the two were tied (none yet: tied at the next
     // frame with a ship), the ship's last place, and each way (across, down) the stick's push last frame (-1, 0, 1),

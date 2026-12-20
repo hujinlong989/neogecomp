@@ -1860,7 +1860,7 @@ int main(int argc, char **argv) {
     };
     auto touchLayer = [&]() {
         touch.Allow(touchAt >= features.size() || features[touchAt] != 1);
-        touch.Follow(touchMovementAt >= features.size() || features[touchMovementAt] == 0);
+        touch.Follow(touchMovementAt < features.size() && features[touchMovementAt] == 1);
         int ow = 0, oh = 0;
         SDL_GetWindowSizeInPixels(window, &ow, &oh);
         touch.Layout(ow, oh, place());
