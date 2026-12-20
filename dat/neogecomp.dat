@@ -91,6 +91,24 @@
 		<rom name="245-s1.s1" size="131072" crc="e7660a5d" sha1="1cd54964ba60b245ea57d9daf0e27b572b815d21"/>
 		<rom name="245-m1.m1" size="131072" crc="00f31c66" sha1="8488598415c9b74bce00e05b31d96e3d1625c20d"/>
 	</game>
+	<game name="fatfury3" romof="neogeo">
+		<description>Fatal Fury 3 - Road to the Final Victory / Garou Densetsu 3 - Haruka-naru Tatakai (NGM-069 ~ NGH-069)</description>
+		<year>1995</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="069-p1.p1" size="1048576" crc="a8bcfbbc" sha1="519c4861151797e5f4d4f33432b83dfabed8e7c4"/>
+		<rom name="069-sp2.sp2" size="2097152" crc="dbe963ed" sha1="8ece7f663cfe8e563576a397e41161d392cee67e"/>
+		<rom name="069-v1.v1" size="4194304" crc="2bdbd4db" sha1="5f4fecf69c2329d699cbd45829c19303b1e2a80e"/>
+		<rom name="069-v2.v2" size="4194304" crc="a698a487" sha1="11b8bc53bc26a51f4a408e900e3769958625c4ed"/>
+		<rom name="069-v3.v3" size="2097152" crc="581c5304" sha1="e9550ec547b4f605afed996b22d711f49b48fa92"/>
+		<rom name="069-c1.c1" size="4194304" crc="e302f93c" sha1="d8610b14900b2b8fe691b67ca9b1abb335dbff74"/>
+		<rom name="069-c2.c2" size="4194304" crc="1053a455" sha1="69501bfac68739e63d798045b812badd251d57b8"/>
+		<rom name="069-c3.c3" size="4194304" crc="1c0fde2f" sha1="cf6c2ef56c03a861de3b0b6dc0d7c9204d947f9d"/>
+		<rom name="069-c4.c4" size="4194304" crc="a25fc3d0" sha1="83cb349e2f1032652060b233e741fb893be5af16"/>
+		<rom name="069-c5.c5" size="2097152" crc="b3ec6fa6" sha1="7e4c8ee9dd8d9a25ff183d9d8b05f38769348bc7"/>
+		<rom name="069-c6.c6" size="2097152" crc="69210441" sha1="6d496c549dba65caabeaffe5b762e86f9d648a26"/>
+		<rom name="069-s1.s1" size="131072" crc="0b33a800" sha1="b7d2cc97da4f30ddebc7b801f5e1d17d2306b2db"/>
+		<rom name="069-m1.m1" size="131072" crc="fce72926" sha1="a40c74f793900b8542f0b8383ce4bf46fca112d4"/>
+	</game>
 	<game name="garou" romof="neogeo">
 		<description>Garou - Mark of the Wolves (NGM-2530)</description>
 		<year>1999</year>
