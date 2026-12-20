@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Frame advance is no longer a row in the menu: P stops the game and O goes on a frame at a time, as before.
+
 - Fatal Fury: King of Fighters with training mode and match replays.
 
 - Fatal Fury 2 with training mode and match replays.
