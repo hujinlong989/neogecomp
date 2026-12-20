@@ -4,8 +4,8 @@
 
 - **Android** (a build from source for now, `tools/release/android.sh`): the launcher and every game in one app for
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
-  between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the app: choose `neogeo.zip`, the board's BIOS,
-  with them
+  between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the
+  app: choose `neogeo.zip`, the board's BIOS, with them
 - Real Bout Fatal Fury Special with training mode and match replays.
 - Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
