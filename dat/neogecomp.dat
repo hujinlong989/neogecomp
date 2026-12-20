@@ -109,6 +109,21 @@
 		<rom name="058-s1.s1" size="131072" crc="2df03197" sha1="24083cfc97e720ac9e131c9fe37df57e27c49294"/>
 		<rom name="058-m1.m1" size="131072" crc="ccc5186e" sha1="cf9091c523c182aebfb928c91640b2d72fd70123"/>
 	</game>
+	<game name="fatfury1" romof="neogeo">
+		<description>Fatal Fury - King of Fighters / Garou Densetsu - Shukumei no Tatakai (NGM-033 ~ NGH-033)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="033-p1.p1" size="524288" crc="47ebdc2f" sha1="d46786502920fb510f1999db00c5e09fb641c0bd"/>
+		<rom name="033-p2.p2" size="131072" crc="c473af1c" sha1="4919eeca20abe807493872ca7c79a5d1f496fe68"/>
+		<rom name="033-v1.v1" size="1048576" crc="212fd20d" sha1="120c040db8c01a6f140eea03725448bfa9ca98c2"/>
+		<rom name="033-v2.v2" size="1048576" crc="fa2ae47f" sha1="80d0ba4cd30aab59b6f0db8fa341387bd7388afc"/>
+		<rom name="033-c1.c1" size="1048576" crc="74317e54" sha1="67b9c2814a12603b959612456f59de55f9bf6f57"/>
+		<rom name="033-c2.c2" size="1048576" crc="5bb952f3" sha1="ea964bbcc0408b6ae07cbb5043d003281b1aca15"/>
+		<rom name="033-c3.c3" size="1048576" crc="9b714a7c" sha1="b62bdcede3207d062a89e0a4a9adf706101bb681"/>
+		<rom name="033-c4.c4" size="1048576" crc="9397476a" sha1="a12dbb74020aeb6ebf24ec2abbfba5129cabcb7d"/>
+		<rom name="033-s1.s1" size="131072" crc="3c3bdf8c" sha1="2f3e5feed6c27850b2a0f6fae0b97041690e944c"/>
+		<rom name="033-m1.m1" size="131072" crc="5be10ffd" sha1="90a5e6cbbc58a7883cd2a3a597180d631a466882"/>
+	</game>
 	<game name="fatfury2" romof="neogeo">
 		<description>Fatal Fury 2 / Garou Densetsu 2 - Arata-naru Tatakai (NGM-047 ~ NGH-047)</description>
 		<year>1992</year>
