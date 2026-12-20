@@ -576,6 +576,45 @@
 		<rom name="089-s1.s1" size="131072" crc="c79fc2c8" sha1="914c224fb3c461a68d7425cae724cf22bd5f985d"/>
 		<rom name="089-m1.m1" size="131072" crc="ff3df7c7" sha1="59d2ef64f734f6026073b365300221909057a512"/>
 	</game>
+	<game name="rbff2" romof="neogeo">
+		<description>Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGM-2400)</description>
+		<year>1998</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="240-p1.p1" size="1048576" crc="80e41205" sha1="8f83eb8ff54be4ec40f8a0dd2cbe56c54908d00a"/>
+		<rom name="240-p2.sp2" size="4194304" crc="960aa88d" sha1="3d9e785891871af90313f178dca2724633406674"/>
+		<rom name="240-v1.v1" size="4194304" crc="f796265a" sha1="736dff37eb91fc856b4d189249fb0de9b6c0813a"/>
+		<rom name="240-v2.v2" size="4194304" crc="2cb3f3bb" sha1="697e677890892f4b028c9a27c66809ca0a8a9b18"/>
+		<rom name="240-v3.v3" size="4194304" crc="8fe1367a" sha1="093d7a4ac2b54ad7ffb2dc316fe29415f7a99535"/>
+		<rom name="240-v4.v4" size="2097152" crc="996704d8" sha1="0bf7a1d0660199dedf3c25be757eeab75cc6147e"/>
+		<rom name="240-c1.c1" size="8388608" crc="effac504" sha1="e36a96e7369b02c7e839b5abf3c6799453ba1927"/>
+		<rom name="240-c2.c2" size="8388608" crc="ed182d44" sha1="a9fc0a3a786bf067c129ec7220df65953dff804f"/>
+		<rom name="240-c3.c3" size="8388608" crc="22e0330a" sha1="0fe7f6a8aeba7f17dbb278e85003969ff10d3cd2"/>
+		<rom name="240-c4.c4" size="8388608" crc="c19a07eb" sha1="139eac8b51cadf328dd42d8109f4e2463f57230c"/>
+		<rom name="240-c5.c5" size="8388608" crc="244dff5a" sha1="156548156d3ceaa808d0053d0749af2526a3943e"/>
+		<rom name="240-c6.c6" size="8388608" crc="4609e507" sha1="bb17f50a377dddb77c1eeda5944a7bcbf0cca5f7"/>
+		<rom name="240-s1.s1" size="131072" crc="da3b40de" sha1="e6bf74e057ac6fe1f249a7547f13ba7fbc694561"/>
+		<rom name="240-m1.m1" size="262144" crc="ed482791" sha1="1f54a45967cb7842c33aa24be322c9f33ff75ac3"/>
+	</game>
+	<game name="rbffspec" romof="neogeo">
+		<description>Real Bout Fatal Fury Special / Real Bout Garou Densetsu Special</description>
+		<year>1996</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="223-p1.p1" size="1048576" crc="f84a2d1d" sha1="fc19225d9dbdb6bd0808023ee32c7829f6ffdef6"/>
+		<rom name="223-p2.sp2" size="4194304" crc="addd8f08" sha1="abaf5b86c8ec915c07ef2d83fce9ad03acaa4817"/>
+		<rom name="223-v1.v1" size="4194304" crc="76673869" sha1="78a26afa29f73de552ffabdbf3fc4bf26be8ae9e"/>
+		<rom name="223-v2.v2" size="4194304" crc="7a275acd" sha1="8afe87ce822614262b72a90b371fc79155ac0d0c"/>
+		<rom name="223-v3.v3" size="4194304" crc="5a797fd2" sha1="94958e334f86d4d71059af8138f255b8d97a3b01"/>
+		<rom name="223-c1.c1" size="4194304" crc="ebab05e2" sha1="0d60a8b631e3a3dcfbfdd7779dee081c9548ec39"/>
+		<rom name="223-c2.c2" size="4194304" crc="641868c3" sha1="aa1aeb661842276b3326bfa4f1456f75bfecd52e"/>
+		<rom name="223-c3.c3" size="4194304" crc="ca00191f" sha1="96977febfcc513e1848d7029ff169cdf51104038"/>
+		<rom name="223-c4.c4" size="4194304" crc="1f23d860" sha1="e18df52f898a51074e07a0b8c6e75873e7cde35e"/>
+		<rom name="223-c5.c5" size="4194304" crc="321e362c" sha1="39bd189334278f266124c97c6f70995f6f171cea"/>
+		<rom name="223-c6.c6" size="4194304" crc="d8fcef90" sha1="bbccacb27f1e587bc144fe7ce68bd7b327ceaaee"/>
+		<rom name="223-c7.c7" size="4194304" crc="bc80dd2d" sha1="086f372015eede88c6c578595fe915e28a589d2f"/>
+		<rom name="223-c8.c8" size="4194304" crc="5ad62102" sha1="e28cc9840caed2a1a8bd65a03bef05231071040c"/>
+		<rom name="223-s1.s1" size="131072" crc="7ecd6e8c" sha1="465455afc4d83cbb118142be4671b2539ffafd79"/>
+		<rom name="223-m1.m1" size="131072" crc="3fee46bf" sha1="e750f85233953853618fcdff980a4721af1710a3"/>
+	</game>
 	<game name="rotd" romof="neogeo">
 		<description>Rage of the Dragons (NGM-2640?)</description>
 		<year>2002</year>

@@ -130,6 +130,8 @@ build_programs() {
         targets=game
         [ "${HEADLESS:-}" != 1 ] || targets="$targets neogecomp-headless"
         cmake --build "$build/game-$game" --target $targets || return 1
+        # (LEAN=1, for a disk with little room: a game's objects go once its program is linked, some 500 MB each)
+        [ "${LEAN:-}" != 1 ] || find "$build/game-$game" \( -name '*.o' -o -name '*.a' \) -type f -delete
         echo "$game: built"
     done
     first=$(echo $GAMES | cut -d' ' -f1)

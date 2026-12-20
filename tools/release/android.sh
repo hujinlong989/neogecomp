@@ -11,6 +11,7 @@
 # shaders). SDL 3 is built from source (its Java half is compiled into the app).
 #
 #   tools/release/android.sh                    every game (GAMES="kof97 garou" for those only: a test)
+#   LEAN=1 NO_CCACHE=1 tools/release/android.sh   the same with little room on the disk (no crash symbols kept)
 #   ROM_SETS=<folder> tools/release/android.sh
 #       a development build with your own ROM sets packed in (the folder's sets of the games built, zips or folders, and
 #       neogeo, the BIOS), to try on your own phone: the app copies them into its folder the first time it opens, set up for every game. Never share
@@ -52,6 +53,8 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then
 fi
 STRIP=$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip | head -1)
 ANDROID="-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_static -Wno-deprecated"
+# (LEAN=1, lib.sh: no debug information either, which the NDK asks for and the APK has stripped)
+[ "${LEAN:-}" != 1 ] || ANDROID="$ANDROID -DCMAKE_C_FLAGS=-g0 -DCMAKE_CXX_FLAGS=-g0"
 
 # SDL 3 as a shared library (SDL's Java half loads libSDL3.so by name)
 sdl_source
