@@ -2442,12 +2442,6 @@ int main(int argc, char **argv) {
                                        "A new game now, at the stage chosen below (Start at stage; Off: the first), from wherever the "
                                        "game is: the board starts again and is run on unseen, through a coin and Start, to that stage's "
                                        "beginning."};
-    // (the Training mode page's Frame advance: after the game's own commands)
-    const recomp::MenuCommand stepRow{kTrainingPage, "Frame advance",
-                                      "Stops the game, for studying it a frame at a time: then O, Tab or a gamepad's right trigger "
-                                      "goes on by one frame (held: frame after frame), and the frame's number is at the bottom of "
-                                      "the picture. P, or this row again, starts it again. The game runs exactly the frames it "
-                                      "would; the Speed row above slows it instead."};
     // (the Replay slots page's: ReplayRun)
     const recomp::MenuCommand replayRecordRow{kReplaysPage, "Record replay",
                                               "Records your play from now into the Replay slot below, until this row again (or "
@@ -2516,7 +2510,7 @@ int main(int argc, char **argv) {
     const bool hasPictures = !sideArtPlan.moments.empty();
 #endif
     bool hostWanted = false, hostRowStop = false;
-    int firstGameCommand = 0, stepCommand = -1, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
+    int firstGameCommand = 0, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
     int videoCommand = -1;
     int buttonSetupCommand = -1;
     bool buttonSetupAsked = false; // (the Game page's Set up buttons, opened at the loop's next turn)
@@ -2530,8 +2524,6 @@ int main(int argc, char **argv) {
         // (then the game's own: an alternative mode begun from its page)
         firstGameCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.insert(menuConfig.commands.end(), ThisGame().commands.begin(), ThisGame().commands.end());
-        stepCommand = static_cast<int>(menuConfig.commands.size());
-        menuConfig.commands.push_back(stepRow);
         replayCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(replayRecordRow);
         menuConfig.commands.push_back(replayPlayRow);
@@ -2767,7 +2759,7 @@ int main(int argc, char **argv) {
         // (no Speed row here, as in cps2recomp: Start training is the page's first row; the speeds are on the Game page)
         mc.pages.push_back({kTrainingPage, "",
                             "The training tools: the dummy, recording and playback, the input display, hit boxes, frame data, a "
-                            "practice point, rewind and frame advance.",
+                            "practice point and rewind (P stops the game, O goes on a frame at a time).",
                             true});
         mc.pages.push_back({kDummyPage, kTrainingPage,
                             "What the training session's dummy does: stands, crouches, jumps, records (player 1's controls work it) or replays a recording (one choice); how it guards; "
@@ -3835,7 +3827,7 @@ int main(int argc, char **argv) {
     bool resetWanted = false, beginWanted = false, paused = false, matchRetryHeld = false;
     int gameCommandWanted = -1;
     bool commandOnMvs = false; // (the board made for the command begun is an MVS whatever the System mode: Game::commandOnMvs)
-    // Stopped (P, the Training mode page's Frame advance): `steps` frames still to go on by one at a time (O; Tab or a
+    // Stopped (P; never a menu row): `steps` frames still to go on by one at a time (O; Tab or a
     // gamepad's right trigger, fast forward's controls, held: frame after frame after a moment); the picture shown
     // again with the frame's number once stopped (pauseShown)
     int steps = 0, stepHeld = 0;
@@ -3872,12 +3864,10 @@ int main(int argc, char **argv) {
             break;
         case recomp::Menu::Chosen::Command:
             // (the first command: Host a match, or Stop hosting; the second: Begin at the stage; then the game's own,
-            // each of which begins a new game its own way: Game::command; then Frame advance)
+            // each of which begins a new game its own way: Game::command. Frame advance is never a row: P and O)
             if (buttonSetupCommand >= 0 && chosen.id == buttonSetupCommand) {
                 buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
                 return;
-            } else if (chosen.id == stepCommand) {
-                stop(!paused);
             } else if (chosen.id == videoCommand) {
                 recordVideo();
             } else if (chosen.id == videoCommand + 1) {
