@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Side art has a Show side art folder row: it opens the folder your own left.png, right.png and split.png go in, and
+  a picture put there shows at once.
+
 - Frame advance is no longer a row in the menu: P stops the game and O goes on a frame at a time, as before.
 
 - Fatal Fury: King of Fighters with training mode and match replays.
