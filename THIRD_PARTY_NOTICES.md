@@ -162,6 +162,22 @@ release's archive, checked against its SHA-256: `CMakeLists.txt`) and compiled i
 `libfaac/` sources (but for the SSE2 quantizer) with `port/faac_config.h`. A release carries its licence as
 `licenses/FAAC-LGPL-2.1.txt`.
 
+## A soundtrack from a Neo Geo CD: libchdr, libogg and libvorbis (BSD-3-Clause), NG+'s tables (no code)
+
+A custom soundtrack made from the player's own Neo Geo CD (`port/ngcd_soundtrack.cpp`) reads the disc's `.chd` with
+**[libchdr](https://github.com/rtissera/libchdr)** (commit `47d7941`; BSD-3-Clause, Copyright Romain Tisserand; with
+its bundled LZMA SDK decoder, public domain, Igor Pavlov, its Zstandard decoder, BSD-3-Clause, Meta Platforms, and
+dr_flac, public domain or MIT No Attribution, David Reid) and writes Ogg Vorbis with
+**[libogg](https://github.com/xiph/ogg) 1.3.5** and **[libvorbis](https://github.com/xiph/vorbis) 1.3.7**
+(BSD-3-Clause, Copyright Xiph.Org Foundation). All three are downloaded when a game's program is built (pinned and
+checked against their SHA-256: `port/libchdr.cmake`, `port/vorbis.cmake`) and compiled into every game's program; a
+release carries their licences in `licenses/`.
+
+Which track of each disc a game's music commands play, the tracks' loop points and how each loop is joined, and the
+discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`) are from the titles of strygo's
+**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the
+cartridge games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
+
 ## recomp-common (GPL-3.0-only, the same author)
 
 `recomp-common/` is a copy of [recomp-common](https://github.com/tmcleroy/recomp-common) (the in-game menu, the

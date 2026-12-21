@@ -15,6 +15,8 @@
 
 #define STB_VORBIS_NO_PUSHDATA_API
 #include "../third_party/stb_vorbis.c"
+// (file-local: libchdr, which reads a Neo Geo CD's .chd for port/cd_audio.cpp, carries its own dr_flac)
+#define DRFLAC_API static
 #define DR_FLAC_IMPLEMENTATION
 #include "../third_party/dr_flac.h"
 #define DR_MP3_IMPLEMENTATION

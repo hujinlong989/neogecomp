@@ -84,6 +84,7 @@ fi
 cp LICENSE "$L/neogecomp-GPL-3.0.txt"
 cp THIRD_PARTY_NOTICES.md "$L/"
 cp recomp-common/launcher/flags-LICENSE.txt "$L/flag-icons-MIT.txt"
+cp recomp-common/launcher/GowunDodum-OFL.txt recomp-common/Galmuri-OFL.txt "$L/"
 for dep in imgui inter; do
     lic=$(ls "$B"/_deps/$dep-src/LICENSE* "$B"/*/_deps/$dep-src/LICENSE* build/*/_deps/$dep-src/LICENSE* 2>/dev/null | head -1 || true)
     [ -n "$lic" ] && cp "$lic" "$L/$dep-$(basename "$lic")"
@@ -91,6 +92,11 @@ done
 # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
 faac=$(ls "$B"/_deps/faac-src/COPYING "$B"/*/_deps/faac-src/COPYING build/*/_deps/faac-src/COPYING 2>/dev/null | head -1 || true)
 [ -n "$faac" ] && cp "$faac" "$L/FAAC-LGPL-2.1.txt"
+# (a soundtrack made from a Neo Geo CD, port/ngcd_soundtrack.h: libchdr reads the disc, libogg and libvorbis write it)
+for dep in libchdr:LICENSE.txt libogg:COPYING libvorbis:COPYING; do
+    lic=$(ls "$B"/_deps/${dep%%:*}-src/${dep#*:} "$B"/*/_deps/${dep%%:*}-src/${dep#*:} build/*/_deps/${dep%%:*}-src/${dep#*:} 2>/dev/null | head -1 || true)
+    [ -n "$lic" ] && cp "$lic" "$L/${dep%%:*}-BSD-3-Clause.txt"
+done
 { for f in minih264e minimp4; do echo "$f (third_party/$f.h):"; awk 'NR > 3 && /^\*\//{exit} NR > 3' "third_party/$f.h" | tr -d '\r'; echo; done; } > "$L/video-encoders.txt"
 sdl=$(ls "$(brew --prefix sdl3 2>/dev/null)"/share/licenses/SDL3/LICENSE.txt "$(brew --prefix sdl3 2>/dev/null)"/LICENSE.txt 2>/dev/null | head -1 || true)
 [ -n "$sdl" ] && cp "$sdl" "$L/SDL3-zlib.txt"

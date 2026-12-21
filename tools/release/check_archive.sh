@@ -30,7 +30,8 @@ for archive in "$@"; do
     [ -z "$found" ] || bad "game or data files: $found"
     for need in LICENSE.txt THIRD_PARTY_NOTICES.md README.md SOURCE.txt neogecomp.dat licenses/SDL3.txt licenses/DearImGui.txt \
         licenses/Inter-OFL.txt licenses/GowunDodum-OFL.txt licenses/Galmuri-OFL.txt licenses/flag-icons-MIT.txt licenses/librashader-MPL-2.0.txt \
-        licenses/FAAC-LGPL-2.1.txt licenses/video-encoders.txt; do
+        licenses/FAAC-LGPL-2.1.txt licenses/video-encoders.txt licenses/libchdr-BSD-3-Clause.txt \
+        licenses/libogg-BSD-3-Clause.txt licenses/libvorbis-BSD-3-Clause.txt; do
         echo "$names" | grep -q "/$need\$" || bad "missing $need"
     done
     if echo "$names" | grep -q '/NO-GAME-CODE.txt$'; then

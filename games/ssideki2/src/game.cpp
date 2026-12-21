@@ -11,6 +11,7 @@
 //   0x10FDAF (u8)      : the BIOS's mode (2 a game), 0x10FDB6, 0x10FDB7 (u8) a person plays each side
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 
 namespace neogecomp {
 
@@ -130,7 +131,15 @@ namespace {
 } // namespace
 
 const Game &ThisGame() {
-    static const Game game = [] { return sports::MakeGame(Facts()); }();
+    static const Game game = [] {
+        Game g = sports::MakeGame(Facts());
+        // (SNK's sound driver: its command-type table in M1, type 2 the music; 20 stops it, 0A fades it)
+        g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5D5E, 0x00, 0, 0, 0x20, 0x0A};
+        // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C;
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
+        return g;
+    }();
     return game;
 }
 

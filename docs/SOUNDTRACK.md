@@ -37,4 +37,29 @@ the game's time: pausing, the menu, slow motion, a save state, rewind and run-ah
 playlist plays on, and waits only while the game is held). Online matches and replays stay in sync whether custom
 music is on or off.
 
+## The Neo Geo CD version's soundtrack, from your own disc
+
+Fourteen of the games came out on the Neo Geo CD with arranged music played from the disc's audio tracks: Art of
+Fighting 3, Breakers, Fatal Fury, Fatal Fury 2, Fatal Fury Special, Fatal Fury 3, Real Bout Fatal Fury, The King of
+Fighters '94 (and its Team Edit), The King of Fighters '95, Samurai Shodown II and Super Sidekicks 1 to 3. For these,
+the game's page has **From a Neo Geo CD…** under Sound. Choose your dump of the disc: its `.cue` sheet (the `.bin`
+files beside it), a `.zip` or `.7z` holding them, or a `.chd`. The launcher has the game read the music tracks,
+check them against the disc's checksums and write them as Ogg Vorbis files into a `Neo Geo CD soundtrack` folder in
+the game's settings folder. It takes a minute or so, and then the folder is the game's soundtrack. You don't need
+the disc after that.
+
+The CD's music then plays where the cartridge's would. The game itself starts it, loops it and fades it out, on the
+same music commands the Neo Geo CD version plays each track for. A looping track loops where the CD version loops
+it, and the file joins the loop's end to its start. The sound effects and voices are still the board's. The folder
+is a soundtrack folder like any other: `soundtrack.ini` in it says which music command plays which file, and
+`volume` there sets how loud the music is against the sound effects. Music the CD version has no track for plays as
+the board has it.
+
+The game wants the disc named on its page (Redump's name for it). Another region's pressing with the same music
+works too. A dump whose tracks are the right length but don't match the checksums is used, with a note that its
+loops may be a little off.
+
+Which track each command plays, and the loops, come from strygo's [NG+](https://arcadepatches.com/ng-plus/), which
+does the same for these games on the MiSTer.
+
 No music is included, and this project can't help you get any: use files you made from discs you own.
