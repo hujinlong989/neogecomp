@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The King of Fighters '99's custom soundtrack: the songs listed as untitled have their titles or the screens they play
+  on (Standby, The Survivor, Collapse, Meet Again, Cross Fire and others). Files named `untitled_..` still work.
+
 - **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
   between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the

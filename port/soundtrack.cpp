@@ -63,6 +63,7 @@ namespace {
         names.push_back(hex);
         names.push_back("0" + hex);
         names.push_back("0x" + hex);
+        names.push_back("untitled_" + hex); // (what a song was listed as before its title was known: files so named still play)
         return names;
     }
 
