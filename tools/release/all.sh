@@ -19,8 +19,9 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-# (no android by default: neogecomp has no Android app yet, no android/ folder for tools/release/android.sh to build)
-TARGETS="${TARGETS:-macos linux-x86_64 linux-arm64 windows}"
+# (android needs the release key, ~/.config/neogecomp/android-signing.env: tools/release/android.sh refuses a release
+# without it)
+TARGETS="${TARGETS:-macos linux-x86_64 linux-arm64 windows android}"
 HOST_ARCH="$(uname -m)"
 ALL_START="$(date +%s)"
 

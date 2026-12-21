@@ -174,6 +174,12 @@ settings, the launcher), kept by tools/sync-common.sh. Its own notices apply and
 - Downloaded when the launcher is built and inside the built launcher: **SDL 3.4.16** (zlib License, Copyright (C)
   1997-2026 Sam Lantinga), **Dear ImGui 1.92.9b** (MIT License, Copyright (c) 2014-2026 Omar Cornut), **Inter 4.1**
   (SIL Open Font License 1.1, Copyright (c) 2016 The Inter Project Authors).
+- [Gowun Dodum](https://github.com/yangheeryu/Gowun-Dodum), the launcher's Korean font, compiled in the same way
+  (SIL Open Font License 1.1, Copyright 2021 The Gowun Dodum Project Authors;
+  `recomp-common/launcher/GowunDodum-OFL.txt`).
+- [Galmuri7](https://github.com/quiple/galmuri), whose Hangul syllables the in-game menu draws from
+  `recomp-common/hangul.inc` (SIL Open Font License 1.1, Copyright 2019-2025 Lee Minseo;
+  `recomp-common/Galmuri-OFL.txt`).
 - `recomp-common/launcher/flags.png`: the flags of **flag-icons 7.2.3** (MIT License, Copyright (c) 2013 Panayiotis
   Lipiridis), its licence in `recomp-common/launcher/flags-LICENSE.txt`.
 - `recomp-common/lzma/`: the 7z decoder of Igor Pavlov's **LZMA SDK 26.06** (https://www.7-zip.org/sdk.html),

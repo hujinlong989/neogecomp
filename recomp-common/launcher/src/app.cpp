@@ -1097,6 +1097,9 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
     start_checks_ = static_cast<int>(std::clamp(std::thread::hardware_concurrency(), 2u, 8u));
     for (size_t which = 0; which < slots_.size(); which++) {
         Slot& one = *slots_[which];
+        // (files are asked after without throwing: on Android, those left by an app removed before belong to it, and a
+        // look at one is refused, which ended the launcher at every start)
+        std::error_code unreadable;
         one.settings.load();
         // A collection's game that had a launcher of its own: where its file was and its Display switches, from
         // that launcher's launcher.ini (in the game's folder, which the collection keeps using)
@@ -1124,7 +1127,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
                     one.settings.save();
                 }
             }
-            if (!collection_ || std::filesystem::exists(one.settings.path())) {
+            if (!collection_ || std::filesystem::exists(one.settings.path(), unreadable)) {
                 prefs_.set("launcher", chosen, "1");
                 prefs_.save();
             }
@@ -1144,7 +1147,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
         // (a file the port knows of near the program, or in the folder the download was unpacked to, is looked for
         // once the check of a remembered one is done: frame(), which knows whether it turned out usable)
         beside_wanted_ = beside_wanted_ || (one.about->game_page && one.about->find_beside) ||
-                         (one.about->game_page && one.about->candidates && std::filesystem::is_directory(roms_beside()));
+                         (one.about->game_page && one.about->candidates && std::filesystem::is_directory(roms_beside(), unreadable));
     }
     migrate_global_display();
     find_shared();
@@ -3748,7 +3751,7 @@ void App::file_card(size_t which, float width) {
     ui::text(one.about->file_heading, Font::Semibold, ui::size::kDetail, p.secondary);
     ui::gap(10);
     Card card(width);
-    std::string shown = one.file_path.empty() ? std::string(one.about->file_empty) : one.file_path;
+    std::string shown = one.file_path.empty() ? one.about->fileEmpty() : one.file_path;
     shown = ui::fit_start(shown, Font::Regular, ui::size::kBody, width - px(200));
     std::string status;
     if (one.checking) {
@@ -5700,7 +5703,7 @@ void App::lobby_card(size_t which, float width, bool ready) {
 }
 
 void App::game_page(float width) {
-    layout::heading(LAUNCHER_GAME_NAME, about_.file_intro, width);
+    layout::heading(LAUNCHER_GAME_NAME, about_.fileIntro().c_str(), width);
     bool ready = play_button(0, width);
     ui::gap(28);
     if (!about_.online_page) {  // (with an Online page of its own, the link is at the top of that)
@@ -6175,7 +6178,7 @@ void App::library_page(float width) {
             file = one.file;
         }
         bool usable = !one.checking && !one.file_path.empty() && file.usable();
-        std::string status = one.checking ? std::string("Checking…") : one.file_path.empty() ? std::string(one.about->file_empty) : file_message(one, file);
+        std::string status = one.checking ? std::string("Checking…") : one.file_path.empty() ? one.about->fileEmpty() : file_message(one, file);
         if (!one.program_note.empty()) {
             status += "  ·  " + one.program_note; // (what the program says of itself: its row shows it)
         }
@@ -7615,7 +7618,7 @@ void App::title_page(size_t which, float width) {
         }
         ui::gap(12);
     }
-    layout::heading(one.name.c_str(), one.about->file_intro, width);
+    layout::heading(one.name.c_str(), one.about->fileIntro().c_str(), width);
     bool ready = play_button(which, width);
     ui::gap(28);
     file_card(which, width);
@@ -10820,7 +10823,7 @@ void App::library_pane(size_t which, float width, float height) {
     }
     ui::gap(12);
     {
-        const std::string status = one.checking ? std::string(Tr("Checking…")) : one.file_path.empty() ? std::string(one.about->file_empty) : file_message(one, file);
+        const std::string status = one.checking ? std::string(Tr("Checking…")) : one.file_path.empty() ? one.about->fileEmpty() : file_message(one, file);
         const ImVec2 dot = ImGui::GetCursorScreenPos() + ImVec2(px(4), px(8));
         list->AddCircleFilled(dot, px(4), usable ? p.success : one.file_path.empty() ? p.tertiary : p.danger);
         ImGui::SetCursorScreenPos(ImGui::GetCursorScreenPos() + ImVec2(px(16), 0));

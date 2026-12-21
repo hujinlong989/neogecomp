@@ -126,15 +126,17 @@ build_programs() {
     fi
     for game in $GAMES; do
         cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
-            $CCACHE_ARGS "$@" >/dev/null
+            $CCACHE_ARGS "$@" >/dev/null || return 1 # (android.sh calls this in an `if`, where set -e does nothing)
         targets=game
         [ "${HEADLESS:-}" != 1 ] || targets="$targets neogecomp-headless"
-        cmake --build "$build/game-$game" --target $targets
+        cmake --build "$build/game-$game" --target $targets || return 1
+        # (LEAN=1, for a disk with little room: a game's objects go once its program is linked, some 500 MB each)
+        [ "${LEAN:-}" != 1 ] || find "$build/game-$game" \( -name '*.o' -o -name '*.a' \) -type f -delete
         echo "$game: built"
     done
     first=$(echo $GAMES | cut -d' ' -f1)
     cmake -S "$ROOT" -B "$build/launcher" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$first" -DWORK_DIR="$empty" \
-        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null
+        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null || return 1
     cmake --build "$build/launcher" --target launcher
 }
 # Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3)
@@ -192,6 +194,8 @@ add_notices() {
     cp "$DEPS/SDL3-$SDL_VERSION/LICENSE.txt" "$1/licenses/SDL3.txt"
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
+    cp "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$1/licenses/GowunDodum-OFL.txt"
+    cp "$ROOT/recomp-common/Galmuri-OFL.txt" "$1/licenses/Galmuri-OFL.txt"
     cp "$ROOT/recomp-common/launcher/flags-LICENSE.txt" "$1/licenses/flag-icons-MIT.txt"
     # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
     cp "$2/_deps/faac-src/COPYING" "$1/licenses/FAAC-LGPL-2.1.txt"

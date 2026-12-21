@@ -181,17 +181,18 @@ void TouchControls::Layout(int width, int height, const SDL_FRect &picture) {
     const float w = static_cast<float>(width), h = static_cast<float>(height);
     m_controls.clear();
     const int count = m_names.empty() ? kButtons : static_cast<int>(m_names.size());
-    // (the buttons in a row, or two rows of two for four, about the point (bx, by); in the game's order from the right,
-    // so the first, the shot, is the furthest from the stick: AUTO BOMB SHOT)
+    // (the buttons in a row, or for four two rows of two, about the point (bx, by). A row is in the game's order from
+    // the right, so the first is the furthest from the stick. Two rows: A and B below, C and D above them, as pads have
+    // them, so the pairs the fighting games ask for (A+B, C+D) lie side by side: HitBoth)
     auto addButtons = [&](float bx, float by, float button) {
         const float gap = button * 2.35f;
         for (int i = 0; i < count; i++) {
             const int place = count - 1 - i;
             float x, y;
             if (count > 3) {
-                const int row = place / 2, column = place % 2;
+                const int row = i / 2, column = i % 2;
                 x = bx + (column - 0.5f) * gap;
-                y = by + (row - 0.5f) * gap;
+                y = by - (row - 0.5f) * gap;
             } else {
                 // (a little rising to the right, as fingers lie)
                 x = bx + (place - (count - 1) * 0.5f) * gap;
@@ -258,6 +259,26 @@ int TouchControls::Hit(float x, float y) const {
     return found;
 }
 
+int TouchControls::HitBoth(float x, float y, int first) const {
+    const auto game = [&](const Control &c) { return !c.menu && c.bits != kCoinBit && c.bits != kStartBit; };
+    if (first < 0 || !game(m_controls[static_cast<size_t>(first)])) {
+        return -1;
+    }
+    for (size_t i = 0; i < m_controls.size(); i++) {
+        const Control &c = m_controls[i];
+        // (neighbours' middles are 2.35 radii apart, so half way is 1.18 from each; those across are too far)
+        if (static_cast<int>(i) != first && game(c) && std::hypot(x - c.x, y - c.y) < c.radius * 1.45f) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+uint32_t TouchControls::Bits(const Finger &held) const {
+    return (held.control >= 0 ? m_controls[static_cast<size_t>(held.control)].bits : 0u) |
+           (held.both >= 0 ? m_controls[static_cast<size_t>(held.both)].bits : 0u);
+}
+
 bool TouchControls::InStick(float x, float y) const {
     return x >= m_stickArea.x && x < m_stickArea.x + m_stickArea.w && y >= m_stickArea.y && y < m_stickArea.y + m_stickArea.h;
 }
@@ -317,7 +338,7 @@ bool TouchControls::Event(const SDL_Event &event) {
                 m_knobX = m_stickX;
                 m_knobY = m_stickY;
             } else if (it->second.reads < kLeast) {
-                m_lingering.push_back({m_controls[static_cast<size_t>(it->second.control)].bits, kLeast - it->second.reads});
+                m_lingering.push_back({Bits(it->second), kLeast - it->second.reads});
             }
             m_fingers.erase(it);
             Changed();
@@ -342,7 +363,7 @@ bool TouchControls::Event(const SDL_Event &event) {
             }
             m_tied = false;
         }
-        it = m_fingers.emplace(finger, Finger{stick ? (m_follow ? kFollowing : -1) : hit, 0, x, y, x, y}).first;
+        it = m_fingers.emplace(finger, Finger{stick ? (m_follow ? kFollowing : -1) : hit, 0, x, y, x, y, hit >= 0 ? HitBoth(x, y, hit) : -1}).first;
     } else if (it == m_fingers.end()) {
         return true;
     }
@@ -363,7 +384,13 @@ bool TouchControls::Event(const SDL_Event &event) {
         const int hit = Hit(x, y);
         const auto own = [&](int control) { return m_controls[static_cast<size_t>(control)].menu; };
         if (hit >= 0 && hit != it->second.control && !own(hit) && !own(it->second.control)) {
-            it->second = {hit, 0};
+            it->second = {hit, 0, x, y, x, y, -1};
+        }
+        if (hit >= 0 && hit == it->second.control) {
+            if (const int both = HitBoth(x, y, hit); both != it->second.both) {
+                it->second.both = both;
+                it->second.reads = 0;
+            }
         }
     }
     Changed();
@@ -449,9 +476,7 @@ uint32_t TouchControls::Read(bool menuOpen) {
     // (held past a moment in the menu, let go for a frame in every four: another press of it, on to the next row)
     uint32_t bits = menuOpen && m_stickHeld > 18 && m_stickHeld % 4 == 0 ? 0 : stick;
     for (auto &[finger, held] : m_fingers) {
-        if (held.control >= 0) {
-            bits |= m_controls[static_cast<size_t>(held.control)].bits;
-        }
+        bits |= Bits(held);
         held.reads++;
     }
     for (auto &[lingering, left] : m_lingering) {
@@ -466,7 +491,7 @@ uint32_t TouchControls::Read(bool menuOpen) {
 uint32_t TouchControls::Held() const {
     uint32_t bits = 0;
     for (const auto &[finger, held] : m_fingers) {
-        bits |= held.control >= 0 ? m_controls[static_cast<size_t>(held.control)].bits : 0u;
+        bits |= Bits(held);
     }
     for (const auto &[lingering, left] : m_lingering) {
         bits |= lingering;
@@ -529,6 +554,9 @@ void TouchControls::Draw() {
     for (const auto &[finger, held] : m_fingers) {
         if (held.control >= 0) {
             down[static_cast<size_t>(held.control)] = true;
+            if (held.both >= 0) {
+                down[static_cast<size_t>(held.both)] = true;
+            }
         } else if (held.control == kFollowing) {
             // (following the finger: a faint ring about it, nothing where the ship is)
             p.Disc(held.nowX * by, held.nowY * by, m_stickRadius * 0.3f * by, 2 * dot, 255, 255, 255, 0.3f);
@@ -540,8 +568,8 @@ void TouchControls::Draw() {
         p.Disc(m_stickX * by, m_stickY * by, m_stickRadius * by, 2 * dot, 255, 255, 255, 0.35f);
         p.Disc(m_knobX * by, m_knobY * by, m_stickRadius * 0.42f * by, 0, 255, 255, 255, m_stick ? 0.55f : 0.35f);
     }
-    // The game's buttons each in a colour (the shot red, the bomb blue, ...), the rest grey
-    static const int kColours[4][3] = {{240, 70, 70}, {70, 140, 255}, {255, 200, 50}, {90, 210, 140}};
+    // The game's buttons in the Neo Geo's colours (A red, B yellow, C green, D blue), the rest grey
+    static const int kColours[4][3] = {{240, 70, 70}, {255, 200, 50}, {90, 210, 140}, {70, 140, 255}};
     for (size_t i = 0; i < m_controls.size(); i++) {
         const Control &c = m_controls[i];
         int button = -1;

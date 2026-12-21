@@ -11,9 +11,10 @@
 # shaders). SDL 3 is built from source (its Java half is compiled into the app).
 #
 #   tools/release/android.sh                    every game (GAMES="kof97 garou" for those only: a test)
+#   LEAN=1 NO_CCACHE=1 tools/release/android.sh   the same with little room on the disk (no crash symbols kept)
 #   ROM_SETS=<folder> tools/release/android.sh
-#       a development build with your own ROM sets packed in (the folder's zips of the games built), to try on your
-#       own phone: the app copies them into its folder the first time it opens, set up for every game. Never share
+#       a development build with your own ROM sets packed in (the folder's sets of the games built, zips or folders, and
+#       neogeo, the BIOS), to try on your own phone: the app copies them into its folder the first time it opens, set up for every game. Never share
 #       that APK.
 #
 # Signing: with KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD the APK is signed with that key. They are
@@ -52,6 +53,8 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then
 fi
 STRIP=$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip | head -1)
 ANDROID="-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_static -Wno-deprecated"
+# (LEAN=1, lib.sh: no debug information either, which the NDK asks for and the APK has stripped)
+[ "${LEAN:-}" != 1 ] || ANDROID="$ANDROID -DCMAKE_C_FLAGS=-g0 -DCMAKE_CXX_FLAGS=-g0"
 
 # SDL 3 as a shared library (SDL's Java half loads libSDL3.so by name)
 sdl_source
@@ -85,11 +88,21 @@ APK="$ARCHIVE-android.apk"
 if [ -n "${ROM_SETS:-}" ]; then
     # (LauncherActivity.java unpacks assets/roms/ and sets up the games roms/games.txt names)
     mkdir -p "$STAGED/assets/roms"
+    # (a set as a zip, or as a folder of its files, zipped here)
+    pack_set() {
+        if [ -f "$ROM_SETS/$1.zip" ]; then
+            cp "$ROM_SETS/$1.zip" "$STAGED/assets/roms/"
+        elif [ -d "$ROM_SETS/$1" ]; then
+            zip -q -r -j "$STAGED/assets/roms/$1.zip" "$ROM_SETS/$1"
+        else
+            return 1
+        fi
+    }
     for game in $GAMES; do
         set=$(sed -n 's/^rom_set = //p' "$ROOT/games/$game/game.cfg" | head -1)
-        [ -f "$ROM_SETS/$set.zip" ] || { echo "error: no $ROM_SETS/$set.zip for $game" >&2; exit 1; }
-        cp "$ROM_SETS/$set.zip" "$STAGED/assets/roms/"
+        pack_set "$set" || { echo "error: no $ROM_SETS/$set.zip or $ROM_SETS/$set/ for $game" >&2; exit 1; }
     done
+    pack_set neogeo || { echo "error: no $ROM_SETS/neogeo.zip or $ROM_SETS/neogeo/: the board's BIOS" >&2; exit 1; }
     printf '%s\n' $GAMES > "$STAGED/assets/roms/games.txt"
     APK="$ARCHIVE-android-with-roms-DO-NOT-SHARE.apk"
     echo "packing the ROM sets in $ROM_SETS: a development build, not to be shared"

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
+  64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
+  between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the
+  app: choose `neogeo.zip`, the board's BIOS, with them
+- Korean in the launcher and every game's menu; more of both is in Brazilian Portuguese and Spanish.
+
 - Side art has a Show side art folder row: it opens the folder your own left.png, right.png and split.png go in, and
   a picture put there shows at once.
 
@@ -18,9 +24,7 @@
 - Real Bout Fatal Fury with training mode and match replays.
 
 - Real Bout Fatal Fury Special with training mode and match replays.
-
 - Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
-
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
 - **The King of Fighters '94: Team Edit Edition** is now the hack's version 1.4.2, played from FBNeo's `kof94te` set (KOF '95
   style portraits) beside your `kof94` set: choose the `kof94te` zip, 7z or folder in the launcher. It took only the IPS
