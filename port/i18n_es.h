@@ -10,6 +10,7 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kSpanish[] = {
+    {"Shows each frame on the screen's refresh, so the picture never tears. Off: each frame shown as soon as it's ready.", "Muestra cada fotograma con el refresco de la pantalla, así la imagen nunca se corta. Desactivado: cada fotograma se muestra en cuanto está listo."},
     {"Leave the match", "Salir de la partida"},
     {"Leave the match (play alone)", "Salir de la partida (jugar solo)"},
     {"Stop watching", "Dejar de mirar"},
