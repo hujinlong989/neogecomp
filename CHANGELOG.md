@@ -7,6 +7,8 @@
 - **The home console's memory card** (System mode: AES): it is always in its slot, so the games that save to one do, and
   offer the save the next time. Each game has its own (`memcard.bin` beside its saves); loading a save state leaves the
   card as it is. What a game's own Option menu sets is still forgotten at power off, as on the console.
+- The King of Fighters '99's custom soundtrack: the songs listed as untitled have their titles or the screens they play
+  on (Standby, The Survivor, Collapse, Meet Again, Cross Fire and others). Files named `untitled_..` still work.
 
 - **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
