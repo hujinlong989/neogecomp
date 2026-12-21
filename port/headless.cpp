@@ -19,6 +19,8 @@
 //   --ramlog FILE F1-F2                work RAM after each frame F1..F2, 64 KB a frame (as the MiSTer core's simulation writes it)
 //   --save-state FRAME:file / --load-state file
 //   --features                         the game's own features run (with their defaults)
+//   --aes                              the home console (needs an AES BIOS)
+//   --card FILE                        its memory card: read from the file if it is there, and written to it at the end
 //   --training                         as Start in Training: the game's first command begun (a training session) and
 //                                      the board run to its select screen with the controls the game gives (--features)
 //   --box-log FILE F1-F2               after each frame F1..F2: the frame, the hit boxes as the overlay draws them on
@@ -35,6 +37,7 @@
 //   --dump-set DIR                     the cartridge as loaded (decrypted), a file a region, and DIR/set.txt, for the
 //                                      MiSTer core's simulation: then quits
 #include "../machine/neogeo.h"
+#include "../machine/read_file.h"
 #include "../runtime/game.h"
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
@@ -53,7 +56,7 @@
 using namespace neogecomp;
 
 int main(int argc, char **argv) {
-    std::string configPath, romFolder = "rom", cpuMode = "native", z80Mode = "native", hashLog, entriesPath, wavPath, loadState;
+    std::string cardPath, configPath, romFolder = "rom", cpuMode = "native", z80Mode = "native", hashLog, entriesPath, wavPath, loadState;
     std::string z80EntriesPath, stateLog;
     std::map<uint64_t, std::string> z80Dumps;
     uint64_t frames = 600, lateCount = 0;
@@ -148,6 +151,8 @@ int main(int argc, char **argv) {
             entriesPath = next();
         } else if (a == "--no-overlay") {
             noOverlay = true;
+        } else if (a == "--card") {
+            cardPath = next();
         } else if (a == "--aes") {
             aesMode = true;
         } else if (a == "--features") {
@@ -200,6 +205,9 @@ int main(int argc, char **argv) {
         }
         board->aes = true;
         board->Reset();
+    }
+    if (std::vector<uint8_t> data; !cardPath.empty() && ReadWholeFile(cardPath, data) && data.size() == board->card.size()) {
+        board->card = data;
     }
     if (!setFolder.empty()) {
         // (each region as the board holds it: the program's words low byte first, as the core's loader's "swap" mode
@@ -582,6 +590,13 @@ int main(int argc, char **argv) {
                 fprintf(out, "%06X\n", e);
             }
             fclose(out);
+        }
+    }
+    // (--card's file: the memory card as the run leaves it)
+    if (!cardPath.empty()) {
+        if (FILE *f = OpenFile(cardPath, "wb")) {
+            fwrite(board->card.data(), 1, board->card.size(), f);
+            fclose(f);
         }
     }
     if (const char *path = getenv("NEOGECOMP_BACKUP_OUT")) {
