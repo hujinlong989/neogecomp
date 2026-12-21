@@ -193,6 +193,7 @@ add_notices() {
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
     cp "$ROOT/recomp-common/launcher/flags-LICENSE.txt" "$1/licenses/flag-icons-MIT.txt"
+    cp "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$ROOT/recomp-common/Galmuri-OFL.txt" "$1/licenses/"
     # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
     cp "$2/_deps/faac-src/COPYING" "$1/licenses/FAAC-LGPL-2.1.txt"
     { for f in minih264e minimp4; do echo "$f (third_party/$f.h):"; awk 'NR > 3 && /^\*\//{exit} NR > 3' "$ROOT/third_party/$f.h" | tr -d '\r'; echo; done; } > "$1/licenses/video-encoders.txt"

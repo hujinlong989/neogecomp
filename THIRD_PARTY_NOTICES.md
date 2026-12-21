@@ -113,6 +113,11 @@ MiSTer NeoGeo core's `rtl/video/zmc2_dot.v` (by Kyuusaku, GPL-3.0) and its wirin
 `recomp-common/launcher/src/countries.h` has their names from it. The app and the Linux release carry the license as
 `licenses/flag-icons-MIT.txt`.
 
+Korean text: the launcher embeds [Gowun Dodum](https://github.com/yangheeryu/Gowun-Dodum), Copyright 2021 The Gowun
+Dodum Project Authors, and the in-game menu has the Hangul of [Galmuri7](https://github.com/quiple/galmuri), Copyright
+2019-2025 Lee Minseo (`recomp-common/hangul.inc`). Both are under the SIL Open Font License 1.1; a release has them as
+`licenses/GowunDodum-OFL.txt` and `licenses/Galmuri-OFL.txt`.
+
 ## librashader and RetroArch's shaders
 
 The Graphics page's Shader (port/shading.*, adapted from cps2recomp's) draws the picture through
