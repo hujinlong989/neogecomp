@@ -171,7 +171,7 @@ endif()
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
 # an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
 # downloaded: recomp-common/switchres.cmake)
-set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp
+set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp
     recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
@@ -184,6 +184,12 @@ endif()
 set_target_properties(game PROPERTIES OUTPUT_NAME ${GAME})
 recomp_icon(game)
 target_link_libraries(game PRIVATE neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config SDL3::SDL3 video_encoders)
+# (a custom soundtrack made from a Neo Geo CD: port/cd_audio.cpp reads .chd with libchdr, port/ngcd_soundtrack.cpp
+# writes Ogg Vorbis)
+set(CHDR_USE_SYSTEM_ZLIB ON)
+include(port/libchdr.cmake)
+include(port/vorbis.cmake)
+target_link_libraries(game PRIVATE chdr-static ogg_vorbis)
 # (no translations: the program runs the game on the interpreters, and says so as it starts and to the launcher,
 # port/build_note.h. CI's builds are these; the app's and the releases' never are, unless asked: tools/check_gen.sh)
 if(NOT GEN_SOURCES)

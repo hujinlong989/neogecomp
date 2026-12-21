@@ -206,6 +206,18 @@ launcher::Description describe_game(const char *config) {
                   "files (.ogg, .flac, .mp3, .wav) plays as a playlist, or files named for the game's songs replace them. None: the "
                   "soundtrack folder in the game's own folder.",
                   "--soundtrack"}};
+    // (a game whose Neo Geo CD version has its music on the disc's audio tracks: a soundtrack made from the player's own
+    // disc, port/ngcd_soundtrack.h; game.cfg's cd_soundtrack names the disc)
+    if (!get("cd_soundtrack").empty()) {
+        launcher::FolderChoice &folder = d.folders.back();
+        folder.make_button = "From a Neo Geo CD…";
+        folder.make_argument = "--soundtrack-from-disc";
+        folder.make_folder = "Neo Geo CD soundtrack";
+        folder.make_filter = {"Neo Geo CD disc (cue, chd, zip)", "cue;chd;zip;7z"};
+        folder.make_detail = keep("Or make it the Neo Geo CD version's arranged music, from your own disc of it (" +
+                                  get("cd_soundtrack") + ": its .cue, .chd or a .zip of them). The disc is only read; after, "
+                                  "it isn't needed.");
+    }
     // (online play: port/netplay.h; the introduction service, its lobby and waiting room are neogecomp's own: online/)
     d.online = {"--host", "--join", port::Netplay::kDefaultPort, true,
                 "Two players, each on their own machine with the game, play its two-player game together: one hosts and gives "

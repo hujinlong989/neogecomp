@@ -196,6 +196,10 @@ add_notices() {
     # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
     cp "$2/_deps/faac-src/COPYING" "$1/licenses/FAAC-LGPL-2.1.txt"
     { for f in minih264e minimp4; do echo "$f (third_party/$f.h):"; awk 'NR > 3 && /^\*\//{exit} NR > 3' "$ROOT/third_party/$f.h" | tr -d '\r'; echo; done; } > "$1/licenses/video-encoders.txt"
+    # (a soundtrack made from a Neo Geo CD, port/ngcd_soundtrack.h: libchdr reads the disc, libogg and libvorbis write it)
+    cp "$2/_deps/libchdr-src/LICENSE.txt" "$1/licenses/libchdr-BSD-3-Clause.txt"
+    cp "$2/_deps/libogg-src/COPYING" "$1/licenses/libogg-BSD-3-Clause.txt"
+    cp "$2/_deps/libvorbis-src/COPYING" "$1/licenses/libvorbis-BSD-3-Clause.txt"
     if [ "${NO_GAME_CODE:-}" = 1 ]; then
         # (what tells a CI build from a release: check_archive.sh)
         echo "Built with no translated code: the games run on the interpreters. Not a release." > "$1/NO-GAME-CODE.txt"

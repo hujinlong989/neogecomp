@@ -5,6 +5,7 @@
 // Two human slots and one CPU slot. Each collision list begins with a count.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "ngcd.h"
 
 #include <algorithm>
 
@@ -156,6 +157,7 @@ const Game &ThisGame() {
         // SNK command table at 52A6, indexed from 00. Voice and effect commands
         // consume parameter bytes which may themselves look like song numbers.
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x52A6, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         g.soundtrack.paramCmds = (1u << 0x0E) | (1u << 0x14) | (1u << 0x15) | 0x7F000000u;
         return g;
     }();

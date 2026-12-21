@@ -57,6 +57,7 @@
 #include "shading.h"
 #include "sound_filter.h"
 #include "soundtrack.h"
+#include "ngcd_soundtrack.h"
 #include "backdrop.h"
 #include "gadgets.h"
 #include "side_art.h"
@@ -661,6 +662,7 @@ int main(int argc, char **argv) {
     // match made into a video with no window, as fast as the machine goes, then the program ends: the launcher's Export)
     std::string recordVideoFile, exportVideoFile;
     std::string soundtrackFolder; // (--soundtrack DIR: custom soundtrack folder; empty: soundtrack beside settings.ini)
+    std::string cdDisc, cdFolder; // (--soundtrack-from-disc DISC FOLDER)
     uint64_t saveReplayAt = 0; // (--save-replay FRAME: the Video page's Save replay chosen at that frame: checks)
     struct Held {
         uint64_t from, count;
@@ -729,6 +731,9 @@ int main(int argc, char **argv) {
             savesFolder = argv[++i];
         } else if (a == "--soundtrack" && i + 1 < argc) {
             soundtrackFolder = argv[++i];
+        } else if (a == "--soundtrack-from-disc" && i + 2 < argc) {
+            cdDisc = argv[++i]; // (the launcher's From a Neo Geo CD: a custom soundtrack made in FOLDER from the disc, port/ngcd_soundtrack.h)
+            cdFolder = argv[++i];
         } else if (a == "--fullscreen") {
             fullscreen = true;
         } else if (a == "--mute") {
@@ -873,6 +878,23 @@ int main(int argc, char **argv) {
     if (ok && !BoardSettingsProblem().empty()) {
         error = BoardSettingsProblem(); // (a declaration in game.cfg that could not be read: runtime/board_settings.h)
         ok = false;
+    }
+    if (ok && !cdDisc.empty()) {
+        // (no set, no window: the folder made, a line for each step, and the game ends: 0 made, 2 no such soundtrack)
+        if (ThisGame().cd.songs.empty()) {
+            fprintf(stderr, "This game has no Neo Geo CD soundtrack.\n");
+            return 2;
+        }
+        const bool made = port::MakeCdSoundtrack(ThisGame().cd, cdDisc, cdFolder, [](const std::string &line) {
+            printf("%s\n", line.c_str());
+            fflush(stdout);
+        }, error);
+        if (!made) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return 1;
+        }
+        printf("Made the Neo Geo CD soundtrack in %s\n", cdFolder.c_str());
+        return 0;
     }
     if (!ok || !LoadSet(romFolder, config, *board, error)) {
         fprintf(stderr, "%s\n", error.c_str());
