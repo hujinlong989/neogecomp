@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -158,9 +159,12 @@ namespace {
 } // namespace
 
 SoundtrackPlayer::SoundtrackPlayer() = default;
-SoundtrackPlayer::~SoundtrackPlayer() = default;
+SoundtrackPlayer::~SoundtrackPlayer() {
+    StopPreparing();
+}
 
 int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuffle) {
+    StopPreparing();
     m_files.clear();
     m_decoder.reset();
     m_song = -1;
@@ -297,7 +301,93 @@ std::string SoundtrackPlayer::FileFor(uint16_t song) const {
     return song < m_files.size() ? m_files[song].path : std::string();
 }
 
+void SoundtrackPlayer::StopPreparing() {
+    m_workerStop = true;
+    if (m_worker.joinable()) {
+        m_worker.join();
+    }
+    m_workerStop = m_workerDone = false;
+    m_spare.reset();
+    m_spareReady = false;
+}
+
+void SoundtrackPlayer::Prepare(const std::string &path, bool measure) {
+    m_measuring = measure;
+    m_measuredFrom = m_measuredTo = 0;
+    m_worker = std::thread([this, path, measure, loopStart = m_loopStart] {
+        constexpr float kSilent = 0.001f; // (-60 dB)
+        constexpr double kGap = 0.5;      // seconds: a shorter one may be a rest in the music, and stays
+        if (!m_spare) {
+            m_spare = OpenDecoder(path);
+        }
+        if (measure && m_spare && m_spare->channels <= 8) {
+            const int channels = m_spare->channels;
+            std::vector<float> buffer(kChunk * 8);
+            uint64_t at = 0, from = UINT64_MAX, to = 0;
+            while (!m_workerStop) {
+                const size_t got = m_spare->Read(buffer.data(), kChunk);
+                for (size_t n = 0; n < got; n++) {
+                    for (int c = 0; c < channels; c++) {
+                        if (std::fabs(buffer[n * channels + c]) > kSilent) {
+                            from = std::min(from, at + n);
+                            to = at + n + 1;
+                        }
+                    }
+                }
+                at += got;
+                if (got < kChunk) {
+                    break;
+                }
+            }
+            if (!m_workerStop && to > from && static_cast<double>(from + (at - to)) >= kGap * m_spare->rate) {
+                m_measuredFrom = from;
+                m_measuredTo = to;
+            }
+        }
+        // The second decoder to its place, a second of the song at a time so that it can be stopped
+        const uint64_t place = m_measuredTo ? m_measuredFrom : loopStart;
+        bool there = m_spare && m_spare->slowSeek && place > 0 && m_spare->Seek(0);
+        for (uint64_t at = 0; there && at < place && !m_workerStop;) {
+            at = std::min<uint64_t>(place, at + static_cast<uint64_t>(m_spare->rate));
+            there = m_spare->Seek(at);
+        }
+        if (!there) {
+            m_spare.reset();
+        }
+        m_workerDone = true;
+    });
+}
+
+// The thread is done: what it measured, for the song playing and for the next time it plays
+void SoundtrackPlayer::Prepared() {
+    m_worker.join();
+    m_workerDone = false;
+    m_spareReady = m_spare != nullptr;
+    if (m_measuring) {
+        File &file = m_files[m_song];
+        file.measured = true;
+        file.soundFrom = m_measuredFrom;
+        file.soundTo = m_measuredTo;
+        if (file.soundTo) {
+            m_loopStart = file.soundFrom;
+            m_loopEnd = file.soundTo;
+        }
+    }
+}
+
+void SoundtrackPlayer::Repeat() {
+    m_at = m_loopStart;
+    if (m_spareReady) {
+        std::swap(m_decoder, m_spare);
+        m_spareReady = false;
+        Prepare(m_files[m_song].path, false); // (the other goes there for the next time)
+    } else {
+        m_ended = !m_decoder->Seek(m_at);
+    }
+}
+
 void SoundtrackPlayer::Start(int32_t song) {
+    StopPreparing();
     m_song = song;
     m_decoder.reset();
     m_made = m_at = 0;
@@ -316,18 +406,28 @@ void SoundtrackPlayer::Start(int32_t song) {
     m_once = file.once;
     m_loopStart = 0;
     m_loopEnd = 0;
+    bool whole = false;
     if (file.loopStart >= 0 && file.loopEnd > file.loopStart) {
         m_loopStart = static_cast<uint64_t>(file.loopStart * m_rate);
         m_loopEnd = static_cast<uint64_t>(file.loopEnd * m_rate);
     } else if (m_decoder->loopStart >= 0) {
         m_loopStart = static_cast<uint64_t>(m_decoder->loopStart);
         m_loopEnd = m_decoder->loopEnd > m_decoder->loopStart ? static_cast<uint64_t>(m_decoder->loopEnd) : 0;
+    } else if (file.soundTo && !m_once) {
+        m_loopStart = file.soundFrom;
+        m_loopEnd = file.soundTo;
+    } else {
+        whole = true;
     }
     if (m_decoder->length && (m_loopEnd == 0 || m_loopEnd > m_decoder->length)) {
         m_loopEnd = m_decoder->length;
     }
     if (m_loopEnd && m_loopStart >= m_loopEnd) {
         m_loopStart = 0;
+    }
+    const bool measure = whole && !file.measured;
+    if (!m_once && (measure || (m_decoder->slowSeek && m_loopStart > 0))) {
+        Prepare(file.path, measure);
     }
 }
 
@@ -356,6 +456,9 @@ void SoundtrackPlayer::Make(const Soundtrack::State &state, bool heard, std::vec
     }
     if (!m_decoder) {
         return;
+    }
+    if (m_workerDone) {
+        Prepared();
     }
     // Where the game is in the song: its frames since the start, in samples
     const uint64_t due = static_cast<uint64_t>(state.frames * (static_cast<double>(m_rate) / neogecomp::NeoGeo::kFramesPerSecond));
@@ -401,11 +504,9 @@ void SoundtrackPlayer::Make(const Soundtrack::State &state, bool heard, std::vec
                 m_ended = true;
                 break;
             }
-            m_at = m_loopStart;
-            m_ended = !m_decoder->Seek(m_at);
+            Repeat();
         } else if (!m_once && m_loopEnd && m_at >= m_loopEnd) {
-            m_at = m_loopStart;
-            m_ended = !m_decoder->Seek(m_at);
+            Repeat();
         }
     }
     m_gain = target;
