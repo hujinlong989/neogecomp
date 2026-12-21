@@ -15,6 +15,7 @@ NeoGeo::NeoGeo()
     : cpu(*this)
     , ram(0x10000, 0)
     , backup(0x10000, 0)
+    , card(kCardSize, 0)
     , m_picture(static_cast<size_t>(NeoVideo::kWidth) * NeoVideo::kHeight, 0xFF000000u) {}
 
 void NeoGeo::SelectBios() {
@@ -100,6 +101,7 @@ void NeoGeo::SoftReset() {
     const uint64_t now = BoardTime(cpu.cycles);
     l.cartVectors = 0;
     l.backupUnlocked = 0;
+    l.cardLocked = l.cardUnlocked = 0;
     l.timerIrq = l.vblankIrq = 0;
     l.irq3 = 0;
     l.watchdogFed = now;
@@ -166,6 +168,8 @@ uint16_t NeoGeo::ReadWord(uint32_t a) {
         break;
     case 0x4: case 0x5: case 0x6: case 0x7:
         return video.ReadPalette(a);
+    case 0x8: case 0x9: case 0xA: case 0xB:
+        return aes ? static_cast<uint16_t>(0xFF00 | card[(a >> 1) & (kCardSize - 1)]) : 0xFFFF;
     case 0xC:
         return word(bios, a & 0x1FFFF);
     case 0xD:
@@ -204,7 +208,7 @@ uint16_t NeoGeo::ReadWord(uint32_t a) {
     case 0x38: {
         InputsRead();
         const uint32_t held = system | systemHeld;
-        uint8_t high = (aes ? 0x00 : 0x80) | 0x70 | 0x0F; // (bit 7: 1 MVS, 0 AES; no memory card; nothing pressed)
+        uint8_t high = (aes ? 0x00 : 0xF0) | 0x0F; // (bit 7: 1 MVS, 0 AES; bits 4-6: 0 a memory card in, not protected; nothing pressed)
         if (held & kStart1) high &= ~0x01;
         if (held & kStart2) high &= ~0x04;
         if (held & kSelect1) high &= ~0x02;
@@ -253,7 +257,9 @@ void NeoGeo::SystemLatch(uint32_t a) {
         break;
     case 6: l.backupUnlocked = static_cast<uint8_t>(on); break;
     case 7: video.s.paletteBank = static_cast<uint8_t>(on); break;
-    default: break; // (2-4: the memory card's)
+    case 2: l.cardLocked = static_cast<uint8_t>(on); break;
+    case 3: l.cardUnlocked = static_cast<uint8_t>(on); break;
+    default: break; // (4: the memory card's register select)
     }
 }
 
@@ -302,6 +308,13 @@ void NeoGeo::Write8(uint32_t address, uint8_t value) {
         break;
     case 0x4: case 0x5: case 0x6: case 0x7:
         video.WritePalette(a, static_cast<uint16_t>(value << 8 | value), (a & 1) ? 0x00FF : 0xFF00, Pixel(cpu.WriteTime()));
+        return;
+    case 0x8: case 0x9: case 0xA: case 0xB:
+        if (aes && (a & 1) && !l.cardLocked && l.cardUnlocked) {
+            uint8_t &at = card[(a >> 1) & (kCardSize - 1)];
+            cardChanged = cardChanged || at != value;
+            at = value;
+        }
         return;
     case 0xD:
         if (!aes && l.backupUnlocked) {
@@ -368,6 +381,9 @@ void NeoGeo::Write16(uint32_t address, uint16_t value) {
             ct0InWord = false;
             return;
         }
+        Write8(a + 1, static_cast<uint8_t>(value));
+        return;
+    case 0x8: case 0x9: case 0xA: case 0xB:
         Write8(a + 1, static_cast<uint8_t>(value));
         return;
     case 0xD:
@@ -601,6 +617,9 @@ uint64_t NeoGeo::StateHash() const {
     mix(backup.data(), backup.size());
     const uint8_t modeAes = aes ? 1 : 0;
     mix(&modeAes, sizeof modeAes);
+    if (aes) {
+        mix(card.data(), card.size());
+    }
     if (cart == Cart::Pvc) {
         mix(&pvc, sizeof pvc);
         mix(&l.bankBase, sizeof l.bankBase);
@@ -634,8 +653,12 @@ void NeoGeo::Serialize(Archive &ar) {
     ar.Pod(pictures);
     ar.Pod(systemHeld);
     ar.Pod(featureWords);
-    uint8_t modeAes = aes ? 1 : 0;
+    // (0: an MVS; 2: an AES with its memory card; 1: an AES of before the card was here, the board's own card left as it is)
+    uint8_t modeAes = aes ? 2 : 0;
     ar.Pod(modeAes);
+    if (modeAes == 2) {
+        ar.Vec(card);
+    }
     if (cart == Cart::Pvc) {
         ar.Pod(pvc);
     }
@@ -656,6 +679,7 @@ void NeoGeo::Serialize(Archive &ar) {
             aes = wantAes;
             SelectBios();
             cpu.UseNativeCode(program.data(), cpu.romSize, bios.data(), bios.size(), 0xC00000);
+            SetWaits();
         }
         CartOverlay();
         UpdateIrq();
