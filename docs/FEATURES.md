@@ -75,6 +75,8 @@ The smaller things the README leaves out:
 - **Replay slots** (the Capture tab): your own play recorded by hand and played back exactly, from now or from power-on,
   in up to 99 slots, beside the matches that are kept by themselves.
 - **Screenshots** with F12, into `screenshots/` beside your saves.
+- **Scores and settings** are kept as the board keeps them: an MVS's battery RAM (`eeprom.bin`: the BIOS's settings, the
+  games' high scores) and, with System mode on AES, the console's memory card (`memcard.bin`, 2 KB, one for each game).
 - **Set up buttons** (the Game page): a picture of an AES control panel lights each button in turn; press the one you
   want for it on your own stick, whatever it is labelled. Online it is in the match's menu too.
 - **Autofire** per button and **Rapid shot** (the Controls page).
