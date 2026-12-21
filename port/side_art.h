@@ -145,6 +145,19 @@ inline bool SideArtMade(const std::string &folder, const SideArtPlan &plan) {
     return std::getline(in, key) && key == plan.Key();
 }
 
+// The player's own pictures as they are now (left.png, right.png, split.png: each one's time, or none), to see one
+// put in the folder or changed after Show side art folder opened it, and show it at once
+inline std::string OwnSideArtStamp(const std::string &folder) {
+    std::string stamp;
+    for (const char *name : {"left.png", "right.png", "split.png"}) {
+        std::error_code e;
+        const auto when = std::filesystem::last_write_time(SideArtPath(folder) / name, e);
+        stamp += e ? std::string("-") : std::to_string(static_cast<long long>(when.time_since_epoch().count()));
+        stamp += ' ';
+    }
+    return stamp;
+}
+
 // A moment's picture (the board's, as the player sees it: w x h, red in the low byte) cut to its part and written;
 // `pixelAspect`: a pixel's width over its height as the screen shows it
 inline bool SaveSideArt(const std::string &folder, const SideArtMoment &m, const std::vector<uint32_t> &picture, int w, int h) {
