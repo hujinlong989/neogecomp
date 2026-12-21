@@ -193,7 +193,7 @@ and the pictures are the same pixels.
 - **Free play**, and straight to the title at start-up.
 - **On a cabinet**: each game starts by itself from a command or a frontend, or the launcher opens with the computer,
   full screen, worked from the stick ([more](docs/CABINET.md)).
-- **English, Brazilian Portuguese or Spanish** in the launcher and every game's menu.
+- **English, Brazilian Portuguese, Spanish or Korean** in the launcher and every game's menu.
 
 **[Every feature, and the smaller ones →](docs/FEATURES.md)**
 
@@ -275,7 +275,7 @@ Security reports go by [SECURITY.md](SECURITY.md).
 - Dammit's and peon2's work on KOF '97's memory, for the training mode.
 - The launcher's look comes from [wiiparty-recomp](https://github.com/arelkair/wiiparty-recomp) by arelkair
   (GPL-3.0-or-later), through [recomp-common](https://github.com/tmcleroy/recomp-common).
-- SDL 3 (zlib), Dear ImGui (MIT), the Inter font (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
+- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
   archives carry their licenses.
 
 The repository holds no game data and nothing derived from it.
