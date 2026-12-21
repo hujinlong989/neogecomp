@@ -153,7 +153,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "aspect", "overscan", "scaling", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -1606,6 +1606,10 @@ int main(int argc, char **argv) {
     bool rendererBackdrop = false;
     int backdropStrength = 0; // (Side art blur's choice: port/backdrop.h)
     unsigned sideArtPolls = 0; // (side-art.txt looked at every 30th time while the pictures are made)
+    // (after Show side art folder: the player's own pictures looked at every 30th time, shown as soon as one is put there)
+    bool sideArtWatch = false;
+    unsigned sideArtWatchPolls = 0;
+    std::string sideArtOwnStamp;
     std::vector<SDL_Texture *> backdropTextures;
     bool overlayStale = false; // (the shader's overlay to be given the tools' writing again)
     bool rendererVsync = false; // (SDL's renderer waits for the screen's refresh: setVsync)
@@ -2432,12 +2436,6 @@ int main(int argc, char **argv) {
                                        "A new game now, at the stage chosen below (Start at stage; Off: the first), from wherever the "
                                        "game is: the board starts again and is run on unseen, through a coin and Start, to that stage's "
                                        "beginning."};
-    // (the Training mode page's Frame advance: after the game's own commands)
-    const recomp::MenuCommand stepRow{kTrainingPage, "Frame advance",
-                                      "Stops the game, for studying it a frame at a time: then O, Tab or a gamepad's right trigger "
-                                      "goes on by one frame (held: frame after frame), and the frame's number is at the bottom of "
-                                      "the picture. P, or this row again, starts it again. The game runs exactly the frames it "
-                                      "would; the Speed row above slows it instead."};
     // (the Replay slots page's: ReplayRun)
     const recomp::MenuCommand replayRecordRow{kReplaysPage, "Record replay",
                                               "Records your play from now into the Replay slot below, until this row again (or "
@@ -2474,6 +2472,11 @@ int main(int argc, char **argv) {
     const recomp::MenuCommand picturesFolderRow{kScenePage, "Show pictures folder",
                                                 "Opens exports/pictures beside your saves, where Export pictures writes, in your file "
                                                 "manager."};
+    // (the Side art page's: its folder, where the player's own left.png, right.png and split.png go; port/side_art.h)
+    const recomp::MenuCommand sideArtFolderRow{kSideArtPage, "Show side art folder",
+                                               "Opens side-art beside your saves in your file manager. Put your own left.png, "
+                                               "right.png or split.png there to show it in place of the cover or the game's "
+                                               "pictures: it shows as soon as it is there."};
     // (the Video page's, the Capture tab's first: Record video, Save replay, Show videos folder)
     const recomp::MenuCommand videoRow{recomp::layout::kVideo, "Record video",
                                        "Records the game as you play it, with its sound, as an MP4 video in videos beside your "
@@ -2506,7 +2509,7 @@ int main(int argc, char **argv) {
     const bool hasPictures = !sideArtPlan.moments.empty();
 #endif
     bool hostWanted = false, hostRowStop = false;
-    int firstGameCommand = 0, stepCommand = -1, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
+    int firstGameCommand = 0, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
     int videoCommand = -1;
     int buttonSetupCommand = -1;
     bool buttonSetupAsked = false; // (the Game page's Set up buttons, opened at the loop's next turn)
@@ -2520,8 +2523,6 @@ int main(int argc, char **argv) {
         // (then the game's own: an alternative mode begun from its page)
         firstGameCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.insert(menuConfig.commands.end(), ThisGame().commands.begin(), ThisGame().commands.end());
-        stepCommand = static_cast<int>(menuConfig.commands.size());
-        menuConfig.commands.push_back(stepRow);
         replayCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(replayRecordRow);
         menuConfig.commands.push_back(replayPlayRow);
@@ -2591,6 +2592,7 @@ int main(int argc, char **argv) {
 #ifndef __ANDROID__
         crtCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(crtRow);
+        menuConfig.commands.push_back(sideArtFolderRow); // (a phone has no file manager to show it in, nor side art)
 #endif
         buttonSetupCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(buttonSetupRow);
@@ -2757,7 +2759,7 @@ int main(int argc, char **argv) {
         // (no Speed row here, as in cps2recomp: Start training is the page's first row; the speeds are on the Game page)
         mc.pages.push_back({kTrainingPage, "",
                             "The training tools: the dummy, recording and playback, the input display, hit boxes, frame data, a "
-                            "practice point, rewind and frame advance.",
+                            "practice point and rewind (P stops the game, O goes on a frame at a time).",
                             true});
         mc.pages.push_back({kDummyPage, kTrainingPage,
                             "What the training session's dummy does: stands, crouches, jumps, records (player 1's controls work it) or replays a recording (one choice); how it guards; "
@@ -3716,6 +3718,12 @@ int main(int argc, char **argv) {
             shading->SetBackdrop(sideArtChoice == 3, backdropStrength);
         }
         rendererBackdrop = sideArtChoice == 3;
+        if (sideArtWatch && ++sideArtWatchPolls % 30 == 0) {
+            if (std::string stamp = port::OwnSideArtStamp(sideArtFolder); stamp != sideArtOwnStamp) {
+                sideArtOwnStamp = std::move(stamp);
+                sideArt.Load(sideArtFolder);
+            }
+        }
         if (sideArtMaking) {
             int code = 0;
             // (the pictures made so far, shown while the rest are made: side-art.txt written again after each run)
@@ -3825,7 +3833,7 @@ int main(int argc, char **argv) {
     bool resetWanted = false, beginWanted = false, paused = false, matchRetryHeld = false;
     int gameCommandWanted = -1;
     bool commandOnMvs = false; // (the board made for the command begun is an MVS whatever the System mode: Game::commandOnMvs)
-    // Stopped (P, the Training mode page's Frame advance): `steps` frames still to go on by one at a time (O; Tab or a
+    // Stopped (P; never a menu row): `steps` frames still to go on by one at a time (O; Tab or a
     // gamepad's right trigger, fast forward's controls, held: frame after frame after a moment); the picture shown
     // again with the frame's number once stopped (pauseShown)
     int steps = 0, stepHeld = 0;
@@ -3862,12 +3870,10 @@ int main(int argc, char **argv) {
             break;
         case recomp::Menu::Chosen::Command:
             // (the first command: Host a match, or Stop hosting; the second: Begin at the stage; then the game's own,
-            // each of which begins a new game its own way: Game::command; then Frame advance)
+            // each of which begins a new game its own way: Game::command. Frame advance is never a row: P and O)
             if (buttonSetupCommand >= 0 && chosen.id == buttonSetupCommand) {
                 buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
                 return;
-            } else if (chosen.id == stepCommand) {
-                stop(!paused);
             } else if (chosen.id == videoCommand) {
                 recordVideo();
             } else if (chosen.id == videoCommand + 1) {
@@ -3882,6 +3888,10 @@ int main(int argc, char **argv) {
                 wantExport();
             } else if (picturesCommand >= 0 && chosen.id == picturesCommand + 1) {
                 showFolder(picturesFolder());
+            } else if (crtCommand >= 0 && chosen.id == crtCommand + 1) {
+                showFolder(sideArtFolder);
+                sideArtWatch = true;
+                sideArtOwnStamp = port::OwnSideArtStamp(sideArtFolder);
             } else if (crtCommand >= 0 && chosen.id == crtCommand) {
                 if (recomp::sdl::SwitchresActive()) {
                     crtPictureAsked = true;
@@ -5159,6 +5169,7 @@ int main(int argc, char **argv) {
     next = std::chrono::steady_clock::now();
     // The FPS counter (Display): frames handed to the screen, counted over the last half second (as Soulcalibur II's)
     const size_t fpsAt = FeatureIndex("fps_counter");
+    const size_t vsyncAt = FeatureIndex("display_vsync");
     uint64_t fpsFrom = SDL_GetTicksNS();
     unsigned fpsFrames = 0;
     double fpsRate = 0;
@@ -7085,7 +7096,8 @@ int main(int argc, char **argv) {
         // the next frame, its controls read where the game reads them, as late before its refresh as the work allows
         const bool paced = arcade.Paced(window, arcadeChoices(), net != nullptr) && !fast && speed == recomp::layout::kFull &&
                            !(stopAfter && !realTime);
-        setVsync(paced);
+        // (or the Display page's VSync, chosen: every picture waits for the screen's refresh, so it never tears)
+        setVsync(paced || (vsyncAt < features.size() && features[vsyncAt]));
         arcade.WorkDone();
         const bool frameCounted = !paused && !menu.IsOpen();
         uint64_t frameWorkNs = 0;

@@ -57,6 +57,9 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: Saisyu Kusanagi and Omega Rugal (its code at the select screen sets bit 0)
+        f.secretAt = 0x10E79A;
+        f.secretBits = 0x01;
         // (Start training: its How to play, then the team select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 1360;
         f.selecting = [](const Board &b) {

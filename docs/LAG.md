@@ -8,7 +8,8 @@ The rule (CONTRIBUTING.md): never more lag than the board, and less where the bo
   frame in its vertical blank interrupt, not at the top of the program's loop (`port/main.cpp`).
 - **Shown as soon as it is done.** A frame is handed to the screen the moment the board has made it, without waiting
   for the display's refresh where the system allows (`port/gpu_base.cpp`), except in full screen at an arcade monitor's
-  mode, which is paced by the screen (`recomp-common/arcade_screen.h`). The GPU is never more than 2 frames behind the
+  mode, which is paced by the screen (`recomp-common/arcade_screen.h`), and with the Display page's VSync on (off by
+  default), which shows each frame at the screen's refresh so it never tears. The GPU is never more than 2 frames behind the
   program (`kFramesInFlight`, `port/gpu_base.h`).
 - **Run-ahead** (the Game page) takes out lag the game itself has: the port runs the game 1 to 4 frames further each
   frame, unseen, and shows that picture. The game plays exactly the same; only the picture is ahead. Auto picks as many

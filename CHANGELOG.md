@@ -6,6 +6,21 @@
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
   between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the
   app: choose `neogeo.zip`, the board's BIOS, with them
+- Side art has a Show side art folder row: it opens the folder your own left.png, right.png and split.png go in, and
+  a picture put there shows at once.
+
+- Frame advance is no longer a row in the menu: P stops the game and O goes on a frame at a time, as before.
+
+- Fatal Fury: King of Fighters with training mode and match replays.
+
+- Fatal Fury 2 with training mode and match replays.
+
+- Fatal Fury Special with training mode and match replays.
+
+- Fatal Fury 3: Road to the Final Victory with training mode and match replays.
+
+- Real Bout Fatal Fury with training mode and match replays.
+
 - Real Bout Fatal Fury Special with training mode and match replays.
 - Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
 - Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.

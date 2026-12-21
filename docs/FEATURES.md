@@ -6,13 +6,13 @@ with their descriptions. Online, the host's choices of the ones that change play
 
 | Group | Features |
 | --- | --- |
-| Game | Free play, Start in (Training), Run-ahead, Processor between frames, Countdown after the menu, Start (straight to the title) |
+| Game | Free play, Secret characters, Start in (Training), Run-ahead, Processor between frames, Countdown after the menu, Start (straight to the title) |
 | Training mode | Clock runs, Health refills, Power refills, Combo readout, Input history, Frame data, Frame meter, Practice point, Rewind, Fast forward, Input display |
 | Dummy | Dummy does, Coin records and replays, Recording slot, Recording starts, Replays start, Guards, Answers with the recording, Answers now and then |
 | Hit boxes | Hurt, attack, guard, push, throw and throwable boxes, projectiles' hurt boxes and attacks |
 | Cheats | Those of your own files, MAME's and FinalBurn Neo's: [CHEATS.md](CHEATS.md) (and the game's own, in the games that are not fighting games) |
 | Replays | Keep my matches; the replay viewer's controls bar, hit boxes, input display and history, frame data and meter, combo readout |
-| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, Input lag readout, FPS counter, Speed readout, Overlay opacity |
+| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity |
 | Arcade monitor | CRT output and CRT screen (a 15 kHz monitor at the board's own rate) |
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
@@ -20,6 +20,17 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Scene export | Clip length |
 
 Online play: [ONLINE.md](ONLINE.md).
+
+## Secret characters
+
+One switch on the launcher's page for every game (and on each game's Game page): the characters a game hides behind a
+code at its select screen are there to choose from the start, set the way the code itself sets them, in the game's own
+memory. Off again, they go back to hidden. Online, the host's choice is the match's.
+
+| Game | Who |
+| --- | --- |
+| The King of Fighters '95 | Saisyu Kusanagi, Omega Rugal |
+| The King of Fighters '97 | Orochi Iori, Orochi Leona, Orochi Yashiro, Orochi Shermie, Orochi Chris |
 
 ## Video recording
 

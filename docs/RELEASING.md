@@ -13,8 +13,8 @@ has been played by hand.
 | `Neogecomp-linux-x86_64.tar.gz` | Linux x86_64, Steam Deck, Steam Machine |
 | `Neogecomp-linux-arm64.tar.gz` | Linux ARM64 (aarch64) |
 | `Neogecomp-windows-x64.zip` | Windows 10 and 11, 64-bit |
-| `Neogecomp-android.apk` | Android 9 or later, 64-bit ARM; not in a release yet: `android` joins `all.sh`'s `TARGETS` once the app has run on a phone. Signed with the project's release key, kept outside the repository (every release must carry the same key) |
-| `SHA256SUMS.txt` | The four downloads' checksums (not the manifests', which carry their archives' own) |
+| `Neogecomp-android.apk` | Android 9 or later, 64-bit ARM. Signed with the project's release key, kept outside the repository (every release must carry the same key) |
+| `SHA256SUMS.txt` | The five downloads' checksums (not the manifests', which carry their archives' own) |
 | `update-macos.txt`, `update-linux-x86_64.txt`, `update-linux-arm64.txt`, `update-windows-x64.txt` | The launcher's updates: each system's manifest |
 
 Each holds the launcher, every game's program and the licences. No ROM, graphics or sound is in them: the player

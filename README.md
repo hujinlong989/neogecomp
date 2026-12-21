@@ -32,9 +32,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the fifty games](docs/screenshots/titles.png)
+![The title screens of the fifty-five games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All fifty games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All fifty-five games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -61,6 +61,11 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
+| **Fatal Fury: King of Fighters** | 1991 | SNK | `fatfury1` |
+| **Fatal Fury 2** | 1992 | SNK | `fatfury2` |
+| **Fatal Fury Special** | 1993 | SNK | `fatfursp` |
+| **Fatal Fury 3: Road to the Final Victory** | 1995 | SNK | `fatfury3` |
+| **Real Bout Fatal Fury** | 1995 | SNK | `rbff1` |
 | **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
 | **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
@@ -241,7 +246,7 @@ make app        # build/collection/Neogecomp.app (macOS)
 ```
 
 CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker, and `make android`
-builds an app for 64-bit ARM Android phones and tablets (new, and not in the downloads yet)
+builds an app for 64-bit ARM Android phones and tablets (new: in the downloads from the next release)
 ([docs/BUILDING.md](docs/BUILDING.md)). Without translated code (`tools/translate68k.sh` and `tools/translatez80.sh`
 make it from your own sets) the games run on the interpreters, still faster than the board.
 
