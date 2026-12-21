@@ -220,6 +220,27 @@ namespace {
             return true;
         };
         f.strip = {2, 51};
+        // The layer builder at A678 clips each plane independently. Its
+        // uncropped origin and complete SCB1 range survive that clipping.
+        f.stageColumns = [](Board &b) {
+            const int enabled = fight::Word(b, 0x108560);
+            for (int i = 2; i < 16; ++i) {
+                if (!(enabled & (1 << i)) || fight::Byte(b, 0x108566 + i) != 2) {
+                    continue;
+                }
+                const int first = fight::Word(b, 0x108576 + 2 * i);
+                const int count = fight::Word(b, 0x108F24 + 2 * i);
+                const int rows = fight::Word(b, 0x1090C4 + 2 * i);
+                if (first < 1 || count < 1 || count > 64 || first + count > 381 || rows < 1 || rows > 32) {
+                    continue;
+                }
+                const int x = fight::Word(b, 0x1090E4 + 4 * i);
+                const int y = -fight::Word(b, 0x109086 + 4 * i);
+                const int sx = fight::Byte(b, 0x108F4C + 16 * i) + 1;
+                const int sy = fight::Byte(b, 0x108F4D + 16 * i);
+                b.video.layers.push_back({first, count, x, y, rows, sx, sy});
+            }
+        };
         f.fighting = Fighting;
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, 0x10E57F)) + 1; };
         f.screenX = [](const Board &b, int p) { return fight::Word(b, Block(b, p) + 0x80) - fight::Word(b, kCameraX); };

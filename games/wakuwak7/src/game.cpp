@@ -251,7 +251,7 @@ namespace {
             return (fight::Byte(b, 0x100BDA) == 7 || fight::Byte(b, 0x100BDA) == 1) && (fight::Byte(b, 0x100BDB) == 7 || fight::Byte(b, 0x100BDB) == 1);
         };
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x100BDA + static_cast<uint32_t>(p)) == 1; };
-        f.strip = {5, 44};
+        f.strip = {5, 44, 367}; // stage map, then the HUD portraits from sprite 367
         f.fighting = Fighting;
         // (the round's number, the byte at 106985: 1 the first of a match, set back to 1 as the match ends; the scene stays
         // a round's from one round to the next, and the number goes on as it does)

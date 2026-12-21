@@ -40,7 +40,34 @@ def check(game, frame, choose, folder, args):
     assert hashes[0] != hashes[2], "Playable did not change the fight"
     for original, wide in zip(*pictures[:2]):
         assert original[8*3:312*3] == wide[51*3:355*3], "Visible centre changed"
-    for wide in pictures[1:]:
+    def pan(direction, ticks, mode):
+        subprocess.run(runner + ["--load-state", state, "--feature", f"widescreen={mode}",
+                                  "--frames", str(ticks), "--press", f"{frame+10}:460:{direction}:{direction}",
+                                  "--shot", f"{frame+ticks}:{shot}"], check=True)
+        return picture(shot, 406 if mode else 320)
+
+    def matches(a, b, xs, ys, shift):
+        same = sum(a[y][x*3:x*3+3] == b[y][(x+shift)*3:(x+shift)*3+3] for y in ys for x in xs)
+        return same / (len(xs) * len(ys))
+
+    if game == "lastbld2":
+        # The wheel on the left and debris on the right belong to separate
+        # sprite planes. Compare them with the same scenery scrolled on-screen.
+        start = pan(4, 5, 2)
+        assert matches(start, pan(4, 90, 0), range(4, 42), range(131, 213), 82) > .87
+        assert matches(start, pan(8, 180, 0), range(365, 399), range(160, 192), -283) > .70
+    if game == "wakuwak7":
+        # The storefront and the beach must be on opposite ends, even
+        # though the hardware's sprite coordinates wrap after 512 pixels.
+        for direction, x, shift in [(4, 0, 8), (8, 366, -94)]:
+            corner = pan(direction, 460, 2)
+            original = pan(direction, 460, 0)
+            assert matches(corner, original, range(x, x+40), range(36, 92), shift) > .80
+        # At maximum zoom-out the board shows all 40 tiles. Nothing from
+        # the far side should reappear beyond either end of that map.
+        for y in range(224):
+            assert pictures[1][y][:43*3] == pictures[1][y][-43*3:] == bytes(43*3)
+    for wide in pictures[2 if game == "wakuwak7" else 1:]:
         for edge in (0, 363):
             pixels = {row[x:x+3] for row in wide for x in range(edge*3, (edge+43)*3, 3)}
             assert len(pixels) > 16, "Empty side of the stage"

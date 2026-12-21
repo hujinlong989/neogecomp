@@ -66,6 +66,14 @@ namespace {
     void StageColumns(Board &b) {
         auto &video = b.video;
         const auto &v = video.s.vram;
+        // At an end of the stage the wide view can move relative to the
+        // board's camera, including when the original walls are in use.
+        const int end = fight::Word(b, 0x10A164);
+        if (end >= 2 * NeoVideo::kMargin) {
+            const int camera = ScreenLeft(b);
+            video.viewLeft = std::clamp(std::clamp(camera, NeoVideo::kMargin, end - NeoVideo::kMargin) -
+                                        camera - NeoVideo::kMargin, -2 * NeoVideo::kMargin, 0);
+        }
         for (uint32_t layer = kStage + 0x100; layer <= kStage + 0x800; layer += 0x100) {
             const int first = (fight::Word(b, layer + 0x64) & 0xffff) - 0x8200;
             const int width = fight::Word(b, layer + 0x48), rows = fight::Word(b, layer + 0x4a);
@@ -116,17 +124,23 @@ namespace {
                             continue;
                         }
                     }
-                    for (int dx = -3; dx <= 23; ++dx) {
+                    for (int dx = -6; dx <= 26; ++dx) {
                         const int px = x + dx * 16;
                         if (px >= 0 && px < NeoVideo::kWidth && px + 16 <= NeoVideo::kWidth) {
                             continue;
                         }
-                        int col = (left + dx + width) % width;
+                        int col = left + dx;
+                        // Only a cyclic plane has a scroll counter beyond the map.
+                        if (fight::Word(b, layer + 0x50) != left) {
+                            col = (col + width) % width;
+                        }
                         // A stationary sky has only a screen of tiles in its RAM map.
                         // Reflect its edge columns alone, never the actors over them.
                         const bool sky = rows == 19 && width == 40 && left == 0 && !word(20, 0) && !word(20, 1);
                         if (sky) {
                             col = dx < 0 ? -1 - dx : 39 - dx;
+                        } else if (col < 0 || col >= width) {
+                            continue;
                         }
                         auto &c = video.extra.emplace_back();
                         c.anchor = n;

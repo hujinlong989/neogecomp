@@ -311,9 +311,13 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     mask--;
     const bool animOff = s.mode & 0x08;
     if constexpr (wide) {
-        std::memset(m_sides[line & 1], 0, sizeof m_sides[0]);
+        m_firstX[line & 1] = kSceneLeft;
+        m_endX[line & 1] = kSceneRight;
+        std::memset(m_scene[line & 1], 0, sizeof m_scene[0]);
     }
-    auto column = [&](int n, int x, int zoomXv, int tt, uint16_t *dest, bool track, const uint16_t *words = nullptr, bool mirror = false) {
+    uint16_t *scene = m_scene[line & 1];
+    int sceneX = 0;
+    auto column = [&](int n, int x, int zoomXv, int tt, bool track, const uint16_t *words = nullptr) {
         const int sline = (line - y) & 0x1FF;
         int zline = sline & 0xFF;
         bool invert = sline & 0x100;
@@ -354,7 +358,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             pixelRow ^= 0xF;
         }
         const uint16_t base = static_cast<uint16_t>((attr >> 8) << 4);
-        const bool flip = ((attr & 1) != 0) != mirror;
+        const bool flip = attr & 1;
         int ox = x;
         for (int i = 0; i < 16; i++) {
             if (!t.zoomX[zoomXv][i]) {
@@ -362,7 +366,19 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             }
             const int c = SpritePixel(data, flip ? 15 - i : i, pixelRow);
             if (c) {
-                dest[ox & 0x1FF] = static_cast<uint16_t>((base | c) | 0x8000);
+                const auto colour = static_cast<uint16_t>((base | c) | 0x8000);
+                if constexpr (wide) {
+                    // The hardware wraps X modulo 512. A long strip can run
+                    // through zero and appear on the opposite edge. Only the
+                    // board buffer wraps; keep continuous X for the wider view.
+                    const int sx = track ? sceneX + ox - x : ox;
+                    if (sx >= kSceneLeft && sx < kSceneRight) {
+                        scene[sx & 511] = colour;
+                    }
+                }
+                if (track) {
+                    buffer[ox & 511] = colour;
+                }
                 if (track && owners) {
                     owners[ox & 0x1FF] = static_cast<uint16_t>(n);
                 }
@@ -370,10 +386,52 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             ox++;
         }
     };
+    // Merge the omitted columns by sprite number so a foreground layer
+    // still covers the actors and a background layer stays behind them.
+    size_t layer = 0;
+    auto scenery = [&](int before) {
+        while (layer < layers.size() && layers[layer].first < before) {
+            const auto &l = layers[layer++];
+            if (((line - l.y) & 511) >= l.rows * 16) {
+                continue;
+            }
+            const int oldY = y, oldRows = rows, oldZoom = zoomYv;
+            y = l.y;
+            rows = l.rows;
+            zoomYv = l.scaleY;
+            for (int i = 0; i < l.count; ++i) {
+                const int n = l.first + i;
+                const int start = l.x + i * l.scaleX / 16;
+                const int end = l.x + (i + 1) * l.scaleX / 16;
+                if (end <= kSceneLeft || start >= kSceneRight || start == end || (s.vram[0x8200 + n] & 127)) {
+                    continue;
+                }
+                column(n, start, end - start - 1, 0, false);
+            }
+            y = oldY;
+            rows = oldRows;
+            zoomYv = oldZoom;
+        }
+    };
     for (int k = 0; k < kMaxPerLine && list[k]; k++) {
         const int n = list[k], ta = 4 * k, tt = 4 * k + 6;
         const uint16_t scb2 = VramAt(static_cast<uint16_t>(0x8000 + n), ta), scb3 = VramAt(static_cast<uint16_t>(0x8200 + n), ta),
                        scb4 = VramAt(static_cast<uint16_t>(0x8400 + n), ta);
+        if constexpr (wide) {
+            scenery(n + 1);
+            if (scb3 & 64) {
+                sceneX += zoomXv + 1;
+            } else {
+                sceneX = scb4 >> 7;
+                const bool stage = strip.first && n >= strip.first && n <= strip.last && (scb3 & 63) == 32;
+                if (sceneX >= (stage ? 256 : kSceneRight)) {
+                    sceneX -= 512;
+                }
+                if (n >= strip.fixedFrom) {
+                    sceneX += viewLeft + kMargin;
+                }
+            }
+        }
         if (scb3 & 0x40) {
             x = (x + zoomXv + 1) & 0x1FF;
             zoomXv = (scb2 >> 8) & 0xF;
@@ -384,47 +442,51 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             x = scb4 >> 7;
             zoomXv = (scb2 >> 8) & 0xF;
         }
-        column(n, x, zoomXv, tt, buffer, true);
+        column(n, x, zoomXv, tt, true);
         if constexpr (wide) {
             if (!(scb3 & 64)) {
                 for (const auto &c : extra) {
                     if (c.anchor == n) {
-                        column(n, c.x, zoomXv, tt, m_sides[line & 1], false, c.words);
+                        column(n, c.x, zoomXv, tt, false, c.words);
                     }
                 }
             }
             // A background may be in VRAM in full, with just its currently visible
             // columns chained. Draw its inactive neighbours behind the live sprites.
             if (strip.first && n >= strip.first && n <= strip.last && rows == 32 && !(scb3 & 64)) {
-                int left = x >= 384 ? x - 512 : x;
+                int left = sceneX;
                 const int step = zoomXv + 1;
-                // At full zoom out the entire stage can be narrower than the
-                // window. Continue only the outer background tiles at that edge.
-                for (int i = n - 1; left > -kMargin; --i) {
+                for (int i = n - 1; i >= strip.first && left > kSceneLeft; --i) {
                     left -= step;
-                    const bool edge = i < strip.first;
-                    const int source = edge ? 2 * strip.first - 1 - i : i;
-                    if (source > strip.last) {
-                        break;
-                    }
-                    column(source, left, zoomXv, tt, m_sides[line & 1], false, nullptr, edge);
+                    column(i, left, zoomXv, tt, false);
                 }
-                int right = (x >= 384 ? x - 512 : x) + step;
-                for (int i = n + 1; right < kWidth + kMargin; ++i) {
-                    const bool edge = i > strip.last;
-                    const int source = edge ? 2 * strip.last + 1 - i : i;
-                    if (source < strip.first) {
-                        break;
-                    }
-                    const bool active = !edge && (s.vram[0x8200 + i] & 64);
+                int right = sceneX + step;
+                for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
+                    const bool active = s.vram[0x8200 + i] & 64;
                     const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : zoomXv;
                     if (!active) {
-                        column(source, right, z, tt, m_sides[line & 1], false, nullptr, edge);
+                        column(i, right, z, tt, false);
                     }
                     right += z + 1;
                 }
+                // Pan the viewport back inside the actual tile map. A map
+                // narrower than the display at maximum zoom is centred.
+                m_firstX[line & 1] = left;
+                m_endX[line & 1] = right;
+                if (right - left >= kWideWidth) {
+                    viewLeft = std::clamp(-kMargin, left, right - kWideWidth);
+                } else {
+                    // Invisible walls can expose the entire stage. Keep the
+                    // board's centre stable to within a column's rounding.
+                    const int centre = (left + right - kWideWidth) / 2;
+                    viewLeft = std::abs(centre + kMargin) <= 1 ? -kMargin : centre;
+                }
+                viewLeft = std::clamp(viewLeft, kSceneLeft, kSceneRight - kWideWidth);
             }
         }
+    }
+    if constexpr (wide) {
+        scenery(kMaxSprites);
     }
 }
 
@@ -499,21 +561,21 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     // The layers by themselves (alpha 0xFF where the layer has a pixel), and the backdrop's colour
     const int row = line - kFirstLine;
     if (!widePicture.empty()) {
-        uint32_t *dst = widePicture.data() + row * kWideWidth + kMargin;
-        std::memcpy(dst, out, kWidth * sizeof(*out));
-        auto side = [&](int x) {
-            const int i = x & 511;
-            const uint16_t c = buffer[i] ? buffer[i] : m_sides[line & 1][i];
-            dst[x] = colours[pal[c ? c & 4095 : 4095]];
-        };
-        // Leave the FIX mask in the original monitor's overscan out of the wide picture.
-        for (int i = 0; i < 8; ++i) {
-            side(i);
-            side(kWidth - 1 - i);
-        }
-        for (int dx = 0; dx < kMargin; ++dx) {
-            side(-dx - 1);
-            side(kWidth + dx);
+        uint32_t *dst = widePicture.data() + row * kWideWidth;
+        for (int i = 0; i < kWideWidth; ++i) {
+            const int fixed = i - kMargin;
+            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first))) {
+                dst[i] = out[fixed];
+                continue;
+            }
+            const int sx = viewLeft + i;
+            const uint16_t c = m_scene[line & 1][sx & 511];
+            if (!c && (sx < m_firstX[line & 1] || sx >= m_endX[line & 1])) {
+                dst[i] = 0xff000000u;
+                continue;
+            }
+            const int idx = c ? c & 4095 : 4095;
+            dst[i] = colours[m_paletteWrites.empty() ? pal[idx] : PaletteAt(s.paletteBank, idx, 14 + std::clamp(sx, 0, kWidth - 1))];
         }
     }
     if (row >= 0 && row < kHeight && sceneSprites.size() == static_cast<size_t>(kWidth) * kHeight) {

@@ -252,7 +252,7 @@ const std::vector<HitBox> &ShownHitBoxes(const Board &board) {
 // in the colour the Hit boxes page gives it (runtime/hit_boxes.h)
 void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::vector<int> &features, int cropX = 0) {
     const std::vector<HitBox> &boxes = ShownHitBoxes(board);
-    const float w = Hw::kWidth - 2 * cropX, h = Hw::kHeight;
+    const float w = cropX < 0 ? NeoVideo::kWideWidth : Hw::kWidth - 2 * cropX, h = Hw::kHeight;
     // (the tools' picture is the picture's shape as shown: its scale across and down may differ, the Aspect feature)
     const float sx = hud.width / (degrees % 180 ? h : w), sy = hud.height / (degrees % 180 ? w : h);
     uint32_t fill[HitBox::kKinds], edge[HitBox::kKinds];
@@ -266,7 +266,8 @@ void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::ve
             continue;
         }
         // (the box's corners where Turn puts the board's pixels)
-        const float bx0 = b.x0 - cropX, bx1 = b.x1 - cropX;
+        const int origin = cropX < 0 ? board.video.viewLeft : cropX;
+        const float bx0 = b.x0 - origin, bx1 = b.x1 - origin;
         float x0 = bx0, y0 = b.y0, x1 = bx1, y1 = b.y1;
         switch (degrees) {
         case 90: x0 = h - b.y1; x1 = h - b.y0; y0 = bx0; y1 = bx1; break;
