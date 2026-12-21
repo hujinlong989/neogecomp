@@ -44,6 +44,9 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: the Orochi Iori, Orochi Leona and the three Orochi New Faces (Yashiro, Shermie and Chris), a bit each
+        f.secretAt = 0x10EC34;
+        f.secretBits = 0x1F;
         // (Start training: its How to play, then the mode select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 3940;
         // (a side's choice is done once it has picked its three fighters, at the select screen: the count of each side's

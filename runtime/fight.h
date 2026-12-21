@@ -94,6 +94,12 @@ struct Facts {
     int selectAfterJoin = 3000;
     // A side the game's computer plays made a person's (Game::givenToPerson): the game's own flag of who plays the side
     void (*givenToPerson)(Board &b, int side) = nullptr;
+    // Secret characters (the Game page's switch, every fighting game's that has some: one row on the launcher's page for
+    // every game): the byte of work RAM where the game keeps which of its hidden characters its select-screen code has
+    // let in, and the bits that code sets there. Kept set while the switch is on; switched off, the bits it set are
+    // cleared again. 0: the game has none it keeps so
+    uint32_t secretAt = 0;
+    uint8_t secretBits = 0;
 };
 
 Game MakeGame(const Facts &facts);
