@@ -69,6 +69,78 @@ namespace {
         }
     }
 
+    // An MP3's loop tags: ID3v2's "TXXX" frames ("TXX" in 2.2), each a name and a value of the tagger's own
+    void Id3LoopTags(Decoder &decoder, const uint8_t *tag, size_t size) {
+        if (size < 10) {
+            return;
+        }
+        const int version = tag[3];
+        auto number = [](const uint8_t *at, int bytes, int bits) {
+            uint32_t value = 0;
+            for (int n = 0; n < bytes; n++) {
+                value = value << bits | (at[n] & ((1u << bits) - 1));
+            }
+            return value;
+        };
+        // ("unsynchronised" bytes: a 00 put after each FF)
+        auto resync = [](const uint8_t *from, const uint8_t *to) {
+            std::vector<uint8_t> bytes;
+            for (const uint8_t *at = from; at < to; at++) {
+                bytes.push_back(*at);
+                if (*at == 0xFF && at + 1 < to && at[1] == 0) {
+                    at++;
+                }
+            }
+            return bytes;
+        };
+        const bool unsync = (tag[5] & 0x80) != 0;
+        const std::vector<uint8_t> body = unsync && version < 4 ? resync(tag + 10, tag + size) : std::vector<uint8_t>(tag + 10, tag + size);
+        size_t at = 0;
+        if (version >= 3 && (tag[5] & 0x40) && body.size() >= 4) { // (an extended header; 2.4 counts its size's own bytes)
+            at = version == 3 ? size_t{4} + number(body.data(), 4, 8) : number(body.data(), 4, 7);
+        }
+        const size_t head = version == 2 ? 6 : 10;
+        while (at < body.size() && body.size() - at > head && body[at] != 0) {
+            const uint8_t *frame = body.data() + at;
+            const size_t length = version == 2 ? number(frame + 3, 3, 8) : version == 3 ? number(frame + 4, 4, 8) : number(frame + 4, 4, 7);
+            if (length > body.size() - at - head) {
+                break;
+            }
+            at += head + length;
+            if (memcmp(frame, version == 2 ? "TXX" : "TXXX", version == 2 ? 3 : 4) != 0) {
+                continue;
+            }
+            std::vector<uint8_t> text(frame + head, frame + head + length);
+            if (version == 4 && (frame[9] & 0x01) && text.size() >= 4) {
+                text.erase(text.begin(), text.begin() + 4); // (its size once more)
+            }
+            if (version == 4 && (unsync || (frame[9] & 0x02))) {
+                text = resync(text.data(), text.data() + text.size());
+            }
+            if (text.empty()) {
+                continue;
+            }
+            // The encoding, the name, a zero and the value. In UTF-16 (1, 2) a character is two bytes: the names and
+            // numbers looked for are plain letters, so its other byte and the byte order mark are left out
+            const size_t wide = text[0] == 1 || text[0] == 2 ? 2 : 1;
+            std::string comment;
+            bool named = false;
+            for (size_t n = 1; n + wide <= text.size(); n += wide) {
+                const unsigned value = wide == 2 ? (text[n] ? (text[n + 1] ? 0x100u : text[n]) : text[n + 1]) : text[n];
+                if (value == 0) {
+                    if (named) {
+                        break;
+                    }
+                    named = true;
+                    comment += '=';
+                } else if (value < 0x80) {
+                    comment += static_cast<char>(value);
+                }
+            }
+            LoopTag(decoder, comment.data(), comment.size());
+        }
+    }
+
     struct Vorbis final : Decoder {
         stb_vorbis *v = nullptr;
         ~Vorbis() override {
@@ -103,11 +175,24 @@ namespace {
                 drmp3_uninit(&m);
             }
         }
+        // (dr_mp3's own way forward leaves out the silence an encoder puts first, and lands that much too early: so the
+        // place is counted here, and only its way back to the start is used)
+        uint64_t at = 0;
         bool Seek(uint64_t sample) override {
-            return drmp3_seek_to_pcm_frame(&m, sample);
+            if (sample < at) {
+                if (!drmp3_seek_to_pcm_frame(&m, 0)) {
+                    return false;
+                }
+                at = 0;
+            }
+            const uint64_t skipped = drmp3_read_pcm_frames_s16(&m, sample - at, nullptr); // (the one that can leave them out)
+            at += skipped;
+            return at == sample;
         }
         size_t Read(float *out, size_t samples) override {
-            return static_cast<size_t>(drmp3_read_pcm_frames_f32(&m, samples, out));
+            const size_t got = static_cast<size_t>(drmp3_read_pcm_frames_f32(&m, samples, out));
+            at += got;
+            return got;
         }
     };
 
@@ -193,14 +278,19 @@ namespace {
 
     std::unique_ptr<Decoder> OpenMp3(const std::string &path, std::vector<uint8_t> *bytes) {
         auto d = std::make_unique<Mp3>();
+        auto meta = [](void *self, const drmp3_metadata *tag) {
+            if (tag->type == DRMP3_METADATA_TYPE_ID3V2) {
+                Id3LoopTags(*static_cast<Decoder *>(self), static_cast<const uint8_t *>(tag->pRawData), tag->rawDataSize);
+            }
+        };
         if (bytes) {
             d->blob = std::move(*bytes);
-            d->open = drmp3_init_memory(&d->m, d->blob.data(), d->blob.size(), nullptr);
+            d->open = drmp3_init_memory_with_metadata(&d->m, d->blob.data(), d->blob.size(), meta, d.get(), nullptr);
         } else {
 #ifdef _WIN32
-            d->open = drmp3_init_file_w(&d->m, PathOf(path).wstring().c_str(), nullptr);
+            d->open = drmp3_init_file_with_metadata_w(&d->m, PathOf(path).wstring().c_str(), meta, d.get(), nullptr);
 #else
-            d->open = drmp3_init_file(&d->m, path.c_str(), nullptr);
+            d->open = drmp3_init_file_with_metadata(&d->m, path.c_str(), meta, d.get(), nullptr);
 #endif
         }
         if (!d->open) {
@@ -208,6 +298,8 @@ namespace {
         }
         d->rate = static_cast<int>(d->m.sampleRate);
         d->channels = static_cast<int>(d->m.channels);
+        d->slowSeek = true;
+        LoopLength(*d);
         return d;
     }
 
@@ -215,12 +307,12 @@ namespace {
         auto d = std::make_unique<Wav>();
         if (bytes) {
             d->blob = std::move(*bytes);
-            d->open = drwav_init_memory(&d->w, d->blob.data(), d->blob.size(), nullptr);
+            d->open = drwav_init_memory_with_metadata(&d->w, d->blob.data(), d->blob.size(), 0, nullptr);
         } else {
 #ifdef _WIN32
-            d->open = drwav_init_file_w(&d->w, PathOf(path).wstring().c_str(), nullptr);
+            d->open = drwav_init_file_with_metadata_w(&d->w, PathOf(path).wstring().c_str(), 0, nullptr);
 #else
-            d->open = drwav_init_file(&d->w, path.c_str(), nullptr);
+            d->open = drwav_init_file_with_metadata(&d->w, path.c_str(), 0, nullptr);
 #endif
         }
         if (!d->open) {
@@ -229,6 +321,17 @@ namespace {
         d->rate = static_cast<int>(d->w.sampleRate);
         d->channels = d->w.channels;
         d->length = d->w.totalPCMFrameCount;
+        // (a loop set in a sound editor: the "smpl" chunk's first, whose end is the last sample played)
+        for (uint32_t n = 0; n < d->w.metadataCount; n++) {
+            const drwav_metadata &tag = d->w.pMetadata[n];
+            if (tag.type == drwav_metadata_type_smpl && tag.data.smpl.sampleLoopCount > 0 && d->loopStart < 0) {
+                const drwav_smpl_loop &loop = tag.data.smpl.pLoops[0];
+                if (loop.type == drwav_smpl_loop_type_forward && loop.lastSampleOffset > loop.firstSampleOffset) {
+                    d->loopStart = loop.firstSampleOffset;
+                    d->loopEnd = static_cast<int64_t>(loop.lastSampleOffset) + 1;
+                }
+            }
+        }
         return d;
     }
 } // namespace

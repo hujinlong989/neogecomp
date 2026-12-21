@@ -32,7 +32,12 @@ volume = 90
 ```
 
 A song's file repeats whole unless it says otherwise: by `loop` in `soundtrack.ini`, `loop = no` to play it once, or
-the loop tags many soundtrack packs have (`LOOPSTART`, with `LOOPEND` or `LOOPLENGTH`, in samples). The music keeps
+its own loop points: the tags many soundtrack packs have (`LOOPSTART`, with `LOOPEND` or `LOOPLENGTH`, in samples; in an
+MP3, as ID3v2 `TXXX` tags), or a WAV's sampler loop. Between the end of a file that repeats whole and its beginning,
+half a second of silence or more is left out. A fade-out is not: for a song that ends in one, give the part that
+repeats with `loop`.
+
+The music keeps
 the game's time: pausing, the menu, slow motion, a save state, rewind and run-ahead leave it where the game is (a
 playlist plays on, and waits only while the game is held). Online matches and replays stay in sync whether custom
 music is on or off.

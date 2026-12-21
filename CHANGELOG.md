@@ -9,6 +9,8 @@
   card as it is. What a game's own Option menu sets is still forgotten at power off, as on the console.
 - The King of Fighters '99's custom soundtrack: the songs listed as untitled have their titles or the screens they play
   on (Standby, The Survivor, Collapse, Meet Again, Cross Fire and others). Files named `untitled_..` still work.
+- Custom soundtrack: a song's file starts again without the silence at its end and beginning, and loop points in MP3
+  (`LOOPSTART` tags) and WAV files (a sampler loop) are used, as those in Ogg Vorbis and FLAC files were.
 
 - **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
