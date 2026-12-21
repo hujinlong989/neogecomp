@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Android** (a build from source for now, `tools/release/android.sh`): the launcher and every game in one app for
+- **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
   64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
   between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the
   app: choose `neogeo.zip`, the board's BIOS, with them
