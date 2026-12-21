@@ -424,7 +424,9 @@ int main(int argc, char **argv) {
         }
         if (const auto it = shots.find(done); it != shots.end()) {
             board->Picture(picture.data());
-            WritePng(it->second.c_str(), picture.data(), NeoVideo::kWidth, NeoVideo::kHeight);
+            const auto &wide = board->video.widePicture;
+            WritePng(it->second.c_str(), wide.empty() ? picture.data() : wide.data(),
+                     wide.empty() ? NeoVideo::kWidth : NeoVideo::kWideWidth, NeoVideo::kHeight);
         }
         if (states) {
             stateBytes.clear();

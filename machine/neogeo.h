@@ -216,7 +216,7 @@ public:
     void PutBack(int which = 0);
     struct Aside {
         std::vector<uint8_t> state;
-        std::vector<uint32_t> picture;
+        std::vector<uint32_t> picture, widePicture;
     };
     void SetAside(Aside &to);
     void Trade(Aside &with, bool hold);

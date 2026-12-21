@@ -86,6 +86,19 @@ public:
     // is from, 0 where none is (the fix layer over it or not), so a fighter's own pixels can be found (tools/check_zoom_boxes.py)
     std::vector<uint16_t> spriteOwners;
 
+    // Optional presentation data. Never part of the board's saved line buffers.
+    static constexpr int kWideWidth = 406, kMargin = (kWideWidth - kWidth) / 2;
+    struct StageStrip {
+        int first = 0, last = 0; // inclusive range of the stage's columns in SCB1
+    };
+    StageStrip strip;
+    struct ExtraColumn {
+        int anchor, x; // inherit vertical placement, zoom and priority from this sprite
+        uint16_t words[64];
+    };
+    std::vector<ExtraColumn> extra;
+    std::vector<uint32_t> widePicture;
+    void Wide(bool on);
     void Serialize(Archive &ar);
     static uint32_t Colour(uint16_t c);
 
@@ -113,7 +126,8 @@ private:
     int LogVram(uint16_t address, int pixel);
     static int Lands(uint16_t address, int pixel);
     void FindSprites(int line);
-    void DrawSprites(int line);
+    uint16_t m_sides[2][512] = {};
+    template<bool Wide> void DrawSprites(int line);
     void ShowLine(int line, uint32_t *out);
 };
 

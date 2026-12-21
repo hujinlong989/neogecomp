@@ -138,7 +138,7 @@ constexpr const char *kInLauncher[] = {
 };
 // ... and those both have: the shader, chosen in the menu while playing and on the launcher's Settings page, where
 // Your own's preset is chosen from the shaders folder it opens (a tester, 2026-12-07: "impossible to find" there)
-constexpr const char *kInBoth[] = {"shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
+constexpr const char *kInBoth[] = {"widescreen", "shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
 bool InGameMenu(const recomp::FeatureInfo &feature) {
     const std::string name = feature.name, category = feature.category;
     if (category == recomp::layout::kBoard || category == "Arcade monitor") {
@@ -154,7 +154,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "widescreen", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -202,8 +202,8 @@ std::vector<recomp::FeatureInfo> ArcadeFeatures() {
 // The board's picture turned `degrees` clockwise and drawn `outW` x `outH` (each pixel the nearest board pixel's: the
 // Aspect feature's shape can make the two directions' scales unlike). `cropX` pixels are cropped off each horizontal
 // side (the Neo Geo's 8-pixel CRT overscan margins: 304 x 224 visible out of 320 x 224).
-void TurnTo(const uint32_t *in, int degrees, int outW, int outH, std::vector<uint32_t> &out, int cropX = 0) {
-    const int fullW = Hw::kWidth, w = fullW - 2 * cropX, h = Hw::kHeight;
+void TurnTo(const uint32_t *in, int degrees, int outW, int outH, std::vector<uint32_t> &out, int cropX = 0, int fullW = Hw::kWidth) {
+    const int w = fullW - 2 * cropX, h = Hw::kHeight;
     const int tw = degrees % 180 ? h : w, th = degrees % 180 ? w : h;
     out.resize(static_cast<size_t>(outW) * outH);
     for (int oy = 0; oy < outH; oy++) {
@@ -1537,8 +1537,19 @@ int main(int argc, char **argv) {
         }
         return overscanAt < features.size() && features[overscanAt] == 1 ? 0 : 8;
     };
+    const size_t wideAt = FeatureIndex("widescreen");
+    auto wideNow = [&]() {
+        return wideAt < features.size() && features[wideAt] && !board->video.widePicture.empty() &&
+               arcadeChoices().mode == recomp::sdl::ArcadeMode::Off;
+    };
     auto shapeNow = [&](float &sw, float &sh) {
         const bool sideways = turnNow() % 180 != 0;
+        if (wideNow()) {
+            // 400 x 225 is the nearest exact 16:9 shape to the board's 224 lines.
+            sw = sideways ? 225 : 400;
+            sh = sideways ? 400 : 225;
+            return;
+        }
         const float visW = static_cast<float>(Hw::kWidth - 2 * cropNow());
         const float pw = sideways ? Hw::kHeight : visW, ph = sideways ? visW : Hw::kHeight;
         if (aspectAt < features.size() && features[aspectAt] == 1) {
@@ -1577,7 +1588,7 @@ int main(int argc, char **argv) {
     // (side art on: the window wide, 16:9, as tall, or the most of the display it may take, for the room beside the
     // picture it is drawn in)
     auto featureOn = [&](const char *name) { return FeatureIndex(name) < features.size() && features[FeatureIndex(name)] != 0; };
-    if ((featureOn("side_art") || AnyGadget(features)) && startW * 9 < startH * 16) {
+    if ((featureOn("widescreen") || featureOn("side_art") || AnyGadget(features)) && startW * 9 < startH * 16) {
         SDL_Rect usable{0, 0, 1280, 800};
         SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable);
         const float scale = std::min({1.0f, usable.w * 0.9f / (startH * 16 / 9.0f), usable.h * 0.9f / startH});
@@ -3247,7 +3258,11 @@ int main(int argc, char **argv) {
             frozenH = Hw::kHeight;
         }
         menu.SetCompact(compactMenu());
-        TurnTo(picture.data(), turnNow(), frozenW, frozenH, frozen, cropNow());
+        if (wideNow()) {
+            TurnTo(board->video.widePicture.data(), turnNow(), frozenW, frozenH, frozen, 0, NeoVideo::kWideWidth);
+        } else {
+            TurnTo(picture.data(), turnNow(), frozenW, frozenH, frozen, cropNow());
+        }
         standMenu();
         ownMenuRow(); // (the presets there now)
         shaderSettingsRows(); // (the preset drawing now's settings)
@@ -3363,7 +3378,13 @@ int main(int argc, char **argv) {
     auto videoBoardPicture = [&](port::VideoRecorder &to, int frames) {
         int w = 0, h = 0;
         hw.ResolvePicture();
-        Turn(board->PictureData().data(), turnNow(), 1, videoUpright, w, h, cropNow());
+        if (wideNow()) {
+            w = turnNow() % 180 ? Hw::kHeight : NeoVideo::kWideWidth;
+            h = turnNow() % 180 ? NeoVideo::kWideWidth : Hw::kHeight;
+            TurnTo(board->video.widePicture.data(), turnNow(), w, h, videoUpright, 0, NeoVideo::kWideWidth);
+        } else {
+            Turn(board->PictureData().data(), turnNow(), 1, videoUpright, w, h, cropNow());
+        }
         float sw = 0, sh = 0;
         shapeNow(sw, sh);
         to.Picture(videoUpright.data(), w, h, sw / sh, frames);
@@ -4183,6 +4204,10 @@ int main(int argc, char **argv) {
         replaying = false;
         run.start = board->frame;
         run.own = features;
+        // Replays recorded before widescreen have the board's original walls.
+        if (wideAt < features.size()) {
+            features[wideAt] = 0;
+        }
         const std::string kept(text.begin(), text.end());
         for (size_t at = 0; at < kept.size();) {
             const size_t end = std::min(kept.find('\n', at), kept.size()), eq = kept.find('=', at);
@@ -5119,6 +5144,34 @@ int main(int argc, char **argv) {
         hw.ResolvePicture(); // (One frame less: the picture made only for a frame shown)
         // (a shader with a thread of its own: the picture only asked for here, once the one before is shown, and waited
         // for there)
+        if (wideNow()) {
+            if (shading) {
+                shading->Wait();
+            }
+            shadeReading = false;
+            if (wantPixels) {
+                board->Picture(picture.data());
+            }
+            if (shading && !wantPixels) {
+                return;
+            }
+            const bool sideways = turnNow() % 180 != 0;
+            turnedW = sideways ? Hw::kHeight : NeoVideo::kWideWidth;
+            turnedH = sideways ? NeoVideo::kWideWidth : Hw::kHeight;
+            if (hud.Any() && (!shading || wantPixels)) {
+                turnedW = hud.width;
+                turnedH = hud.height;
+            }
+            if (!turnNow() && !hud.Any()) {
+                turned = board->video.widePicture;
+            } else {
+                TurnTo(board->video.widePicture.data(), turnNow(), turnedW, turnedH, turned, 0, NeoVideo::kWideWidth);
+            }
+            if (hud.Any() && (!shading || wantPixels)) {
+                hud.Over(turned.data());
+            }
+            return;
+        }
         shadeReading = shading && shading->Threaded() && useGpu && !wantPixels;
         if (shading) {
             shading->Wait();
@@ -5141,6 +5194,20 @@ int main(int argc, char **argv) {
         }
     };
     auto presentPicture = [&]() {
+        if (wideNow()) {
+            if (shading) {
+                touchLayer();
+                shading->Wait();
+                shading->keepLast = !windowShotNow.empty();
+                shading->Show(board->video.widePicture.data(), NeoVideo::kWideWidth, Hw::kHeight, place(), true, turnNow() / 90, true);
+                if (!windowShotNow.empty()) {
+                    shadedShot();
+                }
+            } else {
+                show(turned, turnedW, turnedH);
+            }
+            return;
+        }
         const int crop = cropNow();
         if (shading) {
             // Through the shader: the board's picture as it sends it, the shader's drawing then stood up (the lines
@@ -7021,7 +7088,7 @@ int main(int argc, char **argv) {
                 hud.Text(0.985f, 0.015f, 1, words);
             }
             if (hitBoxesAt < features.size() && hooked()[hitBoxesAt] != 0 && boxesAllowed() && ThisGame().hitBoxes) {
-                MarkHitBoxes(hud, *board, turnNow(), hooked(), cropNow());
+                MarkHitBoxes(hud, *board, turnNow(), hooked(), wideNow() ? -NeoVideo::kMargin : cropNow());
             }
             // (the scoring readouts: the game's hidden counters, down the left side (1) or the right (2), under the
             // tools' notes and the FPS)
@@ -7134,7 +7201,11 @@ int main(int argc, char **argv) {
         if (useGpu && !shading && !windowShotNow.empty()) {
             int shotW = 0, shotH = 0;
             canvasSize(shotW, shotH);
-            hw.WindowShot(windowShotNow, turnNow(), shotW, shotH, cropNow());
+            if (wideNow()) {
+                hw.gpu.SetWindowShot(windowShotNow);
+            } else {
+                hw.WindowShot(windowShotNow, turnNow(), shotW, shotH, cropNow());
+            }
             windowShotNow.clear();
         }
         // Paced by the screen (full screen at an arcade monitor's mode, Keep the board's pace off, not online; at the

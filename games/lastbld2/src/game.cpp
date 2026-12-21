@@ -219,6 +219,7 @@ namespace {
             z.y = static_cast<float>(fight::Word(b, kZoomAnchorY) - kZoomAnchorDown);
             return true;
         };
+        f.strip = {2, 51};
         f.fighting = Fighting;
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, 0x10E57F)) + 1; };
         f.screenX = [](const Board &b, int p) { return fight::Word(b, Block(b, p) + 0x80) - fight::Word(b, kCameraX); };
@@ -261,6 +262,25 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Each frame the camera calculates the walls in world space.
+                // D6 is its horizontal scale in 256ths. Keep the stage's
+                // physical ends (32 pixels in from either end of its 800).
+                AddHook(0x0580BC, "wide left wall", [](M68K &c) {
+                    const int zoom = c.d[6] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int left = static_cast<int16_t>(c.d[0]) - NeoVideo::kMargin * 256 / zoom;
+                        c.d[0] = (c.d[0] & 0xffff0000) | static_cast<uint16_t>(left < 32 ? 32 : left);
+                    }
+                    return false;
+                });
+                AddHook(0x0580D0, "wide right wall", [](M68K &c) {
+                    const int zoom = c.d[6] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int right = static_cast<int16_t>(c.d[1]) + NeoVideo::kMargin * 256 / zoom;
+                        c.d[1] = (c.d[1] & 0xffff0000) | static_cast<uint16_t>(right > 768 ? 768 : right);
+                    }
+                    return false;
+                });
                 AddHook(0x037762, "boxes tested", fight::BoxesTested);
             }
         };

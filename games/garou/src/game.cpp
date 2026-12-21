@@ -60,6 +60,86 @@ namespace {
         return at + 1 < b.program.size() ? BankBase(static_cast<uint16_t>(b.program[at] << 8 | b.program[at + 1])) : 0x100000;
     }
 
+    // Garou scrolls each plane through a ring of 21 sprite columns, alternating
+    // between two banks of 190 sprites. Find the plane's left edge in the bank
+    // about to be displayed, then read neighbouring columns from its tile map.
+    void StageColumns(Board &b) {
+        auto &video = b.video;
+        const auto &v = video.s.vram;
+        for (uint32_t layer = kStage + 0x100; layer <= kStage + 0x800; layer += 0x100) {
+            const int first = (fight::Word(b, layer + 0x64) & 0xffff) - 0x8200;
+            const int width = fight::Word(b, layer + 0x48), rows = fight::Word(b, layer + 0x4a);
+            if (first < 1 || first > 170 || rows < 1 || rows > 32 || width < 20 || width > 2048) {
+                continue;
+            }
+            const uint32_t addr = Long(b, layer + 0x4c) & 0xffffff;
+            const size_t bytes = width * rows * 4;
+            const uint8_t *map = nullptr;
+            if (addr >= 0x100000 && addr < 0x200000 && (addr & 0xffff) + bytes <= b.ram.size()) {
+                map = b.ram.data() + (addr & 0xffff);
+            } else if (addr >= 0x200000 && addr + bytes <= b.program.size() && addr < 0x300000) {
+                map = b.program.data() + addr;
+            }
+            if (!map) {
+                continue;
+            }
+            for (int bank : {0, 190}) {
+                for (int i = 0; i < 21; ++i) {
+                    const int n = bank + first + i;
+                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                    if ((v[0x8200 + n] & 127) != rows || x > 0 || x <= -16 || v[0x8000 + n] != 0xfff) {
+                        continue;
+                    }
+                    int left = fight::Word(b, layer + 0x50);
+                    // Animated water keeps its horizontal position in a wrapping counter.
+                    left = (left % width + width) % width;
+                    // Only use maps that agree with the displayed bank. Some
+                    // planes have a program of their own and different formats.
+                    auto word = [&](int col, int j) {
+                        const uint8_t *p = map + col * rows * 4 + j * 2;
+                        return static_cast<uint16_t>((p[0] << 8) | p[1]);
+                    };
+                    auto matches = [&](int col) {
+                        for (int j = 0; j < rows * 2; ++j) {
+                            if (word(col, j) != v[n * 64 + j]) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    };
+                    if (!matches(left)) {
+                        if (left && matches(left - 1)) {
+                            --left;
+                        } else if (left + 1 < width && matches(left + 1)) {
+                            ++left;
+                        } else {
+                            continue;
+                        }
+                    }
+                    for (int dx = -3; dx <= 23; ++dx) {
+                        const int px = x + dx * 16;
+                        if (px >= 0 && px < NeoVideo::kWidth && px + 16 <= NeoVideo::kWidth) {
+                            continue;
+                        }
+                        int col = (left + dx + width) % width;
+                        // A stationary sky has only a screen of tiles in its RAM map.
+                        // Reflect its edge columns alone, never the actors over them.
+                        const bool sky = rows == 19 && width == 40 && left == 0 && !word(20, 0) && !word(20, 1);
+                        if (sky) {
+                            col = dx < 0 ? -1 - dx : 39 - dx;
+                        }
+                        auto &c = video.extra.emplace_back();
+                        c.anchor = n;
+                        c.x = px;
+                        for (int j = 0; j < rows * 2; ++j) {
+                            c.words[j] = word(col, j) ^ (sky && (j & 1) ? 1 : 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ---- The boxes ----
     // A box is five bytes: its id, then its top, bottom, left and right from the object's place in 4-pixel steps (signed,
     // right and left as for an object that faces left, scaled by the object's size). What an id is: 0 the body that pushes,
@@ -174,6 +254,7 @@ namespace {
         // side that has set it, as 100026's)
         f.laterBegun = [](const Board &b) { return fight::Byte(b, 0x100026) == 3; };
         f.laterChosen = [](const Board &b, int p) { return (fight::Byte(b, 0x10AB8E) >> p & 1) != 0; };
+        f.stageColumns = StageColumns;
         f.fighting = [](const Board &b) {
             return fight::GameRunning(b, kPlayer1) && fight::Byte(b, kMatch) != 0 && Long(b, kPlayer1) != 0;
         };
@@ -246,6 +327,32 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The camera's two stops move inward by the same margin the
+                // fighters gain. D0 holds each player's limit relative to it.
+                AddHook(0x0120D4, "wide left wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        c.d[0] -= NeoVideo::kMargin << 16;
+                    }
+                    return false;
+                });
+                AddHook(0x0120E0, "wide right wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        c.d[0] += NeoVideo::kMargin << 16;
+                    }
+                    return false;
+                });
+                AddHook(0x013D56, "wide camera left", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        c.d[1] = NeoVideo::kMargin << 16;
+                    }
+                    return false;
+                });
+                AddHook(0x013D5E, "wide camera right", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus)) && c.d[1] >= (2 * NeoVideo::kMargin << 16)) {
+                        c.d[1] -= NeoVideo::kMargin << 16;
+                    }
+                    return false;
+                });
                 AddHook(0x035190, "boxes tested", fight::BoxesTested);
             }
         };

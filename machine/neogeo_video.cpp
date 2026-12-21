@@ -289,7 +289,7 @@ void NeoVideo::FindSprites(int line) {
 
 // The list of line `line` drawn into the line buffer at the end of line `line` - 1: entry k reads SCB2-4 at pixel 4k
 // and its SCB1 tile at 4k + 6
-void NeoVideo::DrawSprites(int line) {
+template<bool wide> void NeoVideo::DrawSprites(int line) {
     uint16_t *buffer = s.lineBuffer[line & 1];
     std::memset(buffer, 0, sizeof s.lineBuffer[0]);
     uint16_t *owners = spriteOwners.empty() ? nullptr : m_ownerBuffer[line & 1];
@@ -310,20 +310,10 @@ void NeoVideo::DrawSprites(int line) {
     }
     mask--;
     const bool animOff = s.mode & 0x08;
-    for (int k = 0; k < kMaxPerLine && list[k]; k++) {
-        const int n = list[k], ta = 4 * k, tt = 4 * k + 6;
-        const uint16_t scb2 = VramAt(static_cast<uint16_t>(0x8000 + n), ta), scb3 = VramAt(static_cast<uint16_t>(0x8200 + n), ta),
-                       scb4 = VramAt(static_cast<uint16_t>(0x8400 + n), ta);
-        if (scb3 & 0x40) {
-            x = (x + zoomXv + 1) & 0x1FF;
-            zoomXv = (scb2 >> 8) & 0xF;
-        } else {
-            y = 0x200 - (scb3 >> 7);
-            rows = scb3 & 0x3F;
-            zoomYv = scb2 & 0xFF;
-            x = scb4 >> 7;
-            zoomXv = (scb2 >> 8) & 0xF;
-        }
+    if constexpr (wide) {
+        std::memset(m_sides[line & 1], 0, sizeof m_sides[0]);
+    }
+    auto column = [&](int n, int x, int zoomXv, int tt, uint16_t *dest, bool track, const uint16_t *words = nullptr, bool mirror = false) {
         const int sline = (line - y) & 0x1FF;
         int zline = sline & 0xFF;
         bool invert = sline & 0x100;
@@ -343,8 +333,8 @@ void NeoVideo::DrawSprites(int line) {
             pixelRow ^= 0xF;
         }
         tileRow &= 0x1F;
-        const uint16_t lo = VramAt(static_cast<uint16_t>(n * 64 + tileRow * 2), tt);
-        const uint16_t attr = VramAt(static_cast<uint16_t>(n * 64 + tileRow * 2 + 1), tt);
+        const uint16_t lo = words ? words[tileRow * 2] : VramAt(static_cast<uint16_t>(n * 64 + tileRow * 2), tt);
+        const uint16_t attr = words ? words[tileRow * 2 + 1] : VramAt(static_cast<uint16_t>(n * 64 + tileRow * 2 + 1), tt);
         uint32_t tile = lo | static_cast<uint32_t>(attr & 0xF0) << 12;
         if (!animOff) {
             if (attr & 0x08) {
@@ -356,7 +346,7 @@ void NeoVideo::DrawSprites(int line) {
         if (tile >= tiles) {
             tile &= mask;
             if (tile >= tiles) {
-                continue;
+                return;
             }
         }
         const uint8_t *data = sprites + static_cast<size_t>(tile) * 128;
@@ -364,7 +354,7 @@ void NeoVideo::DrawSprites(int line) {
             pixelRow ^= 0xF;
         }
         const uint16_t base = static_cast<uint16_t>((attr >> 8) << 4);
-        const bool flip = attr & 1;
+        const bool flip = ((attr & 1) != 0) != mirror;
         int ox = x;
         for (int i = 0; i < 16; i++) {
             if (!t.zoomX[zoomXv][i]) {
@@ -372,14 +362,74 @@ void NeoVideo::DrawSprites(int line) {
             }
             const int c = SpritePixel(data, flip ? 15 - i : i, pixelRow);
             if (c) {
-                buffer[ox & 0x1FF] = static_cast<uint16_t>((base | c) | 0x8000);
-                if (owners) {
+                dest[ox & 0x1FF] = static_cast<uint16_t>((base | c) | 0x8000);
+                if (track && owners) {
                     owners[ox & 0x1FF] = static_cast<uint16_t>(n);
                 }
             }
             ox++;
         }
+    };
+    for (int k = 0; k < kMaxPerLine && list[k]; k++) {
+        const int n = list[k], ta = 4 * k, tt = 4 * k + 6;
+        const uint16_t scb2 = VramAt(static_cast<uint16_t>(0x8000 + n), ta), scb3 = VramAt(static_cast<uint16_t>(0x8200 + n), ta),
+                       scb4 = VramAt(static_cast<uint16_t>(0x8400 + n), ta);
+        if (scb3 & 0x40) {
+            x = (x + zoomXv + 1) & 0x1FF;
+            zoomXv = (scb2 >> 8) & 0xF;
+        } else {
+            y = 0x200 - (scb3 >> 7);
+            rows = scb3 & 0x3F;
+            zoomYv = scb2 & 0xFF;
+            x = scb4 >> 7;
+            zoomXv = (scb2 >> 8) & 0xF;
+        }
+        column(n, x, zoomXv, tt, buffer, true);
+        if constexpr (wide) {
+            if (!(scb3 & 64)) {
+                for (const auto &c : extra) {
+                    if (c.anchor == n) {
+                        column(n, c.x, zoomXv, tt, m_sides[line & 1], false, c.words);
+                    }
+                }
+            }
+            // A background may be in VRAM in full, with just its currently visible
+            // columns chained. Draw its inactive neighbours behind the live sprites.
+            if (strip.first && n >= strip.first && n <= strip.last && rows == 32 && !(scb3 & 64)) {
+                int left = x >= 384 ? x - 512 : x;
+                const int step = zoomXv + 1;
+                // At full zoom out the entire stage can be narrower than the
+                // window. Continue only the outer background tiles at that edge.
+                for (int i = n - 1; left > -kMargin; --i) {
+                    left -= step;
+                    const bool edge = i < strip.first;
+                    const int source = edge ? 2 * strip.first - 1 - i : i;
+                    if (source > strip.last) {
+                        break;
+                    }
+                    column(source, left, zoomXv, tt, m_sides[line & 1], false, nullptr, edge);
+                }
+                int right = (x >= 384 ? x - 512 : x) + step;
+                for (int i = n + 1; right < kWidth + kMargin; ++i) {
+                    const bool edge = i > strip.last;
+                    const int source = edge ? 2 * strip.last + 1 - i : i;
+                    if (source < strip.first) {
+                        break;
+                    }
+                    const bool active = !edge && (s.vram[0x8200 + i] & 64);
+                    const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : zoomXv;
+                    if (!active) {
+                        column(source, right, z, tt, m_sides[line & 1], false, nullptr, edge);
+                    }
+                    right += z + 1;
+                }
+            }
+        }
     }
+}
+
+void NeoVideo::Wide(bool on) {
+    widePicture.resize(on ? kWideWidth * kHeight : 0);
 }
 
 void NeoVideo::ShowLine(int line, uint32_t *out) {
@@ -448,6 +498,24 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     }
     // The layers by themselves (alpha 0xFF where the layer has a pixel), and the backdrop's colour
     const int row = line - kFirstLine;
+    if (!widePicture.empty()) {
+        uint32_t *dst = widePicture.data() + row * kWideWidth + kMargin;
+        std::memcpy(dst, out, kWidth * sizeof(*out));
+        auto side = [&](int x) {
+            const int i = x & 511;
+            const uint16_t c = buffer[i] ? buffer[i] : m_sides[line & 1][i];
+            dst[x] = colours[pal[c ? c & 4095 : 4095]];
+        };
+        // Leave the FIX mask in the original monitor's overscan out of the wide picture.
+        for (int i = 0; i < 8; ++i) {
+            side(i);
+            side(kWidth - 1 - i);
+        }
+        for (int dx = 0; dx < kMargin; ++dx) {
+            side(-dx - 1);
+            side(kWidth + dx);
+        }
+    }
     if (row >= 0 && row < kHeight && sceneSprites.size() == static_cast<size_t>(kWidth) * kHeight) {
         const bool late = !m_paletteWrites.empty();
         const auto colourOf = [&](int idx, int x) { return (late ? colours[PaletteAt(s.paletteBank, idx, 14 + x)] : colours[pal[idx]]) | 0xFF000000u; };
@@ -468,7 +536,11 @@ void NeoVideo::LineEnd(int line, uint32_t *picture, bool draw) {
     }
     const int next = (line + 1) % kLines, after = (line + 2) % kLines;
     if (next >= kFirstLine && next < kFirstLine + kHeight) {
-        DrawSprites(next);
+        if (widePicture.empty()) {
+            DrawSprites<false>(next);
+        } else {
+            DrawSprites<true>(next);
+        }
     }
     if (after >= kFirstLine && after < kFirstLine + kHeight) {
         FindSprites(after);

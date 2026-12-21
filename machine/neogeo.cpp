@@ -702,6 +702,7 @@ void NeoGeo::Redraw() {
         copy.LineBegin();
         copy.LineEnd(line, m_picture.data(), true);
     }
+    video.widePicture.swap(copy.widePicture);
     video.sceneSprites.swap(copy.sceneSprites);
     video.sceneFix.swap(copy.sceneFix);
     video.sceneBackdrop = copy.sceneBackdrop;
@@ -755,6 +756,7 @@ void NeoGeo::SetAside(Aside &to) {
     ar.Pod(inputs);
     ar.Pod(system);
     to.picture = m_picture;
+    to.widePicture = video.widePicture;
 }
 
 void NeoGeo::Trade(Aside &with, bool hold) {
@@ -772,6 +774,7 @@ void NeoGeo::Trade(Aside &with, bool hold) {
     in.Pod(system);
     with.state.swap(m_traded);
     m_picture.swap(with.picture);
+    video.widePicture.swap(with.widePicture);
     sound.held = hold;
 }
 
