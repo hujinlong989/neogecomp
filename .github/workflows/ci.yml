@@ -40,6 +40,7 @@ jobs:
       - run: tools/audit.sh
       - run: tools/romdat.py --check # (dat/neogecomp.dat, for ROM managers, is as the games list their sets)
       - run: tools/sync-common.sh --check
+      - run: python3 recomp-common/launcher/catalog/check_manifest.py --require . # (every game's catalog entry, games/<id>/game.toml)
 
   build-unix:
     strategy:
