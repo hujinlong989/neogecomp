@@ -24,7 +24,7 @@ namespace {
         kFreePlay,
         kClock, kHealth, kPower, kCombo, kHistory, kFrameData, kFrameMeter,
         kDummyDoes, kCoinKeys, kDummySlot, kRecordStart,
-        kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn,
+        kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn, kSecret,
         kFeatures
     };
     int g_at[kFeatures];
@@ -63,7 +63,9 @@ namespace {
         kMode,          // 0, kRecording, kPlaying (again and again), kAnswering (once)
         kSlot,          // the recording kMode is about
         kAt,            // where recording or playback is
-        kSpare0, kSpare1, kSpare2, // (the recordings' lengths once; left, so that older save states still fit)
+        kSecretSet,     // the bits of Facts::secretAt the Secret characters switch set (the game had them clear; once a
+                        //   recording's length: read masked by secretBits)
+        kSpare1, kSpare2, // (the recordings' lengths once; left, so that older save states still fit)
         kGuardFor,      // frames the dummy still guards for (After a hit)
         kLifeBefore,    // each fighter's life last frame (16 bits each)
         kSinceHit1, kSinceHit2,          // frames since each fighter last took damage
@@ -387,6 +389,21 @@ namespace {
             b.dips &= ~0x40u;
         } else {
             b.dips |= 0x40u;
+        }
+        // Secret characters: the game's own flag, as its code at the select screen sets it. Only once the game's own code
+        // runs (its vectors mapped): the BIOS's work RAM test before it reads the byte back and stops at an error
+        if (g_facts.secretAt && b.l.cartVectors && b.frame >= 600) {
+            const uint8_t had = Byte(b, g_facts.secretAt);
+            uint32_t &set = b.featureWords[kSecretSet];
+            if (Value(values, kSecret) > 0) {
+                if ((had & g_facts.secretBits) != g_facts.secretBits) {
+                    set |= g_facts.secretBits & ~had;
+                    SetByte(b, g_facts.secretAt, had | g_facts.secretBits);
+                }
+            } else if (set) {
+                SetByte(b, g_facts.secretAt, had & ~static_cast<uint8_t>(set & g_facts.secretBits));
+                set = 0;
+            }
         }
     }
 
@@ -1239,6 +1256,13 @@ Game MakeGame(const Facts &facts) {
                     "No coins: Start begins a game, and a second player joins with their own Start. The board's own free play, "
                     "its BIOS's: the game is as an arcade set to free play.",
                     0, {"On", "Off"}});
+    if (facts.secretAt) {
+        // (the same row in every game that has one, so the launcher's page for every game has it once)
+        add(kSecret, {"secret_characters", "Game", "Secret characters",
+                      "The characters the game hides until a code is entered at the select screen are there to choose from "
+                      "the start, as if the code had been entered. Off: as the arcade has it. Online, the host's choice.",
+                      0, {}});
+    }
     add(kClock, {"training_clock", kTrainingPage, "Clock runs",
                  "In a training session the round's clock counts down as in a match. Off: it stays full.", 0, {}});
     if (facts.setLife) {

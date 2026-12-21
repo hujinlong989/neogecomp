@@ -704,17 +704,7 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "%s\n", BoardSettingsProblem().c_str()); // (game.cfg's board options: runtime/board_settings.h)
                 return 1;
             }
-            // (what the launcher shows, all else being the in-game menu's alone: what has to be set before the game starts,
-            // recomp-common settings.h's kFeatureLauncher. The board's own settings are a card on the game's page, and
-            // the autofire is the Controllers page's: launcher/src/description.cpp)
-            std::vector<recomp::FeatureInfo> list = AllFeatures();
-            for (recomp::FeatureInfo &f : list) {
-                if (std::any_of(std::begin(kInLauncher), std::end(kInLauncher), [&f](const char *name) { return f.name == name; }) ||
-                    std::any_of(std::begin(kInBoth), std::end(kInBoth), [&f](const char *name) { return f.name == name; })) {
-                    f.flags |= recomp::kFeatureLauncher;
-                }
-            }
-            fputs(port::FeatureListFor(list).c_str(), stdout); // (the launcher's Settings page, and its note)
+            fputs(port::LauncherFeatureList().c_str(), stdout); // (the launcher's Settings page, and its note)
             return 0;
         }
         if (a == "--list-songs") {
@@ -1210,13 +1200,22 @@ int main(int argc, char **argv) {
             }
         }
     }
+    // ... and the home console's memory card (System mode: AES), where its games save (memcard.bin: 2 KB, as the MiSTer
+    // core keeps it)
+    const std::string cardPath = savesFolder.empty() ? std::string() : savesFolder + "/memcard.bin";
+    if (!cardPath.empty()) {
+        std::vector<uint8_t> data;
+        if (ReadWholeFile(cardPath, data) && data.size() == board->card.size()) {
+            board->card = data;
+        }
+    }
     // ... and a board's flash memory, the blocks the game has written (Hw::kFlashFile: none on the Neo Geo)
     const std::string flashPath = savesFolder.empty() || !Hw::kFlashFile ? std::string() : savesFolder + "/" + Hw::kFlashFile;
     std::vector<uint8_t> flashOnDisk, flashSeen; // (as last read or written; as the last look found it)
     if (!flashPath.empty() && ReadWholeFile(flashPath, flashOnDisk) && !flashOnDisk.empty() && !hw.PutFlash(flashOnDisk)) {
         // (not whole, or not this board's: put aside, never written over, and the game begins with its flash as new)
         fprintf(stderr, "%s cannot be used: kept as %s.bad\n", flashPath.c_str(), Hw::kFlashFile);
-        std::rename(flashPath.c_str(), (flashPath + ".bad").c_str());
+        ReplaceFileWith(flashPath, flashPath + ".bad");
         flashOnDisk.clear();
     }
     // ... and the score table of a game whose board forgets it (scores.bin: runtime/score_table.h)
@@ -1230,7 +1229,7 @@ int main(int argc, char **argv) {
         std::vector<uint8_t> data;
         if (scores.Any() && ReadWholeFile(scoresPath, data) && !scores.Read(data)) {
             fprintf(stderr, "%s cannot be used: kept as scores.bin.bad\n", scoresPath.c_str());
-            std::rename(scoresPath.c_str(), (scoresPath + ".bad").c_str());
+            ReplaceFileWith(scoresPath, scoresPath + ".bad");
         }
     }
     bool scoresOff = false; // (in an online match)
@@ -1276,10 +1275,10 @@ int main(int argc, char **argv) {
         }
         const std::vector<uint8_t> data = scores.File();
         const std::string temp = scoresPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
             if (fclose(f) == 0 && wrote) {
-                std::rename(temp.c_str(), scoresPath.c_str());
+                ReplaceFileWith(temp, scoresPath);
             }
         }
     };
@@ -1349,26 +1348,39 @@ int main(int argc, char **argv) {
             return;
         }
         const std::string temp = flashPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             const bool wrote = fwrite(now.data(), 1, now.size(), f) == now.size();
-            if (fclose(f) == 0 && wrote && std::rename(temp.c_str(), flashPath.c_str()) == 0) {
+            if (fclose(f) == 0 && wrote && ReplaceFileWith(temp, flashPath)) {
                 flashOnDisk = std::move(now);
             }
         }
     };
+    auto saveCard = [&]() {
+        if (cardPath.empty() || !board->cardChanged || netGuest || replayShown) {
+            return;
+        }
+        const std::string temp = cardPath + ".new";
+        if (FILE *f = OpenFile(temp, "wb")) {
+            const bool wrote = fwrite(board->card.data(), 1, board->card.size(), f) == board->card.size();
+            if (fclose(f) == 0 && wrote && ReplaceFileWith(temp, cardPath)) {
+                board->cardChanged = false;
+            }
+        }
+    };
     auto saveKept = [&]() {
+        saveCard();
         if (eepromPath.empty() || !hw.SavedChanged() || netGuest || replayShown) {
             return;
         }
         const std::string temp = eepromPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             size_t size = 0;
             hw.Saved(size);
             // (the board's own settings where the Board page's were put in)
             const std::vector<uint8_t> kept = boardSettings.Kept(hw.Store());
             const bool wrote = kept.size() == size && fwrite(kept.data(), 1, size, f) == size;
             fclose(f);
-            if (wrote && std::rename(temp.c_str(), eepromPath.c_str()) == 0) {
+            if (wrote && ReplaceFileWith(temp, eepromPath)) {
                 hw.SavedChanged() = false;
             }
         }
@@ -1896,7 +1908,7 @@ int main(int argc, char **argv) {
     };
     auto touchLayer = [&]() {
         touch.Allow(touchAt >= features.size() || features[touchAt] != 1);
-        touch.Follow(touchMovementAt >= features.size() || features[touchMovementAt] == 0);
+        touch.Follow(touchMovementAt < features.size() && features[touchMovementAt] == 1);
         int ow = 0, oh = 0;
         SDL_GetWindowSizeInPixels(window, &ow, &oh);
         touch.Layout(ow, oh, place());
@@ -2334,7 +2346,7 @@ int main(int argc, char **argv) {
     // (the Replay slot's choices: what each slot holds, read again each time the menu opens)
     auto replaySlotLabel = [&](int slot) {
         std::vector<uint8_t> head(1024);
-        FILE *f = fopen(replayPath(slot).c_str(), "rb");
+        FILE *f = OpenFile(replayPath(slot), "rb");
         if (!f) {
             return std::to_string(slot) + "  (empty)";
         }
@@ -2377,13 +2389,13 @@ int main(int argc, char **argv) {
         hw.BeforeSave();
         board->Serialize(ar);
         const std::string path = statePath(slot), temp = path + ".new";
-        FILE *f = fopen(temp.c_str(), "wb");
+        FILE *f = OpenFile(temp, "wb");
         if (!f) {
             return false;
         }
         const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
         fclose(f);
-        if (!wrote || std::rename(temp.c_str(), path.c_str()) != 0) {
+        if (!wrote || !ReplaceFileWith(temp, path)) {
             return false;
         }
         // (beside it, what the menu says of the slot: the stage, and the picture as the player sees it)
@@ -2422,12 +2434,14 @@ int main(int argc, char **argv) {
         Archive keep(before, true);
         hw.BeforeSave();
         board->Serialize(keep);
+        const std::vector<uint8_t> card = board->card;
         board->Serialize(ar);
         if (!ar.Ok()) {
             Archive back(before, false);
             board->Serialize(back);
             return false;
         }
+        board->card = card; // (the player's memory card is the one in the slot, not the one of when the state was kept)
         if (scores.Any()) {
             scores.PutOver(hw.ScoreRam(scoreBase), scoreBase);
         }
@@ -4129,13 +4143,13 @@ int main(int argc, char **argv) {
                 std::filesystem::create_directories(folder, error);
             }
         }
-        FILE *f = fopen(temp.c_str(), "wb");
+        FILE *f = OpenFile(temp, "wb");
         if (!f) {
             return false;
         }
         const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
         fclose(f);
-        return wrote && std::rename(temp.c_str(), replayRun.path.c_str()) == 0;
+        return wrote && ReplaceFileWith(temp, replayRun.path);
     };
     // (a replay's board put on the game: the player's own EEPROM, flash and scores written as they are and the board kept
     // to be put back, the replay's state and the features it kept in place; false: its state does not read, and the game
@@ -7727,4 +7741,19 @@ int main(int argc, char **argv) {
         fprintf(stderr, "input: %llu reads in %llu frames\n", static_cast<unsigned long long>(controls.reads), static_cast<unsigned long long>(frameCount));
     }
     return result;
+}
+
+// The features as the launcher has them (--list-features here, RecompListFeatures on Android: port/android.cpp), what it
+// shows marked, all else being the in-game menu's alone: what has to be set before the game starts (recomp-common
+// settings.h's kFeatureLauncher). The board's own settings are a card on the game's page, and the autofire is the
+// Controllers page's: launcher/src/description.cpp
+std::string port::LauncherFeatureList() {
+    std::vector<recomp::FeatureInfo> list = AllFeatures();
+    for (recomp::FeatureInfo &f : list) {
+        if (std::any_of(std::begin(kInLauncher), std::end(kInLauncher), [&f](const char *name) { return f.name == name; }) ||
+            std::any_of(std::begin(kInBoth), std::end(kInBoth), [&f](const char *name) { return f.name == name; })) {
+            f.flags |= recomp::kFeatureLauncher;
+        }
+    }
+    return FeatureListFor(list);
 }

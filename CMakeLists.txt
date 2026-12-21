@@ -171,7 +171,7 @@ endif()
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
 # an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
 # downloaded: recomp-common/switchres.cmake)
-set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp
+set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/content.cpp
     recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
@@ -211,6 +211,9 @@ target_compile_definitions(game PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
 add_executable(netplay-watch-test EXCLUDE_FROM_ALL tests/netplay_watch_test.cpp port/netplay.cpp
                recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp)
 target_link_libraries(netplay-watch-test PRIVATE neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config SDL3::SDL3)
+# The touch screen's controls (tests/touch_test.cpp, port/touch.h): built only when asked for
+add_executable(touch-test EXCLUDE_FROM_ALL tests/touch_test.cpp port/touch.cpp)
+target_link_libraries(touch-test PRIVATE SDL3::SDL3)
 target_compile_definitions(netplay-watch-test PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
 if(WIN32)
   target_link_libraries(netplay-watch-test PRIVATE ws2_32 iphlpapi)

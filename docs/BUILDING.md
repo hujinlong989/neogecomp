@@ -12,6 +12,7 @@ builds and plays on the board's interpreters (what CI builds), which are fast en
 | macOS 13 or later | Xcode's command line tools; `brew install cmake ninja sdl3` |
 | Linux | `cmake ninja-build g++ zlib1g-dev` and SDL 3 (built from its source where the system has none: the commands are in `.github/workflows/ci.yml`; the X11, Wayland and sound headers listed there too) |
 | Windows | MSYS2's MINGW64: `pacman -S make mingw-w64-x86_64-{gcc,cmake,ninja,python,sdl3,zlib}` |
+| Android (built on a Mac) | `brew install cmake ninja openjdk@17 android-commandlinetools rustup`, then `sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"` |
 
 Python 3 runs the translators. The Graphics page's shaders need librashader (`tools/librashader.sh`, which builds it
 with Rust's cargo; without it the game runs without shaders).
@@ -48,6 +49,12 @@ A release is built on the machine of someone with every game's set, never by CI 
 - `tools/release/linux.sh`: `Neogecomp-linux-x86_64.tar.gz` or `-arm64`, in the container of `tools/release/Dockerfile`
   (on Apple silicon, `tools/release/x86_64/Dockerfile` cross-compiles x86_64 at native speed).
 - `tools/release/windows.sh`: `Neogecomp-windows-x64.zip`, cross-compiled with llvm-mingw in the same container.
+- `tools/release/android.sh` (`make android`): `Neogecomp-android.apk`, one app for 64-bit ARM (Android 9 and later).
+  Each game is its own library (`lib<id>.so`), loaded only when that game is played, in a process of its own; the
+  launcher is a library too, and SDL 3 and librashader are built from source for it. Signed with the Android debug key
+  unless a key is given (the script's first lines; `RELEASE=1` refuses the debug key). `GAMES="kof97 mslug"` builds some
+  of the games; `ROM_SETS=<folder>` packs your own sets and the `neogeo` BIOS in, for your own phone or the emulator
+  only (never share that APK).
 - `tools/release/all.sh`: all of them on a Mac with Docker, and `SHA256SUMS.txt`.
 
 Each script's first lines say what it needs. `NO_GAME_CODE=1` builds any of them without translated code;
