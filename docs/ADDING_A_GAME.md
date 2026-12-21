@@ -21,6 +21,7 @@ the games here. Each is checked, not assumed (the checks are in step 8).
 | Feature | Where it comes from |
 | --- | --- |
 | Boots from the player's own set (zip, 7z or folder; split, merged or non-merged) | `game.cfg` and the set's layout table |
+| A catalog entry (developer, genre, players …) | `game.toml` (`make check-catalog`) |
 | Its cartridge's chips undone at load (encryption, banking, protection), nothing stored | `machine/neogeo_cart.cpp`, `cart =` |
 | The same frames as the MiSTer NeoGeo core (accuracy is the first priority) | the board, `port_wait`, step 7 |
 | Translated 68000 and Z80 code, proven equal to the interpreters | `tools/translate68k.sh`, `tools/translatez80.sh` |
@@ -204,6 +205,10 @@ rom_wait = 1       the cartridge's ROMWAIT (rom_wait there): a cycle on each wor
 
 Comment each value the way the others do: what it is and how you know it. The file is read as `key = value`, `#`
 lines are comments.
+
+Then its catalog entry, `games/<id>/game.toml`, from the nearest game's: its developer, publisher, genre, players,
+controls and the rest, for the launcher's catalog and filters (`recomp-common/launcher/catalog/README.md`; the
+developer and publisher as MAME's manufacturer of the set says). `make check-catalog` checks it.
 
 ## 3. The cartridge's chips
 
