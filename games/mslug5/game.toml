@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "mslug5"
+title = "Metal Slug 5"
+series = ["Metal Slug"]
+released = "2003"
+developer = ["SNK Playmore"]
+board = "neogeo"
+genre = "run-and-gun"
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
