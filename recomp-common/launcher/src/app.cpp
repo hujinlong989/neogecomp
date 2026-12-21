@@ -171,7 +171,7 @@ std::filesystem::path system_folder(const char* game_name) {
     char* path = SDL_GetPrefPath("", name.c_str());
     std::filesystem::path folder = path ? std::filesystem::u8path(path) : base_path() / recomp::kPortableFolder / std::filesystem::u8path(name);
     SDL_free(path);
-    return folder;
+    return recomp::NoEndSlash(folder);
 }
 
 // The player's folder for a game (or a collection): named by it, in user/ beside the launcher in portable mode
@@ -272,21 +272,9 @@ struct Target {
     bool full_screen = false;  // (the game full screen, its Display switch as it is: the Start up card's game)
 };
 
-// A collection's game's folder: inside the collection's own (<collection>/Games/<name>), so the system's folder holds
-// one folder for the whole collection and not one for each of its games. Nothing makes it until the game is played or
-// set up. A game's folder beside the collection's, where the launchers before this kept it (and a game that had a
-// launcher of its own kept its things), is moved in, once; if it can't be, it is used where it is.
+// A collection's game's folder, inside the collection's own (folders.h; one from before it was is moved in, once)
 std::filesystem::path collection_game_folder(const std::string& name) {
-    const std::filesystem::path collection = player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV);
-    const std::filesystem::path leaf = std::filesystem::u8path(recomp::FolderName(name));
-    const std::filesystem::path folder = collection / "Games" / leaf, before = collection.parent_path() / leaf;
-    std::error_code error;
-    if (std::filesystem::exists(folder, error) || before == collection || !std::filesystem::is_directory(before, error)) {
-        return folder;
-    }
-    std::filesystem::create_directories(folder.parent_path(), error);
-    std::filesystem::rename(before, folder, error);
-    return error ? before : folder;
+    return recomp::CollectionGameFolder(player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV), name);
 }
 
 std::vector<Target> targets() {
@@ -3399,7 +3387,7 @@ void App::navigation() {
     }
     // Left with nothing to the left of the ring in the page: to the sidebar
     ImGuiID focused = ImGui::GetFocusID();
-    bool left_failed = left_from_ != 0 && left_from_ == focused && !in_sidebar_;
+    bool left_failed = left_from_ != 0 && left_from_ == focused && !in_sidebar_ && !ui::takes_arrows(focused);
     left_from_ = 0;
     // Right in the sidebar: into the page, at its top (ImGui's own search only looks level with the row)
     focus_page_ = right_from_sidebar_ && in_sidebar_;
@@ -8608,7 +8596,17 @@ void App::feature_row(float width, const FeatureRow& feature, Set set, Offered o
     if (own_shader_feature(info)) {
         detail += std::string(" ") + Tr("Your own presets: see Shaders folder below.");  // (its path is there, once)
     }
-    if (info.choices.empty()) {
+    if (!info.choices.empty() && (info.flags & recomp::kFeatureSlider)) {
+        // A slider: the first choice at its right end (settings.h's kFeatureSlider)
+        const int last = static_cast<int>(info.choices.size()) - 1;
+        const int chosen = std::clamp(feature.value, 0, last);
+        int at = last - chosen;
+        row(width, info.title.c_str(), detail.c_str(), 240.0f, 24.0f, [&] {
+            if (ui::slider("##slider", at, 0, last, 1, 240.0f, info.choices[static_cast<size_t>(chosen)].c_str())) {
+                set(feature, last - at);
+            }
+        });
+    } else if (info.choices.empty()) {
         bool on = feature.value != 0;
         row(width, info.title.c_str(), detail.c_str(), 42.0f, 24.0f, [&] {
             if (ui::toggle("##on", on)) {

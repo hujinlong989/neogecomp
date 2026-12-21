@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
+  began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
+  played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
 - **Windows: scores and settings are kept.** Only a game's first save was ever written; every later one failed, as did
   saving a state over one already in its slot. Saves also work now in a user folder with an accent in its name.
 - **The home console's memory card** (System mode: AES): it is always in its slot, so the games that save to one do, and
