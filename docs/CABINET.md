@@ -68,6 +68,7 @@ the in-game menu.
 | Art of Fighting | `aof` |
 | Art of Fighting 2 | `aof2` |
 | Art of Fighting 3 | `aof3` |
+| Bang Bead | `bangbead` |
 | Baseball Stars 2 | `bstars2` |
 | Battle Flip Shot | `flipshot` |
 | Blazing Star | `blazstar` |
@@ -88,12 +89,14 @@ the in-game menu.
 | Metal Slug 5 | `mslug5` |
 | Money Puzzle Exchanger | `miexchng` |
 | Neo Drift Out: New Technology | `neodrift` |
+| Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |
 | Ninja Master's | `ninjamas` |
 | Pop 'n Bounce | `popbounc` |
 | Power Instinct Matrimelee | `matrim` |
 | Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
+| Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
 | Samurai Shodown | `samsho` |

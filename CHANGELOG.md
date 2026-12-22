@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Puzzle Bobble 2** (`pbobbl2n`), with a start at any round or opponent, no hurry to shoot, a ceiling that stays up, match
+  replays, a custom soundtrack and online play with spectating
+- **Bang Bead** (`bangbead`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a custom
+  soundtrack and online play with spectating
+- **Neo Mr. Do!** (`neomrdo`), with a training mode that begins at any round, hit boxes, invincibility, infinite lives, a
+  score attack, a custom soundtrack and online co-op
 - **Aggressors of Dark Kombat** (`aodk`), **Art of Fighting** (`aof`), **Far East of Eden: Kabuki Klash** (`kabukikl`) and
   **Galaxy Fight: Universal Warriors** (`galaxyfg`), with the full training mode, hit boxes (projectiles too), the frame
   meter, match replays, a custom soundtrack and online play with spectating

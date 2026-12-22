@@ -93,6 +93,17 @@
 		<rom name="096-s1.s1" size="131072" crc="cc7fd344" sha1="2c6846cf8ea61fb192ba181dbccb63594d572c0e"/>
 		<rom name="096-m1.m1" size="131072" crc="cb07b659" sha1="940b379957c2987d7ab0443cb80c3ff58f6ba559"/>
 	</game>
+	<game name="bangbead" romof="neogeo">
+		<description>Bang Bead</description>
+		<year>2000</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="259-p1.p1" size="2097152" crc="88a37f8b" sha1="566db84850fad5e8fe822e8bba910a33e083b550"/>
+		<rom name="259-v1.v1" size="4194304" crc="088eb8ab" sha1="608306e35501dd7d382d9f96b28e7550aa896a03"/>
+		<rom name="259-v2.v2" size="1048576" crc="97528fe9" sha1="8f5eddbb3a9a225492479d1a44801f3916c8e791"/>
+		<rom name="259-c1.c1" size="8388608" crc="1f537f74" sha1="b8ef691e92191c20a5ed4f20a75cca3c7383bca6"/>
+		<rom name="259-c2.c2" size="8388608" crc="0efd98ff" sha1="d350315d3c7f26d638458e5ccf2126069a4c7a5b"/>
+		<rom name="259-m1.m1" size="131072" crc="85668ee9" sha1="7d3f51710cf90c097cd3faaeeef10ceb85cbb3e8"/>
+	</game>
 	<game name="blazstar" romof="neogeo">
 		<description>Blazing Star</description>
 		<year>1998</year>
@@ -776,6 +787,17 @@
 		<rom name="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf"/>
 		<rom name="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a"/>
 	</game>
+	<game name="neomrdo" romof="neogeo">
+		<description>Neo Mr. Do!</description>
+		<year>1996</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="207-p1.p1" size="1048576" crc="334ea51e" sha1="0a642f8565ec6e9587ed767bcf177f4677547162"/>
+		<rom name="207-v1.v1" size="2097152" crc="4143c052" sha1="561b19bc8811b80f2f42ffc0b5df27132696470a"/>
+		<rom name="207-c1.c1" size="2097152" crc="c7541b9d" sha1="25ca1a2b14cc2648d8dbe432cbd1396017af822c"/>
+		<rom name="207-c2.c2" size="2097152" crc="f57166d2" sha1="bf3aa47d17156485c2177fb63cba093f050abb98"/>
+		<rom name="207-s1.s1" size="131072" crc="6aebafce" sha1="5db03715fbed62f2ff3cef7f93606f30261c0362"/>
+		<rom name="207-m1.m1" size="131072" crc="b5b74a95" sha1="7b01f3b87c247cc7472591f8cdcf0ae8065e31c6"/>
+	</game>
 	<game name="ninjamas" romof="neogeo">
 		<description>Ninja Master's - Haoh-ninpo-cho</description>
 		<year>1996</year>
@@ -794,6 +816,20 @@
 		<rom name="217-c8.c8" size="4194304" crc="a085bb61" sha1="6a3e9e6ba96072b8849b407f2b24103dc0852259"/>
 		<rom name="217-s1.s1" size="131072" crc="8ff782f0" sha1="90099c154357042ba658d4ef6abe4d9335bb7172"/>
 		<rom name="217-m1.m1" size="131072" crc="d00fb2af" sha1="6bcaa52e1641cc24288e1f22f4dc98e8d8921b90"/>
+	</game>
+	<game name="pbobbl2n" romof="neogeo">
+		<description>Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)</description>
+		<year>1999</year>
+		<manufacturer>Taito (SNK license)</manufacturer>
+		<rom name="248-p1.p1" size="1048576" crc="9d6c0754" sha1="95c70c2d51fc4de01e768e03cc800a850aaad5dc"/>
+		<rom name="248-v1.v1" size="4194304" crc="57fde1fa" sha1="af39bc141fc35b78dcacfd42b3abb29d7e5c2c89"/>
+		<rom name="248-v2.v2" size="4194304" crc="4b966ef3" sha1="083c0e9fd7b8e506087648cdd8ec4206103984cd"/>
+		<rom name="248-c1.c1" size="4194304" crc="d9115327" sha1="a49aa836a902326cfe785428e1699fefcf8566d4"/>
+		<rom name="248-c2.c2" size="4194304" crc="77f9fdac" sha1="4642d71d32b6a05dc8bfa0f95c936a77c7cef05e"/>
+		<rom name="248-c3.c3" size="1048576" crc="8890bf7c" sha1="a52f6bafd60e72003bfe38c80c1dde24b4983b2a"/>
+		<rom name="248-c4.c4" size="1048576" crc="8efead3f" sha1="f577d2f7c6f850b3d100c36947ad15e33dfa0bed"/>
+		<rom name="248-s1.s1" size="131072" crc="0a3fee41" sha1="0ab2120e462086be942efcf6ffb37f58ea966ca3"/>
+		<rom name="248-m1.m1" size="131072" crc="883097a9" sha1="677bf9684c0c7977a9a3f0c1288e430040a53b49"/>
 	</game>
 	<game name="pbobblen" romof="neogeo">
 		<description>Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)</description>

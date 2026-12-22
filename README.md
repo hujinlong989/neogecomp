@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the eighty-five games](docs/screenshots/titles.png)
+![The title screens of the eighty-eight games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All eighty-five games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All eighty-eight games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -125,10 +125,13 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
 | **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
+| **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
 | **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
 | **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
 | **Battle Flip Shot** | 1998 | Visco | `flipshot` |
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
+| **Bang Bead** | 2000 | Visco | `bangbead` |
+| **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
