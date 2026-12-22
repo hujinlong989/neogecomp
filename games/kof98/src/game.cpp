@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -102,10 +103,13 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = fight::KofStage<0x10B0CC>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x090E1A, "wide walls", fight::KofWalls);
+                AddHook(0x090FF8, "wide camera", fight::KofCamera);
                 AddHook(0x003A1A, "boxes tested", fight::BoxesTested);
             }
         };
