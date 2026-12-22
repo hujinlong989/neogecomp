@@ -7,6 +7,7 @@
 // fbneo-training-mode (games/breakrev: a description of addresses; no code taken from it); the rest is the game's: its
 // box test (1F68A, run for both fighters from 1F4CA), its projectiles' test (28112), its own box display (2F762, turned
 // on by the debug byte 10007D) and its round loop (1DE6A).
+#include "../../../runtime/breakers_wide.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
@@ -196,10 +197,19 @@ namespace {
         // (where the game tests the fighters' attacks against each other (1F4CA, both ways) and a projectile's against a
         // fighter (28112): an attack that lands is marked there (80 in kAttack, a projectile's box cleared), so after
         // the frame it is gone)
+        f.stageColumns = fight::BreakersStage;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x0042C4, "wide sprite right", fight::BreakersRight);
+                AddHook(0x0042D6, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x004442, "wide sprite right", fight::BreakersRight);
+                AddHook(0x00445C, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x00497A, "wide sprite right", fight::BreakersRight);
+                AddHook(0x004994, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x009CA8, "wide separation", fight::BreakersDistance);
+                AddHook(0x009CB8, "wide half width", fight::BreakersHalfWidth);
                 AddHook(0x01F4CA, "boxes tested", fight::BoxesTested);
                 AddHook(0x028112, "projectile boxes tested", fight::BoxesTested);
             }

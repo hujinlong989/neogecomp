@@ -6,6 +6,7 @@
 // Its fighters' blocks are where the later KOFs have theirs, but most of what is in them is elsewhere or means something
 // else.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/kof94_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "ngcd.h"
@@ -126,10 +127,15 @@ namespace {
         f.boxes = [](const Board &b, std::vector<HitBox> &out) { fight::ReadKofBoxes(TheBoxes(), b, out); };
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter)
+        f.stageColumns = fight::Kof94Stage;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x0028D0, "wide walking range", fight::Kof94Range);
+                AddHook(0x0028E0, "wide walking limit", fight::Kof94Limit);
+                AddHook(0x00292E, "wide push range", fight::Kof94Range);
+                AddHook(0x002940, "wide push limit", fight::Kof94Limit);
                 AddHook(0x0029D6, "boxes tested", fight::BoxesTested);
             }
         };

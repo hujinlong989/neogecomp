@@ -10,6 +10,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -182,10 +183,13 @@ namespace {
                      1u << HitBox::Throwable | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter and shot: an attack that lands is taken in there, its bit
         // cleared; and the one that tests a throw)
+        f.stageColumns = fight::KofStage<0x10B4CE>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x073EAA, "wide walls", fight::KofWalls);
+                AddHook(0x074146, "wide camera", fight::KofCamera);
                 AddHook(0x0022E2, "boxes tested", BoxesTested);
                 AddHook(0x00293C, "a throw tested", ThrowTested);
             }

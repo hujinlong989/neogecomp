@@ -52,7 +52,7 @@ def check(game, frame, choose, folder, args):
         same = sum(a[y][x*3:x*3+3] == b[y][(x+shift)*3:(x+shift)*3+3] for y in ys for x in xs)
         return same / (len(xs) * len(ys))
 
-    if game.startswith("kof"):
+    if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -113,13 +113,16 @@ if __name__ == "__main__":
     parser.add_argument("roms", type=Path)
     parser.add_argument("--builds", type=Path, default=Path("build"))
     parser.add_argument("--prefix", default="")
-    parser.add_argument("--kof", help="check a single supported KOF game, e.g. kof97")
-    parser.add_argument("--fight-frame", type=int, help="override training start frame for --kof")
+    parser.add_argument("--game", "--kof", help="check a single fighter, e.g. kof97")
+    parser.add_argument("--fight-frame", type=int, help="override training start frame for --game")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
-        if options.kof:
-            frame = options.fight_frame or (7400 if options.kof == "kof97" else 5600)
-            check(options.kof, frame, range(1500, frame-1100, 40), Path(temp), options)
+        if options.game == "samsho2":
+            check(options.game, options.fight_frame or 5000, range(3400, 4201, 20), Path(temp), options)
+            raise SystemExit
+        if options.game:
+            frame = options.fight_frame or (7400 if options.game == "kof97" else 5600)
+            check(options.game, frame, range(1500, frame-1100, 40), Path(temp), options)
             raise SystemExit
         for case in [("garou", 5600, range(1600, 3901, 40)),
                      ("lastbld2", 4900, range(2800, 3401, 60)),
