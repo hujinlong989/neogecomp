@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Shock Troopers: 2nd Squad** (`shocktr2`), with hit boxes, a start at any stage, invincibility, endless health, bombs
+  and time, score attack, a custom soundtrack and online co-op
+- **Prehistoric Isle 2** (`preisle2`) and **Zed Blade** (`zedblade`), with hit boxes, a start at any stage or straight at
+  its boss, invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
+- **Baseball Stars 2** (`bstars2`), with a choice of the team to start against, a clock that stands still, an aid that
+  keeps your side at bat, match replays, a custom soundtrack and online play with spectating
+- **Puzzle Bobble** (`pbobblen`), with a start at any round, no hurry to shoot, a ceiling that stays up, match replays,
+  a custom soundtrack and online play with spectating
 - **Viewpoint** (`viewpoin`), with the same, endless bombs too; its hit boxes lie on the slanted ground, as the game tests
   them
 - **Last Resort** (`lresort`), with hit boxes, a start at any of its five stages or straight at the stage's boss,
