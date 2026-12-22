@@ -138,7 +138,7 @@ constexpr const char *kInLauncher[] = {
 };
 // ... and those both have: the shader, chosen in the menu while playing and on the launcher's Settings page, where
 // Your own's preset is chosen from the shaders folder it opens (a tester, 2026-12-07: "impossible to find" there)
-constexpr const char *kInBoth[] = {"widescreen", "shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
+constexpr const char *kInBoth[] = {"widescreen", "widescreen_walls", "shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
 bool InGameMenu(const recomp::FeatureInfo &feature) {
     const std::string name = feature.name, category = feature.category;
     if (category == recomp::layout::kBoard || category == "Arcade monitor") {
@@ -154,7 +154,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "widescreen", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting

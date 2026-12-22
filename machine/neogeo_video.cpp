@@ -455,15 +455,25 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             // columns chained. Draw its inactive neighbours behind the live sprites.
             if (strip.first && n >= strip.first && n <= strip.last && rows == 32 && !(scb3 & 64)) {
                 int left = sceneX;
+                // The Last Blade 2 distributes fractional zoom over a repeating
+                // 16-column pattern. Continue the live widths across both seams.
+                auto widthAt = [&](int i) {
+                    const int sample = n + ((i - n) & 15);
+                    if (sample <= strip.last && (s.vram[0x8200 + sample] & 64)) {
+                        return (s.vram[0x8000 + sample] >> 8) & 15;
+                    }
+                    return zoomXv;
+                };
                 const int step = zoomXv + 1;
                 for (int i = n - 1; i >= strip.first && left > kSceneLeft; --i) {
-                    left -= step;
-                    column(i, left, zoomXv, tt, false);
+                    const int z = widthAt(i);
+                    left -= z + 1;
+                    column(i, left, z, tt, false);
                 }
                 int right = sceneX + step;
                 for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
                     const bool active = s.vram[0x8200 + i] & 64;
-                    const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : zoomXv;
+                    const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : widthAt(i);
                     if (!active) {
                         column(i, right, z, tt, false);
                     }

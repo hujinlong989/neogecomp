@@ -31,17 +31,19 @@ def check(game, frame, choose, folder, args):
     hashes, pictures = [], []
     for mode in range(3):
         log, shot = folder / "state.log", folder / "fight.png"
-        subprocess.run(runner + ["--load-state", state, "--feature", f"widescreen={mode}",
+        subprocess.run(runner + ["--load-state", state, "--feature", f"widescreen={int(mode > 0)}",
+                                  "--feature", f"widescreen_walls={int(mode == 1)}",
                                   "--frames", "470", "--press", f"{frame+10}:450:4:8",
                                   "--state-log", log, "--shot", f"{frame+450}:{shot}"], check=True)
         hashes.append(log.read_bytes().splitlines())
         pictures.append(picture(shot, 406 if mode else 320))
     assert len(hashes[0]) == 470 and hashes[0] == hashes[1], "Invisible walls changed board state"
-    assert hashes[0] != hashes[2], "Playable did not change the fight"
+    assert hashes[0] != hashes[2], "Widescreen did not change the fight"
     for original, wide in zip(*pictures[:2]):
         assert original[8*3:312*3] == wide[51*3:355*3], "Visible centre changed"
     def pan(direction, ticks, mode):
-        subprocess.run(runner + ["--load-state", state, "--feature", f"widescreen={mode}",
+        subprocess.run(runner + ["--load-state", state, "--feature", f"widescreen={int(mode > 0)}",
+                                  "--feature", f"widescreen_walls={int(mode == 1)}",
                                   "--frames", str(ticks), "--press", f"{frame+10}:460:{direction}:{direction}",
                                   "--shot", f"{frame+ticks}:{shot}"], check=True)
         return picture(shot, 406 if mode else 320)
@@ -71,6 +73,18 @@ def check(game, frame, choose, folder, args):
         for edge in (0, 363):
             pixels = {row[x:x+3] for row in wide for x in range(edge*3, (edge+43)*3, 3)}
             assert len(pixels) > 16, "Empty side of the stage"
+    if game == "garou":
+        # Rock's street. Walk both fighters into each corner. The board masks
+        # individual sprite columns beyond its original left and right edges.
+        alternate = [item for f in choose for item in ("--press", f"{f}:4:10", "--press", f"{f-12}:6:8")]
+        subprocess.run(runner + ["--training", "--frames", str(frame), *alternate,
+                                  "--save-state", f"{frame}:{state}"], check=True)
+        for direction, xs in [(4, range(24)), (8, range(382, 406))]:
+            corner = pan(direction, 460, 2)
+            assert any(corner[y][:3] != bytes(3) for y in range(80)), "Missing left scenery"
+            # The fighters' red clothing reaches past the old clipping line.
+            assert sum(corner[y][3*x] > 150 and corner[y][3*x+1] < 70
+                       for y in range(112, 202) for x in xs) > 5, "Clipped fighter"
     print(game, "passed")
 
 

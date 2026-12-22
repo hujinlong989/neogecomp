@@ -13,8 +13,8 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 - **Online play with rollback netcode** in every game, with a lobby, spectators and first-to sets.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
   records and replays.
-- **Experimental widescreen** for Garou, The Last Blade 2 and Waku Waku 7. Choose Invisible walls for a wider view
-  with the original rules or Playable to fight farther apart. Some backgrounds repeat at the edges. Off by default
+- **Experimental widescreen** for Garou, The Last Blade 2 and Waku Waku 7. Fight farther apart in 16:9 or turn on
+  Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
   and disabled online.
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to
   take over from any moment.

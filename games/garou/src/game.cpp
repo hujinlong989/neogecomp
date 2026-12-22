@@ -115,6 +115,7 @@ namespace {
                         }
                         return true;
                     };
+                    const bool cyclic = fight::Word(b, layer + 0x50) != left;
                     if (!matches(left)) {
                         if (left && matches(left - 1)) {
                             --left;
@@ -124,6 +125,16 @@ namespace {
                             continue;
                         }
                     }
+                    // Slower planes can run out a few pixels before the road.
+                    // Keep the view inside their map at either camera stop.
+                    if (!cyclic && width * 16 >= end + NeoVideo::kWidth && left >= 0 && left + 20 <= width) {
+                        const int origin = x - left * 16;
+                        const int limit = origin + width * 16 - NeoVideo::kWideWidth;
+                        if (origin <= 0 && limit >= -2 * NeoVideo::kMargin &&
+                            origin <= video.viewLeft + 8 && limit >= video.viewLeft - 8) {
+                            video.viewLeft = std::clamp(video.viewLeft, origin, limit);
+                        }
+                    }
                     for (int dx = -6; dx <= 26; ++dx) {
                         const int px = x + dx * 16;
                         if (px >= 0 && px < NeoVideo::kWidth && px + 16 <= NeoVideo::kWidth) {
@@ -131,7 +142,7 @@ namespace {
                         }
                         int col = left + dx;
                         // Only a cyclic plane has a scroll counter beyond the map.
-                        if (fight::Word(b, layer + 0x50) != left) {
+                        if (cyclic) {
                             col = (col + width) % width;
                         }
                         // A stationary sky has only a screen of tiles in its RAM map.
@@ -341,6 +352,17 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The object builder has already saved its screen position at
+                // 33B6. Extend just the visibility test and column mask, or a
+                // fighter crossing the old edge loses whole 16-pixel strips.
+                AddHook(0x0033D4, "wide object clipping", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int shift = static_cast<int16_t>(c.d[7]) < 0 ? NeoVideo::kMargin : -NeoVideo::kMargin;
+                        c.d[6] += shift;
+                        c.d[7] += shift;
+                    }
+                    return false;
+                });
                 // The camera's two stops move inward by the same margin the
                 // fighters gain. D0 holds each player's limit relative to it.
                 AddHook(0x0120D4, "wide left wall", [](M68K &c) {

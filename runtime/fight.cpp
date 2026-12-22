@@ -25,7 +25,7 @@ namespace {
         kClock, kHealth, kPower, kCombo, kHistory, kFrameData, kFrameMeter,
         kDummyDoes, kCoinKeys, kDummySlot, kRecordStart,
         kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn, kSecret,
-        kWide, kFeatures
+        kWide, kWalls, kFeatures
     };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
@@ -1255,7 +1255,7 @@ unsigned KofBoxKinds(const KofBoxes &k) {
 }
 
 bool WideArena(const Board &b) {
-    return g_values && Value(*g_values, kWide) == 2 && Fighting(b);
+    return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
 }
 
 Game MakeGame(const Facts &facts) {
@@ -1407,10 +1407,10 @@ Game MakeGame(const Facts &facts) {
     game.menuOpened = [](Board &b) { b.featureWords[kTaps] = 0; }; // (a Coin tap waiting to be one or two: dropped)
     game.playing = [](Board &b) { return Fighting(b); };
     if (facts.strip.first || facts.stageColumns) {
-        add(kWide, {"widescreen", "Display", "Widescreen (experimental)",
-                    "Show more of the stage in fights. Invisible walls keeps the original boundaries. Playable widens them "
-                    "and changes the fight. Some stages repeat scenery at the edges. Off online.",
-                    0, {"Off", "Invisible walls", "Playable"}});
+        add(kWide, {"widescreen", "Display", "Widescreen",
+                    "Show fights in 16:9 and let the fighters move farther apart. Experimental. Off online.", 0, {}});
+        add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
+                     "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
     }
     game.round = facts.round;
     game.roundIsMatch = facts.roundIsMatch;
