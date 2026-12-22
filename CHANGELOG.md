@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
+  off, changed as you play and kept for each game. It is on top of any `volume` in `soundtrack.ini`.
 - **Double Dragon** (`doubledr`), the fighting game of 1995, with the full training mode, hit boxes, the frame meter, match
   replays, a custom soundtrack and online play with spectating
 - **Baseball Stars Professional** (`bstars`) and **2020 Super Baseball** (`2020bb`), with a choice of the team to start

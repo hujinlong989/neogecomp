@@ -155,7 +155,7 @@ int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
         "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
-        "custom_soundtrack", "sound_filter",                                                          // Sound
+        "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
         "dummy_does", "dummy_coin_keys", "dummy_slot", "dummy_record_start", "dummy_replay_start", "dummy_guard", "dummy_reversal",
@@ -2146,7 +2146,7 @@ int main(int argc, char **argv) {
     const size_t soundFilterAt = FeatureIndex("sound_filter");
     // The custom soundtrack (port/soundtrack.h): a stream of its own, at its files' rate, opened when it first plays
     port::SoundtrackPlayer soundtrack;
-    const size_t soundtrackAt = FeatureIndex("custom_soundtrack");
+    const size_t soundtrackAt = FeatureIndex("custom_soundtrack"), soundtrackVolumeAt = FeatureIndex("custom_soundtrack_volume");
     bool soundtrackOn = false;
     int soundtrackValue = -1;
     SDL_AudioStream *music = nullptr;
@@ -2164,6 +2164,7 @@ int main(int argc, char **argv) {
     };
     auto soundtrackFollow = [&](bool force = false) {
         const bool configured = ThisGame().soundtrack.driver != Soundtrack::Driver::None && board->soundtrack.Configured();
+        soundtrack.percent = soundtrackVolumeAt < features.size() ? 100 - 10 * std::clamp(features[soundtrackVolumeAt], 0, 10) : 100;
         const int value = configured && soundtrackAt < features.size() ? features[soundtrackAt] : 0;
         const bool on = value > 0;
         if (!force && value == soundtrackValue) {
@@ -2774,7 +2775,7 @@ int main(int argc, char **argv) {
                 mc.features.push_back(recomp::MenuFeature{AllFeatures()[shaderAt].category, recomp::shaders::kTitle, "", {}});
             } else {
                 const recomp::FeatureInfo &f = AllFeatures()[i];
-                mc.features.push_back({f.category, f.title, f.description, f.choices});
+                mc.features.push_back({f.category, f.title, f.description, f.choices, false, (f.flags & recomp::kFeatureSlider) != 0});
             }
         }
         ownMenuRow();

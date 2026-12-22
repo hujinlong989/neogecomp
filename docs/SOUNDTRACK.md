@@ -13,6 +13,9 @@ That is all it takes: **a folder of music plays as a playlist**, in place of all
 another in their names' order (`2 ...` before `10 ...`), and from the first again after the last. Choose **On,
 shuffled** for a random order.
 
+If your music drowns out the voices and effects, turn down **Custom music volume** on the same Sound tab: it changes only
+your own music, at once, and each game keeps its own.
+
 **To replace particular songs** instead, name each file after the hexadecimal song number it replaces (`21.flac`,
 `2A.ogg`, `30.mp3`). The game writes the list of every music song it finds as `songs.txt` into the folder whenever it
 starts with the soundtrack on, with the songs' titles (every game but The Last Blade and KOF 2003): there a file can go by the
