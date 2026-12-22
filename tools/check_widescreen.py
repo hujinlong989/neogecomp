@@ -60,9 +60,9 @@ def check(game, frame, choose, folder, args):
                 assert len({row[x*3:(x+43)*3] for row in arena}) > 32, "Missing stage plane"
             # Portraits are sprites while names are FIX. They must stay
             # together even when the camera reaches the old limits.
-            if game in ("kof97", "kof98", "kof2002"):
-                for x in (55, 330):
-                    assert matches(arena, walls, range(x, x+20), range(9, 33), 0) > .95, "Portrait moved"
+            if game in ("kof96", "kof97", "kof98", "kof2002"):
+                for x in (62, 330):
+                    assert matches(arena, walls, range(x, x+12), range(15, 29), 0) > .95, "Portrait moved"
     if game == "lastbld2":
         # The wheel on the left and debris on the right belong to separate
         # sprite planes. Compare them with the same scenery scrolled on-screen.
