@@ -64,6 +64,7 @@ the in-game menu.
 | Aero Fighters 2 | `sonicwi2` |
 | Aero Fighters 3 | `sonicwi3` |
 | Andro Dunos | `androdun` |
+| Art of Fighting 2 | `aof2` |
 | Art of Fighting 3 | `aof3` |
 | Baseball Stars 2 | `bstars2` |
 | Blazing Star | `blazstar` |
@@ -82,6 +83,7 @@ the in-game menu.
 | Metal Slug 5 | `mslug5` |
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Turf Masters | `turfmast` |
+| Ninja Master's | `ninjamas` |
 | Power Instinct Matrimelee | `matrim` |
 | Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
@@ -92,6 +94,7 @@ the in-game menu.
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Sengoku 2 | `sengoku2` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
 | Shock Troopers: 2nd Squad | `shocktr2` |
@@ -117,10 +120,13 @@ the in-game menu.
 | Rage of the Dragons | `rotd` |
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |
+| Top Hunter: Roddy & Cathy | `tophuntr` |
 | Twinkle Star Sprites | `twinspri` |
 | Viewpoint | `viewpoin` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| World Heroes 2 | `wh2` |
+| World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
 | Zed Blade | `zedblade` |

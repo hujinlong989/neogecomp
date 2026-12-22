@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **World Heroes** (`wh1`), **World Heroes 2** (`wh2`), **Art of Fighting 2** (`aof2`) and **Ninja Master's** (`ninjamas`),
+  with the full training mode, hit boxes (projectiles too), the frame meter, match replays, a custom soundtrack and online
+  play with spectating
+- **Sengoku 2** (`sengoku2`), with hit boxes, a start at any stage, invincibility, endless health and lives, score attack, a
+  custom soundtrack and online co-op
+- **Top Hunter: Roddy & Cathy** (`tophuntr`), with hit boxes, a start at any stage or straight at its boss, invincibility,
+  endless health, lives and time, score attack, a custom soundtrack and online co-op
 - **Shock Troopers: 2nd Squad** (`shocktr2`), with hit boxes, a start at any stage, invincibility, endless health, bombs
   and time, score attack, a custom soundtrack and online co-op
 - **Prehistoric Isle 2** (`preisle2`) and **Zed Blade** (`zedblade`), with hit boxes, a start at any stage or straight at

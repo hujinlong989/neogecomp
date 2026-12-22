@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the seventy-one games](docs/screenshots/titles.png)
+![The title screens of the seventy-seven games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All seventy-one games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All seventy-seven games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -73,6 +73,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
 | **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
+| **World Heroes** | 1992 | ADK, SNK | `wh1` |
+| **World Heroes 2** | 1993 | ADK, SNK | `wh2` |
 | **World Heroes 2 Jet** | 1994 | ADK, SNK | `wh2j` |
 | **World Heroes Perfect** | 1995 | ADK, SNK | `whp` |
 | **Waku Waku 7** | 1996 | Sunsoft | `wakuwak7` |
@@ -86,11 +88,14 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
+| **Art of Fighting 2** | 1994 | SNK | `aof2` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
+| **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
 | **Baseball Stars 2** | 1992 | SNK | `bstars2` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
+| **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
@@ -104,6 +109,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Zed Blade** | 1994 | NMK | `zedblade` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
+| **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
