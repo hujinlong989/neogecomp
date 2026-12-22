@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Aggressors of Dark Kombat** (`aodk`), **Art of Fighting** (`aof`), **Far East of Eden: Kabuki Klash** (`kabukikl`) and
+  **Galaxy Fight: Universal Warriors** (`galaxyfg`), with the full training mode, hit boxes (projectiles too), the frame
+  meter, match replays, a custom soundtrack and online play with spectating
+- **Puzzle De Pon!** (`puzzledp`), with a start at any of its 39 levels, no hurry to shoot, a clock that stands still, match
+  replays, a custom soundtrack and online play with spectating
+- **Pop 'n Bounce** (`popbounc`), with a start at any stage, balls to spare, match replays, a custom soundtrack and online
+  play with spectating
+- **Battle Flip Shot** (`flipshot`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a
+  custom soundtrack and online play with spectating
+- **Money Puzzle Exchanger** (`miexchng`), with a start at any stage, match replays, a custom soundtrack and online play
+  with spectating
 - **World Heroes** (`wh1`), **World Heroes 2** (`wh2`), **Art of Fighting 2** (`aof2`) and **Ninja Master's** (`ninjamas`),
   with the full training mode, hit boxes (projectiles too), the frame meter, match replays, a custom soundtrack and online
   play with spectating
