@@ -6,6 +6,7 @@
 // with its name at +10; a fighter takes two), three a side there at once, the pointers at 107D1C and 107D3C saying which
 // is on. Life, the power gauge and what a side holds are in the cartridge's own RAM (the NEO-PVC's, 2FE000), one block a
 // side (2FE800, 2FEC00) and one a fighter. All found from the game's own code and checked in its memory as it runs here.
+#include <algorithm>
 #include <cstring>
 
 #include "../../../runtime/fight.h"
@@ -276,10 +277,51 @@ namespace {
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard | 1u << HitBox::Push | 1u << HitBox::Throw |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every throw and attack of the frame)
+        // The stage keeps both 48-column planes in VRAM, activating a
+        // sliding chain of 20 or 21 columns on each scanline.
+        f.stageColumns = [](Board &b) {
+            auto &video = b.video;
+            const auto &v = video.s.vram;
+            const int camera = fight::Word(b, kCameraX);
+            video.viewLeft = std::clamp(-NeoVideo::kMargin, -camera, 768 - camera - NeoVideo::kWideWidth);
+            for (int first : {1, 73}) {
+                for (int n = first; n < first + 48; ++n) {
+                    if ((v[0x8200 + n] & 127) != 32 || !(v[0x8201 + n] & 64)) {
+                        continue;
+                    }
+                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                    for (int j = first; j < first + 48; ++j) {
+                        const int px = x + (j - n) * 16;
+                        if ((px >= x && px < 320) || px + 16 <= video.viewLeft || px >= video.viewLeft + NeoVideo::kWideWidth) {
+                            continue;
+                        }
+                        auto &col = video.extra.emplace_back();
+                        col.anchor = n;
+                        col.x = px;
+                        std::copy_n(&v[64 * j], 64, col.words);
+                    }
+                    break;
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Adjust the screen bounds before the game applies the
+                // fighter's own offset. Keep the original 768-pixel stage.
+                AddHook(0x02725C, "wide left wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        c.d[0] -= std::clamp(static_cast<int>(c.d[0] & 65535), 0, NeoVideo::kMargin);
+                    }
+                    return false;
+                });
+                AddHook(0x027274, "wide right wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        c.d[2] += std::clamp(768 - static_cast<int>(c.d[2] & 65535), 0, NeoVideo::kMargin);
+                    }
+                    return false;
+                });
                 AddHook(0x0159F0, "boxes tested", fight::BoxesTested);
             }
         };

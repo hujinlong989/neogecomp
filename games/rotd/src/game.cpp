@@ -8,6 +8,7 @@
 // memory as it runs here.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/noise_wide.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -164,10 +165,13 @@ namespace {
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard | 1u << HitBox::Push | 1u << HitBox::ShotHurt |
                      1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter and shot)
+        f.stageColumns = fight::NoiseStage<0x106B98, 0x101FEE, 8>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x0684E6, "wide left wall", fight::NoiseWall<0x106B98, false>);
+                AddHook(0x0684EE, "wide right wall", fight::NoiseWall<0x106B98, true>);
                 AddHook(0x069712, "boxes tested", fight::BoxesTested);
             }
         };

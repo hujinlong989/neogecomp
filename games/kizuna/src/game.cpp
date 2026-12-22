@@ -286,10 +286,60 @@ namespace {
             return true;
         };
         // (the game's one box test, after every object has run)
+        // The skyline, buildings and floor have independent scroll
+        // rates. Their tile lists remain resident as the fighters zoom.
+        f.stageColumns = [](Board &b) {
+            auto &video = b.video;
+            const auto &v = video.s.vram;
+            std::fill_n(video.sceneOffset, 381, 0);
+            video.shiftedScene = false;
+            const int zoom = fight::Byte(b, kZoom) + 1;
+            const int origin = -fight::Word(b, 0x109672) * zoom / 256;
+            if (640 * zoom / 256 >= NeoVideo::kWideWidth) {
+                video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + 640 * zoom / 256 - NeoVideo::kWideWidth);
+            }
+            auto plane = [&](int first, int count) {
+                for (int n = first; n < first + count; ++n) {
+                    const int pos = v[0x8200 + n], rows = pos & 63;
+                    if (!rows || (pos & 64) || !(v[0x8201 + n] & 64)) {
+                        continue;
+                    }
+                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                    const int scale = (v[0x8000 + n] & 255) + 1;
+                    const int left = x - (n - first) * scale / 16;
+                    const int span = count * scale / 16;
+                    const int start = span < NeoVideo::kWideWidth ? left :
+                        std::clamp(left, video.viewLeft + NeoVideo::kWideWidth - span, video.viewLeft);
+                    video.sceneOffset[n] = start - left;
+                    video.shiftedScene |= start != left;
+                    video.layers.push_back({first, count, start, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
+                    break;
+                }
+            };
+            plane(1, 33);
+            plane(34, 35);
+            plane(92, 40);
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x02B7AC, "wide left wall", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoom) + 1);
+                        c.d[1] -= std::clamp(static_cast<int>(c.d[1]), 0, margin);
+                    }
+                    return false;
+                });
+                AddHook(0x02B7E2, "wide right wall", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoom) + 1);
+                        c.d[1] += std::clamp(fight::Word(b, 0x10967C) - static_cast<int>(c.d[1]), 0, margin);
+                    }
+                    return false;
+                });
                 AddHook(0x0208E4, "boxes tested", fight::BoxesTested);
             }
         };
