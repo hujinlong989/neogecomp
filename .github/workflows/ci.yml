@@ -43,6 +43,9 @@ jobs:
       - run: python3 recomp-common/launcher/catalog/check_manifest.py --require . # (every game's catalog entry, games/<id>/game.toml)
 
   build-unix:
+    # (the compiler's cache in the workspace, as on Windows: make's own is ~/.cache/neogecomp, a developer's)
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +84,7 @@ jobs:
       # (the compiler's objects, kept between runs: every game's build compiles the same boards)
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.os == 'macOS' && '~/Library/Caches/ccache' || '~/.cache/ccache' }}
+          path: .ccache
           key: ccache-${{ matrix.os }}-${{ github.run_id }}
           restore-keys: ccache-${{ matrix.os }}-
       - name: Build every game's program (no translated code) and the launcher
