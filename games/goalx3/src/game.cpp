@@ -152,6 +152,8 @@ const Game &ThisGame() {
         // at 0188. Type 2 selects music (019A), 20 is the stop command.
         // 29 to 2B follow the crowd during play. Keep these with the effects.
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5018, 0, 0, 0x29, 0x20, 0};
+        // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         return g;
     }();
     return game;
