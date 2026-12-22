@@ -775,6 +775,24 @@
 		<rom name="063-s1.s1" size="131072" crc="64a5cd66" sha1="12cdfb27bf9ccd5a8df6ddd4628ef7cf2c6d4964"/>
 		<rom name="063-m1.m1" size="131072" crc="56675098" sha1="90429fc40d056d480d0e2bbefbc691d9fa260fc4"/>
 	</game>
+	<game name="samsho5" romof="neogeo">
+		<description>Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)</description>
+		<year>2003</year>
+		<manufacturer>Yuki Enterprise / SNK Playmore</manufacturer>
+		<rom name="270-p1.p1" size="4194304" crc="4a2a09e6" sha1="2644de02cdab8ccc605488a7c76b8c9cd1d5bcb9"/>
+		<rom name="270-p2.sp2" size="4194304" crc="e0c74c85" sha1="df24a4ee76438e40c2f04a714175a7f85cacdfe0"/>
+		<rom name="270-v1.v1" size="8388608" crc="62e434eb" sha1="1985f5e88f8e866f9683b6cea901aa28c04b80bf"/>
+		<rom name="270-v2.v2" size="8388608" crc="180f3c9a" sha1="6d7dc2605ead6e78704efa127e7e0dfe621e2c54"/>
+		<rom name="270-c1.c1" size="8388608" crc="14ffffac" sha1="2ccebfdd0c7907679ae95bf6eca85b8d322441e2"/>
+		<rom name="270-c2.c2" size="8388608" crc="401f7299" sha1="94e48cdf1682b1250f53c59f3f71d995e928d17b"/>
+		<rom name="270-c3.c3" size="8388608" crc="838f0260" sha1="d5c8d3c6e7221d04e0b20882a847752e5ba95635"/>
+		<rom name="270-c4.c4" size="8388608" crc="041560a5" sha1="d165e533699f15b1e079c82f97db3542b3a7dd66"/>
+		<rom name="270-c5.c5" size="8388608" crc="bd30b52d" sha1="9f8282e684415b4045218cf764ef7d75a70e3240"/>
+		<rom name="270-c6.c6" size="8388608" crc="86a69c70" sha1="526732cdb408cf680af9da39057bce6a4dfb5e13"/>
+		<rom name="270-c7.c7" size="8388608" crc="d28fbc3c" sha1="a82a6ba6760fad14d9309f9147cb7d80bd6f70fc"/>
+		<rom name="270-c8.c8" size="8388608" crc="02c530a6" sha1="7a3fafa6075506c6ef78cc4ec2cb72118ec83cb9"/>
+		<rom name="270-m1.m1" size="524288" crc="49c9901a" sha1="2623e9765a0eba58fee2de72851e9dc502344a3d"/>
+	</game>
 	<game name="sdodgeb" romof="neogeo">
 		<description>Super Dodge Ball / Kunio no Nekketsu Toukyuu Densetsu</description>
 		<year>1996</year>
