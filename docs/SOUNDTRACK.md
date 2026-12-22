@@ -16,7 +16,7 @@ shuffled** for a random order.
 **To replace particular songs** instead, name each file after the hexadecimal song number it replaces (`21.flac`,
 `2A.ogg`, `30.mp3`). The game writes the list of every music song it finds as `songs.txt` into the folder whenever it
 starts with the soundtrack on, with the songs' titles (every game but The Last Blade and KOF 2003): there a file can go by the
-song's short name instead (`esaka.flac`). The titles are VGMRips' (SVC Chaos's are its soundtrack CD's, Rage of the Dragons' its CD's and VGMRips', and those of Samurai Shodown IV and V, Karnov's Revenge and Aero Fighters 2 are the screens and stages they play on), matched to the numbers by each song's length and by
+song's short name instead (`esaka.flac`). The titles are VGMRips' (SVC Chaos's are its soundtrack CD's, Rage of the Dragons' its CD's and VGMRips', and those of Samurai Shodown IV and V, Karnov's Revenge and Aero Fighters 2 and 3 are the screens and stages they play on), matched to the numbers by each song's length and by
 the screens it plays on; a few pieces are listed as untitled, with their length. Once one file is named for a song, the
 folder works this way: a song you have no file for plays as the board has it, and other files are left alone.
 
