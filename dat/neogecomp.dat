@@ -1077,6 +1077,25 @@
 		<rom name="225-s1.s1" size="131072" crc="71c4b4b5" sha1="9410f13807f01082dc86f2d84051be4bed8e9f7c"/>
 		<rom name="225-m1.m1" size="131072" crc="0634bba6" sha1="153aaf016440500df7a4454f3f2f2911219cb7d8"/>
 	</game>
+	<game name="whp" romof="neogeo">
+		<description>World Heroes Perfect</description>
+		<year>1995</year>
+		<manufacturer>ADK / SNK</manufacturer>
+		<rom name="090-p1.p1" size="2097152" crc="afaa4702" sha1="83d122fddf17d4774353abf4a0655f3939f7b752"/>
+		<rom name="090-v1.v1" size="2097152" crc="30cf2709" sha1="d1845033f16de2470afd3858ee0efb45176d9ed7"/>
+		<rom name="064-v2.v2" size="2097152" crc="b6527edd" sha1="2bcf5bfa6e117cf4a3728a5e5f5771313c93f22a"/>
+		<rom name="090-v3.v3" size="2097152" crc="1908a7ce" sha1="78f31bcfea33eb94752bbf5226c481baec1af5ac"/>
+		<rom name="090-c1.c1" size="4194304" crc="cd30ed9b" sha1="839c20f7ff31251acc875ae402b5d267e55510c7"/>
+		<rom name="090-c2.c2" size="4194304" crc="10eed5ee" sha1="12131b1c8c017ea77a98c044b392a5db6aad0143"/>
+		<rom name="064-c3.c3" size="2097152" crc="436d1b31" sha1="059776d77b91377ed0bcfc278802d659c917fc0f"/>
+		<rom name="064-c4.c4" size="2097152" crc="f9c8dd26" sha1="25a9eea1d49b21b4a988beb32c25bf2f7796f227"/>
+		<rom name="064-c5.c5" size="2097152" crc="8e34a9f4" sha1="67b839b426ef3fad0a85d951fdd44c0a45c55226"/>
+		<rom name="064-c6.c6" size="2097152" crc="a43e4766" sha1="54f282f2b1ff2934cca7acbb4386a2b99a29df3a"/>
+		<rom name="064-c7.c7" size="2097152" crc="59d97215" sha1="85a960dc7f364df13ee0c2f99a4c53aefb081486"/>
+		<rom name="064-c8.c8" size="2097152" crc="fc092367" sha1="69ff4ae909dd857de3ca8645d63f8b4bde117448"/>
+		<rom name="090-s1.s1" size="131072" crc="174a880f" sha1="c35d315d728d119a6e9aa42e0593937c90897449"/>
+		<rom name="090-m1.m1" size="131072" crc="28065668" sha1="0c60d4afa1dccad0135e733104f056be73b54e4e"/>
+	</game>
 	<game name="wjammers" romof="neogeo">
 		<description>Windjammers / Flying Power Disc</description>
 		<year>1994</year>

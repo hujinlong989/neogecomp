@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **World Heroes Perfect** (`whp`), with the full training mode (the HERO gauge kept full, if you like), hit boxes
+  (projectiles too), the frame meter, match replays, a custom soundtrack and online play with spectating
 - **Samurai Shodown** (`samsho`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
   replays, a custom soundtrack (its songs by the character whose stage they play on) and online play with spectating
 - **Samurai Shodown III: Blades of Blood** (`samsho3`), with the same; in training you choose both characters, their
