@@ -178,7 +178,7 @@ namespace {
     struct Tested {
         uint64_t frame = 0;
         struct One {
-            uint32_t object;
+            uint32_t object, routine;
             bool ships;
             HitBox box;
         };
@@ -207,7 +207,7 @@ namespace {
                 return;
             }
         }
-        t.boxes.push_back({object, ships, box});
+        t.boxes.push_back({object, Long(b, object), ships, box});
     }
     bool TestShips(M68K &c) {
         const Board &b = static_cast<Board &>(c.bus);
@@ -227,9 +227,20 @@ namespace {
         if (!Playing(b)) {
             return;
         }
-        if (const Tested &t = g_tested[b.frame % std::size(g_tested)]; t.frame == b.frame) {
+        // (slowed down, a step of the game takes two or three frames, its tests spread over them: what was tested in the
+        // last ones and is still there)
+        std::vector<uint32_t> shown;
+        for (uint64_t back = 0; back < 3 && back <= b.frame; back++) {
+            const Tested &t = g_tested[(b.frame - back) % std::size(g_tested)];
+            if (t.frame + back != b.frame) {
+                continue;
+            }
             for (const Tested::One &one : t.boxes) {
-                out.push_back(one.box);
+                const bool there = back == 0 || (Long(b, one.object) == one.routine && Word(b, one.object + kStrength) != 0);
+                if (there && std::find(shown.begin(), shown.end(), one.object) == shown.end()) {
+                    shown.push_back(one.object);
+                    out.push_back(one.box);
+                }
             }
         }
         HitBox box{};
