@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the fifty-six games](docs/screenshots/titles.png)
+![The title screens of the fifty-seven games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All fifty-six games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All fifty-seven games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -75,6 +75,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |

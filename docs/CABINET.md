@@ -80,6 +80,7 @@ the in-game menu.
 | Power Instinct Matrimelee | `matrim` |
 | Pulstar | `pulstar` |
 | Samurai Shodown II | `samsho2` |
+| Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
 | Sengoku 3 | `sengoku3` |
