@@ -48,6 +48,9 @@ public:
         uint8_t stopAllCmd = 0;    // Range: a second command that stops BGM, with every other sound (Aero Fighters 2's 0A; 0: none)
         uint8_t fadeOutCmd = 0;    // Range: a command, no byte after it, that fades BGM out over 2 seconds (Aero Fighters 2's 1F; 0: none)
         uint8_t noopCmd = 0;       // Range, SnkTable: a command the driver does nothing for, for --only-song (0: 0xFF, or the table's first of type 0)
+        bool noopZero = false;     // Range: 00 is that command (Double Dragon's sound program takes no notice of it)
+        uint8_t prefixFadeCmd = 0; // Range: one of the commands with a parameter, that fades BGM out over 2 seconds (Double Dragon's F5; 0: none)
+        uint8_t prefixEndCmd = 0;  // Range: another, that ends the sound its parameter names, BGM too (Double Dragon's F0; 0: none)
         uint32_t twoParamCmds = 0; // SnkTable: the same, for those two bytes follow
         // SnkTable: a command whose byte after it plays a sample (Metal Slug 5's 19), the samples from sampleFrom up to
         // sampleBelow being pieces of music: song 0x100 + the byte. Replaced, the board is sent sampleSilent instead, a

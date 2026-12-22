@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 101 games](docs/screenshots/titles.png)
+![The title screens of the 107 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All 101 games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All 107 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -93,11 +93,14 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Art of Fighting** | 1992 | SNK | `aof` |
 | **Far East of Eden: Kabuki Klash** | 1995 | Hudson Soft, SNK | `kabukikl` |
 | **Savage Reign** | 1995 | SNK | `savagere` |
+| **Double Dragon** | 1995 | Technos, SNK | `doubledr` |
 | **Galaxy Fight: Universal Warriors** | 1995 | Sunsoft, SNK | `galaxyfg` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
 | **Baseball Stars 2** | 1992 | SNK | `bstars2` |
+| **Baseball Stars Professional** | 1990 | SNK | `bstars` |
+| **2020 Super Baseball** | 1991 | SNK | `2020bb` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
 | **Top Player's Golf** | 1990 | SNK | `tpgolf` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
@@ -109,6 +112,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Mutation Nation** | 1992 | SNK | `mutnat` |
 | **Burning Fight** | 1991 | SNK | `burningf` |
 | **King of the Monsters** | 1991 | SNK | `kotm` |
+| **King of the Monsters 2** | 1992 | SNK | `kotm2` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
 | **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
@@ -125,6 +129,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
 | **Magician Lord** | 1990 | ADK, SNK | `maglord` |
+| **Ganryu** | 1999 | Visco, SNK | `ganryu` |
+| **Spin Master** | 1993 | Data East, SNK | `spinmast` |
 | **NAM-1975** | 1990 | SNK | `nam1975` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
