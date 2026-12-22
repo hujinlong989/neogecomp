@@ -67,6 +67,7 @@ the in-game menu.
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
 | Garou: Mark of the Wolves | `garou` |
+| Karnov's Revenge | `karnovr` |
 | Kizuna Encounter | `kizuna` |
 | Magical Drop III | `magdrop3` |
 | Metal Slug | `mslug` |
