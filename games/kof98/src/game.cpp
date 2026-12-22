@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -102,6 +103,7 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = fight::KofStage<0x10B0CC>;
         // Secret characters: a fighter chosen with Start held is its other version, and Rugal's (character 24) is there
         // only where the BIOS says it is a home console (10FD82). The two places that ask it, as on the home console: the
         // choice itself (28758, on to its test of Start) and the picture and name shown while Start is held (28DE4)
@@ -110,6 +112,8 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x090E1A, "wide walls", fight::KofWalls);
+                AddHook(0x090FF8, "wide camera", fight::KofCamera);
                 AddHook(0x028758, "Rugal chosen", [](M68K &c) {
                     if (!fight::SecretOn() || (c.d[1] & 0xFF) != 0x24) {
                         return false;
