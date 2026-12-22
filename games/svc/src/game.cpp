@@ -183,7 +183,52 @@ namespace {
                      1u << HitBox::Throwable | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter and shot: an attack that lands is taken in there, its bit
         // cleared; and the one that tests a throw)
-        f.stageColumns = fight::KofStage<0x10B4CE>;
+        f.stageColumns = [](Board &b) {
+            fight::KofStage<0x10B4CE>(b);
+            // SVC streams a narrower window than the 32-column ring.
+            // Hidden slots can still contain the previous lap. Use the
+            // column-major stage map when it matches the visible anchor.
+            const auto &rom = b.program;
+            const auto &v = b.video.s.vram;
+            for (uint32_t p = 0x10B4CE; p < 0x10C4CE; p += 256) {
+                const int first = (fight::Word(b, p + 0x5A) & 65535) - 0x8400;
+                const int width = fight::Word(b, p + 0x62), height = fight::Word(b, p + 0x64);
+                if (first < 1 || first + 32 > 381 || fight::Word(b, p + 0x60) != 32 ||
+                    width < 32 || height < 1 || height > 32) {
+                    continue;
+                }
+                const uint32_t map = (fight::Word(b, p + 0x68) & 255) << 16 | (fight::Word(b, p + 0x6A) & 65535);
+                if (!map || map + width * height * 4 > rom.size()) {
+                    continue;
+                }
+                auto word = [&](int x, int i) {
+                    const uint32_t at = map + x * height * 4 + i * 2;
+                    return rom[at] << 8 | rom[at + 1];
+                };
+                for (auto &col : b.video.extra) {
+                    const int n = col.anchor;
+                    if (n < first || n >= first + 32) {
+                        continue;
+                    }
+                    const int scroll = fight::Word(b, p);
+                    const int x = (scroll + col.x - b.video.sceneOffset[n] + 8) / 16;
+                    const int anchorX = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                    const int live = (scroll + anchorX + 8) / 16;
+                    if (x < 0 || x >= width || live < 0 || live >= width) {
+                        continue;
+                    }
+                    int matches = 0;
+                    for (int i = 0; i < height * 2; i += 2) {
+                        matches += v[64 * n + i] != 0 && v[64 * n + i] == word(live, i);
+                    }
+                    if (matches >= 4) {
+                        for (int i = 0; i < height * 2; ++i) {
+                            col.words[i] = word(x, i);
+                        }
+                    }
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
