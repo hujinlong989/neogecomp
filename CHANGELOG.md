@@ -11,6 +11,7 @@
   match replays, a custom soundtrack (a stage's song and the faster one as life runs low) and online play with spectating
 - **Aero Fighters 2** (`sonicwi2`), with hit boxes, a start at any of its twenty stages or straight at the stage's boss,
   invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
+- **Aero Fighters 3** (`sonicwi3`), with the same: a start at any of its 18 places, in either round
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.

@@ -889,6 +889,20 @@
 		<rom name="075-s1.s1" size="131072" crc="c9eec367" sha1="574e1afe7e0d54610c145131106e59ba2894eeb7"/>
 		<rom name="075-m1.m1" size="131072" crc="bb828df1" sha1="eab8e2868173bdaac7c7ed97305a9aa1033fd303"/>
 	</game>
+	<game name="sonicwi3" romof="neogeo">
+		<description>Aero Fighters 3 / Sonic Wings 3</description>
+		<year>1995</year>
+		<manufacturer>Video System Co.</manufacturer>
+		<rom name="097-p1.p1" size="2097152" crc="0547121d" sha1="e0bb6c614f572b74ba9a9f0d3d5b69fbc91ebc52"/>
+		<rom name="097-v1.v1" size="4194304" crc="6f885152" sha1="8175804d5c1420c5d37b733d4a8fa2aa81e59f1b"/>
+		<rom name="097-v2.v2" size="2097152" crc="3359e868" sha1="b7efd9f1a6dab33271fe8356bcc863aeae1d3ed8"/>
+		<rom name="097-c1.c1" size="4194304" crc="33d0d589" sha1="fe4aa95555e478ceb2d28fd27d83ee06cd09520c"/>
+		<rom name="097-c2.c2" size="4194304" crc="186f8b43" sha1="f5cced93e21dc841b00ebeaa30786cb0e047bd9a"/>
+		<rom name="097-c3.c3" size="2097152" crc="c339fff5" sha1="58dfd1e30dc0ad3f816a5dbd1cc7e7ccbb792c53"/>
+		<rom name="097-c4.c4" size="2097152" crc="84a40c6e" sha1="061a13fba5fed883e5ee9566cedc208df2511bcf"/>
+		<rom name="097-s1.s1" size="131072" crc="8dd66743" sha1="39214bb25a1d5b44a8524010be05bf5a0211981f"/>
+		<rom name="097-m1.m1" size="131072" crc="b20e4291" sha1="0e891ab53f9fded510295dfc7818bc59b4a9dd97"/>
+	</game>
 	<game name="ssideki" romof="neogeo">
 		<description>Super Sidekicks / Tokuten Ou</description>
 		<year>1992</year>
