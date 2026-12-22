@@ -26,6 +26,8 @@ def check(game, frame, choose, folder, args):
     runner = [args.builds / (args.prefix + game) / "neogecomp-headless", "--rom", args.roms]
     state = folder / "fight.state"
     presses = [item for f in choose for item in ("--press", f"{f}:4:10")]
+    if game == "kizuna":
+        presses += [item for f in (4500, 4620, 4740) for item in ("--press", f"{f}:4:8")]
     subprocess.run(runner + ["--training", "--frames", str(frame), *presses,
                               "--save-state", f"{frame}:{state}"], check=True)
     hashes, pictures = [], []
@@ -52,7 +54,7 @@ def check(game, frame, choose, folder, args):
         same = sum(a[y][x*3:x*3+3] == b[y][(x+shift)*3:(x+shift)*3+3] for y in ys for x in xs)
         return same / (len(xs) * len(ys))
 
-    if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2"):
+    if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2", "matrim", "rotd", "samsh5sp", "aof3", "kizuna"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -63,6 +65,17 @@ def check(game, frame, choose, folder, args):
             if game in ("kof96", "kof97", "kof98", "kof2002"):
                 for x in (62, 330):
                     assert matches(arena, walls, range(x, x+12), range(15, 29), 0) > .95, "Portrait moved"
+    if game == "samsho2":
+        # Only P1 retreats. Zoom now pivots near the left end and the
+        # floor runs out before the full 43-pixel margin. The white
+        # trousers should remain on screen, clear of the left edge.
+        subprocess.run(runner + ["--load-state", state, "--feature", "widescreen=1",
+                                  "--feature", "widescreen_walls=0", "--frames", "450",
+                                  "--press", f"{frame+10}:440:4:0", "--shot", f"{frame+450}:{shot}"], check=True)
+        solo = picture(shot, 406)
+        def white(start):
+            return sum(min(row[x*3:x*3+3]) > 190 for row in solo[162:205] for x in range(start, start+10))
+        assert white(0) < 10 and white(40) > 50, "Zoom clipped the retreating fighter"
     if game == "lastbld2":
         # The wheel on the left and debris on the right belong to separate
         # sprite planes. Compare them with the same scenery scrolled on-screen.
@@ -116,16 +129,18 @@ if __name__ == "__main__":
     parser.add_argument("--game", "--kof", help="check a single fighter, e.g. kof97")
     parser.add_argument("--fight-frame", type=int, help="override training start frame for --game")
     options = parser.parse_args()
+    cases = {
+        "garou": (5600, range(1600, 3901, 40)),
+        "lastbld2": (4900, range(2800, 3401, 60)),
+        "lastblad": (4000, range(2900, 3261, 60)),
+        "wakuwak7": (5600, range(1500, 3401, 40)),
+        "aof3": (3000, range(2480, 2681, 40)),
+        "kizuna": (5750, [4440, 4560, 4680, 4800, *range(4980, 5181, 40)]),
+        "samsh5sp": (4250, range(3080, 3241, 40)),
+        "samsho2": (5000, range(3400, 4201, 20)),
+    }
     with tempfile.TemporaryDirectory() as temp:
-        if options.game == "samsho2":
-            check(options.game, options.fight_frame or 5000, range(3400, 4201, 20), Path(temp), options)
-            raise SystemExit
-        if options.game:
-            frame = options.fight_frame or (7400 if options.game == "kof97" else 5600)
-            check(options.game, frame, range(1500, frame-1100, 40), Path(temp), options)
-            raise SystemExit
-        for case in [("garou", 5600, range(1600, 3901, 40)),
-                     ("lastbld2", 4900, range(2800, 3401, 60)),
-                     ("lastblad", 4000, range(2900, 3261, 60)),
-                     ("wakuwak7", 5600, range(1500, 3401, 40))]:
-            check(*case, Path(temp), options)
+        for game in ([options.game] if options.game else ("garou", "lastbld2", "lastblad", "wakuwak7")):
+            frame = options.fight_frame or (7400 if game == "kof97" else 5600)
+            start, choose = cases.get(game, (frame, range(1500, frame-1100, 40)))
+            check(game, options.fight_frame or start, choose, Path(temp), options)

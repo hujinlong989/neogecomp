@@ -305,7 +305,11 @@ namespace {
                     if (fight::WideArena(b)) {
                         const int camera = fight::Word(b, kCameraX);
                         const int room = c.d[2] == 1 ? camera : 320 - camera;
-                        c.d[1] -= std::clamp(room, 0, NeoVideo::kMargin);
+                        // Zoom pivots around camera X. The map starts at
+                        // -camera before scaling, twice that distance from
+                        // the pivot, so each end loses twice the zoom delta.
+                        const int out = (fight::Word(b, kZoom) >> 4) & 255;
+                        c.d[1] -= std::clamp(room * (256 - 2 * out) / 256, 0, NeoVideo::kMargin);
                     }
                     return false;
                 });
