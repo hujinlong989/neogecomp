@@ -1074,6 +1074,18 @@
 		<rom name="224-s1.s1" size="131072" crc="eeed5758" sha1="24e48f396716e145b692468762cf595fb7267873"/>
 		<rom name="224-m1.m1" size="131072" crc="364d6f96" sha1="779b95a6476089b71f48c8368d9043ee1dba9032"/>
 	</game>
+	<game name="viewpoin" romof="neogeo">
+		<description>Viewpoint</description>
+		<year>1992</year>
+		<manufacturer>Sammy / Aicom</manufacturer>
+		<rom name="051-p1.p1" size="1048576" crc="17aa899d" sha1="674cd8ace7acdf4f407de741e3d0071bcb49c902"/>
+		<rom name="051-v2.v1" size="2097152" crc="019978b6" sha1="7896a551115fc6ed38b5944e0c8dcb2b2c1c077d"/>
+		<rom name="051-v4.v2" size="2097152" crc="5758f38c" sha1="da10f4b7d22d9139bbf068bd940be82168a74ca1"/>
+		<rom name="051-c1.c1" size="2097152" crc="d624c132" sha1="49c7e9f020cba45d7083b45252bcc03397f8c286"/>
+		<rom name="051-c2.c2" size="2097152" crc="40d69f1e" sha1="ec4a13582772594957f927622d50f54b0dfcd8d8"/>
+		<rom name="051-s1.s1" size="131072" crc="9fea5758" sha1="5c6f01da89f2639cf741ee7c39e27023b8083052"/>
+		<rom name="051-m1.m1" size="131072" crc="8e69f29a" sha1="7a25f4997996434ea1b7d0d1ca9e7aaf966cbd03"/>
+	</game>
 	<game name="wakuwak7" romof="neogeo">
 		<description>Waku Waku 7</description>
 		<year>1996</year>
