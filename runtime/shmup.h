@@ -48,6 +48,8 @@ Game MakeGame(const Facts &facts);
 int TargetStage(const Board &b);
 bool Protected(const Board &b);
 bool FullCharge(const Board &b);
+// Whether Straight to the boss is on (a game whose stages have checkpoints of its own starts one from the last)
+bool ToBoss(const Board &b);
 
 // Work RAM helpers (big-endian, as the 68000 keeps it)
 inline uint8_t Byte(const Board &b, uint32_t address) {

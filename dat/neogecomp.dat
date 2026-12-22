@@ -480,6 +480,20 @@
 		<rom name="243-s1.s1" size="131072" crc="c9cd2298" sha1="a9a18b5347f9dbe29a2ccb63fd4c8fd19537bf8b"/>
 		<rom name="243-m1.m1" size="131072" crc="acf12d10" sha1="6e6b98cc1fa44f24a5168877559b0055e6957b60"/>
 	</game>
+	<game name="lresort" romof="neogeo">
+		<description>Last Resort</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="024-p1.p1" size="524288" crc="89c4ab97" sha1="3a1817c427185ea1b44fe52f009c00b0a9007c85"/>
+		<rom name="024-v1.v1" size="1048576" crc="efdfa063" sha1="e4609ecbcc1c820758f229da5145f51285b50555"/>
+		<rom name="024-v2.v2" size="1048576" crc="3c7997c0" sha1="8cb7e8e69892b19d318978370dbc510d51b06a69"/>
+		<rom name="024-c1.c1" size="1048576" crc="3617c2dc" sha1="8de2643a618272f8aa1c705363edb007f4a5f5b7"/>
+		<rom name="024-c2.c2" size="1048576" crc="3f0a7fd8" sha1="d0c9c7a9dde9ce175fb243d33ec11fa719d0158c"/>
+		<rom name="024-c3.c3" size="524288" crc="e9f745f8" sha1="bbe6141da28b0db7bf5cf321d69b7e613e2414d7"/>
+		<rom name="024-c4.c4" size="524288" crc="7382fefb" sha1="e916dec5bb5462eb9ae9711f08c7388937abb980"/>
+		<rom name="024-s1.s1" size="131072" crc="5cef5cc6" sha1="9ec305007bdb356e9f8f279beae5e2bcb3f2cf7b"/>
+		<rom name="024-m1.m1" size="131072" crc="cec19742" sha1="ab6c6ba7737e68d2420a0617719c6d4c89039c45"/>
+	</game>
 	<game name="magdrop3" romof="neogeo">
 		<description>Magical Drop III</description>
 		<year>1997</year>
@@ -1060,6 +1074,18 @@
 		<rom name="224-s1.s1" size="131072" crc="eeed5758" sha1="24e48f396716e145b692468762cf595fb7267873"/>
 		<rom name="224-m1.m1" size="131072" crc="364d6f96" sha1="779b95a6476089b71f48c8368d9043ee1dba9032"/>
 	</game>
+	<game name="viewpoin" romof="neogeo">
+		<description>Viewpoint</description>
+		<year>1992</year>
+		<manufacturer>Sammy / Aicom</manufacturer>
+		<rom name="051-p1.p1" size="1048576" crc="17aa899d" sha1="674cd8ace7acdf4f407de741e3d0071bcb49c902"/>
+		<rom name="051-v2.v1" size="2097152" crc="019978b6" sha1="7896a551115fc6ed38b5944e0c8dcb2b2c1c077d"/>
+		<rom name="051-v4.v2" size="2097152" crc="5758f38c" sha1="da10f4b7d22d9139bbf068bd940be82168a74ca1"/>
+		<rom name="051-c1.c1" size="2097152" crc="d624c132" sha1="49c7e9f020cba45d7083b45252bcc03397f8c286"/>
+		<rom name="051-c2.c2" size="2097152" crc="40d69f1e" sha1="ec4a13582772594957f927622d50f54b0dfcd8d8"/>
+		<rom name="051-s1.s1" size="131072" crc="9fea5758" sha1="5c6f01da89f2639cf741ee7c39e27023b8083052"/>
+		<rom name="051-m1.m1" size="131072" crc="8e69f29a" sha1="7a25f4997996434ea1b7d0d1ca9e7aaf966cbd03"/>
+	</game>
 	<game name="wakuwak7" romof="neogeo">
 		<description>Waku Waku 7</description>
 		<year>1996</year>
@@ -1076,6 +1102,24 @@
 		<rom name="225-c6.c6" size="4194304" crc="0eb11a6d" sha1="c6d4f978ff3ca190a3060ac52bd7347189194f76"/>
 		<rom name="225-s1.s1" size="131072" crc="71c4b4b5" sha1="9410f13807f01082dc86f2d84051be4bed8e9f7c"/>
 		<rom name="225-m1.m1" size="131072" crc="0634bba6" sha1="153aaf016440500df7a4454f3f2f2911219cb7d8"/>
+	</game>
+	<game name="wh2j" romof="neogeo">
+		<description>World Heroes 2 Jet (ADM-007 ~ ADH-007)</description>
+		<year>1994</year>
+		<manufacturer>ADK / SNK</manufacturer>
+		<rom name="064-p1.p1" size="2097152" crc="385a2e86" sha1="cfde4a1aeae038a3d6ca9946065624f097682d3d"/>
+		<rom name="064-v1.v1" size="2097152" crc="aa277109" sha1="35c22b15bb0a4d0ab118cb22a2d450d03995a17c"/>
+		<rom name="064-v2.v2" size="2097152" crc="b6527edd" sha1="2bcf5bfa6e117cf4a3728a5e5f5771313c93f22a"/>
+		<rom name="064-c1.c1" size="2097152" crc="2ec87cea" sha1="e713ec7839a7665edee6ee3f82a6e530b3b4bd7c"/>
+		<rom name="064-c2.c2" size="2097152" crc="526b81ab" sha1="b5f0a2f04489539ed6b9d0810b12787356c64b23"/>
+		<rom name="064-c3.c3" size="2097152" crc="436d1b31" sha1="059776d77b91377ed0bcfc278802d659c917fc0f"/>
+		<rom name="064-c4.c4" size="2097152" crc="f9c8dd26" sha1="25a9eea1d49b21b4a988beb32c25bf2f7796f227"/>
+		<rom name="064-c5.c5" size="2097152" crc="8e34a9f4" sha1="67b839b426ef3fad0a85d951fdd44c0a45c55226"/>
+		<rom name="064-c6.c6" size="2097152" crc="a43e4766" sha1="54f282f2b1ff2934cca7acbb4386a2b99a29df3a"/>
+		<rom name="064-c7.c7" size="2097152" crc="59d97215" sha1="85a960dc7f364df13ee0c2f99a4c53aefb081486"/>
+		<rom name="064-c8.c8" size="2097152" crc="fc092367" sha1="69ff4ae909dd857de3ca8645d63f8b4bde117448"/>
+		<rom name="064-s1.s1" size="131072" crc="2a03998a" sha1="5e33f469982f12d4622a06d323a345f192bf88e6"/>
+		<rom name="064-m1.m1" size="131072" crc="d2eec9d3" sha1="09478787045f1448d19d064dd3d540d1741fd619"/>
 	</game>
 	<game name="whp" romof="neogeo">
 		<description>World Heroes Perfect</description>

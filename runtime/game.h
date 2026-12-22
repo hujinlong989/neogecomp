@@ -44,6 +44,10 @@ struct HitBox {
     float x0, y0, x1, y1; // (from its top left x0, y0 up to x1, y1: those not in it)
     Kind kind;
     uint8_t owner = 2; // (the fighter whose box it is: 0 or 1; 2 not known, a projectile's)
+    // A box on the ground of a game seen from above at an angle (Viewpoint): the four-sided shape inside x0, y0 to x1, y1
+    // whose top corner is this far across it (0 to 1), its bottom corner as far from the other side, its right corner as far
+    // up from the bottom and its left one as far down from the top. 0: the whole rectangle
+    float slant = 0;
 };
 // The menu's page of modes (every game's: the training tools' page is under it, and a game's other modes' pages), and
 // the training tools' page (the features' category)

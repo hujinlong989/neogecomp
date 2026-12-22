@@ -248,6 +248,45 @@ const std::vector<HitBox> &ShownHitBoxes(const Board &board) {
     return then.frame == board.frame - picLag ? then.boxes : now.boxes;
 }
 
+// A slanted hit box (HitBox::slant), its corners x and y in the tools' picture: drawn a row of it at a time
+void MarkSlanted(port::Hud &hud, const float (&x)[4], const float (&y)[4], uint32_t fill, uint32_t edge) {
+    const int top = std::max(0, static_cast<int>(std::floor(*std::min_element(y, y + 4))));
+    const int bottom = std::min(hud.height, static_cast<int>(std::ceil(*std::max_element(y, y + 4))));
+    const int line = std::max(1, hud.height / Hw::kHeight);
+    // (where the shape begins and ends on a row; false: not on it)
+    auto across = [&](float row, float &left, float &right) {
+        left = 1e9f, right = -1e9f;
+        for (int i = 0; i < 4; i++) {
+            const int j = (i + 1) % 4;
+            if ((y[i] <= row) != (y[j] <= row)) {
+                const float at = x[i] + (x[j] - x[i]) * (row - y[i]) / (y[j] - y[i]);
+                left = std::min(left, at), right = std::max(right, at);
+            }
+        }
+        return left <= right;
+    };
+    for (int row = top; row < bottom; row += line) {
+        float l = 0, r = 0, al = 0, ar = 0, bl = 0, br = 0;
+        if (!across(static_cast<float>(row) + static_cast<float>(line) / 2, l, r)) {
+            continue;
+        }
+        const int x0 = static_cast<int>(std::floor(l)), x1 = std::max(x0 + 1, static_cast<int>(std::ceil(r)));
+        const int y1 = std::min(row + line, hud.height);
+        // (the outline: as far in as the rows above and below begin and end, all of it at the shape's top and bottom)
+        const bool above = across(static_cast<float>(row) - static_cast<float>(line) / 2, al, ar);
+        const bool below = across(static_cast<float>(row) + static_cast<float>(line) * 1.5f, bl, br);
+        const int in0 = !above || !below ? x1 : std::clamp(std::max({x0 + line, static_cast<int>(std::ceil(al)), static_cast<int>(std::ceil(bl))}), x0, x1);
+        const int in1 = !above || !below ? x1 : std::clamp(std::min({x1 - line, static_cast<int>(std::floor(ar)), static_cast<int>(std::floor(br))}), in0, x1);
+        hud.Mark(x0, row, in0, y1, edge, 0);
+        if (in1 > in0) {
+            hud.Mark(in0, row, in1, y1, fill, 0);
+        }
+        if (x1 > in1) {
+            hud.Mark(in1, row, x1, y1, edge, 0);
+        }
+    }
+}
+
 // The game's hit boxes (Game::hitBoxes) drawn on the tools' picture: turned as the picture is, at its scale, each kind
 // in the colour the Hit boxes page gives it (runtime/hit_boxes.h)
 void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::vector<int> &features, int cropX = 0) {
@@ -263,6 +302,20 @@ void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::ve
     }
     for (const HitBox &b : boxes) {
         if (b.kind >= HitBox::kKinds || !shown[b.kind]) {
+            continue;
+        }
+        if (b.slant > 0 && b.y1 - b.y0 >= 4) { // (a smaller one, a bullet's, is the dot it would be in any game)
+            const float across = (b.x1 - b.x0) * b.slant, down = (b.y1 - b.y0) * b.slant;
+            const float cx[4] = {b.x0 + across, b.x1, b.x1 - across, b.x0}, cy[4] = {b.y0, b.y1 - down, b.y1, b.y0 + down};
+            float x[4], y[4];
+            for (int i = 0; i < 4; i++) {
+                const float bx = cx[i] - static_cast<float>(cropX), by = cy[i];
+                x[i] = sx * (degrees == 90 ? h - by : degrees == 180 ? w - bx : degrees == 270 ? by : bx);
+                y[i] = sy * (degrees == 90 ? bx : degrees == 180 ? h - by : degrees == 270 ? w - bx : by);
+            }
+            uint32_t inside = fill[b.kind], outline = edge[b.kind];
+            hitboxes::StyleOf(b, inside, outline);
+            MarkSlanted(hud, x, y, inside, outline);
             continue;
         }
         // (the box's corners where Turn puts the board's pixels)

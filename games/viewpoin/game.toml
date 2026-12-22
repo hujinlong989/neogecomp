@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "viewpoin"
+title = "Viewpoint"
+released = "1992"
+developer = ["Aicom"]
+publisher = ["Sammy"]
+board = "neogeo"
+genre = "shmup"
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 2 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "hit-boxes", "crt", "save-states", "stages"]

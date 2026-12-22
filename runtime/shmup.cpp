@@ -29,6 +29,7 @@ namespace {
         kLastStagePlus,   // last stage seen + 1 (so Straight to the boss runs once per stage entry)
         kProtected,       // 1 while invincible (cheat on or running unseen to boss)
         kCharged,         // 1 while Full charge is on
+        kBossChosen, // Straight to the boss is on
         kWords
     };
     static_assert(kWords <= 64, "Board::featureWords holds 64");
@@ -125,6 +126,7 @@ namespace {
             g_facts.maxPower(b);
         }
         b.featureWords[kCharged] = Value(values, kFullCharge) > 0 ? 1u : 0u;
+        b.featureWords[kBossChosen] = g_facts.bossOn && Value(values, kToBoss) > 0 ? 1u : 0u;
     }
 
     void OnBeginNow() {
@@ -142,6 +144,9 @@ bool Protected(const Board &b) {
 
 bool FullCharge(const Board &b) {
     return b.featureWords[kCharged] != 0;
+}
+bool ToBoss(const Board &b) {
+    return b.featureWords[kBossChosen] != 0;
 }
 
 Game MakeGame(const Facts &facts) {

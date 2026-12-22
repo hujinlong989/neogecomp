@@ -10,6 +10,8 @@ game starts straight away, with the settings, controls and ROM set the launcher 
 
 | System | Command |
 | --- | --- |
+| Last Resort | `lresort` |
+| Viewpoint | `viewpoin` |
 | Windows | `neogecomp-launcher.exe --play mslug` |
 | macOS | `/Applications/Neogecomp.app/Contents/MacOS/neogecomp-launcher --play mslug` |
 | Linux | `./neogecomp-launcher --play mslug` |
@@ -115,4 +117,5 @@ the in-game menu.
 | Twinkle Star Sprites | `twinspri` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
