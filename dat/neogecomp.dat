@@ -775,6 +775,26 @@
 		<rom name="063-s1.s1" size="131072" crc="64a5cd66" sha1="12cdfb27bf9ccd5a8df6ddd4628ef7cf2c6d4964"/>
 		<rom name="063-m1.m1" size="131072" crc="56675098" sha1="90429fc40d056d480d0e2bbefbc691d9fa260fc4"/>
 	</game>
+	<game name="samsho4" romof="neogeo">
+		<description>Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin (NGM-222 ~ NGH-222)</description>
+		<year>1996</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="222-p1.p1" size="1048576" crc="1a5cb56d" sha1="9a0a5a1c7c5d428829f22d3d17f7033d43a51b5b"/>
+		<rom name="222-p2.sp2" size="4194304" crc="b023cd8b" sha1="35b4cec9858225f90acdfa16ed8a3017d0d08327"/>
+		<rom name="222-v1.v1" size="4194304" crc="7d6ba95f" sha1="03cb4e0d770e0b332b07b64cacef624460b84c78"/>
+		<rom name="222-v2.v2" size="4194304" crc="6c33bb5d" sha1="fd5d4e08a962dd0d22c52c91bad5ec7f23cfb901"/>
+		<rom name="222-v3.v3" size="2097152" crc="831ea8c0" sha1="f2987b7d09bdc4311e972ce8a9ab7ca9802db4db"/>
+		<rom name="222-c1.c1" size="4194304" crc="68f2ed95" sha1="c0a02df012cd25bcfe341770ea861a80294148cb"/>
+		<rom name="222-c2.c2" size="4194304" crc="a6e9aff0" sha1="15addca49951ed53fa3c000c8d7cd327d012a620"/>
+		<rom name="222-c3.c3" size="4194304" crc="c91b40f4" sha1="dcda45e0336204e3e024de08edfd0a3217bc1fdd"/>
+		<rom name="222-c4.c4" size="4194304" crc="359510a4" sha1="b6642677ebdff7788263266402080272b8a66b15"/>
+		<rom name="222-c5.c5" size="4194304" crc="9cfbb22d" sha1="789c32f917d0c6e38601cd390a7bf9d803131a4a"/>
+		<rom name="222-c6.c6" size="4194304" crc="685efc32" sha1="db21ba1c7e3631ce0f1cb6f503ae7e0e043ff71b"/>
+		<rom name="222-c7.c7" size="4194304" crc="d0f86f0d" sha1="32502d71c2ab1469c492b6b382bf2bb3f85981d9"/>
+		<rom name="222-c8.c8" size="4194304" crc="adfc50e3" sha1="7d7ee874355b5aa75ad9c9a5c9c3df98d098d85e"/>
+		<rom name="222-s1.s1" size="131072" crc="8d3d3bf9" sha1="9975ed9b458bdd14e23451d2534153f68a5e4e6c"/>
+		<rom name="222-m1.m1" size="131072" crc="7615bc1b" sha1="b936f7b341f6fe0921b4c41049734684583e3596"/>
+	</game>
 	<game name="samsho5" romof="neogeo">
 		<description>Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)</description>
 		<year>2003</year>

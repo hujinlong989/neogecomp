@@ -20,6 +20,9 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
     }
     switch (config.driver) {
     case Driver::SnkTable:
+        if (config.noopCmd) {
+            m_nothing = config.noopCmd;
+        }
         for (uint32_t cmd = 0x20; cmd < (config.musicBelow ? config.musicBelow : 0x100u); cmd++) {
             if (cmd < config.tableBase || cmd == config.stopCmd) {
                 continue;

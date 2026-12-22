@@ -5,6 +5,8 @@
 - **Samurai Shodown V** (`samsho5`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
   replays, a custom soundtrack (its songs by where they play) and online play with spectating. Its CMC50 (sprites and
   sound program) and NEO-PCM2 (samples) are undone at load from the player's set
+- **Samurai Shodown IV: Amakusa's Revenge** (`samsho4`), with the same; in training you choose both characters, their
+  techniques and their levels
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
