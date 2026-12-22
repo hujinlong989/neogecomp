@@ -98,6 +98,19 @@ So does a shooter for two sides (`games/twinspri`), with the shoot-'em-ups' kind
 | Practice aids (`Training mode`: **Infinite time**, **Endless set**) | `infiniteTime`, `endlessSet` |
 | Other practice aids, the game's own (**Endless quota**, **Lines wait**, **Super shots always ready**) | `aids` |
 | Hit boxes with customisable colours (`Training mode → Hit boxes`) | `boxes`, `boxKinds` (`runtime/hit_boxes.h`), `boxNames` (the kinds in the sport's own words) |
+| Free play of the game's own, where it takes no notice of the board's (a medal game: Start puts coins in) | `freePlay`, `freePlayHelp` |
+
+The same facts serve four more genres. What a game of each has, besides "Every game":
+
+| Genre | Its features | The games to follow |
+| --- | --- | --- |
+| Racing | Start at a race or round, Infinite time where a clock ends the race, an aid for what runs out (turbos, a horse's stamina) | `ridhero`, `trally`, `stakwin` |
+| Quiz | Start at a scene, board or round, Infinite lives, Infinite time to answer, Any answer is right | `quizdais`, `quizkof` |
+| Mahjong and board games | Start at an opponent or square, Infinite points (or health), Take your time, and where it is played to nothing, Opponent nearly broke | `mahretsu`, `moshougi` |
+| Medal and fruit machines | Infinite credits, Take your time where bets are against a clock, free play of its own, a hopper that pays out | `vliner`, `jockeygp` |
+
+A one-player game of these has no match replays and no online sets. Two people playing at once have them only where one of
+the two wins (`lives`, `round`).
 
 `givenToPerson` must leave the fighter obeying the pad, not only stop the computer: some games also aim a computer
 fighter's controls at a block of their own (Rage of the Dragons). `check_match_replay.sh` does not cover it: save a state
@@ -192,11 +205,15 @@ cart               the chips undone at load: "cmc50" (the CMC50 alone: KOF 2001)
                    "kof99" (SMA + CMC42), "mslug3" (SMA + CMC42), "kof2000" (SMA + CMC50), "kof98", "matrim", "kof2002", "samsh5sp" (CMC50 + PCM2), "samsho5" (as samsh5sp, its program in another order), "kof2003" (PVC + CMC50 + PCM2), "svc" (as kof2003, its program in another order),
                    "mslug4" (CMC50 + the 1999 PCM2: its span found by sample_check, the CRC-32 of the samples' first 64 KB), "rotd" (as mslug4, its fix tiles 128 KB and not banked),
                    "mslug5" (PVC + CMC50 + PCM2, as kof2003, its fix tiles not banked; the first MB's XORs found by its commonest byte, 00),
+                   "brezza" (BrezzaSoft's: battery RAM and two ports of its own; the game answers on them, Game::wire),
+                   "jockeygp" (the same with CMC50),
                    "mslugx" (its protection chip, answered as the game reads it), "ct0" (the PRO-CT0 security chip: Fatal Fury 2, Super Sidekicks)
 sprite_check       for CMC sprites: the CRC-32 of the decrypted 4 KB slice 64 KB before the sprites' end. The key
                    itself is never stored: it is found at load by trying all 256 (machine/neogeo_cart.cpp CmcSolveKey).
                    Where that slice is blank (two keys alike), CRC@place takes the slice that far from the end in hex
                    (Metal Slug 3: 20000, the fix font)
+bios               a cabinet with a BIOS of its own: that file:crc, in the game's set (The Irritating Maze)
+trackball = 1      a trackball where the sticks would be, turned by the stick (The Irritating Maze)
 port_wait = 1      the cartridge's PWAIT (a cycle on each word at 200000-2FFFFF, the code's own words too), only where
                    romsets.xml gives p_wait and the core comparison agrees
 rom_wait = 1       the cartridge's ROMWAIT (rom_wait there): a cycle on each word read at 000000-0FFFFF, the code's own

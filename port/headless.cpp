@@ -281,6 +281,9 @@ int main(int argc, char **argv) {
     board->cpu.recording = !entriesPath.empty();
     board->sound.z80Mode = z80Mode == "interpreter" ? Z80::Mode::Interpreter : Z80::Mode::Native;
     board->sound.z80.recording = !z80EntriesPath.empty();
+    if (ThisGame().wire) {
+        ThisGame().wire(*board);
+    }
     std::vector<int> values;
     if (features) {
         values.assign(AllFeatures().size(), 0);

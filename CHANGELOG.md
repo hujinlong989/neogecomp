@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states and the launcher's pages, and all but The
+  Irritating Maze have online play. What each genre's have in Training mode:
+- **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**
+  (`3countb`), with the full training mode, hit boxes, the frame meter and match replays
+- **Legend of Success Joe** (`legendos`), **The Super Spy** (`superspy`), **Eight Man** (`eightman`), **Ninja Combat**
+  (`ncombat`), **Crossed Swords** (`crsword`) and **Crossed Swords II** (`crswd2bl`), with a start at any chapter, floor, stage
+  or act and endless health
+- **Cyber-Lip** (`cyberlip`), **Blue's Journey** (`bjourney`), **Bang Bang Busters** (`b2b`), **Zupapa!** (`zupapa`), **Nightmare
+  in the Dark** (`nitd`) and **Digger Man** (`diggerma`), with a start at any stage, hit boxes, invincibility and endless lives
+- **Ironclad** (`ironclad`) and **Ninja Commando** (`ncommand`), with a start at any stage, hit boxes and invincibility
+- **The Irritating Maze** (`irrmaze`), with its cabinet's own BIOS and its trackball on the stick, a start at any of eight
+  mazes, a clock that stands still, endless tries and walls that do not count
+- **Magical Drop II** (`magdrop2`), **Panic Bomber** (`panicbom`), **Gururin** (`gururin`), **Treasure of the Caribbean**
+  (`totc`), **Ghostlop** (`ghostlop`), **Zintrick** (`zintrckb`) and **Pochi and Nyaa** (`pnyaa`), with a start at any opponent
+  or stage and match replays, and **Puzzled** (`joyjoy`), with a start at any floor
+- **Football Frenzy** (`fbfrenzy`), **Soccer Brawl** (`socbrawl`), **Neo-Geo Cup '98** (`neocup98`), **Pleasure Goal** (`pgoal`)
+  and **Power Spikes II** (`pspikes2`), with match replays, and **League Bowling** (`lbowling`), with a start at any frame
+- **Riding Hero** (`ridhero`) and **Thrash Rally** (`trally`), with a start at any race and a clock that stands still, and
+  **Stakes Winner** (`stakwin`) and **Stakes Winner 2** (`stakwin2`), with a start at any race and a horse that never tires
+- Quizzes: **Quiz Daisousa Sen** (`quizdais`), **Quiz Meitantei Neo & Geo** (`quizdai2`), **Quiz King of Fighters**
+  (`quizkof`) and **Chibi Maruko-chan Deluxe Quiz** (`marukodq`), with endless lives and time, and any answer right if you like
+- Mahjong and board games: **Mahjong Kyo Retsuden** (`mahretsu`), **Minna-san no Okagesama Desu** (`minasan`),
+  **Bakatonosama Mahjong Manyuuki** (`bakatono`), **Janshin Densetsu** (`janshin`), **Idol Mahjong Final Romance 2**
+  (`froman2b`) and **Shougi no Tatsujin** (`moshougi`), with a start further in and no hurry to play
+- **V-Liner** (`vliner`) and **Jockey Grand Prix** (`jockeygp`), a fruit machine and a horse-racing medal game, with endless
+  credits
+- **Custom soundtracks where the cartridge has no music**: Final Romance 2 and Zintrick play your files where their programs
+  ask for songs the cartridge never had
 - **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
   off, changed as you play and kept for each game. It is on top of any `volume` in `soundtrack.ini`.
 - **Double Dragon** (`doubledr`), the fighting game of 1995, with the full training mode, hit boxes, the frame meter, match

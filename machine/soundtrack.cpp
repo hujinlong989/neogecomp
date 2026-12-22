@@ -43,11 +43,15 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
             m_songs.push_back(static_cast<uint16_t>(0x100 + sample));
         }
         break;
+    case Driver::Tracks:
     case Driver::Range:
         if (config.noopCmd || config.noopZero) {
             m_nothing = config.noopCmd;
         }
         for (uint32_t cmd = config.musicFrom; cmd < config.musicBelow && cmd < 0x100; cmd++) {
+            if (cmd - config.musicFrom < 32 && (config.effects >> (cmd - config.musicFrom) & 1) != 0) {
+                continue;
+            }
             m_music[cmd] = true;
             m_songs.push_back(static_cast<uint16_t>(cmd));
         }
@@ -255,6 +259,11 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             state.prefix = code;
             return code;
         }
+        if (code < 0x20 && (m_config.paramCmds >> code & 1u)) {
+            state.pending = 1;
+            state.prefix = code;
+            return code;
+        }
         if (m_config.prefixFrom && (code == 0x02 || code == 0xFF)) {
             stopMusic();
             return code;
@@ -278,6 +287,16 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             }
             return sent;
         }
+
+    case Driver::Tracks:
+        if (!m_track) {
+            return code; // (a sound of the board's)
+        }
+        if (!IsMusic(code)) {
+            stopMusic();
+            return code;
+        }
+        return startSong(code, code);
 
     case Driver::Nazca:
         if (code < 0x20) {

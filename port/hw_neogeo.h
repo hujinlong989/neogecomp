@@ -55,6 +55,9 @@ struct Hw {
     static void StartCpu(NeoGeo &b) {
         b.mode = M68K::Mode::Native;
         b.sound.z80Mode = Z80::Mode::Native;
+        if (ThisGame().wire) {
+            ThisGame().wire(b);
+        }
         if (ThisGame().start) {
             ThisGame().start(b);
         }

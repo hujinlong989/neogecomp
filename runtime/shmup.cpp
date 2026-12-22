@@ -191,7 +191,8 @@ Game MakeGame(const Facts &facts) {
     }
     if (facts.infiniteShips) {
         add(kInfShips,
-            {"infinite_ships", "Cheats", "Infinite ships", "A ship lost is not counted: the game never ends for want of one.", 0, {}});
+            {"infinite_ships", "Cheats", facts.shipsLabel ? facts.shipsLabel : "Infinite ships",
+             facts.shipsHelp ? facts.shipsHelp : "A ship lost is not counted: the game never ends for want of one.", 0, {}});
     }
     if (facts.infiniteBombs) {
         add(kInfBombs, {"infinite_bombs", "Cheats", facts.bombsLabel ? facts.bombsLabel : "Infinite bombs",

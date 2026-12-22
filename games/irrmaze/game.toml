@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "irrmaze"
+title = "The Irritating Maze"
+released = "1997"
+developer = ["SNK", "Saurus"]
+board = "neogeo"
+genre = "action"
+players = { max = 1, simultaneous = false, coop = false, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["training", "soundtrack", "side-art", "crt", "save-states"]

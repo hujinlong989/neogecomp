@@ -184,6 +184,10 @@ uint16_t NeoGeo::ReadWord(uint32_t a) {
             return aes ? static_cast<uint16_t>(0xFF00 | 0x80)
                        : static_cast<uint16_t>(0xFF00 | 0x40 | (((system | systemHeld) & kTest) ? 0 : 0x80));
         }
+        if (trackball) {
+            TurnBall();
+            return static_cast<uint16_t>((~ball.count[l.select] & 0xFF) << 8 | (aes ? 0xFF : dips));
+        }
         return static_cast<uint16_t>((~inputs[0] & 0xFF) << 8 | (aes ? 0xFF : dips));
     case 0x32: {
         InputsRead();
@@ -193,7 +197,8 @@ uint16_t NeoGeo::ReadWord(uint32_t a) {
             return static_cast<uint16_t>(sound.Answer(bt) << 8);
         }
         rtc.Advance(RtcTime(bt));
-        const uint32_t held = system | systemHeld;
+        // (coin slots wired to the cartridge's own port are not the board's: cartCoins)
+        const uint32_t held = (system | systemHeld) & ~(cartCoins ? kCoin1 | kCoin2 : 0u);
         uint8_t low = 0x18 | 0x07; // (coins 3 and 4 not fitted; a one- or two-slot board)
         if (held & kCoin1) low &= ~1;
         if (held & kCoin2) low &= ~2;
@@ -204,6 +209,9 @@ uint16_t NeoGeo::ReadWord(uint32_t a) {
     }
     case 0x34:
         InputsRead();
+        if (trackball) {
+            return static_cast<uint16_t>((~inputs[0] & 0xF0) << 8 | 0x0FFF);
+        }
         return static_cast<uint16_t>((~inputs[1] & 0xFF) << 8 | 0xFF);
     case 0x38: {
         InputsRead();
@@ -263,13 +271,34 @@ void NeoGeo::SystemLatch(uint32_t a) {
     }
 }
 
+// The trackball turned by this frame's controls: by what bits 16-31 say, and by the stick a step a frame, faster as it is held
+void NeoGeo::TurnBall() {
+    const uint32_t now = static_cast<uint32_t>(frame) + 1;
+    if (ball.turned == now) {
+        return;
+    }
+    ball.turned = now;
+    const uint32_t in = inputs[0];
+    ball.held = (in & 0xF) == 0 ? 0 : ball.held < 60 ? static_cast<uint8_t>(ball.held + 1) : ball.held;
+    const int step = ball.held < 12 ? 1 : ball.held < 30 ? 2 : ball.held < 60 ? 3 : 4;
+    const int across = ((in >> 3 & 1) != 0 ? step : 0) - ((in >> 2 & 1) != 0 ? step : 0) + static_cast<int8_t>(in >> 16 & 0xFF);
+    const int down = ((in >> 1 & 1) != 0 ? step : 0) - ((in & 1) != 0 ? step : 0) + static_cast<int8_t>(in >> 24 & 0xFF);
+    ball.count[0] = static_cast<uint8_t>(ball.count[0] + across);
+    ball.count[1] = static_cast<uint8_t>(ball.count[1] + down);
+}
+
 void NeoGeo::IoControl(uint32_t a, uint8_t value) {
     const unsigned offset = (a & 0xFF) >> 1;
     switch (offset & 0x78) {
+    case 0x00:
+        if (trackball) {
+            l.select = value & 1;
+        }
+        break;
     case 0x08: l.cardBank = value & 7; break;
     case 0x18: l.outputs = value; break;
     case 0x28: rtc.Write(value, RtcTime(BoardTime(cpu.WriteTime()))); break;
-    default: break; // (the controller select, the slot, the coin counters and lockouts)
+    default: break; // (the slot, the coin counters and lockouts)
     }
 }
 
@@ -295,6 +324,12 @@ void NeoGeo::Write8(uint32_t address, uint8_t value) {
         }
         if (cart == Cart::Ct0 && (a & 1) && !ct0InWord) {
             Ct0Write(a, static_cast<uint16_t>(value << 8 | value)); // (a byte write: the low byte's strobe)
+        }
+        if (cart == Cart::Brezza && a < 0x200000 + kBrezzaRam) {
+            uint8_t &at = backup[0x10000 + (a & (kBrezzaRam - 1))];
+            backupChanged = backupChanged || at != value;
+            at = value;
+            return;
         }
         if (cart == Cart::Kof98 && CartWrite(a, static_cast<uint16_t>((a & 1) ? value : value << 8))) {
             return;
@@ -667,6 +702,9 @@ void NeoGeo::Serialize(Archive &ar) {
     }
     if (cart == Cart::Ct0) {
         ar.Pod(ct0);
+    }
+    if (trackball) {
+        ar.Pod(ball);
     }
     if (!ar.Saving()) {
         aheadPending = false; // (a state put on the board: its picture is drawn by Redraw, or by the next frame)

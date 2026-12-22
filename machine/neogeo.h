@@ -68,7 +68,7 @@ public:
     bool cardChanged = false;
 
     // A cartridge's protection or banking that is not the plain one (machine/neogeo_cart.cpp; none: plain)
-    enum class Cart : uint8_t { Plain, Sma, Kof98, Pvc, Mslugx, Ct0 };
+    enum class Cart : uint8_t { Plain, Sma, Kof98, Pvc, Mslugx, Ct0, Brezza };
     Cart cart = Cart::Plain;
     // (an SMA cartridge's: which game's chip it is, for its registers' places and its bank table, neogeo_cart.cpp)
     enum class Sma : uint8_t { Garou, Kof99, Kof2000, Mslug3 };
@@ -110,6 +110,7 @@ public:
 
     // What is held, active high. Each player: bit 0 up, 1 down, 2 left, 3 right, 4 A, 5 B, 6 C, 7 D (as REG_P1CNT
     // has them, inverted). `system`: machine/inputs.h's kSys bits (and the two Select buttons below)
+    // With a trackball: bits 16-23 and 24-31 of inputs[0] also turn it, so far right and down this frame (signed)
     uint32_t inputs[2] = {0, 0};
     enum : uint32_t {
         kStart1 = kSysStart1, kStart2 = kSysStart2, kCoin1 = kSysCoin1, kCoin2 = kSysCoin2, kService = kSysService, kTest = kSysTest,
@@ -122,6 +123,15 @@ public:
     uint32_t featureWords[64] = {};
     // The board's DIP switches, as the switch bank reads (active low: 0xFF all off). Bit 6 low: free play
     uint8_t dips = 0xFF;
+    // A trackball in place of the first stick (game.cfg's `trackball`; The Irritating Maze): two 8-bit counters, right and
+    // down counting up, read inverted at 300000, the one bit 0 of 380001 selects. Its buttons are on the second port
+    bool trackball = false;
+    struct Ball {
+        uint8_t count[2] = {0, 0}; // across, down
+        uint8_t held = 0;          // for how many frames the stick has been held (as far as it matters), when a stick turns it
+        uint8_t pad = 0;
+        uint32_t turned = 0;       // the frame it last turned in: once a frame, as the controls are read
+    } ball;
     // Called when the game (or the BIOS) reads the players' ports (the frontend polls the host's devices then)
     void (*onInputRead)(void *context) = nullptr;
     // After the controls are read (by onInputRead, or as they are): a game's tools change what the game sees (the
@@ -242,7 +252,8 @@ public:
         uint8_t backupUnlocked = 0;   // REG_SRAMUNLOCK
         uint8_t irq3 = 1;             // the power-on interrupt (level 3), until acknowledged
         uint8_t vblankIrq = 0, timerIrq = 0;
-        uint8_t cardBank = 0, outputs = 0, pad = 0;
+        uint8_t cardBank = 0, outputs = 0;
+        uint8_t select = 0; // (380001, the controller select: which of a trackball's counters is read)
         // The memory card's lock (REG_CRDLOCK1, REG_CRDUNLOCK2): written only with 0 and 1 here. (Placed after the ones
         // above, where the structure had two bytes unused: the save states made before them still read)
         uint8_t cardLocked = 0, cardUnlocked = 0;
@@ -277,6 +288,13 @@ public:
     struct Ct0 {
         uint32_t shift;
     } ct0{};
+    // BrezzaSoft's cartridge (V-Liner, Jockey Grand Prix): 8 KB of battery-backed RAM at 200000 (kept after the board's own
+    // in `backup`) and two ports for switches of its own, 280000 and 2C0000: what they read, as the game says (null: the
+    // second player's controls, and 0)
+    static constexpr uint32_t kBrezzaRam = 0x2000;
+    uint16_t (*cartPort)(NeoGeo &board, int which) = nullptr;
+    // (the coin slots are wired to the cartridge's port, not the board: V-Liner)
+    bool cartCoins = false;
     bool ct0InWord = false; // (a word write is being made as its low byte's: the chip has had it already)
 
 private:
@@ -319,6 +337,7 @@ private:
     void LspcRestart(uint64_t release);
     void SystemLatch(uint32_t address);
     void IoControl(uint32_t address, uint8_t value);
+    void TurnBall();
     uint8_t ReadByte(uint32_t address);
     void InputsRead() {
         if (onInputRead) {
@@ -343,7 +362,7 @@ private:
 
 public:
     // (machine/neogeo_cart.cpp: decrypts a cartridge's ROMs at load: "" plain, "cmc42", "cmc50", "garou", "kof99", "kof2000", "kof98", "matrim", "kof2002",
-    // "samsh5sp", "samsho5" (as samsh5sp, its program in another order), "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read);
+    // "brezza" (RAM and ports of its own), "jockeygp" (brezza with CMC50), "samsh5sp", "samsho5" (as samsh5sp, its program in another order), "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read);
     // spriteCheck: game.cfg's sprite_check, the CRC-32 of a slice of the decrypted sprites by which the sprite key is
     // found (CRC@place: the slice that far from the end, where 64 KB before it is blank); sampleCheck: its sample_check, two CRC-32s of the samples as heard, by which the NEO-PCM2's values are. False: not known, or no key found)
     bool Protect(const std::string &kind, const std::string &spriteCheck = "", const std::string &sampleCheck = "");

@@ -30,6 +30,8 @@ struct Facts {
     // Cheats / training aids (called before each frame; invincible receives on/off so native undead flags clear when turned off)
     void (*invincible)(Board &b, bool on) = nullptr;
     void (*infiniteShips)(Board &b) = nullptr;
+    // (what the switch is called and says, where a ship is not lost at a hit)
+    const char *shipsLabel = nullptr, *shipsHelp = nullptr;
     void (*infiniteBombs)(Board &b) = nullptr;
     // (what the switch is called and says, where it is not bombs)
     const char *bombsLabel = nullptr, *bombsHelp = nullptr;

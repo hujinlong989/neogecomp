@@ -319,6 +319,9 @@ namespace {
         if (g_run.frames % 10 >= 4) {
             return 0;
         }
+        if (g_facts.joinTogether) {
+            return kUnseenStart | kUnseenStart2;
+        }
         return one != 1 ? kUnseenStart : kUnseenStart2;
     }
 
