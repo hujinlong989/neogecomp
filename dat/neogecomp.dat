@@ -192,6 +192,21 @@
 		<rom name="209-s1.s1" size="131072" crc="c0eaad86" sha1="99412093c9707d51817893971e73fb8469cdc9d0"/>
 		<rom name="209-m1.m1" size="131072" crc="cd758325" sha1="b51eac634fc646c07210dff993018ad9ebabd3f9"/>
 	</game>
+	<game name="karnovr" romof="neogeo">
+		<description>Karnov's Revenge / Fighter's History Dynamite</description>
+		<year>1994</year>
+		<manufacturer>Data East Corporation</manufacturer>
+		<rom name="066-p1.p1" size="1048576" crc="8c86fd22" sha1="8cf97c6fb9c5717167ccc54bf5856248ccaf32c6"/>
+		<rom name="066-v1.v1" size="2097152" crc="0b7ea37a" sha1="34e7d4f6db053674a7e8c8b2e3e398777d5b02e6"/>
+		<rom name="066-c1.c1" size="2097152" crc="09dfe061" sha1="ca4c0f0ce80967b4be2f18b72435c468bbfbac4c"/>
+		<rom name="066-c2.c2" size="2097152" crc="e0f6682a" sha1="addb4fbc30da2b8ffc86819d92a874eb232f67dd"/>
+		<rom name="066-c3.c3" size="2097152" crc="a673b4f7" sha1="d138f5b38fd65c61549ce36f5c4983f7c8a3e7f6"/>
+		<rom name="066-c4.c4" size="2097152" crc="cb3dc5f4" sha1="865d9ccfc3df517c341d6aac16120f6b6aa759fe"/>
+		<rom name="066-c5.c5" size="2097152" crc="9a28785d" sha1="19723e1f7ff429e8a038d89488b279f830dfaf6e"/>
+		<rom name="066-c6.c6" size="2097152" crc="c15c01ed" sha1="7cf5583e6610bcdc3b332896cefc71df84fb3f19"/>
+		<rom name="066-s1.s1" size="131072" crc="bae5d5e5" sha1="aa69d9b235b781ec51f72a528fada9cb12e72cbc"/>
+		<rom name="066-m1.m1" size="131072" crc="030beae4" sha1="ceb6ee6c09514504efacdbca7b280901e4c97084"/>
+	</game>
 	<game name="kizuna" romof="neogeo">
 		<description>Kizuna Encounter - Super Tag Battle / Fu'un Super Tag Battle</description>
 		<year>1996</year>

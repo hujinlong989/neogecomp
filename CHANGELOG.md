@@ -7,6 +7,8 @@
   sound program) and NEO-PCM2 (samples) are undone at load from the player's set
 - **Samurai Shodown IV: Amakusa's Revenge** (`samsho4`), with the same; in training you choose both characters, their
   techniques and their levels
+- **Karnov's Revenge** (`karnovr`), with the full training mode, hit boxes (projectiles and throws too), the frame meter,
+  match replays, a custom soundtrack (a stage's song and the faster one as life runs low) and online play with spectating
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
