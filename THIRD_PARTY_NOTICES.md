@@ -13,7 +13,7 @@ License, at commit `fdb0fa7`:
 - `third_party/neogeo-launcher/cart_prot_tables.inc`: its copy of MAME's CMC42/CMC50 tables (MAME's
   src/devices/bus/neogeo/prot_cmc.cpp), kept as published.
 - `third_party/neogeo-launcher/LICENSE`: its licence, the text below.
-- `machine/neogeo_cart.cpp`: Garou's, Matrimelee's, KOF '99's, KOF 2000's, KOF 2001's, KOF 2002's, KOF 2003's, SVC Chaos's, Rage of the Dragons' and Samurai Shodown V Special's decryption (CMC42/CMC50, the CMC50's Z80 program,
+- `machine/neogeo_cart.cpp`: Garou's, Matrimelee's, KOF '99's, KOF 2000's, KOF 2001's, KOF 2002's, KOF 2003's, SVC Chaos's, Rage of the Dragons', Samurai Shodown V's and its Special's decryption (CMC42/CMC50, the CMC50's Z80 program,
   NEO-PCM2, the program order) and the SMA's banking ported from its `src/cart_prot.c` (itself a port of MAME's,
   below); about 7% of the file's lines are the same as that file's (the permutation and XOR tables).
 - `machine/neogeo_video.cpp`, `machine/neogeo_video.h`, `machine/neogeo.cpp` and `machine/neogeo.h`: the Neo Geo board
@@ -42,7 +42,7 @@ What comes from [MAME](https://github.com/mamedev/mame) (each file `license:BSD-
 - The cartridge protection's algorithms in `machine/neogeo_cart.cpp` (through the Neo Geo Launcher above, and KOF
   '98's directly): src/devices/bus/neogeo/prot_cmc.cpp and prot_cmc.h (the CMC42/CMC50 tables and rules; the games'
   sprite keys are not taken from them but found at load from the player's set), prot_sma.cpp (Garou's, and Metal Slug 3's program order and bank switch), prot_pcm2.cpp
-  (the two entries of its table KOF 2002 and Matrimelee use; Samurai Shodown V Special's, KOF 2003's, SVC Chaos's and Metal Slug 5's values are found at load; and the
+  (the two entries of its table KOF 2002 and Matrimelee use; Samurai Shodown V's, its Special's, KOF 2003's, SVC Chaos's and Metal Slug 5's values are found at load; and the
   earlier chip's rule, neo_pcm2_snk_1999, for Metal Slug 4 and Rage of the Dragons, its span found at load), prot_kof2k2.cpp,
   prot_pvc.cpp (KOF 2003's, SVC Chaos's and Metal Slug 5's program order and the NEO-PVC's rules; its XOR bytes are not taken from it but found at load
   from the player's set), prot_kof98.cpp and prot_mslugx.cpp (how Metal Slug X's protection chip answers: its

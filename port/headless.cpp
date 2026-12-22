@@ -23,6 +23,8 @@
 //   --card FILE                        its memory card: read from the file if it is there, and written to it at the end
 //   --training                         as Start in Training: the game's first command begun (a training session) and
 //                                      the board run to its select screen with the controls the game gives (--features)
+//   --give-person FRAME:SIDE           before that frame, a side the computer plays (0 or 1) made a person's as Coin does
+//                                      in a match replay (Game::givenToPerson): that side's --press must then move it
 //   --box-log FILE F1-F2               after each frame F1..F2: the frame, the hit boxes as the overlay draws them on
 //                                      the picture shown then (those of the frame before, Hw::kPictureLag), this frame's
 //                                      as at full size (Game::hitBoxesUnzoomed; none for a game that does not zoom),
@@ -68,7 +70,7 @@ int main(int argc, char **argv) {
     int onlySong = -1;
     uint32_t autoSeed = 0;
     std::vector<std::pair<std::string, int>> setFeatures;
-    std::map<uint64_t, std::string> shots, dumps, saveStates;
+    std::map<uint64_t, std::string> shots, dumps, saveStates, given;
     struct Press {
         uint64_t from, count;
         uint32_t p1, p2, system;
@@ -139,6 +141,8 @@ int main(int argc, char **argv) {
             frameAnd(dumps);
         } else if (a == "--save-state") {
             frameAnd(saveStates);
+        } else if (a == "--give-person") {
+            frameAnd(given);
         } else if (a == "--load-state") {
             loadState = next();
         } else if (a == "--hash-log") {
@@ -378,6 +382,9 @@ int main(int argc, char **argv) {
             if (f % 300 < 4) {
                 board->system |= kSysStart1 | ((f / 300) % 3 == 0 ? kSysStart2 : 0);
             }
+        }
+        if (const auto it = given.find(f); it != given.end() && ThisGame().givenToPerson) {
+            ThisGame().givenToPerson(*board, atoi(it->second.c_str()));
         }
         if (features && ThisGame().beforeFrame) {
             ThisGame().beforeFrame(*board, values);

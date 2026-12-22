@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the fifty-five games](docs/screenshots/titles.png)
+![The title screens of the fifty-six games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All fifty-five games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All fifty-six games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -75,6 +75,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
@@ -168,7 +169,7 @@ each other.
 
 The MVS as it is, by default: its 68000 and Z80 at the board's clocks, the cartridge's wait states, the video chip's
 line timing and raster interrupts, the YM2610, the watchdog, the board's colour circuit, at the board's 59.19 Hz. It is
-checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game the work RAM is the core's frame for
+checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game compared so far the work RAM is the core's frame for
 frame from power-on through character select and a scripted fight, apart from a few bytes that differ for a frame,
 and the pictures are the same pixels.
 
@@ -222,7 +223,7 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   lists every set and its files' sizes and checksums for a ROM manager (**clrmamepro**, **ROMVault**) to check or
   rebuild your sets; see [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html) for how
   split, merged and non-merged sets work and why files may be missing.
-- Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons); the program undoes that as the
+- Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
 - KOF '94: Team Edit Edition is a hack, played from its version 1.4.2 as FBNeo has it: FBNeo's `kof94te` set (the one with
   KOF '95 style portraits) beside your `kof94` set. None of it is shipped here.
@@ -282,5 +283,5 @@ Security reports go by [SECURITY.md](SECURITY.md).
 The repository holds no game data and nothing derived from it.
 
 This project is not affiliated with, endorsed by, or sponsored by SNK or any of the games' makers (Visco, Sunsoft,
-Noise Factory, Atlus, Eolith, Playmore). "Neo Geo" and the games' names are their owners' trademarks, used here only to
+Noise Factory, Atlus, Eolith, Playmore, Yuki Enterprise). "Neo Geo" and the games' names are their owners' trademarks, used here only to
 say what the program works with.

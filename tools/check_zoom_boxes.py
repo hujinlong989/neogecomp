@@ -121,6 +121,8 @@ GAMES = {
         window=30, at=lambda place, zoom: (place - 40) * (zoom + 1) / 256,
         zoom=lambda m: m[0x966A]),
 }
+# (Samurai Shodown V's engine keeps them where the Special's does)
+GAMES['samsho5'] = GAMES['samsh5sp']
 
 
 def records(path):

@@ -5,12 +5,12 @@
 // an ALTERA chip (EPM7128S) beside 242-P1 that lays other words over 000100-000103 when told to; and Matrimelee's, with
 // the CMC50 (sprites, fix tiles and the Z80's program encrypted), the NEO-PCM2 (its samples scrambled) and its
 // program's banks out of order; KOF 2003's, the same two chips with the NEO-PVC (its program scrambled, 8 KB of RAM, its own
-// banking and a colour converter); and KOF 2002's and Samurai Shodown V Special's, the same chips with their own keys. Plain cartridges (KOF '97, The Last
+// banking and a colour converter); and KOF 2002's, Samurai Shodown V's and its Special's, the same chips with their own keys. Plain cartridges (KOF '97, The Last
 // Blade 2, Waku Waku 7, Breakers Revenge) have nothing here.
 //
 // Garou's and Matrimelee's ported from vornoff's Neo Geo Launcher (MIT, https://github.com/vornoff/neogeo-launcher,
 // src/cart_prot.c), itself a port of MAME's src/devices/bus/neogeo/prot_cmc.cpp, prot_sma.cpp, prot_pcm2.cpp and
-// prot_kof2k2.cpp (KOF 2002's and Samurai Shodown V Special's from MAME's kof2k2.cpp); KOF 2003's program from MAME's
+// prot_kof2k2.cpp (KOF 2002's, Samurai Shodown V's and its Special's from MAME's kof2k2.cpp); KOF 2003's program from MAME's
 // prot_pvc.cpp, its XORs not there but found from the program itself (PvcUnmask); KOF '98's from MAME's src/devices/bus/neogeo/prot_kof98.cpp
 // (all BSD-3-Clause; copyright-holders: S. Smith, David Haywood, Fabio Priuli, iq_132). Algorithms only: the
 // decryption is done at load from the player's own set. The games' sprite keys are not here: each is found at
@@ -367,6 +367,18 @@ namespace {
         static constexpr uint32_t kSec[16] = {
             0x000000, 0x080000, 0x500000, 0x480000, 0x600000, 0x580000, 0x700000, 0x280000,
             0x100000, 0x680000, 0x400000, 0x780000, 0x200000, 0x380000, 0x300000, 0x180000,
+        };
+        const std::vector<uint8_t> src(p.begin(), p.begin() + 0x800000);
+        for (uint32_t i = 0; i < 16; i++) {
+            std::memcpy(&p[i * 0x80000], &src[kSec[i]], 0x80000);
+        }
+    }
+
+    // ---- Samurai Shodown V's: as the Special's, the parts in another order (MAME prot_kof2k2.cpp) ----
+    void Samsho5Decrypt68k(std::vector<uint8_t> &p) {
+        static constexpr uint32_t kSec[16] = {
+            0x000000, 0x080000, 0x700000, 0x680000, 0x500000, 0x180000, 0x200000, 0x480000,
+            0x300000, 0x780000, 0x600000, 0x280000, 0x100000, 0x580000, 0x400000, 0x380000,
         };
         const std::vector<uint8_t> src(p.begin(), p.begin() + 0x800000);
         for (uint32_t i = 0; i < 16; i++) {
@@ -754,11 +766,12 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         PvcReset();
         return true;
     }
-    if (kind == "samsh5sp") {
+    if (kind == "samsh5sp" || kind == "samsho5") {
         // Samurai Shodown V Special (MAME src/devices/bus/neogeo/kof2k2.cpp): its 8 MB program in 512 KB parts out of
         // order, the NEO-PCM2's samples (their values found here), and the CMC50's sprites and Z80 program. Its fix
         // tiles are the sprites' last 128 KB, not banked: the game never writes a bank into its fix map, and the core's
-        // romsets.xml names no cmc for the set (MAME gives it Garou's fixed_layer_bank_type 1)
+        // romsets.xml names no cmc for the set (MAME gives it Garou's fixed_layer_bank_type 1). Samurai Shodown V (samsho5)
+        // is the same cartridge with its parts in another order
         if (program.size() < 0x800000 || sprites.size() != 0x4000000 || adpcmA.size() < 0x1000000 || m1.size() < 0x10000) {
             return false;
         }
@@ -772,7 +785,11 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
                        static_cast<uint32_t>(std::strtoul(sampleCheck.c_str() + second + 1, nullptr, 16)))) {
             return false;
         }
-        Samsh5spDecrypt68k(program);
+        if (kind == "samsho5") {
+            Samsho5Decrypt68k(program);
+        } else {
+            Samsh5spDecrypt68k(program);
+        }
         CmcGfxDecrypt(kCmc50, sprites, key);
         CmcFixFromSprites(sprites, fix, 0x20000);
         video.fixBankType = 0;
