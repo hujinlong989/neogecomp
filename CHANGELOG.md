@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Sengoku** (`sengoku`) and **Robo Army** (`roboarmy`), with a start at any stage, endless health and lives, score attack,
+  a custom soundtrack and online co-op
+- **Alpha Mission II** (`alpham2`) and **Ghost Pilots** (`gpilots`), with a training mode that begins at any stage, hit
+  boxes, invincibility, endless ships, full power, a custom soundtrack and online co-op
 - **Puzzle Bobble 2** (`pbobbl2n`), with a start at any round or opponent, no hurry to shoot, a ceiling that stays up, match
   replays, a custom soundtrack and online play with spectating
 - **Bang Bead** (`bangbead`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a custom

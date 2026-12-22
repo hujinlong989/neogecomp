@@ -31,6 +31,8 @@ struct Facts {
     void (*invincible)(Board &b, bool on) = nullptr;
     void (*infiniteShips)(Board &b) = nullptr;
     void (*infiniteBombs)(Board &b) = nullptr;
+    // (what the switch is called and says, where it is not bombs)
+    const char *bombsLabel = nullptr, *bombsHelp = nullptr;
     void (*maxPower)(Board &b) = nullptr;
     // A shot charged by holding its button: the game has a hook that fills the charge where FullCharge(b) says so
     bool fullCharge = false;
