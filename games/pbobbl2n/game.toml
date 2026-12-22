@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "pbobbl2n"
+title = "Puzzle Bobble 2"
+series = ["Puzzle Bobble"]
+released = "1999"
+developer = ["Taito"]
+board = "neogeo"
+genre = "puzzle"
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "crt", "save-states"]

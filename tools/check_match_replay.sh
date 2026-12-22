@@ -18,7 +18,7 @@ FRAMES=${FRAMES:-9000}
 MOVES=$(awk -v n=$FRAMES 'BEGIN { f = 5200; for (i = 0; f < n; i++) { k = 2 + (i * 7) % 9; printf " --press %d:%d:%d:1 --press %d:%d:%d:2", f, k, 2 ^ (i % 8), f + 3, k, 2 ^ ((i * 3) % 8); f += k + 1 + i % 3 } }')
 START="--system 4100:5:0x10 --system 4120:5:0x20 --press 4300:5:0x10 --press 4400:5:0x10 --press 4500:5:0x10 --press 4600:5:0x10 --press 4700:5:0x10 --press 4800:5:0x10 --press 4900:5:0x10:2 --press 5000:5:0x10:2 --press 5100:5:0x10:2"
 # (The puzzle games whose one player's game is levels, not a match: 1P starts, then 2P comes in)
-puzzle() { case $1 in puzzledp|popbounc|flipshot|miexchng) true ;; *) false ;; esac; }
+puzzle() { case $1 in puzzledp|popbounc|flipshot|miexchng|bangbead|pbobbl2n) true ;; *) false ;; esac; }
 PUZZLE_START="--system 4100:5:0x10 --press 4200:5:0x10 --press 4280:5:0x10 --system 4420:5:0x20 --press 4500:5:0x10 --press 4600:5:0x10:2 --system 4700:5:0x20 --press 4800:5:0x10 --press 4860:5:0x10:2 --press 4920:5:0x10 --press 4980:5:0x10:2 --press 5040:5:0x10 --press 5100:5:0x10:2"
 fail=0
 for g in $GAMES; do
@@ -31,6 +31,11 @@ for g in $GAMES; do
     { [ $g != sdodgeb ] && [ $g != wh2j ] && [ $g != wh2 ] && [ $g != wh1 ]; } || start=$(awk 'BEGIN { for (f = 1900; f < 4300; f += 97) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 40
         for (f = 4300; f < 5200; f += 60) printf " --press %d:5:0x10 --press %d:5:0x10:2", f, f + 20 }')
     ! puzzle $g || start=$PUZZLE_START
+    # (Bang Bead's and Puzzle Bobble 2's second player only comes in with a Start during play: Start over and over, both
+    # players' controls moving between, as CUT's; Bang Bead's rounds are long, FRAMES=16000 PLAY_FRAMES=12000)
+    { [ $g != bangbead ] && [ $g != pbobbl2n ]; } || start=$(awk 'BEGIN { srand(7)
+        for (p = 1; p <= 2; p++) { f = 4200 + 100 * p; while (f < 5200) { k = 2 + int(rand() * 8); printf " --press %d:%d:%d:%d", f, k, 2 ^ int(rand() * 8), p; f += k + 1 + int(rand() * 3) } }
+        for (f = 4100; f < 9000; f += 300) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 20 }')
     rm -rf $out
     mkdir -p $out
     NEOGECOMP_HIDDEN_WINDOW=1 NEOGECOMP_REPORT_STATE=1 $BUILDS/$g/$g --roms "$ROMS" --saves $out --mute --frames $FRAMES $start $MOVES > $out/record.log 2>&1 || true
