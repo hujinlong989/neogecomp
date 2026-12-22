@@ -348,10 +348,22 @@ namespace {
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its 0xAC
         // byte set, so after the frame it is gone)
+        // Secret characters: Grant and Kain are the last two places of the select screen's row (its table at 3E0C0), and
+        // the row's end is one short of them unless the BIOS says it is a home console (10FD82). The two routines that
+        // set up a side's cursor (3E6EA, 3E726) end here, the cursor's end at +3: the home console's then
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                static constexpr auto kWholeRow = [](M68K &c) {
+                    if (fight::SecretOn()) {
+                        c.bus.Write8(c.a[3] + 3, 0x0D);
+                    }
+                    return false;
+                };
+                AddHook(0x03E724, "player 1's select row", kWholeRow);
+                AddHook(0x03E760, "player 2's select row", kWholeRow);
                 // The object builder has already saved its screen position at
                 // 33B6. Extend just the visibility test and column mask, or a
                 // fighter crossing the old edge loses whole 16-pixel strips.

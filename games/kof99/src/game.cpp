@@ -48,6 +48,9 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: Kyo Kusanagi (bit 5) and Iori Yagami (bit 4)
+        f.secretAt = 0x10EB49;
+        f.secretBits = 0x30;
         // (Start training: its How to play, then the select screen, frames after both players joined, nothing pressed: both
         // sides' picks are cleared, their cursors there, 3295 after)
         f.selectAfterJoin = 3305;

@@ -1126,6 +1126,10 @@ bool GameRunning(const Board &b, uint32_t block) {
     return first != 0x5555 && first != 0xAAAA && first != static_cast<int>(block & 0xFFFF);
 }
 
+bool SecretOn() {
+    return g_values && Value(*g_values, kSecret) > 0;
+}
+
 bool BoxesTested(M68K &c) {
     Board &b = static_cast<Board &>(c.bus);
     if (!g_facts.boxes || !Fighting(b)) {
@@ -1270,11 +1274,12 @@ Game MakeGame(const Facts &facts) {
                     "No coins: Start begins a game, and a second player joins with their own Start. The board's own free play, "
                     "its BIOS's: the game is as an arcade set to free play.",
                     0, {"On", "Off"}});
-    if (facts.secretAt) {
+    if (facts.secretAt || facts.secretHooks) {
         // (the same row in every game that has one, so the launcher's page for every game has it once)
         add(kSecret, {"secret_characters", "Game", "Secret characters",
                       "The characters the game hides until a code is entered at the select screen are there to choose from "
-                      "the start, as if the code had been entered. Off: as the arcade has it. Online, the host's choice.",
+                      "the start, as if the code had been entered. In Garou they are past the ends of the row; in KOF '98, hold "
+                      "Start while choosing Rugal. Off: as the arcade has it. Online, the host's choice.",
                       0, {}});
     }
     add(kClock, {"training_clock", kTrainingPage, "Clock runs",
