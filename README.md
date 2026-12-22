@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the sixty-two games](docs/screenshots/titles.png)
+![The title screens of the sixty-three games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All sixty-two games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All sixty-three games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -70,6 +70,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
 | **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
+| **World Heroes Perfect** | 1995 | ADK, SNK | `whp` |
 | **Waku Waku 7** | 1996 | Sunsoft | `wakuwak7` |
 | **Breakers** | 1996 | Visco | `breakers` |
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |

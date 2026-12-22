@@ -86,6 +86,7 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
         break;
     case Driver::Adk:
         // config.table is the table of the commands after 0xFC, 4 bytes each: 0x40 first is music (below 4: the board's own)
+        m_nothing = 0xFE; // (undoes a 0xFC, and there is none: 0xFF would stop the song)
         for (uint32_t cmd = 0x04; cmd < 0xF0; cmd++) {
             const uint32_t at = config.table + cmd * 4;
             if (at + 4 > m1.size()) {
