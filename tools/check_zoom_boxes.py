@@ -38,6 +38,15 @@ def sway_aof3(m, block):
     return v if m[(block + 0x8C) & 0xFFFF] & 1 else -v
 
 
+# (as the game places it: +18, zoomed about 10615A by the camera of the frame before, taken back to full size)
+def place_samsho(m, block):
+    out = (word(m, 0x106158) & 0xFFFF) >> 4 & 0xFF
+    if not out:
+        return word(m, block + 0x14)
+    middle = word(m, 0x10615A)
+    return round((word(m, block + 0x18) - middle) * 256 / (256 - out) + middle) - word(m, block + 0x1C) + word(m, 0x106146)
+
+
 GAMES = {
     # (the fighters' blocks: a long each at 10E344; in one, +80 x, +88 height, +152 1 while free; the camera's x and rise
     # at 10E572 and 10E576; the zoom at 10E57A)
@@ -108,6 +117,14 @@ GAMES = {
         # A row of the floor's, 198 down, is no shadow
         window=60, alike=True, across_only=True, highest=200,
         zoom=lambda m: m[0x8B3A]),
+    # (Samurai Shodown: the blocks at 100A0A, +14 x, +16 y; the camera at 106146; the zoom out at 106158, the word over 16)
+    'samsho': dict(
+        x=lambda m, p: place_samsho(m, long(m, 0x100A0A + 4 * p)),
+        camera=lambda m: word(m, 0x106146),
+        standing=lambda m, p: word(m, long(m, 0x100A0A + 4 * p) + 0xBC) == 0,
+        rise=lambda m: 0,
+        shadow_head=True,
+        zoom=lambda m: 0xFF - ((word(m, 0x106158) >> 4) & 0xFF)),
     # (the fighters' blocks: a long each at 104E28; in one, +80 x, +88 the height off the ground, +CA what it is doing (0:
     # standing); the camera at 104A4E, the screen's left 80 from it, and its rise at 104A52; the zoom at 104A64. Its
     # shadow stays under its feet as it sways: +33 (a signed byte) is how far behind its place, +8C the way it faces)

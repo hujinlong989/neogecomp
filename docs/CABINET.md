@@ -82,6 +82,7 @@ the in-game menu.
 | Neo Turf Masters | `turfmast` |
 | Power Instinct Matrimelee | `matrim` |
 | Pulstar | `pulstar` |
+| Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |

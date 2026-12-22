@@ -770,6 +770,23 @@
 		<rom name="272-c8.c8" size="8388608" crc="d49773cd" sha1="cd8cf3b762d381c1f8f12919579c84a7ef7efb3f"/>
 		<rom name="272-m1.m1" size="524288" crc="adeebf40" sha1="8cbd63dda3fff4de38060405bf70cd9308c9e66e"/>
 	</game>
+	<game name="samsho" romof="neogeo">
+		<description>Samurai Shodown / Samurai Spirits (NGM-045)</description>
+		<year>1993</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="045-p1.p1" size="1048576" crc="dfe51bf0" sha1="2243af3770a516ae698b69bcd9daf53632d9128d"/>
+		<rom name="045-pg2.sp2" size="1048576" crc="46745b94" sha1="d9e959fd1f88c9402915c1d0dcdb4a9e3d49cdcb"/>
+		<rom name="045-v1.v1" size="2097152" crc="37f78a9b" sha1="6279b497d12fa90b49ab5ac3aae20fb302ec8b81"/>
+		<rom name="045-v2.v2" size="2097152" crc="568b20cf" sha1="61af858685472a1fad608e230cccc2b108509ddb"/>
+		<rom name="045-c1.c1" size="2097152" crc="2e5873a4" sha1="65c74c1e2d34390666bbb630df7d1f4c9570c3db"/>
+		<rom name="045-c2.c2" size="2097152" crc="04febb10" sha1="16a8cbf0fd9468e81bf9eab6dbe7a8e3623a843e"/>
+		<rom name="045-c3.c3" size="2097152" crc="f3dabd1e" sha1="c80e52df42be9f8b2e89b467b11ab140a480cee8"/>
+		<rom name="045-c4.c4" size="2097152" crc="935c62f0" sha1="0053d40085fac14096b683f4341f65e543b71dc1"/>
+		<rom name="045-c51.c5" size="1048576" crc="81932894" sha1="550f15dc5892c4602422c51869f0d59f70f01e9e"/>
+		<rom name="045-c61.c6" size="1048576" crc="be30612e" sha1="5e8b785f917c176d6796eba0caed37b13ddb3e63"/>
+		<rom name="045-s1.s1" size="131072" crc="9142a4d3" sha1="54088e99fcfd75fd0f94852890a56350066a05a3"/>
+		<rom name="045-m1.m1" size="131072" crc="95170640" sha1="125c502db0693e8d11cef619b090081c14a9a300"/>
+	</game>
 	<game name="samsho2" romof="neogeo">
 		<description>Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen (NGM-063 ~ NGH-063)</description>
 		<year>1994</year>
