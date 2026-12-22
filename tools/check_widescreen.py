@@ -52,6 +52,17 @@ def check(game, frame, choose, folder, args):
         same = sum(a[y][x*3:x*3+3] == b[y][(x+shift)*3:(x+shift)*3+3] for y in ys for x in xs)
         return same / (len(xs) * len(ys))
 
+    if game.startswith("kof"):
+        for direction in (4, 8):
+            arena = pan(direction, 450, 2)
+            walls = pan(direction, 450, 1)
+            for x in (0, 363):
+                assert len({row[x*3:(x+43)*3] for row in arena}) > 32, "Missing stage plane"
+            # Portraits are sprites while names are FIX. They must stay
+            # together even when the camera reaches the old limits.
+            if game in ("kof97", "kof98", "kof2002"):
+                for x in (55, 330):
+                    assert matches(arena, walls, range(x, x+20), range(9, 33), 0) > .95, "Portrait moved"
     if game == "lastbld2":
         # The wheel on the left and debris on the right belong to separate
         # sprite planes. Compare them with the same scenery scrolled on-screen.
@@ -93,8 +104,14 @@ if __name__ == "__main__":
     parser.add_argument("roms", type=Path)
     parser.add_argument("--builds", type=Path, default=Path("build"))
     parser.add_argument("--prefix", default="")
+    parser.add_argument("--kof", help="check a single supported KOF game, e.g. kof97")
+    parser.add_argument("--fight-frame", type=int, help="override training start frame for --kof")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
+        if options.kof:
+            frame = options.fight_frame or (7400 if options.kof == "kof97" else 5600)
+            check(options.kof, frame, range(1500, frame-1100, 40), Path(temp), options)
+            raise SystemExit
         for case in [("garou", 5600, range(1600, 3901, 40)),
                      ("lastbld2", 4900, range(2800, 3401, 60)),
                      ("wakuwak7", 5600, range(1500, 3401, 40))]:
