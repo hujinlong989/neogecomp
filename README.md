@@ -42,8 +42,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
-> match replays. Magical Drop III, the first puzzle game, has a choice of opponent, practice aids and match replays,
-> and Twinkle Star Sprites, a two-player shooter, has those and hit boxes.
+> match replays. Puzzle, racing, quiz, mahjong, board and medal games have practice aids, most with a choice of where to
+> start, and those for two players have match replays.
 > There will be bugs, I'm very responsive to fixing them so please report.
 
 ## The games
@@ -206,10 +206,9 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Shougi no Tatsujin: Master of Shougi** | 1995 | ADK, SNK | `moshougi` |
 | **V-Liner** | 2001 | Dyna, BrezzaSoft | `vliner` |
 | **Jockey Grand Prix** | 2001 | Sun Amusement, BrezzaSoft | `jockeygp` |
-| **MANY MORE TO COME** | 19XX | SNK | `xxxxxx` |
 
-Obviously very fighting game heavy at the moment. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
-training mode yet, and Neo Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+That's nearly every Neo Geo arcade game. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
+training mode yet, and Neo Drift Out is for one player (online, the other watches). The Irritating Maze has no online play. I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |
