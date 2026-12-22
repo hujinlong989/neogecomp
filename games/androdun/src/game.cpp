@@ -223,6 +223,8 @@ const Game &ThisGame() {
         // type 2 too, but is a sound the game sends again every few frames, not music: so musicBelow; the game never
         // fades, and 20 stops the music)
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x46C0, 0x00, 0, 0x35, 0x20, 0};
+        // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         return g;
     }();
     return game;

@@ -32,11 +32,8 @@ game:
 	ninja -C build/$(GAME) game
 
 games:
-	@# (the first asks the system what it has; the rest are told: tools/probes.sh)
-	@told=; for id in $(GAMES); do \
-	    $(MAKE) --no-print-directory game GAME=$$id CMAKE_FLAGS="$$told $(CMAKE_FLAGS)" || exit 1; \
-	    [ -n "$$told" ] || { tools/probes.sh build/$$id build/probes.cmake && told="-C build/probes.cmake"; } || exit 1; \
-	done
+	cmake -S . -B build/games -G Ninja -DGAME=$(GAME) -DGAMES="$(GAMES)" -DGAMES_OUT=$(CURDIR)/build -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CMAKE_FLAGS)
+	ninja -C build/games $(GAMES)
 
 launcher:
 	cmake -S . -B build/collection/build -G Ninja -DGAME=$(GAME) -DCOLLECTION=ON -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CMAKE_FLAGS)

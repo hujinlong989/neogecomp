@@ -10,8 +10,6 @@ game starts straight away, with the settings, controls and ROM set the launcher 
 
 | System | Command |
 | --- | --- |
-| Last Resort | `lresort` |
-| Viewpoint | `viewpoin` |
 | Windows | `neogecomp-launcher.exe --play mslug` |
 | macOS | `/Applications/Neogecomp.app/Contents/MacOS/neogecomp-launcher --play mslug` |
 | Linux | `./neogecomp-launcher --play mslug` |
@@ -65,33 +63,64 @@ the in-game menu.
 | --- | --- |
 | Aero Fighters 2 | `sonicwi2` |
 | Aero Fighters 3 | `sonicwi3` |
+| Aggressors of Dark Kombat | `aodk` |
+| Alpha Mission II | `alpham2` |
 | Andro Dunos | `androdun` |
+| Art of Fighting | `aof` |
+| Art of Fighting 2 | `aof2` |
 | Art of Fighting 3 | `aof3` |
+| Bang Bead | `bangbead` |
+| Baseball Stars 2 | `bstars2` |
+| Battle Flip Shot | `flipshot` |
 | Blazing Star | `blazstar` |
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
+| Burning Fight | `burningf` |
+| Far East of Eden: Kabuki Klash | `kabukikl` |
+| Galaxy Fight: Universal Warriors | `galaxyfg` |
 | Garou: Mark of the Wolves | `garou` |
+| Ghost Pilots | `gpilots` |
 | Karnov's Revenge | `karnovr` |
+| King of the Monsters | `kotm` |
 | Kizuna Encounter | `kizuna` |
+| Last Resort | `lresort` |
 | Magical Drop III | `magdrop3` |
+| Magician Lord | `maglord` |
 | Metal Slug | `mslug` |
 | Metal Slug 2 | `mslug2` |
 | Metal Slug X | `mslugx` |
 | Metal Slug 3 | `mslug3` |
 | Metal Slug 4 | `mslug4` |
 | Metal Slug 5 | `mslug5` |
+| Money Puzzle Exchanger | `miexchng` |
+| Mutation Nation | `mutnat` |
+| NAM-1975 | `nam1975` |
+| Neo Bomberman | `neobombe` |
 | Neo Drift Out: New Technology | `neodrift` |
+| Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |
+| Ninja Master's | `ninjamas` |
+| Over Top | `overtop` |
+| Pop 'n Bounce | `popbounc` |
 | Power Instinct Matrimelee | `matrim` |
+| Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
+| Puzzle Bobble 2 | `pbobbl2n` |
+| Puzzle Bobble | `pbobblen` |
+| Puzzle De Pon! | `puzzledp` |
+| Robo Army | `roboarmy` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Savage Reign | `savagere` |
+| Sengoku | `sengoku` |
+| Sengoku 2 | `sengoku2` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
+| Shock Troopers: 2nd Squad | `shocktr2` |
 | Street Hoop | `strhoop` |
 | Super Sidekicks | `ssideki` |
 | Super Sidekicks 2 | `ssideki2` |
@@ -114,8 +143,14 @@ the in-game menu.
 | Rage of the Dragons | `rotd` |
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |
+| Top Hunter: Roddy & Cathy | `tophuntr` |
+| Top Player's Golf | `tpgolf` |
 | Twinkle Star Sprites | `twinspri` |
+| Viewpoint | `viewpoin` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| World Heroes 2 | `wh2` |
+| World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
+| Zed Blade | `zedblade` |

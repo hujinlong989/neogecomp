@@ -313,6 +313,8 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = shmup::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5332, 0x00, 0, 0, 0x20, 0x0A, 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19};
+        // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         g.songs = GameSongs();
         return g;
     }();

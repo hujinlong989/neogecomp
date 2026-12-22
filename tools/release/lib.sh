@@ -124,14 +124,22 @@ build_programs() {
     if [ "${NO_GAME_CODE:-}" != 1 ]; then
         WORK="$work" OVERRIDE=NO_GAME_CODE=1 "$ROOT/tools/check_gen.sh" $GAMES || exit 1
     fi
+    # (every game in one folder, $1/games/, the shared code compiled once for all of them; each program put in
+    # $1/game-<id>/. HEADLESS=1: each game's headless runner too, which is built for one game, in its own folder)
+    cmake -S "$ROOT" -B "$build/games" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAMES="$GAMES" -DGAMES_OUT="$build/games-out" \
+        -DWORK_DIR="$work" $CCACHE_ARGS "$@" >/dev/null || return 1 # (android.sh calls this in an `if`, where set -e does nothing)
     for game in $GAMES; do
-        cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
-            $CCACHE_ARGS "$@" >/dev/null || return 1 # (android.sh calls this in an `if`, where set -e does nothing)
-        targets=game
-        [ "${HEADLESS:-}" != 1 ] || targets="$targets neogecomp-headless"
-        cmake --build "$build/game-$game" --target $targets || return 1
-        # (LEAN=1, for a disk with little room: a game's objects go once its program is linked, some 500 MB each)
-        [ "${LEAN:-}" != 1 ] || find "$build/game-$game" \( -name '*.o' -o -name '*.a' \) -type f -delete
+        cmake --build "$build/games" --target $game || return 1
+        # (LEAN=1, for a disk with little room: a game's translated code's objects go once its program is linked, some
+        # 500 MB each)
+        [ "${LEAN:-}" != 1 ] || find "$build/games/CMakeFiles/neogecomp_${game}_gen.dir" \( -name '*.o' -o -name '*.a' \) -type f -delete
+        mkdir -p "$build/game-$game"
+        cp -p "$build/games-out/$game/"* "$build/game-$game/"
+        if [ "${HEADLESS:-}" = 1 ]; then
+            cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
+                $CCACHE_ARGS "$@" >/dev/null || return 1
+            cmake --build "$build/game-$game" --target neogecomp-headless || return 1
+        fi
         echo "$game: built"
     done
     first=$(echo $GAMES | cut -d' ' -f1)

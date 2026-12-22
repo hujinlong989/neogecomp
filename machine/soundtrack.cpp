@@ -180,6 +180,9 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             }
             return code;
         }
+        if (state.pending == 2 && state.prefix == m_config.endCmd && m_config.endCmd != 0 && code == m_config.sampleCmd) {
+            stopMusic();
+        }
         if (state.pending > 0) {
             state.pending--;
             if (state.prefix == m_config.fadeCmd && m_config.fadeCmd != 0 && state.song >= 0) {
@@ -248,7 +251,7 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             stopMusic();
             return code;
         }
-        if (code == 0x01 || code == 0x03 || code == 0x04 || code == 0x05 || code == m_config.stopCmd ||
+        if (code == 0x01 || code == 0x03 || ((code == 0x04 || code == 0x05) && !m_music[code]) || code == m_config.stopCmd ||
             (m_config.stopAllCmd && code == m_config.stopAllCmd)) {
             stopMusic();
             return code;

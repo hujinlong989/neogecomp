@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "puzzledp"
+title = "Puzzle De Pon!"
+series = ["Puzzle De Pon!"]
+released = "1995"
+developer = ["Visco"]
+board = "neogeo"
+genre = "puzzle"
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "crt", "save-states"]

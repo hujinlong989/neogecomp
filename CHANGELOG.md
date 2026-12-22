@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+- **Savage Reign** (`savagere`) with training mode, match replays, alternative modes, a custom soundtrack and online play
+- **Burning Fight** (`burningf`), with a start at any stage, endless health and lives, a clock that stands still, score attack, a
+  custom soundtrack and online play
+- **Magician Lord** (`maglord`), with a training mode that begins at any stage, hit boxes, invincibility, infinite health and
+  lives, score attack, a custom soundtrack and online play
+- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a custom soundtrack, replays, rewind and online play, and no training mode yet
+- **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
+  a clock that stands still, score attack, a custom soundtrack and online play
+- **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite lives and bombs, score attack, a custom soundtrack and online play
+- **Sengoku** (`sengoku`) and **Robo Army** (`roboarmy`), with a start at any stage, endless health and lives, score attack,
+  a custom soundtrack and online co-op
+- **Alpha Mission II** (`alpham2`) and **Ghost Pilots** (`gpilots`), with a training mode that begins at any stage, hit
+  boxes, invincibility, endless ships, full power, a custom soundtrack and online co-op
+- **Puzzle Bobble 2** (`pbobbl2n`), with a start at any round or opponent, no hurry to shoot, a ceiling that stays up, match
+  replays, a custom soundtrack and online play with spectating
+- **Bang Bead** (`bangbead`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a custom
+  soundtrack and online play with spectating
+- **Neo Mr. Do!** (`neomrdo`), with a training mode that begins at any round, hit boxes, invincibility, infinite lives, a
+  score attack, a custom soundtrack and online co-op
+- **Aggressors of Dark Kombat** (`aodk`), **Art of Fighting** (`aof`), **Far East of Eden: Kabuki Klash** (`kabukikl`) and
+  **Galaxy Fight: Universal Warriors** (`galaxyfg`), with the full training mode, hit boxes (projectiles too), the frame
+  meter, match replays, a custom soundtrack and online play with spectating
+- **Puzzle De Pon!** (`puzzledp`), with a start at any of its 39 levels, no hurry to shoot, a clock that stands still, match
+  replays, a custom soundtrack and online play with spectating
+- **Pop 'n Bounce** (`popbounc`), with a start at any stage, balls to spare, match replays, a custom soundtrack and online
+  play with spectating
+- **Battle Flip Shot** (`flipshot`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a
+  custom soundtrack and online play with spectating
+- **Money Puzzle Exchanger** (`miexchng`), with a start at any stage, match replays, a custom soundtrack and online play
+  with spectating
+- **World Heroes** (`wh1`), **World Heroes 2** (`wh2`), **Art of Fighting 2** (`aof2`) and **Ninja Master's** (`ninjamas`),
+  with the full training mode, hit boxes (projectiles too), the frame meter, match replays, a custom soundtrack and online
+  play with spectating
+- **Sengoku 2** (`sengoku2`), with a start at any stage, endless health and lives, score attack, a custom soundtrack and
+  online co-op
+- **Top Hunter: Roddy & Cathy** (`tophuntr`), with hit boxes, a start at any stage or straight at its boss, invincibility,
+  endless health, lives and time, score attack, a custom soundtrack and online co-op
+- **Shock Troopers: 2nd Squad** (`shocktr2`), with hit boxes, a start at any stage, invincibility, endless health, bombs
+  and time, score attack, a custom soundtrack and online co-op
+- **Prehistoric Isle 2** (`preisle2`) and **Zed Blade** (`zedblade`), with hit boxes, a start at any stage or straight at
+  its boss, invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
+- **Baseball Stars 2** (`bstars2`), with a choice of the team to start against, a clock that stands still, an aid that
+  keeps your side at bat, match replays, a custom soundtrack and online play with spectating
+- **Puzzle Bobble** (`pbobblen`), with a start at any round, no hurry to shoot, a ceiling that stays up, match replays,
+  a custom soundtrack and online play with spectating
 - **Viewpoint** (`viewpoin`), with the same, endless bombs too; its hit boxes lie on the slanted ground, as the game tests
   them
 - **Last Resort** (`lresort`), with hit boxes, a start at any of its five stages or straight at the stage's boss,
@@ -24,6 +70,8 @@
 - **Aero Fighters 2** (`sonicwi2`), with hit boxes, a start at any of its twenty stages or straight at the stage's boss,
   invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
 - **Aero Fighters 3** (`sonicwi3`), with the same: a start at any of its 18 places, in either round
+- **Custom soundtracks:** in Andro Dunos, Goal! Goal! Goal!, Last Resort, Viewpoint, Zed Blade and Prehistoric Isle 2 a
+  sound effect could be taken for a song and start the wrong file
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.

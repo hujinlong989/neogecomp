@@ -9,7 +9,8 @@
 #   rewind    rewind held for HOLD frames (300: 5 s) from frame SET + 400 + 3 HOLD, played on: the same as a run that
 #             simply played to the frame it ends on, and as far back as the hold goes (a moment of 6 frames every other
 #             frame held: 15 s of play; still after SET, the controls the same in both)
-#   both      with run-ahead on, the point set, rewind held, back to the point, played on
+#   both      with run-ahead on, the point set, rewind held, back to the point, played on (run-ahead not capped by the
+#             game's lag as found: it is looked for by the time run, which is not the same in both, and in some games varies)
 #   auto      run-ahead's Auto with its level forced to change every few frames (NEOGECOMP_AHEAD_FORCE_CYCLE: 0, 2, 1,
 #             0, 1, 2 by turns), and every frame, the stick moved every 1 to 9 frames: each game frame's state hash
 #             (--state-log), the sound (--sound-log) and the state at the end the same as run-ahead 0's and 2's
@@ -37,7 +38,7 @@ for g in $GAMES; do
     mkdir -p $out
     run() { # name frames [more...]
         name=$1; frames=$2; shift 2
-        NEOGECOMP_HIDDEN_WINDOW=1 NEOGECOMP_REPORT_STATE=1 $BUILDS/$g/$g --roms "$ROMS" --mute $MODE --frames $frames --shot $frames:$out/$name.png $PLAY "$@" \
+        NEOGECOMP_AHEAD_NO_CAP=1 NEOGECOMP_HIDDEN_WINDOW=1 NEOGECOMP_REPORT_STATE=1 $BUILDS/$g/$g --roms "$ROMS" --mute $MODE --frames $frames --shot $frames:$out/$name.png $PLAY "$@" \
             2>&1 | tee $out/$name.log | grep '^state:' > $out/$name.txt || true
     }
     same() { # what a b

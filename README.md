@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the sixty-six games](docs/screenshots/titles.png)
+![The title screens of the 101 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All sixty-six games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All 101 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -73,6 +73,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
 | **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
+| **World Heroes** | 1992 | ADK, SNK | `wh1` |
+| **World Heroes 2** | 1993 | ADK, SNK | `wh2` |
 | **World Heroes 2 Jet** | 1994 | ADK, SNK | `wh2j` |
 | **World Heroes Perfect** | 1995 | ADK, SNK | `whp` |
 | **Waku Waku 7** | 1996 | Sunsoft | `wakuwak7` |
@@ -86,20 +88,44 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
+| **Art of Fighting 2** | 1994 | SNK | `aof2` |
+| **Aggressors of Dark Kombat** | 1994 | ADK, SNK | `aodk` |
+| **Art of Fighting** | 1992 | SNK | `aof` |
+| **Far East of Eden: Kabuki Klash** | 1995 | Hudson Soft, SNK | `kabukikl` |
+| **Savage Reign** | 1995 | SNK | `savagere` |
+| **Galaxy Fight: Universal Warriors** | 1995 | Sunsoft, SNK | `galaxyfg` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
+| **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
+| **Baseball Stars 2** | 1992 | SNK | `bstars2` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
+| **Top Player's Golf** | 1990 | SNK | `tpgolf` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
+| **Over Top** | 1996 | ADK, SNK | `overtop` |
+| **Sengoku** | 1991 | SNK | `sengoku` |
+| **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
+| **Robo Army** | 1991 | SNK | `roboarmy` |
+| **Mutation Nation** | 1992 | SNK | `mutnat` |
+| **Burning Fight** | 1991 | SNK | `burningf` |
+| **King of the Monsters** | 1991 | SNK | `kotm` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
 | **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
 | **Blazing Star** | 1998 | Yumekobo | `blazstar` |
 | **Andro Dunos** | 1992 | Visco | `androdun` |
 | **Last Resort** | 1992 | SNK | `lresort` |
+| **Prehistoric Isle 2** | 1999 | Yumekobo | `preisle2` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
 | **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
+| **Zed Blade** | 1994 | NMK | `zedblade` |
+| **Alpha Mission II** | 1991 | SNK | `alpham2` |
+| **Ghost Pilots** | 1991 | SNK | `gpilots` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
+| **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
+| **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
+| **Magician Lord** | 1990 | ADK, SNK | `maglord` |
+| **NAM-1975** | 1990 | SNK | `nam1975` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
@@ -110,6 +136,15 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Street Hoop** | 1994 | Data East | `strhoop` |
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
+| **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
+| **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
+| **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
+| **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
+| **Battle Flip Shot** | 1998 | Visco | `flipshot` |
+| **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
+| **Bang Bead** | 2000 | Visco | `bangbead` |
+| **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
+| **Neo Bomberman** | 1997 | Hudson Soft, SNK | `neobombe` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
@@ -118,8 +153,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
 | **MANY MORE TO COME** | 19XX | SNK | `xxxxxx` |
 
-Obviously very fighting game heavy at the moment. Neo Turf Masters and Neo Drift Out have no training mode yet, and Neo
-Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+Obviously very fighting game heavy at the moment. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
+training mode yet, and Neo Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |

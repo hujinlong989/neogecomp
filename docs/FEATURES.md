@@ -24,13 +24,17 @@ Online play: [ONLINE.md](ONLINE.md).
 ## Secret characters
 
 One switch on the launcher's page for every game (and on each game's Game page): the characters a game hides behind a
-code at its select screen are there to choose from the start, set the way the code itself sets them, in the game's own
-memory. Off again, they go back to hidden. Online, the host's choice is the match's.
+code at its select screen, or keeps for its home console version, are there to choose from the start, let in by the
+game's own code. Off again, they go back to hidden. Online, the host's choice is the match's.
 
 | Game | Who |
 | --- | --- |
 | The King of Fighters '95 | Saisyu Kusanagi, Omega Rugal |
+| The King of Fighters '96 | Chizuru Kagura, Goenitz |
 | The King of Fighters '97 | Orochi Iori, Orochi Leona, Orochi Yashiro, Orochi Shermie, Orochi Chris |
+| The King of Fighters '98 | Omega Rugal: hold Start while choosing Rugal |
+| The King of Fighters '99 | Kyo Kusanagi, Iori Yagami |
+| Garou: Mark of the Wolves | Grant, Kain R. Heinlein: past either end of the row |
 
 ## Video recording
 
