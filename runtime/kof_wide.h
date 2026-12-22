@@ -50,11 +50,11 @@ template<uint32_t Left> void KofStage(Board &b) {
         video.viewLeft = std::clamp(std::clamp(camera, lo + side, hi - side) - camera - side, -2 * side, 0);
     }
     // The portrait pair follows the actors, so its indices change every frame.
-    // Both portraits are three columns wide, at X 8 and 264, in either order.
+    // Both portraits are three columns wide, at X 8 and 264 (12 and 260 in 96).
     for (int n = 1; n + 5 < 381 && video.viewLeft != -side; ++n) {
         const int x = v[0x8400 + n] >> 7;
         const int y = (512 - (v[0x8200 + n] >> 7)) & 511;
-        if ((x == 8 || x == 264) && (y == 16 || y == 24) && (v[0x8400 + n + 3] >> 7) == 272 - x &&
+        if ((x == 8 || x == 264 || x == 12 || x == 260) && (y == 16 || y == 24) && (v[0x8400 + n + 3] >> 7) == 272 - x &&
             v[0x8200 + n] == v[0x8200 + n + 3] && (v[0x8201 + n] & v[0x8202 + n] & 64)) {
             video.sceneOffset[n] = video.sceneOffset[n + 3] = video.viewLeft + side;
             break;
