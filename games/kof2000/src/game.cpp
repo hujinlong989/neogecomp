@@ -12,6 +12,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -126,10 +127,24 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = [](Board &b) {
+            fight::KofStage<0x10B080>(b);
+            // Two columns per portrait in 2000. Their slots follow the actors.
+            const auto &v = b.video.s.vram;
+            for (int n = 1; n + 3 < 381; ++n) {
+                if (v[0x8400 + n] >> 7 == 280 && v[0x8402 + n] >> 7 == 8 &&
+                    v[0x8200 + n] == ((512 - 13) << 7 | 3) && v[0x8202 + n] == v[0x8200 + n]) {
+                    b.video.sceneOffset[n] = b.video.sceneOffset[n + 2] = b.video.viewLeft + NeoVideo::kMargin;
+                    break;
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x08A664, "wide walls", fight::KofWalls);
+                AddHook(0x08A838, "wide camera", fight::KofCamera);
                 AddHook(0x0025C8, "boxes tested", fight::BoxesTested);
             }
         };
