@@ -38,7 +38,7 @@ inline bool KofCamera(M68K &c) {
 
 // Each plane has its own scroll and a ring of SCB1 columns. The game disables
 // the columns beyond its window in SCB3 but keeps their tile data in the ring.
-template<uint32_t Left> void KofStage(Board &b) {
+template<uint32_t Left, bool early = false> void KofStage(Board &b) {
     auto &video = b.video;
     const auto &v = video.s.vram;
     constexpr int side = NeoVideo::kMargin;
@@ -63,7 +63,9 @@ template<uint32_t Left> void KofStage(Board &b) {
     for (uint32_t plane = Left; plane < Left + 0x1000; plane += 0x100) {
         const int first = (Word(b, plane + 0x5A) & 0xffff) - 0x8400;
         const int count = Word(b, plane + 0x60);
-        const int width = Word(b, plane + 0x62);
+        // The earlier engine uses 32-slot rings without a width field.
+        // The floor spans the camera range and the sky scrolls at half speed.
+        const int width = early ? 20 + (hi - lo) / (plane == Left ? 16 : 32) : Word(b, plane + 0x62);
         if (first < 1 || count < 20 || count > 32 || first + count > 381 || width < count) {
             continue;
         }
