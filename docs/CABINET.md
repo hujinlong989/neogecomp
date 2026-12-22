@@ -84,6 +84,7 @@ the in-game menu.
 | Pulstar | `pulstar` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
+| Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
