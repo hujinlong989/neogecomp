@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Samurai Shodown** (`samsho`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
+  replays, a custom soundtrack (its songs by the character whose stage they play on) and online play with spectating
 - **Samurai Shodown V** (`samsho5`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
   replays, a custom soundtrack (its songs by where they play) and online play with spectating. Its CMC50 (sprites and
   sound program) and NEO-PCM2 (samples) are undone at load from the player's set
