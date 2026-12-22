@@ -42,6 +42,9 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: Chizuru Kagura and Goenitz (bit 0)
+        f.secretAt = 0x10E752;
+        f.secretBits = 0x01;
         // (Start training: its How to play, then the team select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 1845;
         // (a side's choice is done once it has picked its three fighters, at the select screen, and then their order: the
