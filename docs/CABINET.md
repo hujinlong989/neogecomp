@@ -61,6 +61,7 @@ the in-game menu.
 
 | Game | Id |
 | --- | --- |
+| Aero Fighters 2 | `sonicwi2` |
 | Andro Dunos | `androdun` |
 | Art of Fighting 3 | `aof3` |
 | Blazing Star | `blazstar` |

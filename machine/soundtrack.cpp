@@ -247,8 +247,16 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             stopMusic();
             return code;
         }
-        if (code == 0x01 || code == 0x03 || code == 0x04 || code == 0x05 || code == m_config.stopCmd) {
+        if (code == 0x01 || code == 0x03 || code == 0x04 || code == 0x05 || code == m_config.stopCmd ||
+            (m_config.stopAllCmd && code == m_config.stopAllCmd)) {
             stopMusic();
+            return code;
+        }
+        if (m_config.fadeOutCmd && code == m_config.fadeOutCmd) {
+            if (state.song >= 0) {
+                state.target = 0;
+                state.step = -static_cast<int32_t>(kFull / 120);
+            }
             return code;
         }
         {

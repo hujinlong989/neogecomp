@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the fifty-eight games](docs/screenshots/titles.png)
+![The title screens of the fifty-nine games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All fifty-eight games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All fifty-nine games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -85,6 +85,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
+| **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
 | **Blazing Star** | 1998 | Yumekobo | `blazstar` |
 | **Andro Dunos** | 1992 | Visco | `androdun` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
@@ -285,5 +286,5 @@ Security reports go by [SECURITY.md](SECURITY.md).
 The repository holds no game data and nothing derived from it.
 
 This project is not affiliated with, endorsed by, or sponsored by SNK or any of the games' makers (Visco, Sunsoft,
-Noise Factory, Atlus, Eolith, Playmore, Yuki Enterprise, Data East). "Neo Geo" and the games' names are their owners' trademarks, used here only to
+Noise Factory, Atlus, Eolith, Playmore, Yuki Enterprise, Data East, Video System). "Neo Geo" and the games' names are their owners' trademarks, used here only to
 say what the program works with.
