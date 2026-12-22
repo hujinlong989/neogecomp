@@ -162,10 +162,23 @@ namespace {
         };
         f.boxKinds = 1u << HitBox::Push | 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack | 1u << HitBox::Throw;
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (added) return;
             added = true;
+            // Secret characters: Ryo is the select screen's sixteenth place, there only on a home console (the BIOS's 10FD82)
+            // that has had his code (10E063). The two places that ask: the cursor's turn at the row's end, the faces put up
+            AddHook(0x02094A, "the cursor's row", [](M68K &c) {
+                if (!fight::SecretOn()) return false;
+                c.pc = 0x020998;
+                return true;
+            });
+            AddHook(0x020BCE, "the faces", [](M68K &c) {
+                if (!fight::SecretOn()) return false;
+                c.pc = 0x020BDA;
+                return true;
+            });
             AddHook(0x01803C, "collision test", fight::BoxesTested);
             AddHook(0x0182F8, "object contact", fight::BoxesTested);
             AddHook(0x0249E4, "ground throw", Throw);

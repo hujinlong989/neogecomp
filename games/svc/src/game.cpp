@@ -182,10 +182,34 @@ namespace {
                      1u << HitBox::Throwable | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter and shot: an attack that lands is taken in there, its bit
         // cleared; and the one that tests a throw)
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Secret characters: the select screen has two grids, each place's neighbours, fighter and position: A565E,
+                // and A553E with the hidden fighters' places too, used only on a home console set for it (10FE80). The two
+                // blocks that choose: the cursor's move, and where it is drawn
+                AddHook(0x00DCDA, "the cursor's move", [](M68K &c) {
+                    if (!fight::SecretOn()) {
+                        return false;
+                    }
+                    const uint8_t way = c.bus.Read8(0x0A54E6 + (c.bus.Read8(c.a[4] + 0xD6) & 0xF));
+                    if (way & 0x80) {
+                        return false;
+                    }
+                    c.d[7] = way;
+                    c.d[0] = (c.d[0] & ~0xFFFFu) | ((c.bus.Read16(c.a[4] + 0xD2) * 8u + way) & 0xFFFF);
+                    c.a[0] = 0x0A553E;
+                    c.pc = 0x00DD18;
+                    return true;
+                });
+                AddHook(0x00DEDC, "the cursor's place", [](M68K &c) {
+                    if (fight::SecretOn()) {
+                        c.a[0] = 0x0A553E;
+                    }
+                    return false;
+                });
                 AddHook(0x0022E2, "boxes tested", BoxesTested);
                 AddHook(0x00293C, "a throw tested", ThrowTested);
             }

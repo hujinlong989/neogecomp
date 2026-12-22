@@ -34,6 +34,10 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
 | The King of Fighters '97 | Orochi Iori, Orochi Leona, Orochi Yashiro, Orochi Shermie, Orochi Chris |
 | The King of Fighters '98 | Omega Rugal: hold Start while choosing Rugal |
 | The King of Fighters '99 | Kyo Kusanagi, Iori Yagami |
+| The King of Fighters 2000 | Kula Diamond: below the question mark |
+| The King of Fighters 2002 | Rugal: behind the timer (no picture), down from the third face of the third row |
+| SNK vs. Capcom: SVC Chaos | Geese, Mars People, Goenitz, Athena, Orochi Iori, Serious Mr. Karate, Zero, Demitri, Dan, Red Arremer, Violent Ken, Shin Akuma: in the empty middle (no pictures), inward from either side's faces |
+| Fatal Fury Special | Ryo Sakazaki: the last face of the second row |
 | Garou: Mark of the Wolves | Grant, Kain R. Heinlein: past either end of the row |
 
 ## Video recording
