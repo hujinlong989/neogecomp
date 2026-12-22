@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the ninety-six games](docs/screenshots/titles.png)
+![The title screens of the 101 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All ninety-six games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All 101 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -92,18 +92,22 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Aggressors of Dark Kombat** | 1994 | ADK, SNK | `aodk` |
 | **Art of Fighting** | 1992 | SNK | `aof` |
 | **Far East of Eden: Kabuki Klash** | 1995 | Hudson Soft, SNK | `kabukikl` |
+| **Savage Reign** | 1995 | SNK | `savagere` |
 | **Galaxy Fight: Universal Warriors** | 1995 | Sunsoft, SNK | `galaxyfg` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
 | **Baseball Stars 2** | 1992 | SNK | `bstars2` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
+| **Top Player's Golf** | 1990 | SNK | `tpgolf` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
+| **Over Top** | 1996 | ADK, SNK | `overtop` |
 | **Sengoku** | 1991 | SNK | `sengoku` |
 | **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
 | **Robo Army** | 1991 | SNK | `roboarmy` |
 | **Mutation Nation** | 1992 | SNK | `mutnat` |
+| **Burning Fight** | 1991 | SNK | `burningf` |
 | **King of the Monsters** | 1991 | SNK | `kotm` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
@@ -120,6 +124,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
+| **Magician Lord** | 1990 | ADK, SNK | `maglord` |
 | **NAM-1975** | 1990 | SNK | `nam1975` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
@@ -139,7 +144,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
 | **Bang Bead** | 2000 | Visco | `bangbead` |
 | **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
-| **Neo Bomberman** | 1997 | Hudson | `neobombe` |
+| **Neo Bomberman** | 1997 | Hudson Soft, SNK | `neobombe` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
@@ -148,8 +153,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
 | **MANY MORE TO COME** | 19XX | SNK | `xxxxxx` |
 
-Obviously very fighting game heavy at the moment. Neo Turf Masters and Neo Drift Out have no training mode yet, and Neo
-Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+Obviously very fighting game heavy at the moment. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
+training mode yet, and Neo Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |
