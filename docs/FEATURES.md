@@ -30,7 +30,9 @@ memory. Off again, they go back to hidden. Online, the host's choice is the matc
 | Game | Who |
 | --- | --- |
 | The King of Fighters '95 | Saisyu Kusanagi, Omega Rugal |
+| The King of Fighters '96 | Chizuru Kagura, Goenitz |
 | The King of Fighters '97 | Orochi Iori, Orochi Leona, Orochi Yashiro, Orochi Shermie, Orochi Chris |
+| The King of Fighters '99 | Kyo Kusanagi, Iori Yagami |
 
 ## Video recording
 
