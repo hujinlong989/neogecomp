@@ -53,7 +53,7 @@ namespace {
     constexpr uint32_t kScenery[2] = {0x00009FBA, 0x0000C064}; // the routines that scroll the two layers
     constexpr uint32_t kRemoved = 0x0001480E;    // the one that takes its object out of the lists
     constexpr uint32_t kNextStagePc = 0x00E1F2;  // the next stage set up (the one after the word at 0x108434)
-    constexpr uint32_t kHitPc[2] = {0x010382, 0x010F24}; // the ship in a4 was hit; the second with no ships to lose (a setting)
+    constexpr uint32_t kHitPc = 0x010382, kHitNoShipsPc = 0x010F24; // the ship in a4 was hit; the second with no ships to lose (a setting)
     constexpr uint32_t kNotHitPc[2] = {0x010388, 0x010F2A};
 
     bool InGame(const Board &b) {
@@ -248,8 +248,8 @@ namespace {
                 added = true;
                 AddHook(kIntroDonePc, "first stage's opening over", IntroDone);
                 AddHook(kNextStagePc, "next stage", NextStage);
-                AddHook(kHitPc[0], "ship hit", ShipHit<0>);
-                AddHook(kHitPc[1], "ship hit, no ships to lose", ShipHit<1>);
+                AddHook(kHitPc, "ship hit", ShipHit<0>);
+                AddHook(kHitNoShipsPc, "ship hit, no ships to lose", ShipHit<1>);
             }
         };
         f.stage = Stage;
