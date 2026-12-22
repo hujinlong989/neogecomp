@@ -5404,7 +5404,9 @@ int main(int argc, char **argv) {
     const size_t earlyFrameAt = FeatureIndex(ToolkitFeature::EarlyFrame);
     auto earlyFrameOn = [&]() { return earlyFrameAt < features.size() && features[earlyFrameAt] != 0; };
     // The frames run-ahead can hide (lag.game - 1; -1 while not found yet)
-    auto hideable = [&]() { return lag.game > 0 ? lag.game - 1 : -1; };
+    // (NEOGECOMP_AHEAD_NO_CAP=1, a check's: as while not found, so when it was looked for changes no picture)
+    const bool aheadNoCap = getenv("NEOGECOMP_AHEAD_NO_CAP") != nullptr;
+    auto hideable = [&]() { return lag.game > 0 && !aheadNoCap ? lag.game - 1 : -1; };
     // (the frames ahead as set: the setting's, or Auto's level, capped at what can be hidden)
     auto aheadSet = [&]() {
         const int set = features[FeatureIndex(ToolkitFeature::RunAhead)];

@@ -80,6 +80,7 @@ the in-game menu.
 | Garou: Mark of the Wolves | `garou` |
 | Ghost Pilots | `gpilots` |
 | Karnov's Revenge | `karnovr` |
+| King of the Monsters | `kotm` |
 | Kizuna Encounter | `kizuna` |
 | Last Resort | `lresort` |
 | Magical Drop III | `magdrop3` |
@@ -90,6 +91,9 @@ the in-game menu.
 | Metal Slug 4 | `mslug4` |
 | Metal Slug 5 | `mslug5` |
 | Money Puzzle Exchanger | `miexchng` |
+| Mutation Nation | `mutnat` |
+| NAM-1975 | `nam1975` |
+| Neo Bomberman | `neobombe` |
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |

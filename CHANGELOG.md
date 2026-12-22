@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
+  a clock that stands still, score attack, a custom soundtrack and online play
+- **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite lives and bombs, score attack, a custom soundtrack and online play
 - **Sengoku** (`sengoku`) and **Robo Army** (`roboarmy`), with a start at any stage, endless health and lives, score attack,
   a custom soundtrack and online co-op
 - **Alpha Mission II** (`alpham2`) and **Ghost Pilots** (`gpilots`), with a training mode that begins at any stage, hit

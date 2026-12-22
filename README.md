@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the ninety-two games](docs/screenshots/titles.png)
+![The title screens of the ninety-six games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All ninety-two games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All ninety-six games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -103,6 +103,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
 | **Robo Army** | 1991 | SNK | `roboarmy` |
+| **Mutation Nation** | 1992 | SNK | `mutnat` |
+| **King of the Monsters** | 1991 | SNK | `kotm` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
 | **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
@@ -118,6 +120,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
+| **NAM-1975** | 1990 | SNK | `nam1975` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
@@ -136,6 +139,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
 | **Bang Bead** | 2000 | Visco | `bangbead` |
 | **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
+| **Neo Bomberman** | 1997 | Hudson | `neobombe` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
