@@ -74,6 +74,7 @@ public:
         return m_rate;
     }
     int volume = 100; // (percent) every song
+    int percent = 100; // the Custom music volume feature's, on top of the folder's own volumes (the port sets it each frame)
     // The song's file is still being read beside the game (Prepare)
     bool Preparing() const {
         return m_worker.joinable();
