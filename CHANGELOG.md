@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Savage Reign** (`savagere`) with training mode, match replays, alternative modes, a custom soundtrack and online play
+- **Burning Fight** (`burningf`), with a start at any stage, endless health and lives, a clock that stands still, score attack, a
+  custom soundtrack and online play
+- **Magician Lord** (`maglord`), with a training mode that begins at any stage, hit boxes, invincibility, infinite health and
+  lives, score attack, a custom soundtrack and online play
+- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a custom soundtrack, replays, rewind and online play, and no training mode yet
+- **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
+  a clock that stands still, score attack, a custom soundtrack and online play
+- **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite lives and bombs, score attack, a custom soundtrack and online play
 - **Sengoku** (`sengoku`) and **Robo Army** (`roboarmy`), with a start at any stage, endless health and lives, score attack,
   a custom soundtrack and online co-op
 - **Alpha Mission II** (`alpham2`) and **Ghost Pilots** (`gpilots`), with a training mode that begins at any stage, hit

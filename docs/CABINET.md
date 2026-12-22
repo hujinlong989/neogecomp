@@ -75,14 +75,17 @@ the in-game menu.
 | Blazing Star | `blazstar` |
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
+| Burning Fight | `burningf` |
 | Far East of Eden: Kabuki Klash | `kabukikl` |
 | Galaxy Fight: Universal Warriors | `galaxyfg` |
 | Garou: Mark of the Wolves | `garou` |
 | Ghost Pilots | `gpilots` |
 | Karnov's Revenge | `karnovr` |
+| King of the Monsters | `kotm` |
 | Kizuna Encounter | `kizuna` |
 | Last Resort | `lresort` |
 | Magical Drop III | `magdrop3` |
+| Magician Lord | `maglord` |
 | Metal Slug | `mslug` |
 | Metal Slug 2 | `mslug2` |
 | Metal Slug X | `mslugx` |
@@ -90,10 +93,14 @@ the in-game menu.
 | Metal Slug 4 | `mslug4` |
 | Metal Slug 5 | `mslug5` |
 | Money Puzzle Exchanger | `miexchng` |
+| Mutation Nation | `mutnat` |
+| NAM-1975 | `nam1975` |
+| Neo Bomberman | `neobombe` |
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |
 | Ninja Master's | `ninjamas` |
+| Over Top | `overtop` |
 | Pop 'n Bounce | `popbounc` |
 | Power Instinct Matrimelee | `matrim` |
 | Prehistoric Isle 2 | `preisle2` |
@@ -108,6 +115,7 @@ the in-game menu.
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Savage Reign | `savagere` |
 | Sengoku | `sengoku` |
 | Sengoku 2 | `sengoku2` |
 | Sengoku 3 | `sengoku3` |
@@ -136,6 +144,7 @@ the in-game menu.
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |
 | Top Hunter: Roddy & Cathy | `tophuntr` |
+| Top Player's Golf | `tpgolf` |
 | Twinkle Star Sprites | `twinspri` |
 | Viewpoint | `viewpoin` |
 | Waku Waku 7 | `wakuwak7` |
