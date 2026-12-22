@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **World Heroes** (`wh1`), **World Heroes 2** (`wh2`), **Art of Fighting 2** (`aof2`) and **Ninja Master's** (`ninjamas`),
+  with the full training mode, hit boxes (projectiles too), the frame meter, match replays, a custom soundtrack and online
+  play with spectating
+- **Sengoku 2** (`sengoku2`), with a start at any stage, endless health and lives, score attack, a custom soundtrack and
+  online co-op
+- **Top Hunter: Roddy & Cathy** (`tophuntr`), with hit boxes, a start at any stage or straight at its boss, invincibility,
+  endless health, lives and time, score attack, a custom soundtrack and online co-op
 - **Shock Troopers: 2nd Squad** (`shocktr2`), with hit boxes, a start at any stage, invincibility, endless health, bombs
   and time, score attack, a custom soundtrack and online co-op
 - **Prehistoric Isle 2** (`preisle2`) and **Zed Blade** (`zedblade`), with hit boxes, a start at any stage or straight at
@@ -32,6 +39,8 @@
 - **Aero Fighters 2** (`sonicwi2`), with hit boxes, a start at any of its twenty stages or straight at the stage's boss,
   invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
 - **Aero Fighters 3** (`sonicwi3`), with the same: a start at any of its 18 places, in either round
+- **Custom soundtracks:** in Andro Dunos, Goal! Goal! Goal!, Last Resort, Viewpoint, Zed Blade and Prehistoric Isle 2 a
+  sound effect could be taken for a song and start the wrong file
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.

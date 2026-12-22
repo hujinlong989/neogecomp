@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
+// Ninja Master's: its facts for the training mode (runtime/fight.h).
+//
+// Each address was found in the game's own 68000 code by the routine that uses it, and checked in its RAM as it plays.
+//
+// Work RAM base (a6) is 108000. Two rows of eight objects, 100 bytes each: 100000 player 1's, 101000 player 2's; the first
+// of a row is the fighter, the others what they throw. In an object:
+//   +00              x on the picture from its middle, 1/128 pixel; +B0 x in the stage and +B2 the height, 1/64 pixel
+//   +28              nonzero while the object is there
+//   +48, +A7         it cannot be hit while either is not 0
+//   +50              life (D0 full)
+//   +84              facing left; +87 the character
+//   +90, +92         the numbers of its attack's boxes and its body's (the tables at 018374 and 03216C, by character)
+//   +A0, +A1         its attack is out: not 0, and bit 7; +A2 bit 0 it has landed
+//   +AC, +AE         the POWER gauge: 1 filling, 60 full
+//   +D0              what it is doing (a word): 00xx free, 010x guarding, 011x crouching or landing, 02xx attacking, 03xx hit
+// Each side at 10C040 and 10C080: +03 its character chosen, +07 the computer's.
+//   10C009           the rounds decided; 10C00A a bit a side, a person's; 10C021 the clock (BCD); 10C028 bit 0 a round is fought
+#include "../../../runtime/fight.h"
+#include "../../../runtime/native68k.h"
+#include "songs.h"
+
+namespace neogecomp {
+
+namespace {
+    constexpr uint32_t kRows[2] = {0x100000, 0x101000}, kObjectSpace = 0x100, kObjects = 8;
+    constexpr uint32_t kSides = 0x10C040, kSideSpace = 0x40, kChosen = 3, kComputer = 7;
+    constexpr uint32_t kRounds = 0x10C009, kPersons = 0x10C00A, kClock = 0x10C021, kFought = 0x10C028, kUserMode = 0x10FDAF;
+    // In an object
+    constexpr uint32_t kScreenX = 0x00, kThere = 0x28, kSafe = 0x48, kLife = 0x50, kFacing = 0x84, kCharacter = 0x87, kAttack = 0x90, kBody = 0x92,
+                       kOut = 0xA0, kOutNow = 0xA1, kLanded = 0xA2, kDown = 0xA7, kPowerMode = 0xAC, kPower = 0xAE, kHeight = 0xB2, kDoing = 0xD0;
+    constexpr int kPowerFull = 0x60;
+    // The program's tables: by character, then by number, a long to the boxes
+    constexpr uint32_t kAttacks = 0x018374, kBodies = 0x03216C;
+    constexpr float kMiddle = 160, kGround = 192;
+
+    int RomWord(const Board &b, uint32_t at) {
+        return at + 1 < b.program.size() ? static_cast<int16_t>(b.program[at] << 8 | b.program[at + 1]) : -1;
+    }
+    uint32_t RomLong(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(RomWord(b, at) & 0xFFFF) << 16 | static_cast<uint32_t>(RomWord(b, at + 2) & 0xFFFF);
+    }
+    uint32_t Side(int player) {
+        return kSides + kSideSpace * static_cast<uint32_t>(player);
+    }
+
+    bool Fighting(const Board &b) {
+        return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kFought) & 1) != 0 && fight::Byte(b, kRows[0] + kThere) && fight::Byte(b, kRows[1] + kThere);
+    }
+
+    // The boxes at a table's number (016A88): after 20 bytes about them all, 16 bytes each to FFFF: x and width, height and how
+    // far up, 1/64 pixel, the x the other way about for one facing left
+    void Add(std::vector<HitBox> &out, const Board &b, uint32_t at, HitBox::Kind kind, int owner, uint32_t table, uint32_t number) {
+        const uint32_t list = RomLong(b, table + 4u * fight::Byte(b, at + kCharacter));
+        uint32_t box = RomLong(b, list + 4u * number) + 0x20;
+        const float x = kMiddle + static_cast<float>(fight::Word(b, at + kScreenX)) / 128.0f;
+        const float y = kGround - static_cast<float>(fight::Word(b, at + kHeight)) / 64.0f;
+        const bool left = fight::Byte(b, at + kFacing) != 0;
+        for (int n = 0; n < 8 && (RomWord(b, box) & 0xFFFF) != 0xFFFF; n++, box += 0x10) {
+            const float near = static_cast<float>(RomWord(b, box)) / 64.0f, wide = static_cast<float>(RomWord(b, box + 2) & 0xFFFF) / 64.0f;
+            const float low = static_cast<float>(RomWord(b, box + 4)) / 64.0f, tall = static_cast<float>(RomWord(b, box + 6) & 0xFFFF) / 64.0f;
+            HitBox one{left ? x - near - wide : x + near, y - low - tall, left ? x - near : x + near + wide, y - low, kind};
+            one.owner = static_cast<uint8_t>(owner);
+            out.push_back(one);
+        }
+    }
+
+    void Boxes(const Board &b, std::vector<HitBox> &out) {
+        for (int p = 0; p < 2; p++) {
+            for (uint32_t n = 0; n < kObjects; n++) {
+                const uint32_t at = kRows[p] + kObjectSpace * n;
+                if (!fight::Byte(b, at + kThere)) {
+                    continue;
+                }
+                const uint32_t body = static_cast<uint32_t>(fight::Word(b, at + kBody) & 0xFFFF), attack = static_cast<uint32_t>(fight::Word(b, at + kAttack) & 0xFFFF);
+                if (body && !fight::Byte(b, at + kSafe) && !fight::Byte(b, at + kDown)) {
+                    Add(out, b, at, n ? HitBox::ShotHurt : HitBox::Hurt, p, kBodies, body);
+                }
+                if (attack && fight::Byte(b, at + kOut) && (fight::Byte(b, at + kOutNow) & 0x80) && !(fight::Byte(b, at + kLanded) & 1)) {
+                    Add(out, b, at, n ? HitBox::ShotAttack : HitBox::Attack, p, kAttacks, attack);
+                }
+            }
+        }
+    }
+
+    fight::Facts Facts() {
+        fight::Facts f;
+        f.fighting = Fighting;
+        // Secret characters: Ranmaru and Nobunaga (as the code at the select screen sets it: 00D9CE)
+        f.secretAt = 0x10C007;
+        f.secretBits = 0x01;
+        f.selectAfterJoin = 1140; // (its How to play, then the select screen)
+        f.chosen = [](const Board &b, int p) { return fight::Byte(b, Side(p) + kChosen) != 0; };
+        f.round = [](const Board &b) { return fight::Byte(b, kRounds) + 1; };
+        f.screenX = [](const Board &b, int p) { return static_cast<int>(kMiddle) + fight::Word(b, kRows[p] + kScreenX) / 128; };
+        f.airborne = [](const Board &b, int p) { return fight::Word(b, kRows[p] + kHeight) > 0; };
+        f.facingRight = [](const Board &b, int p) { return fight::Byte(b, kRows[p] + kFacing) == 0; };
+        f.life = [](const Board &b, int p) { return static_cast<int>(fight::Byte(b, kRows[p] + kLife)); };
+        f.setLife = [](Board &b, int p, int life) { fight::SetByte(b, kRows[p] + kLife, static_cast<uint8_t>(life)); };
+        f.lifeFull = 0xD0;
+        // (filled as the game adds to it: 00720C, only in its mode 1)
+        f.fillPower = [](Board &b, int p) {
+            if (fight::Byte(b, kRows[p] + kPowerMode) == 1) {
+                fight::SetByte(b, kRows[p] + kPower, kPowerFull);
+            }
+        };
+        f.clockValue = [](const Board &b) { return static_cast<int>(fight::Byte(b, kClock)); };
+        f.holdClock = [](Board &b) { fight::SetByte(b, kClock, 0x99); };
+        f.act = [](const Board &b, int p) {
+            const int doing = fight::Word(b, kRows[p] + kDoing);
+            if (doing >= 0x100 && doing < 0x110) {
+                return fight::Act::Guard;
+            }
+            if (doing >= 0x300 || (doing >= 0x60 && doing < 0x70)) {
+                return fight::Act::Hit;
+            }
+            return doing >= 0x200 ? fight::Act::Busy : fight::Act::Free;
+        };
+        f.givenToPerson = [](Board &b, int p) {
+            fight::SetByte(b, Side(p) + kComputer, 0);
+            fight::SetByte(b, kPersons, static_cast<uint8_t>(fight::Byte(b, kPersons) | 1 << p));
+        };
+        f.boxes = Boxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
+        // (where the game tests them: the fighters' attacks, then what they throw)
+        f.start = [](Board &) {
+            static bool added = false;
+            if (!added) {
+                added = true;
+                AddHook(0x016D00, "boxes tested", fight::BoxesTested);
+            }
+        };
+        return f;
+    }
+} // namespace
+
+const Game &ThisGame() {
+    static const Game game = [] {
+        Game g = fight::MakeGame(Facts());
+        g.soundtrack = {Soundtrack::Driver::Adk, 0x6E66, 0, 0, 0, 0xFF, 0};
+        g.songs = GameSongs();
+        return g;
+    }();
+    return game;
+}
+
+} // namespace neogecomp

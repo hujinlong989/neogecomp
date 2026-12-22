@@ -53,6 +53,9 @@ public:
         // sampleBelow being pieces of music: song 0x100 + the byte. Replaced, the board is sent sampleSilent instead, a
         // sample its program plays nothing for; the samples from sampleStop up to sampleFrom are the silences that end it
         uint8_t sampleCmd = 0, sampleFrom = 0, sampleBelow = 0, sampleSilent = 0, sampleStop = 0;
+        // SnkTable: a command (one of twoParamCmds) that ends what the command named by its first byte plays: sampleCmd's
+        // pieces, where they are the music (Puzzle Bobble 2's 14; 0: none)
+        uint8_t endCmd = 0;
     };
 
     // Inspect the cartridge's decrypted M1 ROM and build the list of music song numbers.

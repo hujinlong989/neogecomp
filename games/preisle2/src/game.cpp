@@ -272,7 +272,8 @@ const Game &ThisGame() {
         Game g = shmup::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x4D7F, 0x00, 0, 0, 0x20, 0x0A};
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
-        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1D;
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
+        g.soundtrack.twoParamCmds = 1u << 0x14; // (a bank's command and its voice, both)
         g.songs = GameSongs();
         return g;
     }();

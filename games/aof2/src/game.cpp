@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
+// Art of Fighting 2: its facts for the training mode (runtime/fight.h).
+//
+// Each address here was found in the game's own 68000 code by the routine that uses it, and checked in its RAM as it plays.
+//
+// Work RAM base (a5) is 108000.
+//   108402           the rounds of the match decided so far (a word); 108405 the most a match has (0 before a fight)
+//   108406           the round's clock: seconds in BCD, then ticks from 3C
+//   108421           what runs: bits 0-3 0 a fight, 1 How to play, 2 the select screen; bit 4 two players
+//   1090E0, 1091E0   who plays each side: 60 a person, 01 the computer
+//   109280, 109380   the fighters: 10 x in the stage, 18 height off the ground, 40 (a byte) what it is doing, 5E bit 0
+//                    facing right, 60 its flags (bit 14 hit or guarding), 6C life; and for each side at 1094A2 (and 1095A2)
+//                    an eighth of the round's full life, 1094A4 its spirit
+//   109000..109F00   player 1's objects, a block of 100 each, 10A000..10AF00 player 2's: 00 (a word) its routine's number, 0
+//                    none; 6A what it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its
+//                    left and right, 7C and 7A its bottom and top (the stage's x; heights from the ground)
+//   109790, 109794   the camera's x and y; 10979A and 1097B4 the picture's shakes; 1097E4 the zoom (100 full size)
+//   109EF6, 109EF7   each side's character chosen at the select screen (2)
+#include "../../../runtime/fight.h"
+#include "../../../runtime/native68k.h"
+#include "songs.h"
+
+namespace neogecomp {
+
+namespace {
+    constexpr uint32_t kRounds = 0x108402, kMostRounds = 0x108405, kClock = 0x108406, kRunning = 0x108421;
+    constexpr uint32_t kPlayedBy = 0x1090E0, kFighters = 0x109280, kSide = 0x100;
+    constexpr uint32_t kEighth = 0x1094A2, kSpirit = 0x1094A4, kChosen = 0x109EF6, kUserMode = 0x10FDAF;
+    constexpr uint32_t kObjects[2] = {0x109000, 0x10A000}, kObjectSize = 0x100, kObjectCount = 16;
+    constexpr uint32_t kCameraX = 0x109790, kCameraY = 0x109794, kShakeY = 0x10979A, kShake = 0x1097B4, kZoom = 0x1097E4;
+    // In a fighter's block, and an object's
+    constexpr uint32_t kX = 0x10, kY = 0x14, kHeight = 0x18, kDoing = 0x40, kFacing = 0x5E, kFlags = 0x60, kLife = 0x6C;
+    constexpr uint32_t kHits = 0x6A, kHitBy = 0x6B, kBoxOn = 0x70, kLeft = 0x76, kRight = 0x78, kTop = 0x7A, kBottom = 0x7C;
+    constexpr int kLines = 240; // (where its heights count from: 16 lines under the picture)
+
+    uint32_t Fighter(int player) {
+        return kFighters + kSide * static_cast<uint32_t>(player);
+    }
+    bool Fighting(const Board &b) {
+        return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 0 && fight::Byte(b, kMostRounds) != 0 &&
+               fight::Word(b, Fighter(0)) != 0 && fight::Word(b, Fighter(1)) != 0;
+    }
+
+    void Boxes(const Board &b, std::vector<HitBox> &out) {
+        const int ground = kLines - (fight::Word(b, Fighter(0) + kY) - fight::Word(b, kCameraY) - fight::Word(b, kShakeY) - fight::Word(b, kShake));
+        for (int p = 0; p < 2; p++) {
+            for (uint32_t n = 0; n < kObjectCount; n++) {
+                const uint32_t at = kObjects[p] + kObjectSize * n;
+                const uint8_t on = fight::Byte(b, at + kBoxOn), hits = fight::Byte(b, at + kHits), by = fight::Byte(b, at + kHitBy);
+                if (fight::Word(b, at) <= 0 || !on || (on & 0x80)) {
+                    continue;
+                }
+                // (F6B52 tries each of player 1's against each of player 2's: +6A of the one and +6B of the other share a
+                // bit. A body's +6A is F0 or E0, an attack's +6B 30; the low bits are the other way about)
+                const bool attack = (hits & 0x0F) != 0, body = (by & 0x0F) != 0;
+                if (!attack && !body) {
+                    continue;
+                }
+                const int cam = fight::Word(b, kCameraX);
+                HitBox box{static_cast<float>(fight::Word(b, at + kLeft) - cam), static_cast<float>(ground - fight::Word(b, at + kTop)),
+                           static_cast<float>(fight::Word(b, at + kRight) - cam), static_cast<float>(ground - fight::Word(b, at + kBottom)),
+                           body ? HitBox::Hurt : n >= 9 ? HitBox::ShotAttack : HitBox::Attack};
+                box.owner = static_cast<uint8_t>(p);
+                out.push_back(box);
+            }
+        }
+    }
+
+    fight::Facts Facts() {
+        fight::Facts f;
+        f.fighting = Fighting;
+        f.selectAfterJoin = 1345; // (its How to play, then the select screen)
+        f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
+        f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + static_cast<uint32_t>(p)) != 0; };
+        f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
+        f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };
+        f.airborne = [](const Board &b, int p) { return fight::Word(b, Fighter(p) + kHeight) > 0; };
+        f.facingRight = [](const Board &b, int p) { return (fight::Byte(b, Fighter(p) + kFacing) & 1) != 0; };
+        f.life = [](const Board &b, int p) { return std::max(0, fight::Word(b, Fighter(p) + kLife)); };
+        f.setLife = [](Board &b, int p, int life) { fight::SetWord(b, Fighter(p) + kLife, static_cast<uint16_t>(life)); };
+        f.lifeFull = 0x80; // (two players'; against the computer a match may begin with less)
+        f.fillPower = [](Board &b, int p) {
+            const uint32_t side = kSide * static_cast<uint32_t>(p);
+            fight::SetWord(b, kSpirit + side, static_cast<uint16_t>(8 * fight::Byte(b, kEighth + side)));
+        };
+        f.clockValue = [](const Board &b) { return fight::Word(b, kClock) & 0xFFFF; };
+        f.holdClock = [](Board &b) { fight::SetWord(b, kClock, 0x603C); };
+        f.act = [](const Board &b, int p) {
+            const uint32_t at = Fighter(p);
+            const uint8_t doing = fight::Byte(b, at + kDoing);
+            // (0E standing, 01 and 02 walking, 04 a jump, 0A 05 0B crouching; 0F a guard; 06 and 07 a hit, 12 thrown, 1B up again)
+            if (doing == 0x0F) {
+                return fight::Act::Guard;
+            }
+            if (doing == 0x06 || doing == 0x07 || doing == 0x12 || doing == 0x1B || (fight::Byte(b, at + kFlags) & 0x40)) {
+                return fight::Act::Hit;
+            }
+            const bool free = doing == 0x0E || doing == 0x01 || doing == 0x02 || doing == 0x04 || doing == 0x05 || doing == 0x0A || doing == 0x0B;
+            return free ? fight::Act::Free : fight::Act::Busy;
+        };
+        f.givenToPerson = [](Board &b, int p) { fight::SetByte(b, kPlayedBy + kSide * static_cast<uint32_t>(p), 0x60); };
+        f.boxes = Boxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack;
+        f.zoom = [](const Board &b, fight::Facts::Zoom &z) {
+            const int zoom = fight::Word(b, kZoom);
+            if (zoom <= 0 || zoom == 0x100) {
+                return false;
+            }
+            z.scale = static_cast<float>(zoom) / 256.0f;
+            z.x = 0;
+            z.y = kLines;
+            return true;
+        };
+        f.start = [](Board &) {
+            static bool added = false;
+            if (!added) {
+                added = true;
+                AddHook(0x0F6B48, "boxes tested", fight::BoxesTested);
+            }
+        };
+        return f;
+    }
+} // namespace
+
+const Game &ThisGame() {
+    static const Game game = [] {
+        Game g = fight::MakeGame(Facts());
+        g.soundtrack = {Soundtrack::Driver::SnkTable, 0x6993, 0x00, 0, 0, 0x20, 0x0A};
+        // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C;
+        g.songs = GameSongs();
+        return g;
+    }();
+    return game;
+}
+
+} // namespace neogecomp

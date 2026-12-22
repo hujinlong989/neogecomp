@@ -108,12 +108,12 @@ def find_tables(mem, insns, limit):
 
 
 def decode(mem, addr):
-    """The instruction at addr, as m68k.decode has it; but a word of 0000 (ori.b #0,d0, which does nothing) is taken
+    """The instruction at addr, as m68k.decode has it; but two words of 0000 (ori.b #0,d0, which does nothing) are taken
     for empty memory, never code, and left to the interpreter. Without that a guess (guess.py) in the PGM's empty
     space between its BIOS and the game (0x20000-0xFFFFF) was followed through the whole of it: one routine of
     ori.b #0,d0, 48 MB of C++ that GCC takes hours to compile; zero padding in the games' own programs gave smaller
-    ones in every game."""
-    if mem[addr:addr + 2] == b"\0\0":
+    ones in every game. (ori.b of anything else into d0 is code: Art of Fighting 2 has one, at 00C410.)"""
+    if mem[addr:addr + 4] == b"\0\0\0\0"[:len(mem) - addr]:
         insn = m68k.Insn(addr)
         insn.interp = True
         insn.flow = "stop"

@@ -25,7 +25,7 @@ for g in $GAMES; do
     # (Super Dodge Ball only takes Start on its title screens, and a match lasts several thousand frames: Start pressed all the way
     # from the first title on, both players, then their characters picked; World Heroes 2 Jet's opening takes no Start either)
     start=$START
-    { [ $g != sdodgeb ] && [ $g != wh2j ]; } || start=$(awk 'BEGIN { for (f = 1900; f < 4300; f += 97) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 40
+    { [ $g != sdodgeb ] && [ $g != wh2j ] && [ $g != wh2 ] && [ $g != wh1 ]; } || start=$(awk 'BEGIN { for (f = 1900; f < 4300; f += 97) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 40
         for (f = 4300; f < 5200; f += 60) printf " --press %d:5:0x10 --press %d:5:0x10:2", f, f + 20 }')
     rm -rf $out
     mkdir -p $out
