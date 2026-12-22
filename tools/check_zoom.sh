@@ -12,7 +12,7 @@ set -e
 cd "$(dirname "$0")/.."
 ROMS=${1:?usage: tools/check_zoom.sh ROMS [GAME...]}
 shift
-GAMES=${*:-lastbld2 wakuwak7 samsho2 samsh5sp aof3 kizuna lastblad samsho5 samsho4 samsho}
+GAMES=${*:-lastbld2 wakuwak7 samsho2 samsh5sp aof3 kizuna lastblad samsho5 samsho4 samsho3 samsho}
 BUILDS=${BUILDS:-./build}
 fail=0
 for g in $GAMES; do
@@ -28,6 +28,7 @@ for g in $GAMES; do
     samsh5sp | samsho5) FIGHT=4250 CHOOSE=$(seq 3080 40 3240) STEPS=14 HOLD=8 ;;
     # (each side's character, technique and level)
     samsho4) FIGHT=3560 CHOOSE="1960 2060 2330 2400 2590 2690" STEPS=14 HOLD=8 ;;
+    samsho3) FIGHT=4840 CHOOSE="$(seq -s " " 1000 100 3000)" STEPS=14 HOLD=8 ;;
     samsho) FIGHT=4280 CHOOSE="$(seq -s " " 1000 100 3000)" STEPS=14 HOLD=8 ;;
     aof3) FIGHT=3000 CHOOSE=$(seq 2480 40 2680) STEPS=24 HOLD=12 ;;
     lastblad) FIGHT=4000 CHOOSE=$(seq 2900 60 3260) STEPS=14 HOLD=8 ;;

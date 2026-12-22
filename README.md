@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the sixty-one games](docs/screenshots/titles.png)
+![The title screens of the sixty-two games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All sixty-one games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All sixty-two games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -76,6 +76,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown** | 1993 | SNK | `samsho` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
 | **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |

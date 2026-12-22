@@ -807,6 +807,28 @@
 		<rom name="063-s1.s1" size="131072" crc="64a5cd66" sha1="12cdfb27bf9ccd5a8df6ddd4628ef7cf2c6d4964"/>
 		<rom name="063-m1.m1" size="131072" crc="56675098" sha1="90429fc40d056d480d0e2bbefbc691d9fa260fc4"/>
 	</game>
+	<game name="samsho3" romof="neogeo">
+		<description>Samurai Shodown III / Samurai Spirits - Zankurou Musouken (NGM-087)</description>
+		<year>1995</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="087-epr.ep1" size="524288" crc="23e09bb8" sha1="79da99fa50a639fce9d1266699b5e53c9ac55642"/>
+		<rom name="087-epr.ep2" size="524288" crc="256f5302" sha1="e2d21b413a6059194a994b7902b2a7df98a15151"/>
+		<rom name="087-epr.ep3" size="524288" crc="bf2db5dd" sha1="b4fa1dc1eccc9eb1ce74f0a06992ef89b1cbc732"/>
+		<rom name="087-epr.ep4" size="524288" crc="53e60c58" sha1="f975e81cab6322d3260348402721c673023259fa"/>
+		<rom name="087-p5.p5" size="1048576" crc="e86ca4af" sha1="5246acbab77ac2f232b88b8522187764ff0872f0"/>
+		<rom name="087-v1.v1" size="4194304" crc="84bdd9a0" sha1="adceceb00569eca13fcc2e0f0d9f0d9b06a06851"/>
+		<rom name="087-v2.v2" size="2097152" crc="ac0f261a" sha1="5411bdff24cba7fdbc3397d45a70fb468d7a44b3"/>
+		<rom name="087-c1.c1" size="4194304" crc="07a233bc" sha1="654cb56cfd6eeebe6745c0b8b730317fb8ccd3d9"/>
+		<rom name="087-c2.c2" size="4194304" crc="7a413592" sha1="b8c7a2d0d7a8b14d6cab94d7a5f347e73c6ab7a4"/>
+		<rom name="087-c3.c3" size="4194304" crc="8b793796" sha1="053acc129ea56691607a5d255845703e61fd3ada"/>
+		<rom name="087-c4.c4" size="4194304" crc="728fbf11" sha1="daa319d455f759bfc08a37b43218bdb48dc1c9e5"/>
+		<rom name="087-c5.c5" size="4194304" crc="172ab180" sha1="a6122f683bdb78d0079e1e360c1b96ba28def7b7"/>
+		<rom name="087-c6.c6" size="4194304" crc="002ff8f3" sha1="3a378708697d727796c4f702dd5bbf1c9eb4daec"/>
+		<rom name="087-c7.c7" size="1048576" crc="ae450e3d" sha1="ec482632cc347ec3f9e68df0ebcaa16ebe41b9f9"/>
+		<rom name="087-c8.c8" size="1048576" crc="a9e82717" sha1="e39ee15d5140dbe7f06eea945cce9984a5e8b06a"/>
+		<rom name="087-s1.s1" size="131072" crc="74ec7d9f" sha1="d79c479838a7ca51735a44f91f1968ec5b3c6b91"/>
+		<rom name="087-m1.m1" size="131072" crc="8e6440eb" sha1="e3f72150af4e326543b29df71cda27d73ec087c1"/>
+	</game>
 	<game name="samsho4" romof="neogeo">
 		<description>Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin (NGM-222 ~ NGH-222)</description>
 		<year>1996</year>
