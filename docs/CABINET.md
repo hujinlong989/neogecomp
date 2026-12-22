@@ -64,6 +64,7 @@ the in-game menu.
 | Aero Fighters 2 | `sonicwi2` |
 | Aero Fighters 3 | `sonicwi3` |
 | Aggressors of Dark Kombat | `aodk` |
+| Alpha Mission II | `alpham2` |
 | Andro Dunos | `androdun` |
 | Art of Fighting | `aof` |
 | Art of Fighting 2 | `aof2` |
@@ -77,6 +78,7 @@ the in-game menu.
 | Far East of Eden: Kabuki Klash | `kabukikl` |
 | Galaxy Fight: Universal Warriors | `galaxyfg` |
 | Garou: Mark of the Wolves | `garou` |
+| Ghost Pilots | `gpilots` |
 | Karnov's Revenge | `karnovr` |
 | Kizuna Encounter | `kizuna` |
 | Last Resort | `lresort` |
@@ -99,12 +101,14 @@ the in-game menu.
 | Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
+| Robo Army | `roboarmy` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Sengoku | `sengoku` |
 | Sengoku 2 | `sengoku2` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |

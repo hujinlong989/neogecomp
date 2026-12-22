@@ -10,6 +10,21 @@
 		<homepage>https://github.com/tmcleroy/neogecomp</homepage>
 		<url>https://github.com/tmcleroy/neogecomp</url>
 	</header>
+	<game name="alpham2" romof="neogeo">
+		<description>Alpha Mission II / ASO II - Last Guardian (NGM-007 ~ NGH-007)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="007-p1.p1" size="524288" crc="5b266f47" sha1="8afbf995989f47ad93fea1f31a884afc7228b53a"/>
+		<rom name="007-p2.p2" size="131072" crc="eb9c1044" sha1="65d3416dcd96663bc4e7cefe90ecb7c1eafb2dda"/>
+		<rom name="007-v1.v1" size="1048576" crc="cd5db931" sha1="b59f9f2df29f49470312a6cd20f5669b6aaf51ff"/>
+		<rom name="007-v2.v2" size="1048576" crc="63e9b574" sha1="1ade4cd0b15c84dd4a0fb7f7abf0885eef3a3f71"/>
+		<rom name="007-c1.c1" size="1048576" crc="8fba8ff3" sha1="1a682292e99eb91b0edb9771c44bc5e762867e98"/>
+		<rom name="007-c2.c2" size="1048576" crc="4dad2945" sha1="ac85a146276537fed124bda892bb93ff549f1d93"/>
+		<rom name="007-c3.c3" size="524288" crc="68c2994e" sha1="4f8dfc6e5188942e03b853a2c9f0ea6138dec791"/>
+		<rom name="007-c4.c4" size="524288" crc="7d588349" sha1="a5ed789d7bbc25be5c5b2d99883b64d379c103a2"/>
+		<rom name="007-s1.s1" size="131072" crc="85ec9acf" sha1="39a11974438ad36a2cc84307151b31474c3c5518"/>
+		<rom name="007-m1.m1" size="131072" crc="28dfe2cd" sha1="1a1a99fb917c6c8db591e3be695ce03f843ee1df"/>
+	</game>
 	<game name="androdun" romof="neogeo">
 		<description>Andro Dunos (NGM-049 ~ NGH-049)</description>
 		<year>1992</year>
@@ -298,6 +313,22 @@
 		<rom name="209-c4.c4" size="1048576" crc="1e9f76f2" sha1="b57fdc226bfe328b8848127fb4292295f1287bf6"/>
 		<rom name="209-s1.s1" size="131072" crc="c0eaad86" sha1="99412093c9707d51817893971e73fb8469cdc9d0"/>
 		<rom name="209-m1.m1" size="131072" crc="cd758325" sha1="b51eac634fc646c07210dff993018ad9ebabd3f9"/>
+	</game>
+	<game name="gpilots" romof="neogeo">
+		<description>Ghost Pilots (NGM-020 ~ NGH-020)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="020-p1.p1" size="524288" crc="e6f2fe64" sha1="50ab82517e077727d97668a4df2b9b96d2e78ab6"/>
+		<rom name="020-p2.p2" size="131072" crc="edcb22ac" sha1="505d2db38ae999b7d436e8f2ff56b81796d62b54"/>
+		<rom name="020-v11.v11" size="1048576" crc="1b526c8b" sha1="2801868d2badcf8aaf5d490e010e4049d81d7bc1"/>
+		<rom name="020-v12.v12" size="524288" crc="4a9e6f03" sha1="d3ac11f333b03d8a318921bdaefb14598e289a14"/>
+		<rom name="020-v21.v21" size="524288" crc="7abf113d" sha1="5b2a0e70f2eaf4638b44702dacd4cb17838fb1d5"/>
+		<rom name="020-c1.c1" size="1048576" crc="bd6fe78e" sha1="50b704862cd79d64fa488e621b079f6e413c33bc"/>
+		<rom name="020-c2.c2" size="1048576" crc="5f4a925c" sha1="71c5ef8141234daaa7025427a6c65e79766973a5"/>
+		<rom name="020-c3.c3" size="1048576" crc="d1e42fd0" sha1="f0d476aebbdc2ce008f5f0783be86d295b24aa44"/>
+		<rom name="020-c4.c4" size="1048576" crc="edde439b" sha1="79be7b10ecdab54c2f77062b8f5fda0e299fa982"/>
+		<rom name="020-s1.s1" size="131072" crc="a6d83d53" sha1="9a8c092f89521cc0b27a385aa72e29cbaca926c5"/>
+		<rom name="020-m1.m1" size="131072" crc="48409377" sha1="0e212d2c76856a90b2c2fdff675239525972ac43"/>
 	</game>
 	<game name="kabukikl" romof="neogeo">
 		<description>Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den</description>
@@ -965,6 +996,20 @@
 		<rom name="223-s1.s1" size="131072" crc="7ecd6e8c" sha1="465455afc4d83cbb118142be4671b2539ffafd79"/>
 		<rom name="223-m1.m1" size="131072" crc="3fee46bf" sha1="e750f85233953853618fcdff980a4721af1710a3"/>
 	</game>
+	<game name="roboarmy" romof="neogeo">
+		<description>Robo Army</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="032-p1.p1" size="524288" crc="cd11cbd4" sha1="23163e3da2f07e830a7f4a02aea1cb01a54ccbf3"/>
+		<rom name="032-v1.v1" size="1048576" crc="63791533" sha1="4479e9308cdc906b9e03b985303f4ebedd00512f"/>
+		<rom name="032-v2.v2" size="1048576" crc="eb95de70" sha1="b34885201116d2b3bbdee15ec7b5961cf5c069e1"/>
+		<rom name="032-c1.c1" size="1048576" crc="97984c6c" sha1="deea59c0892f05dc7db98cb57b3eb83688dc57f0"/>
+		<rom name="032-c2.c2" size="1048576" crc="65773122" sha1="2c0162a8e971e5e57933e4ae16040bf824ffdefe"/>
+		<rom name="032-c3.c3" size="524288" crc="40adfccd" sha1="b11f866dd70ba0ed9123424508355cb948b19bdc"/>
+		<rom name="032-c4.c4" size="524288" crc="462571de" sha1="5c3d610d492f91564423873b3b434dcda700373f"/>
+		<rom name="032-s1.s1" size="131072" crc="ac0daa1b" sha1="93bae4697dc403fce19422752a514326ccf66a91"/>
+		<rom name="032-m1.m1" size="131072" crc="35ec952d" sha1="8aed30e26d7e2c70dbce5de752df416091066f7b"/>
+	</game>
 	<game name="rotd" romof="neogeo">
 		<description>Rage of the Dragons (NGM-2640?)</description>
 		<year>2002</year>
@@ -1129,6 +1174,21 @@
 		<rom name="208-c4.c4" size="2097152" crc="c7165f19" sha1="221f03de893dca0e5305fa17aa94f96c67713818"/>
 		<rom name="208-s1.s1" size="131072" crc="64abd6b3" sha1="0315d724e4d83a44ce84c531ff9b8c398363c039"/>
 		<rom name="208-m1.m1" size="131072" crc="0a5f3325" sha1="04e0236df478a5452654c823dcb42fea65b6a718"/>
+	</game>
+	<game name="sengoku" romof="neogeo">
+		<description>Sengoku / Sengoku Denshou (NGM-017 ~ NGH-017)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="017-p1.p1" size="524288" crc="f8a63983" sha1="7a10ecb2f0fd8315641374c065d2602107b09e72"/>
+		<rom name="017-p2.p2" size="131072" crc="3024bbb3" sha1="88892e1292dd60f35a76f9a22e623d4f0f9693cc"/>
+		<rom name="017-v1.v1" size="1048576" crc="23663295" sha1="9374a5d9f3de8e6a97c11f07d8b4485ac9d55edb"/>
+		<rom name="017-v2.v2" size="1048576" crc="f61e6765" sha1="1c9b287996947319eb3d288c3d82932cf01039db"/>
+		<rom name="017-c1.c1" size="1048576" crc="b4eb82a1" sha1="79879e2ea78c07d04c88dc9a1ad59604b7a078be"/>
+		<rom name="017-c2.c2" size="1048576" crc="d55c550d" sha1="6110f693aa23710939c04153cf5af26493e4a03f"/>
+		<rom name="017-c3.c3" size="1048576" crc="ed51ef65" sha1="e8a8d86e24454948e51a75c883bc6e4091cbf820"/>
+		<rom name="017-c4.c4" size="1048576" crc="f4f3c9cb" sha1="8faafa89dbd0345218f71f891419d2e4e7578200"/>
+		<rom name="017-s1.s1" size="131072" crc="b246204d" sha1="73dce64c61fb5bb7e836a8e60f081bb77d80d281"/>
+		<rom name="017-m1.m1" size="131072" crc="9b4f34c6" sha1="7f3a51f47fcbaa598f5c76bc66e2c53c8dfd852d"/>
 	</game>
 	<game name="sengoku2" romof="neogeo">
 		<description>Sengoku 2 / Sengoku Denshou 2</description>
