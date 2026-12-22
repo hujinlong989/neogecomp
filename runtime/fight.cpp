@@ -25,7 +25,7 @@ namespace {
         kClock, kHealth, kPower, kCombo, kHistory, kFrameData, kFrameMeter,
         kDummyDoes, kCoinKeys, kDummySlot, kRecordStart,
         kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn, kSecret,
-        kFeatures
+        kWide, kWalls, kFeatures
     };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
@@ -381,6 +381,16 @@ namespace {
     }
 
     void BeforeFrame(Board &b, const std::vector<int> &values) {
+        if (g_facts.strip.first || g_facts.stageColumns) {
+            b.video.strip = g_facts.strip;
+            b.video.Wide(Value(values, kWide) > 0 && Fighting(b));
+            b.video.extra.clear();
+            b.video.layers.clear();
+            b.video.viewLeft = -NeoVideo::kMargin;
+            if (!b.video.widePicture.empty() && g_facts.stageColumns) {
+                g_facts.stageColumns(b);
+            }
+        }
         g_values = &values;
         TestKnockOut(b, Fighting(b));
         // Free play: the MVS BIOS's own (its hardware setting: DIP switch 7); on while Start training runs the game
@@ -1244,6 +1254,10 @@ unsigned KofBoxKinds(const KofBoxes &k) {
     return kinds;
 }
 
+bool WideArena(const Board &b) {
+    return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
+}
+
 Game MakeGame(const Facts &facts) {
     g_facts = facts;
     std::fill(std::begin(g_at), std::end(g_at), -1);
@@ -1392,6 +1406,12 @@ Game MakeGame(const Facts &facts) {
     game.inTraining = [](const Board &b) { return Training(b); };
     game.menuOpened = [](Board &b) { b.featureWords[kTaps] = 0; }; // (a Coin tap waiting to be one or two: dropped)
     game.playing = [](Board &b) { return Fighting(b); };
+    if (facts.strip.first || facts.stageColumns) {
+        add(kWide, {"widescreen", "Display", "Widescreen",
+                    "Show fights in 16:9 and let the fighters move farther apart. Experimental. Off online.", 0, {}});
+        add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
+                     "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
+    }
     game.round = facts.round;
     game.roundIsMatch = facts.roundIsMatch;
     game.match = facts.match;

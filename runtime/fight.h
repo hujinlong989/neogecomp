@@ -35,6 +35,8 @@ enum class Act : uint8_t {
 };
 
 struct Facts {
+    NeoVideo::StageStrip strip;
+    void (*stageColumns)(Board &) = nullptr;
     // Whether a round is being fought (its intro and KO too; not the select screens or the BIOS's). The other facts
     // are read only then
     bool (*fighting)(const Board &b) = nullptr;
@@ -105,6 +107,7 @@ struct Facts {
 Game MakeGame(const Facts &facts);
 // (the hook at the game's box test: Facts::start's)
 bool BoxesTested(M68K &c);
+bool WideArena(const Board &b);
 
 // Boxes as the KOF engine keeps them (5 bytes: id, x and y from the fighter's place, half width and half height, x as for
 // a fighter facing left), for the games built on it (games/kof97/src). After Dammit's KOF hit box viewer for MAME-rr

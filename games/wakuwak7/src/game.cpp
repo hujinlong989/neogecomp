@@ -251,6 +251,7 @@ namespace {
             return (fight::Byte(b, 0x100BDA) == 7 || fight::Byte(b, 0x100BDA) == 1) && (fight::Byte(b, 0x100BDB) == 7 || fight::Byte(b, 0x100BDB) == 1);
         };
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x100BDA + static_cast<uint32_t>(p)) == 1; };
+        f.strip = {5, 44, 367}; // stage map, then the HUD portraits from sprite 367
         f.fighting = Fighting;
         // (the round's number, the byte at 106985: 1 the first of a match, set back to 1 as the match ends; the scene stays
         // a round's from one round to the next, and the number goes on as it does)
@@ -309,6 +310,32 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Scale the camera's final zoom for the wider view, keeping
+                // both axes equal. At maximum separation the original scale
+                // is 122/256, which would leave both fighters well inboard.
+                AddHook(0x0DF444, "wide camera zoom", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int scale = c.d[0] & 0xffff;
+                        if (scale >= 122 && scale < 152) {
+                            c.d[0] = (c.d[0] & 0xffff0000) | 152;
+                        }
+                    }
+                    return false;
+                });
+                // The movement routine compares the proposed X (24.8) with
+                // the fighter's two limits. Keep the centre inside the world.
+                AddHook(0x0B7914, "wide left wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus)) && c.d[3] == 0x2000) {
+                        c.d[3] = 0x1000;
+                    }
+                    return false;
+                });
+                AddHook(0x0B7920, "wide right wall", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus)) && c.d[2] == 0x26000) {
+                        c.d[2] = 0x27000;
+                    }
+                    return false;
+                });
                 AddHook(0x0B7CBE, "boxes tested", Tested);
                 AddHook(0x0B86AE, "attack landed", Landed);
                 AddHook(0x0B8764, "attack landed low", Landed);
