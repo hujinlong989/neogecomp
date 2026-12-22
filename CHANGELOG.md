@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Last Resort** (`lresort`), with hit boxes, a start at any of its five stages or straight at the stage's boss,
+  invincibility, endless ships, full power (the unit too), a charge always full, a custom soundtrack and online co-op
 - **World Heroes 2 Jet** (`wh2j`), with the full training mode, hit boxes (projectiles too), the frame meter, match
   replays, a custom soundtrack and online play with spectating
 - **World Heroes Perfect** (`whp`), with the full training mode (the HERO gauge kept full, if you like), hit boxes

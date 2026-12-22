@@ -10,6 +10,7 @@ game starts straight away, with the settings, controls and ROM set the launcher 
 
 | System | Command |
 | --- | --- |
+| Last Resort | `lresort` |
 | Windows | `neogecomp-launcher.exe --play mslug` |
 | macOS | `/Applications/Neogecomp.app/Contents/MacOS/neogecomp-launcher --play mslug` |
 | Linux | `./neogecomp-launcher --play mslug` |

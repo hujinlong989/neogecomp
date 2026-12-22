@@ -33,9 +33,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the sixty-four games](docs/screenshots/titles.png)
+![The title screens of the sixty-five games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All sixty-four games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All sixty-five games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -93,6 +93,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
 | **Blazing Star** | 1998 | Yumekobo | `blazstar` |
 | **Andro Dunos** | 1992 | Visco | `androdun` |
+| **Last Resort** | 1992 | SNK | `lresort` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |

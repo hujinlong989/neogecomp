@@ -480,6 +480,20 @@
 		<rom name="243-s1.s1" size="131072" crc="c9cd2298" sha1="a9a18b5347f9dbe29a2ccb63fd4c8fd19537bf8b"/>
 		<rom name="243-m1.m1" size="131072" crc="acf12d10" sha1="6e6b98cc1fa44f24a5168877559b0055e6957b60"/>
 	</game>
+	<game name="lresort" romof="neogeo">
+		<description>Last Resort</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="024-p1.p1" size="524288" crc="89c4ab97" sha1="3a1817c427185ea1b44fe52f009c00b0a9007c85"/>
+		<rom name="024-v1.v1" size="1048576" crc="efdfa063" sha1="e4609ecbcc1c820758f229da5145f51285b50555"/>
+		<rom name="024-v2.v2" size="1048576" crc="3c7997c0" sha1="8cb7e8e69892b19d318978370dbc510d51b06a69"/>
+		<rom name="024-c1.c1" size="1048576" crc="3617c2dc" sha1="8de2643a618272f8aa1c705363edb007f4a5f5b7"/>
+		<rom name="024-c2.c2" size="1048576" crc="3f0a7fd8" sha1="d0c9c7a9dde9ce175fb243d33ec11fa719d0158c"/>
+		<rom name="024-c3.c3" size="524288" crc="e9f745f8" sha1="bbe6141da28b0db7bf5cf321d69b7e613e2414d7"/>
+		<rom name="024-c4.c4" size="524288" crc="7382fefb" sha1="e916dec5bb5462eb9ae9711f08c7388937abb980"/>
+		<rom name="024-s1.s1" size="131072" crc="5cef5cc6" sha1="9ec305007bdb356e9f8f279beae5e2bcb3f2cf7b"/>
+		<rom name="024-m1.m1" size="131072" crc="cec19742" sha1="ab6c6ba7737e68d2420a0617719c6d4c89039c45"/>
+	</game>
 	<game name="magdrop3" romof="neogeo">
 		<description>Magical Drop III</description>
 		<year>1997</year>
