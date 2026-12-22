@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Double Dragon** (`doubledr`), the fighting game of 1995, with the full training mode, hit boxes, the frame meter, match
+  replays, a custom soundtrack and online play with spectating
+- **Baseball Stars Professional** (`bstars`) and **2020 Super Baseball** (`2020bb`), with a choice of the team to start
+  against, a clock that stands still, an aid that keeps outs from counting, match replays, a custom soundtrack and online play
+- **King of the Monsters 2** (`kotm2`), with a start at any stage, endless health and lives, a clock that stands still, score
+  attack, a custom soundtrack and online co-op
+- **Ganryu** (`ganryu`) and **Spin Master** (`spinmast`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite health and lives, score attack, a custom soundtrack and online play
 - **Savage Reign** (`savagere`) with training mode, match replays, alternative modes, a custom soundtrack and online play
 - **Burning Fight** (`burningf`), with a start at any stage, endless health and lives, a clock that stands still, score attack, a
   custom soundtrack and online play

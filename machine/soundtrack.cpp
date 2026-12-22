@@ -44,7 +44,7 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
         }
         break;
     case Driver::Range:
-        if (config.noopCmd) {
+        if (config.noopCmd || config.noopZero) {
             m_nothing = config.noopCmd;
         }
         for (uint32_t cmd = config.musicFrom; cmd < config.musicBelow && cmd < 0x100; cmd++) {
@@ -241,10 +241,18 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
     case Driver::Range:
         if (state.pending > 0) {
             state.pending--; // (a prefix's parameter: not a song)
+            if (state.song >= 0 && m_config.prefixFadeCmd && state.prefix == m_config.prefixFadeCmd) {
+                state.target = 0;
+                state.step = -static_cast<int32_t>(kFull / 120);
+            } else if (state.song == code && m_config.prefixEndCmd && state.prefix == m_config.prefixEndCmd) {
+                stopMusic();
+            }
+            state.prefix = 0;
             return code;
         }
         if (m_config.prefixFrom && code != 0xFF && code >= m_config.prefixFrom) {
             state.pending = 1;
+            state.prefix = code;
             return code;
         }
         if (m_config.prefixFrom && (code == 0x02 || code == 0xFF)) {
