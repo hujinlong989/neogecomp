@@ -10,8 +10,6 @@ game starts straight away, with the settings, controls and ROM set the launcher 
 
 | System | Command |
 | --- | --- |
-| Last Resort | `lresort` |
-| Viewpoint | `viewpoin` |
 | Windows | `neogecomp-launcher.exe --play mslug` |
 | macOS | `/Applications/Neogecomp.app/Contents/MacOS/neogecomp-launcher --play mslug` |
 | Linux | `./neogecomp-launcher --play mslug` |
@@ -67,12 +65,14 @@ the in-game menu.
 | Aero Fighters 3 | `sonicwi3` |
 | Andro Dunos | `androdun` |
 | Art of Fighting 3 | `aof3` |
+| Baseball Stars 2 | `bstars2` |
 | Blazing Star | `blazstar` |
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
 | Garou: Mark of the Wolves | `garou` |
 | Karnov's Revenge | `karnovr` |
 | Kizuna Encounter | `kizuna` |
+| Last Resort | `lresort` |
 | Magical Drop III | `magdrop3` |
 | Metal Slug | `mslug` |
 | Metal Slug 2 | `mslug2` |
@@ -83,7 +83,9 @@ the in-game menu.
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Turf Masters | `turfmast` |
 | Power Instinct Matrimelee | `matrim` |
+| Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
+| Puzzle Bobble | `pbobblen` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
@@ -92,6 +94,7 @@ the in-game menu.
 | Samurai Shodown V Special | `samsh5sp` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
+| Shock Troopers: 2nd Squad | `shocktr2` |
 | Street Hoop | `strhoop` |
 | Super Sidekicks | `ssideki` |
 | Super Sidekicks 2 | `ssideki2` |
@@ -115,7 +118,9 @@ the in-game menu.
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |
 | Twinkle Star Sprites | `twinspri` |
+| Viewpoint | `viewpoin` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
 | World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
+| Zed Blade | `zedblade` |

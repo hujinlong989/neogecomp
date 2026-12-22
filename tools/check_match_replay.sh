@@ -75,7 +75,7 @@ if [ -n "$CUT" ]; then
         # (Super Dodge Ball is a sports game: NEOGECOMP_TEST_KO does nothing there, whoever wins is made-up play's doing)
         # (1P: matches player 1 won, each followed by the next opponent's: the cut that waits on no continue)
         won=$(grep '^replay: kept' $out/record.log | grep -c 'P1 won' || true)
-        if [ $kept -lt 3 ] || [ -n "$over" ] || { [ $PLAYERS = 1 ] && [ $won -lt 2 ] && [ $g != sdodgeb ] && [ $g != goalx3 ] && [ "${g#ssideki}" = "$g" ]; }; then
+        if [ $kept -lt 3 ] || [ -n "$over" ] || { [ $PLAYERS = 1 ] && [ $won -lt 2 ] && [ $g != sdodgeb ] && [ $g != goalx3 ] && [ $g != bstars2 ] && [ "${g#ssideki}" = "$g" ]; }; then
             echo "$g cut: FAIL: $kept kept, $won won by player 1, rounds: $rounds(at most $most each) ($out/record.log)"; fail=1; continue
         fi
         file=$(ls $out/replays/*.ngr | sed -n 2p)

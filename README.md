@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the sixty-six games](docs/screenshots/titles.png)
+![The title screens of the seventy-one games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All sixty-six games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All seventy-one games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -88,6 +88,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
+| **Baseball Stars 2** | 1992 | SNK | `bstars2` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
@@ -97,9 +98,12 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Blazing Star** | 1998 | Yumekobo | `blazstar` |
 | **Andro Dunos** | 1992 | Visco | `androdun` |
 | **Last Resort** | 1992 | SNK | `lresort` |
+| **Prehistoric Isle 2** | 1999 | Yumekobo | `preisle2` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
 | **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
+| **Zed Blade** | 1994 | NMK | `zedblade` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
+| **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
@@ -110,6 +114,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Street Hoop** | 1994 | Data East | `strhoop` |
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
+| **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |

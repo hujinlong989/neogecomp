@@ -91,6 +91,21 @@
 		<rom name="245-s1.s1" size="131072" crc="e7660a5d" sha1="1cd54964ba60b245ea57d9daf0e27b572b815d21"/>
 		<rom name="245-m1.m1" size="131072" crc="00f31c66" sha1="8488598415c9b74bce00e05b31d96e3d1625c20d"/>
 	</game>
+	<game name="bstars2" romof="neogeo">
+		<description>Baseball Stars 2</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="041-p1.p1" size="524288" crc="523567fd" sha1="f1e81eb4678f586b214ea102cde6effea1b0f768"/>
+		<rom name="041-v1.v1" size="1048576" crc="cb1da093" sha1="4f4d1d5fefa9dda372083c045bf0d268a57ce8f1"/>
+		<rom name="041-v2.v2" size="1048576" crc="1c954a9d" sha1="159bc6efdd531615461f6e16f83f6d4c4e67c237"/>
+		<rom name="041-v3.v3" size="524288" crc="afaa0180" sha1="c4a047e21f093830498a163598ed7bd48a8cf9d1"/>
+		<rom name="041-c1.c1" size="1048576" crc="b39a12e1" sha1="bafe383bd7c5a6aac4cb92dabbc56e3672fe174d"/>
+		<rom name="041-c2.c2" size="1048576" crc="766cfc2f" sha1="79e1063925d54a57df943019a88bea56c9152df3"/>
+		<rom name="041-c3.c3" size="1048576" crc="fb31339d" sha1="f4e821299680970b2e979acc4a170029b968c807"/>
+		<rom name="041-c4.c4" size="1048576" crc="70457a0c" sha1="a1e307f11ddab85d2e9c09d0428fac2e6da774b1"/>
+		<rom name="041-s1.s1" size="131072" crc="015c5c94" sha1="f1c60cd3dc54986b39f630ef3bf48f68c68695dc"/>
+		<rom name="041-m1.m1" size="131072" crc="15c177a6" sha1="3f4abed635102f9bc8b44809750828c82e79b44f"/>
+	</game>
 	<game name="fatfursp" romof="neogeo">
 		<description>Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 1)</description>
 		<year>1993</year>
@@ -651,6 +666,40 @@
 		<rom name="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf"/>
 		<rom name="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a"/>
 	</game>
+	<game name="pbobblen" romof="neogeo">
+		<description>Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)</description>
+		<year>1994</year>
+		<manufacturer>Taito</manufacturer>
+		<rom name="d96-07.ep1" size="524288" crc="6102ca14" sha1="328429d11de5b327a0654ae0548da4d0025a2ae6"/>
+		<rom name="068-v1.v1" size="1048576" crc="2ced86df" sha1="d6b73d1f31efbd74fb745200d4dade5f80b71541"/>
+		<rom name="068-v2.v2" size="1048576" crc="970851ab" sha1="6c9b04e9cc6b92133f1154e5bdd9d38d8ef050a7"/>
+		<rom name="d96-01.v3" size="1048576" crc="0840cbc4" sha1="1adbd7aef44fa80832f63dfb8efdf69fd7256a57"/>
+		<rom name="d96-05.v4" size="524288" crc="0a548948" sha1="e1e4afd17811cb60401c14fbcf0465035165f4fb"/>
+		<rom name="068-c1.c1" size="1048576" crc="7f250f76" sha1="5109a41adcb7859e24dc43d88842d4cc18cd3305"/>
+		<rom name="068-c2.c2" size="1048576" crc="20912873" sha1="2df8766b531e47ffc30457e41c63b83557b4f468"/>
+		<rom name="068-c3.c3" size="1048576" crc="4b641ba1" sha1="7a9c42a30163eda455f7bde2302402b1a5de7178"/>
+		<rom name="068-c4.c4" size="1048576" crc="35072596" sha1="4150a21041f06514c97592bd8af686504b06e187"/>
+		<rom name="d96-02.c5" size="524288" crc="e89ad494" sha1="69c9ea415773af94ac44c48af05d55ada222b138"/>
+		<rom name="d96-03.c6" size="524288" crc="4b42d7eb" sha1="042ae50a528cea21cf07771d3915c57aa16fd5af"/>
+		<rom name="d96-04.s1" size="131072" crc="9caae538" sha1="cf2d90a7c1a42107c0bb8b9a61397634286dbe0a"/>
+		<rom name="d96-06.m1" size="131072" crc="f424368a" sha1="5e5bbcaeb82bed2ee17df08f005ca20ad1030723"/>
+	</game>
+	<game name="preisle2" romof="neogeo">
+		<description>Prehistoric Isle 2</description>
+		<year>1999</year>
+		<manufacturer>Yumekobo / Saurus</manufacturer>
+		<rom name="255-p1.p1" size="1048576" crc="dfa3c0f3" sha1="793c6a46f3a794536dc0327a3f3fad20e25ab661"/>
+		<rom name="255-p2.sp2" size="4194304" crc="42050b80" sha1="0981a8295d43b264c2b95e5d7568bdda4e64c976"/>
+		<rom name="255-v1.v1" size="4194304" crc="5a14543d" sha1="7146ac748f846c7e2d5b0bdcf953892e39b648fe"/>
+		<rom name="255-v2.v2" size="2097152" crc="6610d91a" sha1="b2c6786920dc1712e88c3cc26d2c6c3ac2615bf4"/>
+		<rom name="255-c1.c1" size="8388608" crc="ea06000b" sha1="1539b12e461fa48301190eb8171bbffff9d984b7"/>
+		<rom name="255-c2.c2" size="8388608" crc="04e67d79" sha1="aadb6ee750da2c14c6eededa2218db95e051a32c"/>
+		<rom name="255-c3.c3" size="8388608" crc="60e31e08" sha1="bd5b81ad9d04cdc4e0df31ac40eca305f98277eb"/>
+		<rom name="255-c4.c4" size="8388608" crc="40371d69" sha1="90011ccc5672ff1b90737cf50c963e71b6217ce3"/>
+		<rom name="255-c5.c5" size="8388608" crc="0b2e6adf" sha1="15c7d9aa8b1ad9a071e6fd0ef0de8a057c23b02e"/>
+		<rom name="255-c6.c6" size="8388608" crc="b001bdd3" sha1="394ba8004644844ee97a120cfda48aeac685af8a"/>
+		<rom name="255-m1.m1" size="131072" crc="8efd4014" sha1="5b73809b6e4e49264d281ef3e5004ac8a9de296d"/>
+	</game>
 	<game name="pulstar" romof="neogeo">
 		<description>Pulstar</description>
 		<year>1995</year>
@@ -909,6 +958,24 @@
 		<rom name="261-c4.c4" size="8388608" crc="0b45ae53" sha1="a19fb21408ab633aee8bbf38bf43b5e26766b355"/>
 		<rom name="261-m1.m1" size="524288" crc="7d501c39" sha1="8e6bcc428f5ac7532d9c9be7e07ad0821461a080"/>
 	</game>
+	<game name="shocktr2" romof="neogeo">
+		<description>Shock Troopers - 2nd Squad</description>
+		<year>1998</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="246-p1.p1" size="1048576" crc="6d4b7781" sha1="3c9d53d5da9842bfd45037c919064dda3fb2e089"/>
+		<rom name="246-p2.sp2" size="4194304" crc="72ea04c3" sha1="4fb1d22c30f5f3db4637dd92a4d2705c88de399d"/>
+		<rom name="246-v1.v1" size="4194304" crc="16986fc6" sha1="cff3103dadf2f4390460456a5bd3fb5f28e21f6a"/>
+		<rom name="246-v2.v2" size="4194304" crc="ada41e83" sha1="78e37ffaaa5679c8775a3a71f6df7a0d15082bdc"/>
+		<rom name="246-v3.v3" size="2097152" crc="a05ba5db" sha1="09d739cad323d918f4196f91b654627fcafd8f4d"/>
+		<rom name="246-c1.c1" size="8388608" crc="47ac9ec5" sha1="2d9eea11ba87baa23b18a1a3f607dc137846e807"/>
+		<rom name="246-c2.c2" size="8388608" crc="7bcab64f" sha1="08d0edddd14b53d606e9a7a46aa4fb4e7398e0d0"/>
+		<rom name="246-c3.c3" size="8388608" crc="db2f73e8" sha1="8d0c3473a8b2a4e28fed1b74beb2e025b7e61867"/>
+		<rom name="246-c4.c4" size="8388608" crc="5503854e" sha1="a0f2e7c609cbb2aa43493a39d7dcaeca3d511d26"/>
+		<rom name="246-c5.c5" size="8388608" crc="055b3701" sha1="97f5e92538d1f2e437dcb3f80e56e1230287e8d1"/>
+		<rom name="246-c6.c6" size="8388608" crc="7e2caae1" sha1="d9de14e3e323664a8c5b7f1df1ba9ec7dd0e6a46"/>
+		<rom name="246-s1.s1" size="131072" crc="2a360637" sha1="431b43da5377dd189e51bd93d88d8a24d1b5090a"/>
+		<rom name="246-m1.m1" size="131072" crc="d0604ad1" sha1="fae3cd52a177eadd5f5775ace957cc0f8301e65d"/>
+	</game>
 	<game name="shocktro" romof="neogeo">
 		<description>Shock Troopers (set 1)</description>
 		<year>1997</year>
@@ -1155,5 +1222,20 @@
 		<rom name="065-c4.c4" size="1048576" crc="715e15ff" sha1="ac8b8b01f5c7384b883afbe0cf977430378e3fef"/>
 		<rom name="065-s1.s1" size="131072" crc="074b5723" sha1="86d3b3bb5414f43e4d3b7a2af0db23cc71ce8412"/>
 		<rom name="065-m1.m1" size="131072" crc="52c23cfc" sha1="809a7e072ad9acbffc25e9bd27cdb97638d09d07"/>
+	</game>
+	<game name="zedblade" romof="neogeo">
+		<description>Zed Blade / Operation Ragnarok</description>
+		<year>1994</year>
+		<manufacturer>NMK</manufacturer>
+		<rom name="076-p1.p1" size="524288" crc="d7c1effd" sha1="485c2308a40baecd122be9ab4996044622bdcc7e"/>
+		<rom name="076-v1.v1" size="2097152" crc="1a21d90c" sha1="4793ab06421228ad122e359653ed0f1339b90c7a"/>
+		<rom name="076-v2.v2" size="2097152" crc="b61686c3" sha1="5a3405e833ce36abb7421190438b5cccc8537919"/>
+		<rom name="076-v3.v3" size="1048576" crc="b90658fa" sha1="b9a4b34565ce3688495c47e35c9b888ef686ae9f"/>
+		<rom name="076-c1.c1" size="2097152" crc="4d9cb038" sha1="c0b52b32e1fa719b99ae242d61d5dbea1437331c"/>
+		<rom name="076-c2.c2" size="2097152" crc="09233884" sha1="1895cd0d126a022bce1cc4c7a569032d89f35e3f"/>
+		<rom name="076-c3.c3" size="2097152" crc="d06431e3" sha1="643bd1ad74af272795b02143ba80a76e375036ab"/>
+		<rom name="076-c4.c4" size="2097152" crc="4b1c089b" sha1="cd63961d88c5be84673cce83c683a86b222a064d"/>
+		<rom name="076-s1.s1" size="131072" crc="f4c25dd5" sha1="8ec9026219f393930634f9170edbaaee479f875e"/>
+		<rom name="076-m1.m1" size="131072" crc="7b5f3d0a" sha1="4a301781a57ff236f49492b576ff4858b0ffbdf8"/>
 	</game>
 </datafile>
