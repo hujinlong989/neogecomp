@@ -102,10 +102,30 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        // Secret characters: a fighter chosen with Start held is its other version, and Rugal's (character 24) is there
+        // only where the BIOS says it is a home console (10FD82). The two places that ask it, as on the home console: the
+        // choice itself (28758, on to its test of Start) and the picture and name shown while Start is held (28DE4)
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x028758, "Rugal chosen", [](M68K &c) {
+                    if (!fight::SecretOn() || (c.d[1] & 0xFF) != 0x24) {
+                        return false;
+                    }
+                    c.bus.Write8(c.a[0] + 4 + static_cast<uint32_t>(static_cast<int16_t>(c.d[0])), 0x24);
+                    c.pc = 0x0287BE;
+                    return true;
+                });
+                AddHook(0x028DE4, "Rugal shown", [](M68K &c) {
+                    if (!fight::SecretOn() || (c.d[0] & 0xFF) != 0x24) {
+                        return false;
+                    }
+                    c.d[0] = (c.d[0] & ~0xFFu) | 0x29;
+                    c.pc = 0x028DF6;
+                    return true;
+                });
                 AddHook(0x003A1A, "boxes tested", fight::BoxesTested);
             }
         };
