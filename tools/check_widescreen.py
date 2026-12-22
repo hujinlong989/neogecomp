@@ -58,6 +58,15 @@ def check(game, frame, choose, folder, args):
         start = pan(4, 5, 2)
         assert matches(start, pan(4, 90, 0), range(4, 42), range(131, 213), 82) > .87
         assert matches(start, pan(8, 180, 0), range(365, 399), range(160, 192), -283) > .70
+    if game == "lastblad":
+        # The autumn stage reserves two fewer sprites before its floor than
+        # the bamboo grove. A fixed first sprite leaves a gap at both ends.
+        alternate = [item for f in choose for item in ("--press", f"{f}:4:10", "--press", f"{f-12}:6:8")]
+        subprocess.run(runner + ["--training", "--frames", str(frame), *alternate,
+                                  "--save-state", f"{frame}:{state}"], check=True)
+        for direction, x in [(4, 0), (8, 405)]:
+            corner = pan(direction, 450, 2)
+            assert len({row[3*x:3*x+3] for row in corner}) > 8, "Missing autumn scenery"
     if game == "wakuwak7":
         # The storefront and the beach must be on opposite ends, even
         # though the hardware's sprite coordinates wrap after 512 pixels.
@@ -97,5 +106,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp:
         for case in [("garou", 5600, range(1600, 3901, 40)),
                      ("lastbld2", 4900, range(2800, 3401, 60)),
+                     ("lastblad", 4000, range(2900, 3261, 60)),
                      ("wakuwak7", 5600, range(1500, 3401, 40))]:
             check(*case, Path(temp), options)
