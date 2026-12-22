@@ -93,6 +93,10 @@ public:
         int fixedFrom = 381;     // screen-relative sprites (portraits)
     };
     StageStrip strip;
+    // Optional presentation offsets for individual sprite chains, indexed by
+    // their first sprite. The original line buffer always uses hardware X.
+    int sceneOffset[381] = {};
+    bool shiftedScene = false;
     // A game can turn off a whole layer or its outer columns in SCB3 even
     // though the tiles in SCB1 and the layer placement are still available.
     struct StageLayer {

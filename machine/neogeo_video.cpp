@@ -427,6 +427,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 if (sceneX >= (stage ? 256 : kSceneRight)) {
                     sceneX -= 512;
                 }
+                sceneX += sceneOffset[n];
                 if (n >= strip.fixedFrom) {
                     sceneX += viewLeft + kMargin;
                 }
@@ -574,7 +575,7 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
         uint32_t *dst = widePicture.data() + row * kWideWidth;
         for (int i = 0; i < kWideWidth; ++i) {
             const int fixed = i - kMargin;
-            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first))) {
+            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first && !shiftedScene))) {
                 dst[i] = out[fixed];
                 continue;
             }
