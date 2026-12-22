@@ -45,6 +45,8 @@ public:
         uint32_t paramCmds = 0;   // SnkTable: the commands below 0x20 a byte follows, a bit each (1u << command): that byte asks for no music
         uint8_t afterStopCmd = 0;  // Range: a command sent after stopCmd in the same frame (Pulstar: its reset, 03, is followed by 07; 0: none)
         uint8_t prefixFrom = 0;    // Range: commands from this one up (but 0xFF) are followed by a parameter byte, which is no song (0: none); 02 and FF then reset (Super Dodge Ball)
+        uint8_t stopAllCmd = 0;    // Range: a second command that stops BGM, with every other sound (Aero Fighters 2's 0A; 0: none)
+        uint8_t fadeOutCmd = 0;    // Range: a command, no byte after it, that fades BGM out over 2 seconds (Aero Fighters 2's 1F; 0: none)
         uint8_t noopCmd = 0;       // Range, SnkTable: a command the driver does nothing for, for --only-song (0: 0xFF, or the table's first of type 0)
         uint32_t twoParamCmds = 0; // SnkTable: the same, for those two bytes follow
         // SnkTable: a command whose byte after it plays a sample (Metal Slug 5's 19), the samples from sampleFrom up to

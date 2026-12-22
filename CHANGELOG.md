@@ -9,6 +9,8 @@
   techniques and their levels
 - **Karnov's Revenge** (`karnovr`), with the full training mode, hit boxes (projectiles and throws too), the frame meter,
   match replays, a custom soundtrack (a stage's song and the faster one as life runs low) and online play with spectating
+- **Aero Fighters 2** (`sonicwi2`), with hit boxes, a start at any of its twenty stages or straight at the stage's boss,
+  invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
