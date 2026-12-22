@@ -102,11 +102,15 @@ struct Facts {
     // cleared again. 0: the game has none it keeps so
     uint32_t secretAt = 0;
     uint8_t secretBits = 0;
+    // ... or a game whose own hooks let them in while the switch is on (SecretOn): it has the switch too
+    bool secretHooks = false;
 };
 
 Game MakeGame(const Facts &facts);
 // (the hook at the game's box test: Facts::start's)
 bool BoxesTested(M68K &c);
+// Whether the Secret characters switch is on (for a game's own hooks: Facts::secretHooks)
+bool SecretOn();
 bool WideArena(const Board &b);
 
 // Boxes as the KOF engine keeps them (5 bytes: id, x and y from the fighter's place, half width and half height, x as for
