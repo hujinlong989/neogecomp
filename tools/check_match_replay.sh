@@ -17,6 +17,9 @@ FRAMES=${FRAMES:-9000}
 # (both players: coins and Start, a pick of the first character, then the sticks and buttons moving for the rest)
 MOVES=$(awk -v n=$FRAMES 'BEGIN { f = 5200; for (i = 0; f < n; i++) { k = 2 + (i * 7) % 9; printf " --press %d:%d:%d:1 --press %d:%d:%d:2", f, k, 2 ^ (i % 8), f + 3, k, 2 ^ ((i * 3) % 8); f += k + 1 + i % 3 } }')
 START="--system 4100:5:0x10 --system 4120:5:0x20 --press 4300:5:0x10 --press 4400:5:0x10 --press 4500:5:0x10 --press 4600:5:0x10 --press 4700:5:0x10 --press 4800:5:0x10 --press 4900:5:0x10:2 --press 5000:5:0x10:2 --press 5100:5:0x10:2"
+# (The puzzle games whose one player's game is levels, not a match: 1P starts, then 2P comes in)
+puzzle() { case $1 in puzzledp|popbounc|flipshot|miexchng) true ;; *) false ;; esac; }
+PUZZLE_START="--system 4100:5:0x10 --press 4200:5:0x10 --press 4280:5:0x10 --system 4420:5:0x20 --press 4500:5:0x10 --press 4600:5:0x10:2 --system 4700:5:0x20 --press 4800:5:0x10 --press 4860:5:0x10:2 --press 4920:5:0x10 --press 4980:5:0x10:2 --press 5040:5:0x10 --press 5100:5:0x10:2"
 fail=0
 for g in $GAMES; do
     [ -z "$ONLINE_ONLY$CUT_ONLY" ] || break
@@ -27,6 +30,7 @@ for g in $GAMES; do
     start=$START
     { [ $g != sdodgeb ] && [ $g != wh2j ] && [ $g != wh2 ] && [ $g != wh1 ]; } || start=$(awk 'BEGIN { for (f = 1900; f < 4300; f += 97) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 40
         for (f = 4300; f < 5200; f += 60) printf " --press %d:5:0x10 --press %d:5:0x10:2", f, f + 20 }')
+    ! puzzle $g || start=$PUZZLE_START
     rm -rf $out
     mkdir -p $out
     NEOGECOMP_HIDDEN_WINDOW=1 NEOGECOMP_REPORT_STATE=1 $BUILDS/$g/$g --roms "$ROMS" --saves $out --mute --frames $FRAMES $start $MOVES > $out/record.log 2>&1 || true
@@ -43,7 +47,7 @@ for g in $GAMES; do
 done
 
 # CUT=1: each match is a file of its own. Made-up play through one match into the next, 1P against the computer
-# (PLAYERS=2: two players, the loser's rematch): NEOGECOMP_TEST_KO has player 1 lose a round and win two (runtime/fight.cpp),
+# (the puzzle games: two players, the loser's rematch): NEOGECOMP_TEST_KO has player 1 lose a round and win two (runtime/fight.cpp),
 # so the matches follow one another as fast as the game goes from one to the next (1P on to the next opponent, a
 # continue). Kept: several files, none with more rounds than a match has (3; KOF's team battles and Waku Waku 7's
 # matches, which stay a round from one to the next, are one, and so are Kizuna Encounter's, a single round each), each as
@@ -51,8 +55,9 @@ done
 # where the one before it ended, played in step)
 if [ -n "$CUT" ]; then
     CUT_FRAMES=${CUT_FRAMES:-30000}
-    PLAYERS=${PLAYERS:-1}
     for g in $GAMES; do
+        PLAYERS=1
+        ! puzzle $g || PLAYERS=2
         [ -x $BUILDS/$g/$g ] || { echo "$g cut: not built"; continue; }
         # (the rounds a file lists are the times Game::playing began: Matrimelee's goes off and on in some moves)
         case $g in kof*|wakuwak7|kizuna|goalx3) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac

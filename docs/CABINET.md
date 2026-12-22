@@ -63,13 +63,18 @@ the in-game menu.
 | --- | --- |
 | Aero Fighters 2 | `sonicwi2` |
 | Aero Fighters 3 | `sonicwi3` |
+| Aggressors of Dark Kombat | `aodk` |
 | Andro Dunos | `androdun` |
+| Art of Fighting | `aof` |
 | Art of Fighting 2 | `aof2` |
 | Art of Fighting 3 | `aof3` |
 | Baseball Stars 2 | `bstars2` |
+| Battle Flip Shot | `flipshot` |
 | Blazing Star | `blazstar` |
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
+| Far East of Eden: Kabuki Klash | `kabukikl` |
+| Galaxy Fight: Universal Warriors | `galaxyfg` |
 | Garou: Mark of the Wolves | `garou` |
 | Karnov's Revenge | `karnovr` |
 | Kizuna Encounter | `kizuna` |
@@ -81,13 +86,16 @@ the in-game menu.
 | Metal Slug 3 | `mslug3` |
 | Metal Slug 4 | `mslug4` |
 | Metal Slug 5 | `mslug5` |
+| Money Puzzle Exchanger | `miexchng` |
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Turf Masters | `turfmast` |
 | Ninja Master's | `ninjamas` |
+| Pop 'n Bounce | `popbounc` |
 | Power Instinct Matrimelee | `matrim` |
 | Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
 | Puzzle Bobble | `pbobblen` |
+| Puzzle De Pon! | `puzzledp` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |

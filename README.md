@@ -36,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the seventy-seven games](docs/screenshots/titles.png)
+![The title screens of the eighty-five games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All seventy-seven games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All eighty-five games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -89,6 +89,10 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
 | **Art of Fighting 2** | 1994 | SNK | `aof2` |
+| **Aggressors of Dark Kombat** | 1994 | ADK, SNK | `aodk` |
+| **Art of Fighting** | 1992 | SNK | `aof` |
+| **Far East of Eden: Kabuki Klash** | 1995 | Hudson Soft, SNK | `kabukikl` |
+| **Galaxy Fight: Universal Warriors** | 1995 | Sunsoft, SNK | `galaxyfg` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
@@ -121,6 +125,10 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
 | **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
+| **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
+| **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
+| **Battle Flip Shot** | 1998 | Visco | `flipshot` |
+| **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
