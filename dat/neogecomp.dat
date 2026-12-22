@@ -10,6 +10,20 @@
 		<homepage>https://github.com/tmcleroy/neogecomp</homepage>
 		<url>https://github.com/tmcleroy/neogecomp</url>
 	</header>
+	<game name="2020bb" romof="neogeo">
+		<description>2020 Super Baseball (set 1)</description>
+		<year>1991</year>
+		<manufacturer>SNK / Pallas</manufacturer>
+		<rom name="030-p1.p1" size="524288" crc="d396c9cb" sha1="47ba421d14d05b965a8d44e7475b227a208e5a07"/>
+		<rom name="030-v1.v1" size="1048576" crc="d4ca364e" sha1="b0573744b0ea2ef1e2167a225f0d254883f5af04"/>
+		<rom name="030-v2.v2" size="1048576" crc="54994455" sha1="76eb62b86e8ed51a77f44313d5cc8091b3f58d57"/>
+		<rom name="030-c1.c1" size="1048576" crc="4f5e19bd" sha1="ef7975c4b33a7aea4a25a385f604799f054d3200"/>
+		<rom name="030-c2.c2" size="1048576" crc="d6314bf0" sha1="0920cc580d7997fcb0170dd619af2f305d635577"/>
+		<rom name="030-c3.c3" size="1048576" crc="47fddfee" sha1="297c505a63448c999a2510c27bf4549102134db8"/>
+		<rom name="030-c4.c4" size="1048576" crc="780d1c4e" sha1="2e2cf9de828e3b48642dd2203637103438c62142"/>
+		<rom name="030-s1.s1" size="131072" crc="7015b8fc" sha1="8c09bc3e6c62e0f7c9557c1e10c901be325bae7f"/>
+		<rom name="030-m1.m1" size="131072" crc="4cf466ec" sha1="6a003b53c7a4af9d7529e2c10f27ffc4e58dcda5"/>
+	</game>
 	<game name="alpham2" romof="neogeo">
 		<description>Alpha Mission II / ASO II - Last Guardian (NGM-007 ~ NGH-007)</description>
 		<year>1991</year>
@@ -168,6 +182,25 @@
 		<rom name="245-s1.s1" size="131072" crc="e7660a5d" sha1="1cd54964ba60b245ea57d9daf0e27b572b815d21"/>
 		<rom name="245-m1.m1" size="131072" crc="00f31c66" sha1="8488598415c9b74bce00e05b31d96e3d1625c20d"/>
 	</game>
+	<game name="bstars" romof="neogeo">
+		<description>Baseball Stars Professional (NGM-002)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="002-pg.p1" size="524288" crc="c100b5f5" sha1="4cea9f29ad67288c3eccfa4cf961ee9782e49165"/>
+		<rom name="002-v11.v11" size="524288" crc="b7b925bd" sha1="644c92fa90e74998e73714f74b1e0680ee372a07"/>
+		<rom name="002-v12.v12" size="524288" crc="329f26fc" sha1="2c8009edc88c6b26f7be5beb2b8d260aac394ee1"/>
+		<rom name="002-v13.v13" size="524288" crc="0c39f3c8" sha1="db8f8670639601215707d918d4fb93221460446a"/>
+		<rom name="002-v14.v14" size="524288" crc="c7e11c38" sha1="5abf2a7877e0162c758a4dcf09f183930fa7ef24"/>
+		<rom name="002-v21.v21" size="524288" crc="04a733d1" sha1="84159368c0f6de2c3b8121227201cd3422455cf6"/>
+		<rom name="002-c1.c1" size="524288" crc="aaff2a45" sha1="c91ee72d1d74514df8ec44fca703409d92158ae3"/>
+		<rom name="002-c2.c2" size="524288" crc="3ba0f7e4" sha1="f023b134b9c7994f477867307d2732026033501d"/>
+		<rom name="002-c3.c3" size="524288" crc="96f0fdfa" sha1="9f779a1ae46aeda54d69382b074392ade687f62f"/>
+		<rom name="002-c4.c4" size="524288" crc="5fd87f2f" sha1="a5dd6f26f9485f216c2428ae1792c182beb10dbc"/>
+		<rom name="002-c5.c5" size="524288" crc="807ed83b" sha1="3268e7d4602c3f55f1e0da2c80653d5ae461ef67"/>
+		<rom name="002-c6.c6" size="524288" crc="5a3cad41" sha1="c620d18f4ff32ed5489c941dfc641030a54f1c14"/>
+		<rom name="002-s1.s1" size="131072" crc="1a7fd0c6" sha1="3fc701b7afddab369ddf9dedfbc5e1aaf80b8af3"/>
+		<rom name="002-m1.m1" size="262144" crc="4ecaa4ee" sha1="50abfb8eed6cb4887393089f9ccc76f306ef69b5"/>
+	</game>
 	<game name="bstars2" romof="neogeo">
 		<description>Baseball Stars 2</description>
 		<year>1992</year>
@@ -196,6 +229,24 @@
 		<rom name="018-c4.c4" size="1048576" crc="e2e0aff7" sha1="1c691c092a6e2787de4f433b0eb9252bfdaa7e16"/>
 		<rom name="018-s1.s1" size="131072" crc="6799ea0d" sha1="ec75ef9dfdcb0b123574fc6d81ebaaadfba32fb5"/>
 		<rom name="018-m1.m1" size="131072" crc="0c939ee2" sha1="57d580d3279e66b9fe66bbcc68529d3384a926ff"/>
+	</game>
+	<game name="doubledr" romof="neogeo">
+		<description>Double Dragon (Neo-Geo)</description>
+		<year>1995</year>
+		<manufacturer>Technos Japan</manufacturer>
+		<rom name="082-p1.p1" size="2097152" crc="34ab832a" sha1="fbb1bd195f5653f7b9c89648649f838eaf83cbe4"/>
+		<rom name="082-v1.v1" size="2097152" crc="cc1128e4" sha1="bfcfff24bc7fbde0b02b1bc0dffebd5270a0eb04"/>
+		<rom name="082-v2.v2" size="2097152" crc="c3ff5554" sha1="c685887ad64998e5572607a916b023f8b9efac49"/>
+		<rom name="082-c1.c1" size="2097152" crc="b478c725" sha1="3a777c5906220f246a6dc06cb084e6ad650d67bb"/>
+		<rom name="082-c2.c2" size="2097152" crc="2857da32" sha1="9f13245965d23db86d46d7e73dfb6cc63e6f25a1"/>
+		<rom name="082-c3.c3" size="2097152" crc="8b0d378e" sha1="3a347215e414b738164f1fe4144102f07d4ffb80"/>
+		<rom name="082-c4.c4" size="2097152" crc="c7d2f596" sha1="e2d09d4d1b1fef9c0c53ecf3629e974b75e559f5"/>
+		<rom name="082-c5.c5" size="2097152" crc="ec87bff6" sha1="3fa86da93881158c2c23443855922a7b32e55135"/>
+		<rom name="082-c6.c6" size="2097152" crc="844a8a11" sha1="b2acbd4cacce66fb32c052b2fba9984904679bda"/>
+		<rom name="082-c7.c7" size="1048576" crc="727c4d02" sha1="8204c7f037d46e0c58f269f9c7a535bc2589f526"/>
+		<rom name="082-c8.c8" size="1048576" crc="69a5fa37" sha1="020e70e0e8b3c5d00a40fe97e418115a3187e50a"/>
+		<rom name="082-s1.s1" size="131072" crc="bef995c5" sha1="9c89adbdaa5c1f827632c701688563dac2e482a4"/>
+		<rom name="082-m1.m1" size="131072" crc="10b144de" sha1="cf1ed0a447da68240c62bcfd76b1569803f6bf76"/>
 	</game>
 	<game name="fatfursp" romof="neogeo">
 		<description>Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 1)</description>
@@ -291,6 +342,16 @@
 		<rom name="078-c8.c8" size="1048576" crc="0a7cc0d8" sha1="68aaee6341c87e56ce11acc1c4ec8047839fe70d"/>
 		<rom name="078-s1.s1" size="131072" crc="72f8923e" sha1="da908bffc2b5d8baa2002dbb5bfb3aa17d2472b7"/>
 		<rom name="078-m1.m1" size="131072" crc="8e9e3b10" sha1="7c44d1dbd4f8d337c99e90361d1dab837df85e31"/>
+	</game>
+	<game name="ganryu" romof="neogeo">
+		<description>Ganryu / Musashi Ganryuki</description>
+		<year>1999</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="252-p1.p1" size="2097152" crc="4b8ac4fb" sha1="93d90271bff281862b03beba3809cf95a47a1e44"/>
+		<rom name="252-v1.v1" size="4194304" crc="e5946733" sha1="d5904a50465af03d6ff33399a98f3259721ca0b2"/>
+		<rom name="252-c1.c1" size="8388608" crc="50ee7882" sha1="ace0f95407c246d0456341cf2ad8a7668b81df8a"/>
+		<rom name="252-c2.c2" size="8388608" crc="62585474" sha1="b35461598087aa82886af0030c61b26cc064af5f"/>
+		<rom name="252-m1.m1" size="131072" crc="30cc4099" sha1="46453b7aac41855a92724a785372f8daf931d8d4"/>
 	</game>
 	<game name="garou" romof="neogeo">
 		<description>Garou - Mark of the Wolves (NGM-2530)</description>
@@ -624,6 +685,21 @@
 		<rom name="016-c4.c4" size="1048576" crc="070506e2" sha1="3a2ec365e1d87a9c5ce1ee9bea88402a8eef4ed7"/>
 		<rom name="016-s1.s1" size="131072" crc="1a2eeeb3" sha1="8d2b96d395020197bc59294b6b0c8d62b1d8d4dd"/>
 		<rom name="016-m1.m1" size="131072" crc="9da9ca10" sha1="88b915827d529f39c365d3e41197d5461e07a085"/>
+	</game>
+	<game name="kotm2" romof="neogeo">
+		<description>King of the Monsters 2 - The Next Thing (NGM-039 ~ NGH-039)</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="039-p1.p1" size="524288" crc="b372d54c" sha1="b70fc6f72e16a66b6e144cc01370548e3398b8b8"/>
+		<rom name="039-p2.p2" size="524288" crc="28661afe" sha1="6c85ff6ab334b1ca744f726f42dac211537e7315"/>
+		<rom name="039-v2.v2" size="2097152" crc="86d34b25" sha1="89bdb614b0c63d678962da52e2f596750d20828c"/>
+		<rom name="039-v4.v4" size="1048576" crc="8fa62a0b" sha1="58ac2fdd73c542eb8178cfc4adfa0e5940183283"/>
+		<rom name="039-c1.c1" size="2097152" crc="6d1c4aa9" sha1="4fbc9d7cb37522ec298eefbe38c75a2d050fbb4a"/>
+		<rom name="039-c2.c2" size="2097152" crc="f7b75337" sha1="4d85f85948c3e6ed38b0b0ccda79de3ce026e2d9"/>
+		<rom name="039-c3.c3" size="524288" crc="bfc4f0b2" sha1="f4abe2b52882b966412f3b503b8f2c8f49b57968"/>
+		<rom name="039-c4.c4" size="524288" crc="81c9c250" sha1="e3a34ff69081a8681b5ca895915892dcdccfa7aa"/>
+		<rom name="039-s1.s1" size="131072" crc="63ee053a" sha1="7d4b92bd022708975b1470e8f24d1f5a712e1b94"/>
+		<rom name="039-m1.m1" size="131072" crc="0c5b2ad5" sha1="15eb5ea10fecdbdbcfd06225ae6d88bb239592e7"/>
 	</game>
 	<game name="lastblad" romof="neogeo">
 		<description>The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGM-2340)</description>
@@ -1409,6 +1485,24 @@
 		<rom name="097-c4.c4" size="2097152" crc="84a40c6e" sha1="061a13fba5fed883e5ee9566cedc208df2511bcf"/>
 		<rom name="097-s1.s1" size="131072" crc="8dd66743" sha1="39214bb25a1d5b44a8524010be05bf5a0211981f"/>
 		<rom name="097-m1.m1" size="131072" crc="b20e4291" sha1="0e891ab53f9fded510295dfc7818bc59b4a9dd97"/>
+	</game>
+	<game name="spinmast" romof="neogeo">
+		<description>Spin Master / Miracle Adventure</description>
+		<year>1993</year>
+		<manufacturer>Data East Corporation</manufacturer>
+		<rom name="062-p1.p1" size="1048576" crc="37aba1aa" sha1="1a2ab9593371cc2f665121d554eec3f6bb4d09ff"/>
+		<rom name="062-p2.sp2" size="1048576" crc="f025ab77" sha1="4944be04648296d0b93cfe4c5ca7b9cede072cff"/>
+		<rom name="062-v1.v1" size="1048576" crc="cc281aef" sha1="68be154b3e25f837afb4a477600dbe0ee69bec44"/>
+		<rom name="062-c1.c1" size="1048576" crc="a9375aa2" sha1="69218d8f1361e9ea709da11e3f15fe46b1db7181"/>
+		<rom name="062-c2.c2" size="1048576" crc="0e73b758" sha1="a247f736fbca0b609818dca4844ebb8442753bc1"/>
+		<rom name="062-c3.c3" size="1048576" crc="df51e465" sha1="171953c7a870f3ab96e0f875117ee7343931fd38"/>
+		<rom name="062-c4.c4" size="1048576" crc="38517e90" sha1="f7c64b94ac20f5146f9bb48b53cb2b30fe5b8f8c"/>
+		<rom name="062-c5.c5" size="1048576" crc="7babd692" sha1="0d4cd5006baa8d951cd2b6194ace566fa2845b8a"/>
+		<rom name="062-c6.c6" size="1048576" crc="cde5ade5" sha1="5899ef5dfcdbb8cf8c6aba748dbb52f3c5fed5fe"/>
+		<rom name="062-c7.c7" size="1048576" crc="bb2fd7c0" sha1="cce11c4cf39ac60143235ff89261806df339dae5"/>
+		<rom name="062-c8.c8" size="1048576" crc="8d7be933" sha1="e7097cfa26a959f90721e2e8368ceb47ea9db661"/>
+		<rom name="062-s1.s1" size="131072" crc="289e2bbe" sha1="f52c7f2bffc89df3130b3cabd200408509a28cdc"/>
+		<rom name="062-m1.m1" size="131072" crc="76108b2f" sha1="08c89a8b746dbb10ff885b41cde344173c2e3699"/>
 	</game>
 	<game name="ssideki" romof="neogeo">
 		<description>Super Sidekicks / Tokuten Ou</description>

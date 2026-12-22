@@ -139,10 +139,30 @@ namespace {
                 }
             }
         };
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Secret characters: Kula's place in the select screen's grid is open while bit 4 of 10EB9D is set. The select
+                // screen's start sets it only where the BIOS says it is a home console (10FD82), and an arcade's waits for a
+                // code (0290E0). Set here as on the home console, her picture put up with the others' (27A44's test of it)
+                AddHook(0x02778A, "Kula in the grid", [](M68K &c) {
+                    if (!fight::SecretOn()) {
+                        return false;
+                    }
+                    c.bus.Write8(0x10EB9D, c.bus.Read8(0x10EB9D) | 0x10);
+                    c.pc = 0x02779E;
+                    return true;
+                });
+                AddHook(0x027A38, "Kula's picture", [](M68K &c) {
+                    if (!fight::SecretOn() || c.bus.Read8(0x10A7F5) == 6) {
+                        return false;
+                    }
+                    c.bus.Write8(c.a[4] + 0x174, 0);
+                    c.pc = 0x027A4C;
+                    return true;
+                });
                 AddHook(0x08A664, "wide walls", fight::KofWalls);
                 AddHook(0x08A838, "wide camera", fight::KofCamera);
                 AddHook(0x0025C8, "boxes tested", fight::BoxesTested);

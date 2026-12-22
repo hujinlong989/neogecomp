@@ -1278,8 +1278,9 @@ Game MakeGame(const Facts &facts) {
         // (the same row in every game that has one, so the launcher's page for every game has it once)
         add(kSecret, {"secret_characters", "Game", "Secret characters",
                       "The characters the game hides until a code is entered at the select screen are there to choose from "
-                      "the start, as if the code had been entered. In Garou they are past the ends of the row; in KOF '98, hold "
-                      "Start while choosing Rugal. Off: as the arcade has it. Online, the host's choice.",
+                      "the start, as if the code had been entered. Some have no picture. Garou: past the ends of the row. KOF '98: "
+                      "hold Start while choosing Rugal. KOF 2002: behind the timer, down from the third face of the third row. SVC "
+                      "Chaos: in the empty middle. Off: as the arcade has it. Online, the host's choice.",
                       0, {}});
     }
     add(kClock, {"training_clock", kTrainingPage, "Clock runs",

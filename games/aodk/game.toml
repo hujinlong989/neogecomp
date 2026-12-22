@@ -5,6 +5,7 @@ id = "aodk"
 title = "Aggressors of Dark Kombat"
 released = "1994"
 developer = ["ADK"]
+publisher = ["SNK"]
 board = "neogeo"
 genre = "fighting"
 subgenre = ["2d-versus"]

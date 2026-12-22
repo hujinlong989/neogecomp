@@ -5,6 +5,7 @@ id = "ninjamas"
 title = "Ninja Master's"
 released = "1996"
 developer = ["ADK"]
+publisher = ["SNK"]
 board = "neogeo"
 genre = "fighting"
 subgenre = ["2d-versus", "weapon"]

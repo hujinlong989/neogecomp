@@ -61,6 +61,7 @@ the in-game menu.
 
 | Game | Id |
 | --- | --- |
+| 2020 Super Baseball | `2020bb` |
 | Aero Fighters 2 | `sonicwi2` |
 | Aero Fighters 3 | `sonicwi3` |
 | Aggressors of Dark Kombat | `aodk` |
@@ -71,16 +72,20 @@ the in-game menu.
 | Art of Fighting 3 | `aof3` |
 | Bang Bead | `bangbead` |
 | Baseball Stars 2 | `bstars2` |
+| Baseball Stars Professional | `bstars` |
 | Battle Flip Shot | `flipshot` |
 | Blazing Star | `blazstar` |
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
 | Burning Fight | `burningf` |
+| Double Dragon | `doubledr` |
 | Far East of Eden: Kabuki Klash | `kabukikl` |
 | Galaxy Fight: Universal Warriors | `galaxyfg` |
+| Ganryu | `ganryu` |
 | Garou: Mark of the Wolves | `garou` |
 | Ghost Pilots | `gpilots` |
 | Karnov's Revenge | `karnovr` |
+| King of the Monsters 2 | `kotm2` |
 | King of the Monsters | `kotm` |
 | Kizuna Encounter | `kizuna` |
 | Last Resort | `lresort` |
@@ -121,6 +126,7 @@ the in-game menu.
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
 | Shock Troopers: 2nd Squad | `shocktr2` |
+| Spin Master | `spinmast` |
 | Street Hoop | `strhoop` |
 | Super Sidekicks | `ssideki` |
 | Super Sidekicks 2 | `ssideki2` |
