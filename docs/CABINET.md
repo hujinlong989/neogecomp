@@ -115,4 +115,5 @@ the in-game menu.
 | Twinkle Star Sprites | `twinspri` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |

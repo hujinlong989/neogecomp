@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **World Heroes 2 Jet** (`wh2j`), with the full training mode, hit boxes (projectiles too), the frame meter, match
+  replays, a custom soundtrack and online play with spectating
 - **World Heroes Perfect** (`whp`), with the full training mode (the HERO gauge kept full, if you like), hit boxes
   (projectiles too), the frame meter, match replays, a custom soundtrack and online play with spectating
 - **Samurai Shodown** (`samsho`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
