@@ -279,6 +279,14 @@ namespace {
             z.y = static_cast<float>(fight::Word(b, kZoomAnchorY) - kZoomAnchorDown);
             return true;
         };
+        // The arena is an 800-pixel strip. Only columns crossing the
+        // original viewport are enabled in SCB3.
+        f.stageColumns = [](Board &b) {
+            const int first = fight::Word(b, 0x10F228);
+            if (first > 0 && first + 49 < 381) {
+                b.video.strip = {first, first + 49};
+            }
+        };
         f.fighting = Fighting;
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, kRound)) + 1; };
         f.screenX = [](const Board &b, int p) { return fight::Word(b, Block(b, p) + kX) - fight::Word(b, kCameraX); };
@@ -319,6 +327,24 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The camera computes the world-space walls at 10AC3C/E.
+                // D1 is the horizontal scale in 256ths at both stores.
+                AddHook(0x00E546, "wide left wall", [](M68K &c) {
+                    const int zoom = c.d[1] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int left = static_cast<int16_t>(c.d[0]) - NeoVideo::kMargin * 256 / zoom;
+                        c.d[0] = (c.d[0] & 0xffff0000) | static_cast<uint16_t>(left < 32 ? 32 : left);
+                    }
+                    return false;
+                });
+                AddHook(0x00E570, "wide right wall", [](M68K &c) {
+                    const int zoom = c.d[1] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int right = static_cast<int16_t>(c.d[0]) + NeoVideo::kMargin * 256 / zoom;
+                        c.d[0] = (c.d[0] & 0xffff0000) | static_cast<uint16_t>(right > 768 ? 768 : right);
+                    }
+                    return false;
+                });
                 AddHook(0x049F42, "boxes tested", fight::BoxesTested);
             }
         };
