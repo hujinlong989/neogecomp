@@ -28,6 +28,7 @@
 //   knocked out), 18D power (40 full), 1A6 the computer plays it
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "model_facts.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -348,6 +349,11 @@ namespace {
                 AddHook(0x049F42, "boxes tested", fight::BoxesTested);
             }
         };
+        // (its choices taken as the select ends, and the characters written again until then: their places held after it too)
+        f.model = &lastblad::Model([](const Board &b) {
+            return !Select(b) || (Selected(b, kCharacterChosen, 0) && Selected(b, kCharacterChosen, 1) && Selected(b, kStyleChosen, 0) &&
+                                  Selected(b, kStyleChosen, 1));
+        });
         return f;
     }
 } // namespace
