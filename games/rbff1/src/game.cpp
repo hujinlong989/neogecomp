@@ -4,6 +4,7 @@
 // program's tests. Leads: Dammit's Garou hitbox viewer and peon2's training mode.
 // CA84 compares five-byte records in the first bank, from each object's list.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/fury_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
@@ -115,8 +116,46 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury_model.h). The two sides' characters are at 106A24 and 106A26; the match's place at
+    // 106A32, 1 to 13, three to a stage (the stage at 106A2E, which of its three at 106A30: worked out at A034)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::FuryModel k;
+            k.rows = 0xC490;
+            k.times = 0xC4E8;
+            k.places = 0xC66E;
+            k.stand = 0x2A0C2;
+            k.step = 0x26B4A;
+            k.nothing = 0x107E;
+            k.follows = 0x106A1C;
+            k.stage = kStage;
+            k.ownPalettes = 0x90;
+            k.shadow = 0xD6;
+            k.shadowOff = true;
+            model::Description m = fight::FuryDescription(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Mai Shiranui", "Geese Howard", "Sokaku Mochizuki", "Bob Wilson",
+                            "Hon-Fu", "Blue Mary", "Franco Bash", "Ryuji Yamazaki", "Jin Chonshu", "Jin Chonrei", "Duck King",
+                            "Kim Kaphwan", "Billy Kane"};
+            m.stages = {"The pier, evening", "The pier, dusk", "The pier, night", "The subway, day", "The subway, evening", "The subway, night",
+                        "The park, day", "The park, evening", "The park, night", "Under the bridge, evening", "Under the bridge, dusk",
+                        "Under the bridge, night", "Geese Tower"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x106A24, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x106A26, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x106A2C, 0x0001); // (their colours, a byte each: player 1 the first)
+                SetWord(b, 0x106A32, static_cast<uint16_t>(stage + 1));
+                SetWord(b, 0x106A2E, static_cast<uint16_t>((stage + 3) / 3));
+                SetWord(b, 0x106A30, static_cast<uint16_t>((stage + 3) % 3));
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, kPhase) == 0x44; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.
