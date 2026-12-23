@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Model viewer** (Garou: Mark of the Wolves): any character by itself, at any size, on a stage or a plain colour, through
+  every one of its animations a frame at a time, from a panel on the picture; and saved as pictures, a sheet, an animated PNG
+  and a GIF
 - **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
   the launcher's pages. What each genre's have in Training mode:
 - **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**

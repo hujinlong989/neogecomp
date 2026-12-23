@@ -46,6 +46,7 @@ a thing (no throw boxes, no power gauge), say so in a comment and in the README'
 | Hit boxes as the game's own collision test reads them, on the fighters at every zoom | `boxes`, `boxKinds`, `start` hook, `zoom` |
 | Frame data, frame meter, combo readout, input history, the Dummy page | `act` (the rest is the toolkit's) |
 | Match replays: one file a match, cut where the game ends the match; Coin takes over the computer's side | `round`, `roundIsMatch`, `match`, `givenToPerson` |
+| Model viewer: one character alone, any animation a frame at a time, saved as pictures (Garou so far; the others follow) | `model`: a `model::Description` (`runtime/model.h`; `games/garou/src/model_facts.cpp`), `tools/check_model_viewer.sh` |
 
 A feature added to one fighting game later (a new training tool, a new replay control) is added to all of them, in
 the toolkit, with each game's facts.

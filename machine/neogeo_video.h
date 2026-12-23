@@ -86,6 +86,18 @@ public:
     // is from, 0 where none is (the fix layer over it or not), so a fighter's own pixels can be found (tools/check_zoom_boxes.py)
     std::vector<uint16_t> spriteOwners;
 
+    // The picture's sprites taken apart as it is made, for the model viewer (runtime/model.h; not state): what each one is
+    // is asked by its palette, and each part kept, 320 x 224 (red in the low byte, alpha 0xFF where a sprite has a pixel).
+    // The fix layer is in none of them. The board's own picture is made as ever; `made` is then called with it, to be
+    // drawn over
+    struct Parts {
+        enum Kind : uint8_t { Stage, Model, Neither };
+        bool on = false;
+        Kind (*kind)(uint8_t palette) = nullptr;
+        void (*made)(void *of, uint32_t *picture) = nullptr;
+        void *of = nullptr;
+        std::vector<uint32_t> stage, model, both; // (stage: the backdrop's colour where no sprite is; both: over each other as the board has them)
+    } parts;
     // Optional presentation data. Never part of the board's saved line buffers.
     static constexpr int kWideWidth = 406, kMargin = (kWideWidth - kWidth) / 2;
     struct StageStrip {
@@ -159,6 +171,8 @@ private:
     std::vector<uint32_t> m_stamp;
     uint32_t m_paletteStamp[2][0x1000] = {};
     uint32_t m_lineStamp = 1;
+    uint16_t m_partBuffer[2][3][512] = {}; // (parts on: the line buffers' stage, model and both; not state)
+    void ShowParts(int line);
     uint16_t m_ownerBuffer[2][512] = {}; // (spriteOwners kept: the sprite each pixel of the line buffers is from; not state)
     // (a long write is two word writes: the first's time put right when the second comes, as the bus has them)
     int m_lastRegister = -1, m_lastPixel = 0, m_lastWrite = -1, m_lastLine = -1;

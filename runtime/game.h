@@ -17,6 +17,10 @@
 
 namespace neogecomp {
 
+namespace model {
+    struct Panel; // (model_panel.h)
+}
+
 // What can hit what, in the board's own pixels (its 320 x 224), as the game itself tests it: drawn over the picture
 // by the "Hit boxes" training feature (each kind on or off, in a colour: runtime/hit_boxes.h)
 struct HitBox {
@@ -170,6 +174,17 @@ struct Game {
     // Online (port/netplay.h's kResetTraining): the next board made is a training session for two players, each their
     // own side (no dummy, no choosing for both), run on unseen to the first choice of the match as `command`'s is
     void (*trainingTogether)() = nullptr;
+    // A row of `commands` done to the board as it is, with no new board made (saving a picture): true if it was one of these
+    bool (*commandNow)(Board &board, int which) = nullptr;
+    // The folder a row of `commands` shows in the player's file manager (made if it was not there), or ""
+    std::string (*commandFolder)(int which) = nullptr;
+    // What a mode of the game shows over the picture in a panel of its own (the model viewer: runtime/model_panel.h)
+    const model::Panel &(*panel)() = nullptr;
+    // How many times slower than its own speed the game is to run now (the model viewer's Speed), 1 as ever
+    int (*slowedBy)(const Board &board, const std::vector<int> &values) = nullptr;
+    // True while no frame is to be run ahead of the game's own (run-ahead, Early frame): a mode that keeps things outside
+    // the board from frame to frame
+    bool (*noAhead)(const Board &board) = nullptr;
     // The features a command switches on as it begins (each by name, with its value): kept as the player's own
     std::vector<std::pair<std::string, int>> (*commandValues)(int which) = nullptr;
     // At the program's start, with each feature's value: a command of `commands` begun at once (the Start in setting's
@@ -186,6 +201,9 @@ struct Game {
     bool (*keepPoint)(const Board &board, const std::vector<int> &values) = nullptr;
     // Whether the practice point's keys work now though its feature is off (a training session's Start over)
     bool (*pointKeys)(const Board &board, const std::vector<int> &values) = nullptr;
+    // Pages of the menu under others (the game's own, beside the standard ones): each a category of its features and
+    // commands, its parent's page and what it says
+    std::vector<recomp::MenuPage> pages;
     // Whether a training session is on (the board's own state: Start training begins one, a Reset ends it): the training
     // aids that change the game or show their readouts work only then (while a match replay is watched, those that only
     // show things also: Watching below), and the hit boxes are drawn only then. None: not a game with a training mode
@@ -264,6 +282,10 @@ bool Looking();
 // best score). Empty in headless runs
 void SetSavesDir(const std::string &dir);
 const std::string &SavesDir();
+// A feature's value changed by the game's tools (the model viewer's animation, stepped through with the stick): the port
+// takes the changes before the next frame. For this run only: not written to settings.ini
+void SetFeatureValue(const std::string &name, int value);
+bool TakeFeatureValue(size_t &at, int &value);
 // The training readouts that only show things, which the Replay viewer page has a switch of its own for, each the
 // readout's feature with "replay_" before its name (runtime/features.cpp), taken for the readout while a match is watched
 extern const char *const kReplayShown[6];

@@ -296,6 +296,10 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     if (owners) {
         std::memset(owners, 0, sizeof m_ownerBuffer[0]);
     }
+    uint16_t(*part)[512] = parts.on ? m_partBuffer[line & 1] : nullptr;
+    if (part) {
+        std::memset(part, 0, sizeof m_partBuffer[0]);
+    }
     const uint16_t *list = s.active[line & 3];
     if (!sprites || !spriteBytes) {
         return;
@@ -359,6 +363,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         }
         const uint16_t base = static_cast<uint16_t>((attr >> 8) << 4);
         const bool flip = attr & 1;
+        const Parts::Kind kind = part && track ? parts.kind(static_cast<uint8_t>(attr >> 8)) : Parts::Neither;
         int ox = x;
         for (int i = 0; i < 16; i++) {
             if (!t.zoomX[zoomXv][i]) {
@@ -378,6 +383,10 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 }
                 if (track) {
                     buffer[ox & 511] = colour;
+                }
+                if (kind != Parts::Neither) {
+                    part[kind == Parts::Model][ox & 511] = colour;
+                    part[2][ox & 511] = colour;
                 }
                 if (track && owners) {
                     owners[ox & 0x1FF] = static_cast<uint16_t>(n);
@@ -674,9 +683,29 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     }
 }
 
+void NeoVideo::ShowParts(int line) {
+    const size_t size = static_cast<size_t>(kWidth) * kHeight;
+    const uint32_t *colours = s.shadow ? T().shadowed : T().colour;
+    std::vector<uint32_t> *into[3] = {&parts.stage, &parts.model, &parts.both};
+    for (int n = 0; n < 3; n++) {
+        into[n]->resize(size);
+        uint32_t *row = into[n]->data() + static_cast<size_t>(line - kFirstLine) * kWidth;
+        for (int x = 0; x < kWidth; x++) {
+            const uint16_t c = m_partBuffer[line & 1][n][x];
+            row[x] = c || n == 0 ? colours[PaletteAt(s.paletteBank, c ? c & 0xFFF : 0xFFF, 14 + x)] | 0xFF000000u : 0;
+        }
+    }
+}
+
 void NeoVideo::LineEnd(int line, uint32_t *picture, bool draw) {
     if (draw && line >= kFirstLine && line < kFirstLine + kHeight) {
         ShowLine(line, &picture[(line - kFirstLine) * kWidth]);
+        if (parts.on) {
+            ShowParts(line);
+            if (line == kFirstLine + kHeight - 1 && parts.made) {
+                parts.made(parts.of, picture);
+            }
+        }
     }
     const int next = (line + 1) % kLines, after = (line + 2) % kLines;
     if (next >= kFirstLine && next < kFirstLine + kHeight) {

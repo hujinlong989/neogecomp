@@ -40,6 +40,7 @@
 #include "../assets/icon/icon_png.h"
 #include "../runtime/board_settings.h"
 #include "../runtime/game.h"
+#include "../runtime/model_panel.h"
 #include "../runtime/hit_boxes.h"
 #include "../runtime/romset.h"
 #include "../runtime/score_table.h"
@@ -2883,6 +2884,9 @@ int main(int argc, char **argv) {
                             "whether it answers with its recording; Coin's recording keys.",
                             false});
         mc.pages.push_back({hitboxes::kPage, kTrainingPage, "Hit boxes drawn over the picture: each kind on or off, and its colour.", false});
+        for (const recomp::MenuPage &page : ThisGame().pages) {
+            mc.pages.push_back(page);
+        }
         // (the Gadgets page under Display: framed panels in the margins beside the picture, port/gadgets.h)
         // (the Shader settings page under Display: the preset drawing now's own settings, recomp-common/shader_params.h;
         // with no shader it has no rows, and is not there)
@@ -2944,7 +2948,9 @@ int main(int argc, char **argv) {
         rows.resetDescription = "Starts the board again from power on.";
         // (as tabs: layout::Tabbed, which lays out the pages as Standard does as well)
         const bool hasOtherModes = std::any_of(ThisGame().commands.begin(), ThisGame().commands.end(),
-                                               [](const recomp::MenuCommand &c) { return c.category == kModesPage; });
+                                               [](const recomp::MenuCommand &c) { return c.category == kModesPage; }) ||
+                                   std::any_of(ThisGame().pages.begin(), ThisGame().pages.end(),
+                                               [](const recomp::MenuPage &p) { return p.parent == kModesPage; });
         recomp::layout::Tabbed(mc, rows);
         if (!hasOtherModes) {
             // (no Modes tab when Training is the only other way to play, so it is a tab of its own and the Alternative
@@ -5408,7 +5414,8 @@ int main(int argc, char **argv) {
     const bool aheadLog = getenv("NEOGECOMP_AHEAD_LOG") != nullptr;
     uint64_t boardNsTop = 0, boardNsSeen = 0, boardCountSeen = 0;
     const size_t earlyFrameAt = FeatureIndex(ToolkitFeature::EarlyFrame);
-    auto earlyFrameOn = [&]() { return earlyFrameAt < features.size() && features[earlyFrameAt] != 0; };
+    auto noAhead = [&]() { return ThisGame().noAhead && ThisGame().noAhead(*board); };
+    auto earlyFrameOn = [&]() { return !noAhead() && earlyFrameAt < features.size() && features[earlyFrameAt] != 0; };
     // The frames run-ahead can hide (lag.game - 1; -1 while not found yet)
     // (NEOGECOMP_AHEAD_NO_CAP=1, a check's: as while not found, so when it was looked for changes no picture)
     const bool aheadNoCap = getenv("NEOGECOMP_AHEAD_NO_CAP") != nullptr;
@@ -5416,7 +5423,7 @@ int main(int argc, char **argv) {
     // (the frames ahead as set: the setting's, or Auto's level, capped at what can be hidden)
     auto aheadSet = [&]() {
         const int set = features[FeatureIndex(ToolkitFeature::RunAhead)];
-        return neogecomp::AheadFrames(set, autoAhead.Level(), hideable());
+        return noAhead() ? 0 : neogecomp::AheadFrames(set, autoAhead.Level(), hideable());
     };
     // Early frame (port/early_frame.h): a press starts the next frame at once; until the board would have read the
     // controls, the frame can be run again with chords (buttons + directions) that arrive just after
@@ -6131,6 +6138,18 @@ int main(int argc, char **argv) {
             resetWanted = true;
         }
         beginWanted = false;
+        // (a choice the game's tools changed themselves: the model viewer's animation, stepped through with the stick)
+        for (auto [at, value] = std::pair<size_t, int>{0, 0}; TakeFeatureValue(at, value);) {
+            if (at < features.size()) {
+                features[at] = value;
+            }
+        }
+        if (gameCommandWanted >= 0 && !netOn && ThisGame().commandNow && ThisGame().commandNow(*board, gameCommandWanted)) {
+            if (const std::string folder = ThisGame().commandFolder ? ThisGame().commandFolder(gameCommandWanted) : ""; !folder.empty()) {
+                showFolder(folder);
+            }
+            gameCommandWanted = -1;
+        }
         if (gameCommandWanted >= 0 && !netOn) {
             ThisGame().command(gameCommandWanted); // (an alternative mode begun: the board made anew is run to it)
             commandOnMvs = ThisGame().commandOnMvs && ThisGame().commandOnMvs(gameCommandWanted);
@@ -6535,6 +6554,7 @@ int main(int argc, char **argv) {
         }
         // A game being run unseen to where a mode begins (the game says so, and with what controls): no picture but
         // a few a second, no sound, as fast as the machine goes
+        const int slowedBy = !netOn && ThisGame().slowedBy ? std::max(1, ThisGame().slowedBy(*board, features)) : 1;
         const int unseenBits = ThisGame().unseen ? ThisGame().unseen(*board, features) : -1;
         const bool unseen = unseenBits >= 0;
         if (unseen) {
@@ -6661,7 +6681,7 @@ int main(int argc, char **argv) {
             say("YOURS FROM HERE");
         }
         // (the input lag readout's look at the game, in play, now and then: also runs when Run-ahead is on so its cap knows the game's lag)
-        const bool lagSearchOn = lagOn() || features[FeatureIndex(ToolkitFeature::RunAhead)] != 0;
+        const bool lagSearchOn = !noAhead() && (lagOn() || features[FeatureIndex(ToolkitFeature::RunAhead)] != 0);
         const size_t oneLessAt = FeatureIndex(ToolkitFeature::OneFrameLess);
         const bool oneFrameLessNow = oneLessAt < features.size() && features[oneLessAt] != 0;
         if (lagSearchOn != lag.wasOn || oneFrameLessNow != lag.wasOneFrameLess) {
@@ -7179,6 +7199,13 @@ int main(int argc, char **argv) {
                     hud.Text(t.x, t.y, t.align, t.words, t.colour);
                 }
             }
+            // (the model viewer's panel)
+            if (ThisGame().panel) {
+                if (const model::Panel &panel = ThisGame().panel(); panel.Any()) {
+                    const bool crt = compactMenu();
+                    hud.Layer("model " + panel.Key(), [&panel, crt](uint32_t *px, int w, int h, float) { panel.Draw(px, w, h, crt); }, true);
+                }
+            }
             // (the training mode's marks: the frame meter's cells)
             if (ThisGame().marks) {
                 static std::vector<OverlayMark> marks;
@@ -7273,7 +7300,7 @@ int main(int argc, char **argv) {
         // Paced by the screen (full screen at an arcade monitor's mode, Keep the board's pace off, not online; at the
         // board's speed, not a check's run): the picture waits for the screen's refresh, and the frame delay then holds
         // the next frame, its controls read where the game reads them, as late before its refresh as the work allows
-        const bool paced = arcade.Paced(window, arcadeChoices(), net != nullptr) && !fast && speed == recomp::layout::kFull &&
+        const bool paced = arcade.Paced(window, arcadeChoices(), net != nullptr) && !fast && speed == recomp::layout::kFull && slowedBy == 1 &&
                            !(stopAfter && !realTime);
         // (or the Display page's VSync, chosen: every picture waits for the screen's refresh, so it never tears)
         setVsync(paced || (vsyncAt < features.size() && features[vsyncAt]));
@@ -7291,7 +7318,7 @@ int main(int argc, char **argv) {
         }
         {
             const uint64_t shownAt = SDL_GetTicksNS();
-            const bool atPace = frameCounted && !fast && speed == recomp::layout::kFull && !unseen &&
+            const bool atPace = frameCounted && !fast && speed == recomp::layout::kFull && slowedBy == 1 && !unseen &&
                                 !(stopAfter && !realTime) && !rewinding && !replayRun.skipTo;
             const double targetMs = std::chrono::duration<double, std::milli>(frameTime).count();
             gadgets.HostFrame(atPace && lastShownAt ? static_cast<double>(shownAt - lastShownAt) / 1e6 : 0.0, targetMs, fpsRate);
@@ -7360,7 +7387,8 @@ int main(int argc, char **argv) {
         // its own frame's.
         soundtrackFollow();
         musicMade.clear();
-        const recomp::layout::Speed rate = recomp::layout::SpeedOf(speed);
+        recomp::layout::Speed rate = recomp::layout::SpeedOf(speed);
+        rate.ticks *= slowedBy; // (the model viewer's Speed: Game::slowedBy)
         const double kAudioWaiting = std::max(0.028, 0.012 + 2.0 * audioFrames / 48000), kAudioMost = std::max(0.11, kAudioWaiting + 0.08);
         const double pace = paused ? 1.0 : static_cast<double>(rate.frames) / rate.ticks;
         if (audio && !muted && !fast && !unseen && !booting) {
@@ -7641,7 +7669,7 @@ int main(int argc, char **argv) {
             next = std::chrono::steady_clock::now();
             continue;
         }
-        if (fast || speed != recomp::layout::kFull) {
+        if (fast || speed != recomp::layout::kFull || slowedBy != 1) {
             arcade.Menu(); // (not the board's pace: nothing measured)
         } else {
             arcade.BoardPace(arcade.OnArcade(window)); // (in an arcade mode, the rate as measured goes in the log)

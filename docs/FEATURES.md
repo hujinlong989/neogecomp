@@ -17,6 +17,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
 | Video | Video size, Replay length |
+| Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Stage in front, Panel, Export size, SVG pictures too |
 | Scene export | Clip length |
 
 Online play: [ONLINE.md](ONLINE.md).
@@ -52,6 +53,29 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
   in a few seconds while you play on. Not online.
 - **Export** a kept match from the launcher's **Tools** tab: the match made into an MP4 of the game alone, with none of
   the replay viewer's bar or readouts in it.
+
+## Model viewer
+
+**Alternative modes, Model viewer** (Garou so far): one character by itself, on any stage or on white, black, grey or
+green, from a quarter of its own size to 25 times. Everything is on a panel beside the character, worked with player 1's
+controls:
+
+| Control | What it does |
+| --- | --- |
+| Up, Down | Choose a row: Character, Background, Size, Animation, Frame, Play all, Speed, Repeat after, Stage in front, Save picture, Save animation |
+| Left, Right | Change it (hold to go faster); on Frame, stop and step a frame |
+| A | Pause and play; on a Save row, save |
+| B held, and the stick | Move the view |
+| C | Put the view and the character back in the middle |
+| D | Put the panel away; the stick then goes through the animations and the sizes |
+| Start | Play as the character, and back |
+
+The bar under the rows is the animation's frames, each as wide as the time it is shown for.
+
+**Save picture** saves the character as shown, on a see-through background, as a PNG. **Save animation** makes a folder of
+the animation: each frame as a PNG, a sheet of them all, a looping animated PNG and GIF with the game's own timing (at the
+viewer's Speed), and `animation.json` (each frame's time in sixtieths of a second, and where the character stands). They go
+in `exports/` beside your saves. The menu's **Export** page has their size (1x to 16x), SVG copies, and Show pictures folder.
 
 ## Network stats
 
