@@ -586,6 +586,10 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
                 dst[i] = out[fixed];
                 continue;
             }
+            if (const int edge = fixed < 8 ? 8 : kWidth - 9; fixEdges && (fixed < 8 || fixed >= kWidth - 8) && fixIdx[edge]) {
+                dst[i] = out[edge];
+                continue;
+            }
             const int sx = viewLeft + i;
             const uint16_t c = m_scene[line & 1][sx & 511];
             if (!c && (sx < m_firstX[line & 1] || sx >= m_endX[line & 1])) {

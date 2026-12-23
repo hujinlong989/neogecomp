@@ -106,6 +106,7 @@ public:
     };
     std::vector<StageLayer> layers;
     int viewLeft = -kMargin; // source X of the first pixel; FIX stays screen-relative
+    bool fixEdges = false; // a solid fix pixel at the edge of the board's picture (a bar behind the scores) goes on to the wide one's
     struct ExtraColumn {
         int anchor, x; // inherit vertical placement, zoom and priority from this sprite
         uint16_t words[64];

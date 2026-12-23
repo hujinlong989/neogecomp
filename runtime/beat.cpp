@@ -5,6 +5,7 @@
 #include "beat.h"
 
 #include <cstdio>
+#include <algorithm>
 #include <fstream>
 #include <string>
 
@@ -13,7 +14,7 @@ namespace neogecomp::beat {
 namespace {
     Facts g_facts;
 
-    enum Feature { kFreePlay, kStartStage, kInfHealth, kInfLives, kInfTime, kFeatures };
+    enum Feature { kFreePlay, kStartStage, kInfHealth, kInfLives, kInfTime, kWide, kFeatures };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
         const int at = g_at[f];
@@ -133,7 +134,22 @@ namespace {
         return bits;
     }
 
+    void Widescreen(Board &b, const std::vector<int> &values) {
+        if (!g_facts.scenery) {
+            return;
+        }
+        auto &video = b.video;
+        video.extra.clear();
+        video.layers.clear();
+        video.ringCount = 0;
+        video.fixEdges = false;
+        video.viewLeft = -NeoVideo::kMargin;
+        std::fill(std::begin(video.sceneOffset), std::end(video.sceneOffset), 0);
+        video.Wide(Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0 && g_facts.scenery(b));
+    }
+
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        Widescreen(b, values);
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
         if (scoreAttack) {
             // Free play OFF (MVS DIP 7 set); Start at stage and all cheats disabled
@@ -272,6 +288,11 @@ Game MakeGame(const Facts &facts) {
     }
     if (facts.infiniteTime) {
         add(kInfTime, {"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still.", 0, {}});
+    }
+
+    if (facts.scenery) {
+        add(kWide, {"widescreen", "Display", "Widescreen",
+                    "Show the stages in 16:9. The game plays as it does on the board. Experimental. Off online.", 0, {}});
     }
 
     if (facts.score && facts.inGame) {

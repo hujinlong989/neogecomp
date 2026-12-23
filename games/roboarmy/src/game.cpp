@@ -4,13 +4,15 @@
 //
 // Work RAM notes (68000 A5 = 0x108000; found from RAM logs of a scripted game, checked in the game's 68000 code):
 //   0x104006 (u16)       : what the game does now (the table of its routines is at 0009E0): 4 begins a stage, 5 plays it
-//   0x104014 (u8)        : not 0 = a game, not the demo
 //   0x104028 (u16)       : the stage, which 0073CC works out from the byte at 10E056: the part played now, two a stage
 //   0x104044 (3 bytes)   : player 1's score, BCD
+//   0x1062D8 (u16)       : how far the stage has scrolled
 //   0x1000D2, 0x1001D2 (u8) : players 1's and 2's lives left; the byte after it health, 10 when full
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+
+#include <algorithm>
 
 namespace neogecomp {
 
@@ -21,7 +23,7 @@ namespace {
     using beat::SetWord;
     using beat::Word;
 
-    constexpr uint32_t kMode = 0x104006, kGame = 0x104014, kStage = 0x104028, kPart = 0x10E056, kScore = 0x104044;
+    constexpr uint32_t kMode = 0x104006, kStage = 0x104028, kPart = 0x10E056, kScore = 0x104044, kScroll = 0x1062D8;
     constexpr uint32_t kPlayers[2] = {0x1000D2, 0x1001D2}, kHealth = 1;
     constexpr uint32_t kBiosMode = 0x10FDAF, kBiosPlayers = 0x10FDB6;
     constexpr uint8_t kHealthFull = 10;
@@ -32,7 +34,7 @@ namespace {
     constexpr uint32_t kBeginStagePc = 0x0073A2; // the routine that begins the stage kPart is in
 
     bool InGame(const Board &b) {
-        return b.l.cartVectors && b.frame >= kBooted && Byte(b, kBiosMode) == 2 && Byte(b, kGame) != 0 &&
+        return b.l.cartVectors && b.frame >= kBooted && Byte(b, kBiosMode) == 2 && // (2: a game, 1: the demo)
                (Byte(b, kBiosPlayers) == 1 || Byte(b, kBiosPlayers + 1) == 1);
     }
     int CurrentStage(const Board &b) {
@@ -64,6 +66,20 @@ namespace {
                 beat::SetByte(b, kPlayers[side], 2);
             }
         }
+    }
+
+    // Widescreen: the stage is sprites 1-32, a plane 512 pixels round. The first 512 are there from the beginning; from
+    // then on the next column is written 350 pixels from the board's left edge, so the view goes no farther right than
+    // that, and no farther left than the stage's own beginning
+    bool Scenery(Board &b) {
+        // (the bosses' rooms, the odd parts but the last, and the two ways down on a rope are drawn for one screen only)
+        const uint8_t part = Byte(b, kPart);
+        if (part == 4 || part == 10 || (part < 10 && part % 2)) {
+            return false;
+        }
+        b.video.fixEdges = true; // (the black bar behind the scores)
+        b.video.viewLeft = -std::min<int>(Word(b, kScroll), NeoVideo::kWideWidth - 350);
+        return true;
     }
 
     // A coin, Start, and A through How to play; score attack is player 1's from Start
@@ -98,6 +114,7 @@ namespace {
         f.infiniteHealth = InfiniteHealth;
         f.infiniteLives = InfiniteLives;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kScore) >> 8) : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace
