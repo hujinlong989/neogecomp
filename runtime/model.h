@@ -98,6 +98,8 @@ void Off(Board &b);
 void TakeControls(Board &b);
 // How many times slower the game is to run (1: at its own speed)
 int SlowedBy(const std::vector<int> &values);
+// The check's run is over (NEOGECOMP_REPORT_MODEL: every animation gone through and one saved, or the round lost)
+bool Reported();
 // What is written over the picture now
 const Panel &ShownPanel();
 
