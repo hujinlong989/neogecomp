@@ -697,6 +697,7 @@ void NeoGeo::Redraw() {
     }
     static NeoVideo copy;
     copy = video;
+    copy.beforeScene = nullptr; // (its scenery is made already)
     for (int line = 0; line < NeoVideo::kLines; line++) {
         copy.s.line = line;
         copy.LineBegin();

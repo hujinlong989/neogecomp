@@ -26,6 +26,7 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at end of 0301BE)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -316,51 +317,13 @@ namespace {
             z.y = 208.0f;
             return true;
         };
-        // The back plane scrolls more slowly and the 640-pixel floor
-        // shrinks with the fighters. Both retain all 40 strips in VRAM.
-        f.stageColumns = [](Board &b) {
-            auto &video = b.video;
-            const auto &v = video.s.vram;
-            video.shiftedScene = false;
-            std::fill_n(video.sceneOffset, 381, 0);
-            for (int first : {1, 41}) {
-                for (int n = first; n < first + 40; ++n) {
-                    const int pos = v[0x8200 + n];
-                    if ((pos & 127) != 32 || !(v[0x8201 + n] & 64)) {
-                        continue;
-                    }
-                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
-                    const int scale = (v[0x8000 + n] & 255) + 1;
-                    const int origin = x - (n - first) * scale / 16;
-                    video.layers.push_back({first, 40, origin, (512 - (pos >> 7)) & 511, 32, scale, scale - 1});
-                    if (first == 41 && 40 * scale / 16 >= NeoVideo::kWideWidth) {
-                        video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + 40 * scale / 16 - NeoVideo::kWideWidth);
-                    }
-                    break;
-                }
-            }
-        };
+        f.stageColumns = fight::SamshoStage<40>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
-                // Convert the new screen space into world units after zoom.
-                AddHook(0x04D2C0, "wide left wall", [](M68K &c) {
-                    const auto &b = static_cast<Board &>(c.bus);
-                    if (fight::WideArena(b)) {
-                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1);
-                        c.d[1] -= std::clamp(static_cast<int>(c.d[1] & 65535), 0, margin);
-                    }
-                    return false;
-                });
-                AddHook(0x04D2CE, "wide right wall", [](M68K &c) {
-                    const auto &b = static_cast<Board &>(c.bus);
-                    if (fight::WideArena(b)) {
-                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1);
-                        c.d[1] += std::clamp(640 - static_cast<int>(c.d[1] & 65535), 0, margin);
-                    }
-                    return false;
-                });
+                AddHook(0x04D2C0, "wide left wall", fight::SamshoWall<kZoomX, false>);
+                AddHook(0x04D2CE, "wide right wall", fight::SamshoWall<kZoomX, true>);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };

@@ -181,6 +181,59 @@ namespace {
         }
     }
 
+    // The stage is 40 columns, 640 pixels; some go round, twice over, and the camera from -320 to 960 (the scroll task's
+    // own flag, 016A90)
+    constexpr uint32_t kGoesRound = 0x1005B0;
+    int StageLeft(const Board &b) { return fight::Word(b, kGoesRound) ? -320 : 0; }
+    int StageRight(const Board &b) { return fight::Word(b, kGoesRound) ? 960 : 640; }
+
+    // D1: the picture's edge in the stage, as the camera and the fighters are held to it
+    template<bool right> bool Wall(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1), edge = static_cast<int16_t>(c.d[1]);
+            const int out = right ? std::clamp(StageRight(b) - edge, 0, margin) : -std::clamp(edge - StageLeft(b), 0, margin);
+            c.d[1] = (c.d[1] & 0xFFFF0000u) | ((c.d[1] + out) & 0xFFFF);
+        }
+        return false;
+    }
+
+    void StageColumns(Board &b) {
+        auto &video = b.video;
+        const auto &v = video.s.vram;
+        for (int n = 1; n <= 40; ++n) {
+            const int pos = v[0x8200 + n], rows = pos & 63;
+            if (rows < 14 || (pos & 64)) {
+                continue;
+            }
+            const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+            const int scale = (v[0x8000 + n] & 255) + 1, width = 40 * scale / 16;
+            const int origin = x - (n - 1) * scale / 16;
+            const bool round = StageLeft(b) < 0;
+            for (int i = round ? -2 : 0; i <= (round ? 2 : 0); ++i) {
+                video.layers.push_back({1, 40, origin + i * width, (512 - (pos >> 7)) & 511, rows, scale, scale - 1, round});
+            }
+            // (as the game places a fighter: 014546)
+            auto shown = [&](int at) {
+                return at + ((fight::Word(b, kZoomCentre) - at) * (256 - scale) >> 8) - fight::Word(b, kCameraLeft);
+            };
+            const int left = shown(StageLeft(b)), right = shown(StageRight(b));
+            if (right - left >= NeoVideo::kWideWidth) {
+                video.viewLeft = std::clamp(-NeoVideo::kMargin, left, right - NeoVideo::kWideWidth);
+            }
+            break;
+        }
+    }
+
+    // The test of an object's picture against the edges, moved out by the margins (D0, in the stage)
+    template<int margins> bool Seen(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            c.d[0] += margins * (NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1));
+        }
+        return false;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 820 frames after both players joined, nothing pressed)
@@ -292,10 +345,26 @@ namespace {
             z.y = 208.0f;
             return true;
         };
+        f.stageColumns = StageColumns;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The camera is pulled to keep each fighter inside the picture, and each is stopped at its edges: the same
+                // two sums at every place
+                AddHook(0x016ACE, "wide left wall", Wall<false>);
+                AddHook(0x016B16, "wide left wall", Wall<false>);
+                AddHook(0x02948A, "wide left wall", Wall<false>);
+                AddHook(0x0294FC, "wide left wall", Wall<false>);
+                AddHook(0x016AEE, "wide right wall", Wall<true>);
+                AddHook(0x016B36, "wide right wall", Wall<true>);
+                AddHook(0x0294BE, "wide right wall", Wall<true>);
+                AddHook(0x029530, "wide right wall", Wall<true>);
+                // An object's picture is left out once it is past the board's edges, D0 its near and then its far side
+                AddHook(0x013C6C, "wide picture, left", Seen<1>);
+                AddHook(0x013C7E, "wide picture, right", Seen<-2>);
+                AddHook(0x013C92, "wide picture, right", Seen<-1>);
+                AddHook(0x013CA4, "wide picture, left", Seen<2>);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };

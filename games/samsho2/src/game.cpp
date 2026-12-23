@@ -30,6 +30,7 @@
 
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 #include "ngcd.h"
 
@@ -298,21 +299,7 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
-                // D1 is the absolute distance from the middle in screen
-                // pixels, after zoom. Keep the physical ends of the arena.
-                AddHook(0x025E6A, "wide walls", [](M68K &c) {
-                    const auto &b = static_cast<Board &>(c.bus);
-                    if (fight::WideArena(b)) {
-                        const int camera = fight::Word(b, kCameraX);
-                        const int room = c.d[2] == 1 ? camera : 320 - camera;
-                        // Zoom pivots around camera X. The map starts at
-                        // -camera before scaling, twice that distance from
-                        // the pivot, so each end loses twice the zoom delta.
-                        const int out = (fight::Word(b, kZoom) >> 4) & 255;
-                        c.d[1] -= std::clamp(room * (256 - 2 * out) / 256, 0, NeoVideo::kMargin);
-                    }
-                    return false;
-                });
+                AddHook(0x025E6A, "wide walls", fight::SamshoPivotWall<kCameraX, kZoom>);
                 AddHook(0x00BAE2, "boxes tested", fight::BoxesTested);
             }
         };

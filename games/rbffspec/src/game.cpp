@@ -5,6 +5,7 @@
 // D8A6 selects one of the first two banks per object before reading its records.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/fatfury_wide.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -12,7 +13,7 @@
 namespace neogecomp {
 namespace {
     using namespace fight;
-    constexpr uint32_t kP1 = 0x100400, kStage = 0x100E00, kSelect = 0x106A24;
+    constexpr uint32_t kP1 = 0x100400, kStage = 0x100E00, kCamera = 0x100E4C, kCameraEnd = 0x10A014, kSelect = 0x106A24;
     constexpr uint32_t kRound = 0x106A37, kPhase = 0x106AAE, kClock = 0x106AB4;
     constexpr uint32_t kPush = 0x72F7A;
 
@@ -160,10 +161,17 @@ namespace {
         };
         f.boxKinds = 1u << HitBox::Push | 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack | 1u << HitBox::Throw;
+        f.stageAtPicture = true;
+        f.stageColumns = fight::FuryRomStage<kStage + 0x100, kCamera, kCameraEnd, 2>;
         f.start = [](Board &) {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x00D16A, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd>);
+            AddHook(0x00D176, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
+            AddHook(0x00D1AE, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd>);
+            AddHook(0x00D1BA, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
+            AddHook(0x0030C4, "wide sprites", fight::FurySeen);
             AddHook(0x07298E, "collision test", fight::BoxesTested);
             AddHook(0x00D838, "object contact", fight::BoxesTested);
             AddHook(0x073E74, "ground throw", Throw);

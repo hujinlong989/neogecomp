@@ -403,7 +403,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 const int n = l.first + i;
                 const int start = l.x + i * l.scaleX / 16;
                 const int end = l.x + (i + 1) * l.scaleX / 16;
-                if (end <= kSceneLeft || start >= kSceneRight || start == end || (s.vram[0x8200 + n] & 127)) {
+                if (end <= kSceneLeft || start >= kSceneRight || start == end || (!l.repeat && (s.vram[0x8200 + n] & 127))) {
                     continue;
                 }
                 column(n, start, end - start - 1, 0, false);
@@ -612,6 +612,9 @@ void NeoVideo::LineEnd(int line, uint32_t *picture, bool draw) {
         if (widePicture.empty()) {
             DrawSprites<false>(next);
         } else {
+            if (next == kFirstLine && beforeScene) {
+                beforeScene(beforeSceneOf);
+            }
             DrawSprites<true>(next);
         }
     }

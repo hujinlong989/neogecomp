@@ -25,6 +25,7 @@
 //   106158           the zoom out (the word over 16: 0 full size: 0020A2)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
 #include <cmath>
@@ -228,10 +229,12 @@ namespace {
             return true;
         };
         // (where the game tests every box: a task of its own, run after the fighters')
+        f.stageColumns = fight::SamshoStage<0>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x00547E, "wide walls", fight::SamshoPivotWall<kCameraX, kZoom>);
                 AddHook(0x0066DA, "boxes tested", fight::BoxesTested);
             }
         };
