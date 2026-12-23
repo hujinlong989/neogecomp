@@ -54,7 +54,10 @@ def check(game, frame, choose, folder, args):
         same = sum(a[y][x*3:x*3+3] == b[y][(x+shift)*3:(x+shift)*3+3] for y in ys for x in xs)
         return same / (len(xs) * len(ys))
 
-    if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2", "matrim", "rotd", "samsh5sp", "aof3", "kizuna"):
+    if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2", "matrim", "rotd", "samsh5sp", "aof3", "kizuna",
+                                           "samsho", "samsho3", "samsho4", "samsho5",
+                                           "fatfury1", "fatfury2", "fatfursp", "fatfury3",
+                                           "rbff1", "rbffspec", "rbff2"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -138,6 +141,17 @@ if __name__ == "__main__":
         "kizuna": (5750, [4440, 4560, 4680, 4800, *range(4980, 5181, 40)]),
         "samsh5sp": (4250, range(3080, 3241, 40)),
         "samsho2": (5000, range(3400, 4201, 20)),
+        "samsho": (4280, range(1000, 3001, 100)),
+        "samsho3": (4840, range(1000, 3001, 100)),
+        "samsho4": (3560, [1960, 2060, 2330, 2400, 2590, 2690]),
+        "samsho5": (4250, range(3080, 3241, 40)),
+        "fatfury1": (2300, range(1000, 1901, 100)),
+        "fatfury2": (3700, range(1000, 3001, 100)),
+        "fatfursp": (5500, range(1000, 3001, 100)),
+        "fatfury3": (3500, range(1000, 3001, 100)),
+        "rbff1": (3750, range(1000, 3001, 100)),
+        "rbffspec": (4000, range(1000, 3001, 100)),
+        "rbff2": (4000, range(1000, 3001, 100)),
     }
     with tempfile.TemporaryDirectory() as temp:
         for game in ([options.game] if options.game else ("garou", "lastbld2", "lastblad", "wakuwak7")):

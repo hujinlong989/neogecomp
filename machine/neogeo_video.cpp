@@ -424,7 +424,8 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             } else {
                 sceneX = scb4 >> 7;
                 const bool stage = strip.first && n >= strip.first && n <= strip.last && (scb3 & 63) == 32;
-                if (sceneX >= (stage ? 256 : kSceneRight)) {
+                // (one that begins past the view's right end is only seen where it goes round to the left)
+                if (sceneX >= (stage ? 256 : viewLeft + kWideWidth)) {
                     sceneX -= 512;
                 }
                 sceneX += sceneOffset[n];

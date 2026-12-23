@@ -16,11 +16,12 @@ template<uint32_t Camera, uint32_t End = 320> int FuryRoom(const Board &b, bool 
     return std::clamp(right ? end - camera : camera, 0, NeoVideo::kMargin);
 }
 
-// D0 is the nearest a fighter may come to an edge of the picture, 16.16. The camera is added to it afterwards.
-template<uint32_t Camera, bool right, uint32_t End = 320> bool FuryWall(M68K &c) {
+// The register (D0 from Special on, D1 before) is the nearest a fighter may come to an edge of the picture, 16.16
+// (or One to a pixel). The camera is added to it afterwards.
+template<uint32_t Camera, bool right, uint32_t End = 320, int Register = 0, int One = 65536> bool FuryWall(M68K &c) {
     const auto &b = static_cast<Board &>(c.bus);
     if (WideArena(b)) {
-        c.d[0] += FuryRoom<Camera, End>(b, right) * (right ? 65536 : -65536);
+        c.d[Register] += FuryRoom<Camera, End>(b, right) * (right ? One : -One);
     }
     return false;
 }
@@ -63,16 +64,16 @@ template<class Words> bool FurySame(const uint16_t *v, int n, int column, int ro
     return true;
 }
 
-// Fatal Fury 2 and Special. The four planes, an object each: +20 its scroll, +30 the mask it goes round by, +70 and +72 its
-// columns and rows, +82 its map in work RAM, 16 tiles to a column. Each is shown as one chain of 21 columns, whichever
+// Fatal Fury 2 and Special. The four planes, an object each: +20 its scroll, +30 the mask it goes round by, +70 (in 2, +64)
+// its columns, then its rows, +82 (in 2, +74) its map in work RAM, 16 tiles to a column. Each is shown as one chain of 21 columns, whichever
 // sprites come free.
-template<uint32_t Planes, uint32_t Camera> void FuryStage(Board &b) {
+template<uint32_t Planes, uint32_t Camera, uint32_t Columns = 0x70, uint32_t Map = 0x82> void FuryStage(Board &b) {
     auto &video = b.video;
     const auto &v = video.s.vram;
     video.viewLeft = FuryRoom<Camera>(b, true) - FuryRoom<Camera>(b, false) - NeoVideo::kMargin;
     for (uint32_t plane = Planes; plane < Planes + 0x400; plane += 0x100) {
-        const int mask = Word(b, plane + 0x30) & 0xFFFF, columns = Word(b, plane + 0x70), rows = Word(b, plane + 0x72);
-        const uint32_t map = static_cast<uint32_t>(Word(b, plane + 0x82) & 0xFFFF) << 16 | (Word(b, plane + 0x84) & 0xFFFF);
+        const int mask = Word(b, plane + 0x30) & 0xFFFF, columns = Word(b, plane + Columns), rows = Word(b, plane + Columns + 2);
+        const uint32_t map = static_cast<uint32_t>(Word(b, plane + Map) & 0xFFFF) << 16 | (Word(b, plane + Map + 2) & 0xFFFF);
         const int ring = (mask + 1) / 16;
         if (rows < 1 || rows > 16 || columns < 21 || columns > ring || ring > 256 || map < 0x100000 ||
             map + columns * 64 > 0x110000) {
@@ -88,6 +89,29 @@ template<uint32_t Planes, uint32_t Camera> void FuryStage(Board &b) {
                 break;
             }
         }
+    }
+}
+
+// The first game. All of a plane's columns are always in video memory, those off the screen with no height. A plane's object,
+// 80 long: +3C its rows, +3E its columns, +4E where its first sprite's zoom is written (SCB2).
+template<uint32_t Planes, uint32_t Camera, uint32_t End> void FuryFirstStage(Board &b) {
+    auto &video = b.video;
+    const auto &v = video.s.vram;
+    video.viewLeft = FuryRoom<Camera, End>(b, true) - FuryRoom<Camera, End>(b, false) - NeoVideo::kMargin;
+    for (uint32_t plane = Planes; plane < Planes + 0x180; plane += 0x80) {
+        const int rows = Word(b, plane + 0x3C), columns = Word(b, plane + 0x3E), first = (Word(b, plane + 0x4E) & 0xFFFF) - 0x8000;
+        if (rows < 1 || rows > 32 || columns < 1 || first < 1 || first + columns > 381) {
+            continue;
+        }
+        int lead = first;
+        while (lead < first + columns && ((v[0x8200 + lead] & 127) != rows || v[0x8000 + lead] != 0xFFF)) {
+            ++lead;
+        }
+        if (lead == first + columns) {
+            continue;
+        }
+        const int x = ((v[0x8400 + lead] >> 7) + 128) % 512 - 128;
+        video.layers.push_back({first, columns, x - (lead - first) * 16, (512 - (v[0x8200 + lead] >> 7)) & 511, rows, 256, 255});
     }
 }
 

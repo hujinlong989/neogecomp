@@ -5,6 +5,7 @@
 // Two human slots and one CPU slot. Each collision list begins with a count.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -12,7 +13,7 @@
 namespace neogecomp {
 namespace {
     using namespace fight;
-    constexpr uint32_t kP1 = 0x100300, kCPU = 0x100500, kStage = 0x104100;
+    constexpr uint32_t kP1 = 0x100300, kCPU = 0x100500, kStage = 0x104100, kCamera = 0x104120, kCameraEnd = 315;
     constexpr uint32_t kRound = 0x100025, kPhase = 0x1042D3, kClock = 0x1042F3;
 
     // In arcade play the human slot on the other side stays empty. Keep following
@@ -89,6 +90,15 @@ namespace {
         return false;
     }
 
+    // D0 is where a fighter is on the screen, for the camera, which takes its low 14 bits: left of the screen would be far
+    // to the right
+    bool CameraSees(M68K &c) {
+        if (WideArena(static_cast<Board &>(c.bus)) && (c.d[0] & 0x8000)) {
+            c.d[0] &= 0xFFFF0000;
+        }
+        return false;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
         f.selectAfterJoin = 290;
@@ -140,10 +150,17 @@ namespace {
         };
         f.boxKinds = 1u << HitBox::Push | 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack | 1u << HitBox::Throw;
+        f.stageAtPicture = true;
+        f.stageColumns = fight::FuryFirstStage<kStage, kCamera, kCameraEnd>;
         f.start = [](Board &) {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x003FBC, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd, 1, 1>);
+            AddHook(0x003FD6, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd, 1, 1>);
+            AddHook(0x005F72, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd, 1>);
+            AddHook(0x005FAC, "wide camera", CameraSees);
+            AddHook(0x005F90, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd, 1>);
             AddHook(0x003ABE, "object contact", fight::BoxesTested);
             AddHook(0x009A9A, "throw reach", Throw);
         };
