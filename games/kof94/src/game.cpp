@@ -59,6 +59,7 @@ namespace {
             k.lists = 0x07BF48; // (4962)
             k.byteLists = true;
             k.records = 0x080000;
+            k.pieces = {0x080080}; // (4030)
             k.listsFrom = 0x080000;
             k.actions = 0x100;
             k.stand = 0x00F24A;

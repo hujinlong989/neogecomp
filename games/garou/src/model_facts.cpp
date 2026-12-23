@@ -80,11 +80,6 @@ namespace {
         return base + p.Long(at) + static_cast<uint32_t>(4 * p.Signed(row) + 4 * p.Byte(row + 2 + (number & 31)));
     }
 
-    uint32_t AnimationAt(const Board &b, int character, int list, int index) {
-        const int action = list * 256 + index;
-        // (row 0: what the table has for an action the character has not got)
-        return action < kActions && Row(b, character, action) ? FrameOf(action, 0) : 0;
-    }
     int FrameTime(const Board &b, int character, uint32_t frame) {
         return (TimeWord(b, character, frame) & 0xFF) + 1;
     }
@@ -94,6 +89,62 @@ namespace {
             return FrameOf(ActionOf(frame), 0);
         }
         return (flags & kEnds) || (frame & 0xFF) + 1 >= kFrames ? 0 : frame + 1;
+    }
+
+    // A picture's own data, by its number: its palette, how its tiles are listed (0, 1 or 3: the first one's number at 6),
+    // its columns and rows, and its tiles
+    constexpr uint32_t kPictures = 0x200100, kPicturesEnd = 0x300000;
+    uint32_t PictureAt(const Board &b, int character, uint16_t picture) {
+        const Program q = Banked(b, 0x011A);
+        const uint32_t list = kPictures + q.Long(kPictures + q.Long(kPictures + 2 + 4 * static_cast<uint32_t>(character)));
+        return kPictures + q.Long(list + 4 * static_cast<uint32_t>(picture & 0x7FF));
+    }
+
+    // What the viewer has to know of an action, found once
+    struct Action {
+        bool known = false, shown = false;
+        int lift = 0; // how far up it is put
+    };
+    const Action &Look(const Board &b, int character, int action) {
+        static Action all[14][kActions];
+        Action &a = all[character][action];
+        if (a.known) {
+            return a;
+        }
+        a.known = true;
+        // (row 0: what the table has for an action the character has not got)
+        if (!Row(b, character, action)) {
+            return a;
+        }
+        const Program p = RecordBank(b, character), q = Banked(b, 0x011A);
+        bool under = true;
+        int lowest = 0;
+        for (uint32_t frame = FrameOf(action, 0); frame;) {
+            const uint32_t record = Record(b, character, frame), at = PictureAt(b, character, p.Word(record));
+            // (Butt's A181 and Kevin's C89 go on to frames that are none, whose pictures are nowhere: the game never begins
+            // them, and stops at them)
+            if (at < kPictures || at >= kPicturesEnd) {
+                a.shown = false;
+                return a;
+            }
+            // (one of no tiles: Grant's C176)
+            const uint8_t listed = q.Byte(at + 1);
+            if (q.Long(at + 6) || (listed != 0 && listed != 1 && listed != 3)) {
+                const int top = p.Signed(record + 4);
+                a.shown = true;
+                under = under && top >= 16;
+                lowest = std::max(lowest, top + 16 * q.Byte(at + 3));
+            }
+            const uint32_t next = NextFrame(b, character, frame);
+            frame = next > frame ? next : 0;
+        }
+        // (all of it under the ground, off the screen: Dong Hwan's B3, which the game has with him up in the air)
+        a.lift = a.shown && under ? lowest : 0;
+        return a;
+    }
+    uint32_t AnimationAt(const Board &b, int character, int list, int index) {
+        const int action = list * 256 + index;
+        return action < kActions && Look(b, character, action).shown ? FrameOf(action, 0) : 0;
     }
 
     // As 11D44 and 11EA0 put a frame in the block; its time held high, so that the game's own stepper never gets to the
@@ -130,13 +181,12 @@ namespace {
         SetByte(b, kOne + 0x7E, 0);
         SetWord(b, kOne + 0x5E, picture);
         SetLong(b, kOne + 0x54, p.Long(record + 2));
+        SetWord(b, kOne + 0x56, static_cast<uint16_t>(p.Signed(record + 4) - Look(b, character, action).lift));
         const uint32_t boxes = kind & 0x18 ? static_cast<uint32_t>(kind & 7) : 0;
         SetLong(b, kOne + 0x7A, boxes ? ((record + 8 + ((flags & 3) ? 1 : 0)) & 0xFFFFFF) | boxes << 24 : 0);
         // The picture's own data: its size, and where its tiles are
         const Program q = Banked(b, 0x011A);
-        constexpr uint32_t kPictures = 0x200100;
-        const uint32_t list = kPictures + q.Long(kPictures + q.Long(kPictures + 2 + 4 * static_cast<uint32_t>(character)));
-        const uint32_t at = kPictures + q.Long(list + 4 * static_cast<uint32_t>(picture & 0x7FF));
+        const uint32_t at = PictureAt(b, character, picture);
         SetByte(b, kOne + 0x81, q.Byte(at));
         SetByte(b, kOne + 0x67, static_cast<uint8_t>((p.Byte(0x11A46 + 4 * static_cast<uint32_t>(character)) & 0xC0) | q.Byte(at + 1) << 2));
         SetByte(b, kOne + 0x5C, (q.Byte(at + 2) - 1) & 0x1F);

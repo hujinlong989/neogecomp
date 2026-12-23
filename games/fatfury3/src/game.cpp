@@ -136,6 +136,7 @@ namespace {
             k.nothing = 0x107A;
             k.stage = kStage;
             k.ownPalettes = 0x70;
+            k.fire = 0xFA; // (Mai's)
             k.shadow = 0;
             k.shadowObject = 0x121FE;
             k.apart = 0x50; // (the camera, at 10276, keeps both between 50 and F0 of the picture)
