@@ -35,6 +35,7 @@ struct Fury2Model {
     // fighter it is of is after it)
     uint32_t shadow = 0;
     uint16_t shadow1 = 0, shadow2 = 0;
+    uint8_t shadowPalette = 0; // (nothing else's: the stage's part of the picture, left out with it)
     uint32_t player1 = 0x100400, player2 = 0x100500, stage = 0x100B00;
 };
 
@@ -173,7 +174,7 @@ inline model::Description Fury2Description(const Fury2Model &f) {
     m.showFrame = fury2_model::Show;
     m.anchor = fury2_model::AnchorOf;
     m.kind = [](uint8_t palette) {
-        return palette >= 0x10 && palette < 0x60 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+        return palette >= 0x10 && palette < 0x60 && palette != TheFury2Model().shadowPalette ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
     };
     return m;
 }
