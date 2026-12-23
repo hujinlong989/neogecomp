@@ -12,6 +12,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -48,6 +49,43 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The match's stage is at 10A79A
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0C4356; // (68E8)
+            k.records = 0x200002;
+            k.bank = 0x300000;
+            k.twoSets = 39; // (May Lee)
+            k.stand = 0x03293E;
+            k.step = 0x01D926;
+            k.nothing = 0x0066F8;
+            k.shadows = {0x01D95C};
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = Team(0) + 4;
+            k.teams[1] = Team(1) + 4;
+            k.team = 4;
+            k.stage = 0x10A79A;
+            // (the second player's; the clock, all of D0 to DF; and the faces by the life bars)
+            k.own = {{0x10, 0x1F}, {0x22, 0x22}, {0xE0, 0xEF}};
+            k.neither = {0x20, 0xF4, 0xF5};
+            for (int n = 0xD0; n < 0xE0; n++) {
+                k.neither.push_back(static_cast<uint8_t>(n));
+            }
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"K'", "Maxima", "Whip", "Lin", "Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Shingo Yabuki",
+                            "Iori Yagami", "Vanessa", "Seth", "Ramon", "Leona", "Ralf", "Clark", "Heidern", "Terry Bogard",
+                            "Andy Bogard", "Joe Higashi", "Blue Mary", "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki",
+                            "Takuma Sakazaki", "King", "Mai Shiranui", "Hinako Shijou", "Li Xiangfei", "Kula Diamond", "Foxy",
+                            "K9999", "Angel", "Athena Asamiya", "Sie Kensou", "Chin Gentsai", "Bao", "Kim Kaphwan",
+                            "Chang Koehan", "Choi Bounge", "May Lee", "Zero", "Igniz"};
+            m.stages = {"Japan", "Italy", "Mexico", "USA", "China", "Korea", "Circuit", "Zero's", "Igniz's"};
+            return m;
+        }();
+        return d;
     }
 
     // (the most stocks a side can hold: one, and one more for each of its strikers, whose number its fighter's block has
@@ -153,8 +191,10 @@ namespace {
                 AddHook(0x09F530, "wide walls", fight::KofWalls);
                 AddHook(0x09F710, "wide camera", fight::KofCamera);
                 AddHook(0x0024E6, "boxes tested", fight::BoxesTested);
+                AddHook(0x01D926, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace
