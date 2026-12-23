@@ -476,8 +476,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                     column(i, left, z, tt, false);
                 }
                 int right = sceneX + step;
+                bool active = true; // (a column chained to one that isn't shown isn't either)
                 for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
-                    const bool active = s.vram[0x8200 + i] & 64;
+                    active = active && (s.vram[0x8200 + i] & 64);
                     const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : widthAt(i);
                     if (!active) {
                         column(i, right, z, tt, false);

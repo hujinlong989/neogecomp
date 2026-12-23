@@ -59,7 +59,7 @@ def check(game, frame, choose, folder, args):
                                            "fatfury1", "fatfury2", "fatfursp", "fatfury3",
                                            "rbff1", "rbffspec", "rbff2",
                                            "wh1", "wh2", "wh2j", "whp",
-                                           "aof", "aof2", "savagere", "doubledr", "aodk"):
+                                           "aof", "aof2", "savagere", "doubledr", "aodk", "ninjamas"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -164,6 +164,7 @@ if __name__ == "__main__":
         "savagere": (5250, range(1000, 3001, 100)),
         "doubledr": (4500, range(1000, 3001, 100)),
         "aodk": (5500, range(1000, 3001, 100)),
+        "ninjamas": (3500, range(1000, 3001, 100)),
     }
     with tempfile.TemporaryDirectory() as temp:
         for game in ([options.game] if options.game else ("garou", "lastbld2", "lastblad", "wakuwak7")):
