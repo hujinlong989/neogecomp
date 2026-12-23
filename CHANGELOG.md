@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states and the launcher's pages, and all but The
-  Irritating Maze have online play. What each genre's have in Training mode:
+- **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
+  the launcher's pages. What each genre's have in Training mode:
 - **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**
   (`3countb`), with the full training mode, hit boxes, the frame meter and match replays
 - **Legend of Success Joe** (`legendos`), **The Super Spy** (`superspy`), **Eight Man** (`eightman`), **Ninja Combat**
