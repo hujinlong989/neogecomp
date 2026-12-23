@@ -85,6 +85,12 @@ Fight runs from power-on against the core:
 | The Ultimate 11 | 2,600 frames | in step to the end through the boot, attract and menus (into the match at about frame 3,600 not reached): 2,544 of 2,592 frames' work RAM the same outside the BIOS's variables from 10F000 up, none differing for more than 1 frame in a row; the pictures were not compared |
 | Ninja Combat | 3,000 frames | in step to the end, every picture compared the same (14): 2,991 of 2,992 frames' work RAM the same, the other four bytes for one frame in the boot (its cartridge waits a cycle on every read, ROMWAIT) |
 | Ninja Commando | 3,000 frames | in step to the end, every picture compared the same (14): 2,875 of 2,992 frames' work RAM the same, and back in step after each difference (ROMWAIT, as Ninja Combat) |
+| Ragnagard | 3,000 frames | in step to the end, every picture compared the same (14): 2,991 of 2,992 frames' work RAM the same |
+| Voltage Fighter Gowcaizer | 3,000 frames | in step to the end, every picture compared the same (14): 2,991 of 2,992 frames' work RAM the same |
+| 3 Count Bout | 3,000 frames | in step to the end, every picture compared the same (14): 2,990 of 2,992 frames' work RAM the same |
+| Cyber-Lip | 3,000 frames | in step to the end, every picture compared the same (14): 2,968 of 2,992 frames' work RAM the same |
+| Double Dragon | 3,000 frames | in step to the end: 2,790 of 2,992 frames' work RAM the same; 13 of the 14 pictures compared the same, the other off by less than the eye sees |
+| Fight Fever | 3,000 frames | every picture compared the same (14), but its random numbers part at frame 772: 760 of 2,992 frames' work RAM the same, 20 to 30 bytes of its table of them differing from there (below) |
 | Super Dodge Ball | 4,000 frames | in step to the end (3,987 of 4,000 frames' work RAM the same, none differing for more than a few frames in a row, outside the BIOS's variables from 10F000 up); the pictures were not compared |
 | Blazing Star | 5,000 frames | in step to the end, every picture compared the same (25): outside the 68000's stack, 4,890 of 4,992 frames' work RAM the same, none differing for more than 5 frames in a row |
 | Pulstar | 4,000 frames | in step to the end, every picture compared the same (7, with the fight presses: boot, attract, into stage 1 at frame 3,400 and play to 4,000): 4,063 of 4,065 frames' work RAM the same, none differing for more than 1 frame in a row (a plain cartridge: no chip, no PWAIT) |
@@ -97,6 +103,9 @@ core, so from frame 307 its counters differ, its checks fall in other frames, an
 (frame 3,732) it takes a step two frames later than the core; from there the work RAM parts (the pictures compared
 still the same). This is the 68000's timing within a frame, the same that leaves the hiccups below, made visible by
 the game; it is open.
+
+Fight Fever is the same: its random numbers come from a counter (1081C0) that steps by 7 with every pass of its wait for the
+next frame, and once the port makes one pass more or fewer than the core, the table at 107400 is filled from another number.
 
 "In step" means the two runs never part: the same random numbers, the same fight, the same rounds, from power-on to
 the end of the run. Nothing builds up and nothing drifts.
