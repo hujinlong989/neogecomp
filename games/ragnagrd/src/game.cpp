@@ -29,7 +29,10 @@
 // pushes); sixteenths of its width and of its height; how far ahead; how far up. In fours, and in eights for the sizes.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/script_model.h"
 #include "songs.h"
+
+#include <algorithm>
 
 namespace neogecomp {
 
@@ -149,8 +152,153 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/model.h). An object's animation is a script, as 0011E0 goes through them: 035F04 has each
+    // character's record, there (+02) where its steps start and (+0E) a list of words, where each script is from there (in
+    // words). A step is its picture and time in a word (bit 14), or those and its boxes in two; else (bit 15) a command: FF the
+    // end, 8 a jump, 9 a loop, A0 a list of its hits, B a sound
+    constexpr uint32_t kRecords = 0x035F04, kAnimate = 0x0011E0, kWhose = 0x18;
+    // What the select screen's cursors are on and what was chosen, player 1's; the stage, and the last of what sets it
+    constexpr uint32_t kCursor = 0x108D4C, kChosen = 0x108A1A, kStage = 0x108A16, kStageSet = 0x00D270;
+    constexpr int kPerList = 0x200;
+    constexpr uint32_t kNoPush = 0x60; // (in a fighter's block)
+
+    uint32_t RomWord(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(Rom(b, at) << 8 | Rom(b, at + 1));
+    }
+    uint32_t RomLong(const Board &b, uint32_t at) {
+        return RomWord(b, at) << 16 | RomWord(b, at + 2);
+    }
+    struct Step {
+        uint32_t shown = 0; // (its picture, from 1, and its boxes)
+        int time = 0;
+        bool Same(const Step &o) const { return shown >> 16 == o.shown >> 16; }
+    };
+    using Shown = model::Shown<Step>;
+    uint32_t ScriptOf(const Board &b, int character, int, int index) {
+        const uint32_t record = RomLong(b, kRecords + 4 * static_cast<uint32_t>(character)), steps = RomLong(b, record + 2);
+        const uint32_t entry = record + 14 + 2 * static_cast<uint32_t>(index); // (the list goes on to the steps)
+        return entry < steps ? steps + 2 * RomWord(b, entry) : 0;
+    }
+    Shown Expand(const Board &b, int, uint32_t at) {
+        Shown s;
+        for (int read = 0; read < 0x200 && s.steps.size() < 0x80; read++) {
+            const uint32_t w = RomWord(b, at), is = w >> 12;
+            if (is < 8) {
+                const bool brief = (w & 0x4000) != 0;
+                const uint32_t more = brief ? 0 : RomWord(b, at + 2);
+                const uint32_t time = brief ? w >> 10 & 15 : (w >> 10 & 3) << 4 | more >> 12;
+                s.steps.push_back({((w & 0x3FF) + 1) << 16 | (more & 0xFFF), static_cast<int>(time) + 1});
+                at += brief ? 2 : 4;
+            } else if (is == 8) {
+                const int by = static_cast<int>(w & 0xFFF) - (w & 0x800 ? 0x1000 : 0);
+                if (by <= 0) {
+                    break;
+                }
+                at += 2 * static_cast<uint32_t>(by);
+            } else if (is == 9) {
+                at += 4;
+            } else if (w >> 8 == 0xA0) {
+                at += 2 + 8 * (w & 0xFF);
+            } else if (is == 11) {
+                at += 2;
+            } else {
+                break;
+            }
+        }
+        model::EndIfHeld(s);
+        return s;
+    }
+    using States = model::Scripts<Step, ScriptOf, Expand, 1, kPerList>;
+
+    // What the viewer wants, for the hooks: good only until the frame after the one it was asked in
+    struct Wanted {
+        uint64_t chosen = 0, viewed = 0; // the frames after which
+        int stage = 0, character = 0;
+        uint32_t frame = 0;
+        bool shadow = false;
+    } g_wanted;
+    bool SetStage(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (b.frame <= g_wanted.chosen) {
+            fight::SetByte(b, kStage, static_cast<uint8_t>(g_wanted.stage));
+        }
+        return false;
+    }
+    // An object's next picture (A4 the object): the first fighter's as chosen, the second's none, so nothing of it is hit or pushes
+    bool Animate(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (b.frame > g_wanted.viewed) {
+            return false;
+        }
+        const uint32_t at = c.a[4] & 0xFFFFFF;
+        uint32_t shown = 0;
+        if (at == (Long(b, At(0)) & 0xFFFFFF) && g_wanted.frame) {
+            shown = States::StepOf(b, g_wanted.character, g_wanted.frame).shown;
+        } else if (at != (Long(b, At(1)) & 0xFFFFFF) && (!g_wanted.frame || fight::Byte(b, at + kWhose) != g_wanted.character)) {
+            return false; // (another of the same character: the twin, out of the way of a chosen picture)
+        }
+        fight::SetWord(b, at + kThere, static_cast<uint16_t>(shown >> 16));
+        fight::SetWord(b, at + kPicture, static_cast<uint16_t>(shown));
+        Return(c);
+        return true;
+    }
+    void ShowFrame(Board &b, int character, uint32_t frame) {
+        static int place = 0;
+        if (frame && !g_wanted.frame) {
+            place = fight::Word(b, At(0) + kX);
+        }
+        if (frame || g_wanted.frame) {
+            fight::SetWord(b, At(0) + kX, static_cast<uint16_t>(place));
+            fight::SetWord(b, At(0) + kY, 0);
+        }
+        g_wanted.frame = frame;
+        g_wanted.character = character;
+    }
+    void Keep(Board &b, bool shadow) {
+        g_wanted.viewed = b.frame + 1;
+        g_wanted.shadow = shadow;
+        fight::SetWord(b, At(1) + kX, static_cast<uint16_t>(fight::Word(b, At(0) + kX) + 8));
+        fight::SetByte(b, At(1) + kNoPush, 1); // (0175E4 passes it by)
+    }
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            model::Description m;
+            m.characters = {"Susano", "Benten", "Chichi and Nene", "Gokuu", "Binten", "Syuten-Dozi", "Seena", "Igret", "Behemoth", "Eelis", "Lucifer"};
+            // (each stage has its owner's number; 11 is nobody's)
+            m.stages = {"Susano's", "Benten's", "Chichi and Nene's", "Gokuu's", "Binten's", "Syuten-Dozi's", "Seena's", "Igret's", "Behemoth's", "Eelis's",
+                        "Lucifer's", "Old columns"};
+            m.choose = [](Board &b, int character, int stage) {
+                fight::SetByte(b, kCursor, static_cast<uint8_t>(character));
+                fight::SetByte(b, kChosen, static_cast<uint8_t>(character));
+                g_wanted.stage = stage;
+                g_wanted.chosen = b.frame + 1;
+            };
+            m.ready = Fighting;
+            m.begin = [](Board &b) {
+                g_wanted.frame = 0;
+                fight::SetWord(b, At(0) + kX, 0x1E0);
+            };
+            m.keep = Keep;
+            States::Fill(m);
+            m.showFrame = ShowFrame;
+            // (0E and 0F: the faces by the life bars; 10: the shadows)
+            m.kind = [](uint8_t palette) {
+                return palette > 0x10 && palette < 0xA0                             ? NeoVideo::Parts::Model
+                       : palette < 0x10 || (palette == 0x10 && !g_wanted.shadow) ? NeoVideo::Parts::Neither
+                                                                                    : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = fight::Word(b, At(0) + kX) - fight::Word(b, kCameraX);
+                y = kGroundOnScreen + fight::Word(b, kCameraY);
+            };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         f.fighting = Fighting;
         f.selectAfterJoin = 2430; // (its How to play, then the select screen)
         f.selecting = [](const Board &b) { return Running(b, "selpl1c") || Running(b, "selpl2c"); };
@@ -193,6 +341,8 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBoxTest, "boxes tested", fight::BoxesTested);
+                AddHook(kStageSet, "stage chosen", SetStage);
+                AddHook(kAnimate, "picture chosen", Animate);
                 AddHook(kClockStep, "the clock", ClockStep);
                 AddHook(kBarStep, "the life bars", BarStep);
             }
