@@ -140,6 +140,9 @@ if __name__ == "__main__":
         "lastbld2": (4900, range(2800, 3401, 60)),
         "lastblad": (4000, range(2900, 3261, 60)),
         "wakuwak7": (5600, range(1500, 3401, 40)),
+        # (their order select comes after the characters')
+        "kof99": (6900, range(1500, 4461, 40)),
+        "kof2000": (7600, range(1500, 6001, 40)),
         "aof3": (3000, range(2480, 2681, 40)),
         "kizuna": (5750, [4440, 4560, 4680, 4800, *range(4980, 5181, 40)]),
         "samsh5sp": (4250, range(3080, 3241, 40)),

@@ -198,6 +198,55 @@ namespace {
         return false;
     }
 
+    // An object's columns past the board's edges (the blossoms hanging before the stage) are given no height as the frame's
+    // sprites are listed (016212: D5 the sprite's place in VRAM over its X, D0 its height and Y, D7 one less than its columns,
+    // A3 their zoom), their tiles in VRAM all the same: noted here, nothing changed. Two frames' lists, as the one shown is
+    // behind the one made.
+    struct Column {
+        int sprite, x, yRows, zoom;
+        bool shown;
+    };
+    std::vector<Column> g_columns[2];
+    bool NewColumns(M68K &) {
+        std::swap(g_columns[0], g_columns[1]);
+        g_columns[0].clear();
+        return false;
+    }
+    bool NoteColumns(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (b.video.widePicture.empty()) {
+            return false;
+        }
+        const int sprite = static_cast<int>(c.d[5] >> 16) - 0x8400, count = static_cast<int>(c.d[7] & 63) + 1;
+        int x = static_cast<int16_t>(c.d[5]);
+        for (int i = 0; i < count && sprite > 40 && sprite + i <= 380; ++i) {
+            const int zoom = fight::Word(b, c.a[3] + static_cast<uint32_t>(i) * 2) & 0xFFFF;
+            g_columns[0].push_back({sprite + i, x, static_cast<int>(c.d[0] & 0xFFFF), zoom, x >= 0 && x < 320});
+            x += (zoom >> 8 & 15) + 1;
+        }
+        return false;
+    }
+    void ColumnsBeyond(NeoVideo &video) {
+        const auto &v = video.s.vram;
+        // The list that is shown: the one more of whose columns are where VRAM has them
+        const auto fits = [&](const std::vector<Column> &list) {
+            int score = 0;
+            for (const Column &c : list) {
+                if (c.shown && !(v[0x8200 + c.sprite] & 64)) {
+                    score += v[0x8400 + c.sprite] >> 7 == c.x && v[0x8200 + c.sprite] == c.yRows ? 1 : -1;
+                }
+            }
+            return score;
+        };
+        auto list = fits(g_columns[1]) >= fits(g_columns[0]) ? g_columns[1] : g_columns[0];
+        std::stable_sort(list.begin(), list.end(), [](const Column &p, const Column &q) { return p.sprite < q.sprite; });
+        for (const Column &c : list) {
+            if (!c.shown && c.x > -NeoVideo::kMargin * 2 - 16 && c.x < 320 + NeoVideo::kMargin * 2) {
+                video.layers.push_back({c.sprite, 1, c.x, (512 - (c.yRows >> 7)) & 511, c.yRows & 63, ((c.zoom >> 8 & 15) + 1) * 16, c.zoom & 255});
+            }
+        }
+    }
+
     void StageColumns(Board &b) {
         auto &video = b.video;
         const auto &v = video.s.vram;
@@ -223,6 +272,7 @@ namespace {
             }
             break;
         }
+        ColumnsBeyond(video);
     }
 
     // The test of an object's picture against the edges, moved out by the margins (D0, in the stage)
@@ -365,6 +415,8 @@ namespace {
                 AddHook(0x013C7E, "wide picture, right", Seen<-2>);
                 AddHook(0x013C92, "wide picture, right", Seen<-1>);
                 AddHook(0x013CA4, "wide picture, left", Seen<2>);
+                AddHook(0x01601E, "wide columns, a new list", NewColumns);
+                AddHook(0x016212, "wide columns", NoteColumns);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
