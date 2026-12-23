@@ -109,6 +109,7 @@ namespace {
             k.byteLists = true;
             k.numbers = 0x057D0A;
             k.records = 0x080000;
+            k.pieces = {0x080080}; // (3EAC)
             k.listsFrom = 0x080000;
             k.actions = 0x200;
             k.stand = 0x00FE0E;
