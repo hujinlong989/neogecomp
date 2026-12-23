@@ -230,10 +230,11 @@ namespace {
         }
         return RecordAt(b, FramesOf(b, word), frame & 0xFF);
     }
-    // (a frame: never 0, a later one of the same action larger)
+    // (a frame: never 0, a later one of the same action larger. A word 0 is Hayate's, and in another's table a number not
+    // used)
     uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
-        if (action >= kActionCount) {
+        if (action >= kActionCount || (character && !ActionWord(b, character, action))) {
             return 0;
         }
         const uint32_t frame = 0x1000000u | static_cast<uint32_t>(action) << 8;
@@ -280,9 +281,16 @@ namespace {
             }
         }
     }
+    // Whether what is shown is one of the effects every character's table ends with (312 to 351: flames, dust, sparks), with
+    // nobody in it. A fighter's shadow is in palette 21, which some of these are in too: they are shown without one
+    bool g_effectShown = false;
     void ModelShow(Board &b, int character, uint32_t frame) {
-        const uint32_t at = Block(b, 0);
         const int action = static_cast<int>(frame >> 8 & 0xFFFF);
+        g_effectShown = frame && action >= 312 && action <= 351;
+        if (g_effectShown) {
+            EachPiece(b, "SHADOW ", Block(b, 0), [&](uint32_t at) { SetLong(b, at, kNothing); });
+        }
+        const uint32_t at = Block(b, 0);
         const bool same = frame && Long(b, at) == kDraw && fight::Word(b, at + kAction) == action;
         if (!same) {
             EachPiece(b, "PILE ACT", at, [&](uint32_t piece) { SetLong(b, piece, kEndObject); });
@@ -363,7 +371,7 @@ namespace {
             m.nextFrame = ModelNext;
             m.showFrame = ModelShow;
             m.kind = [](uint8_t palette) {
-                return palette >= 0x10 && palette < 0x40 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+                return palette >= 0x10 && palette < 0x40 && (palette != 0x21 || g_effectShown) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
             };
             m.anchor = [](const Board &b, int &x, int &y) {
                 const uint32_t at = Block(b, 0);
