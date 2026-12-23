@@ -13,7 +13,7 @@
 namespace neogecomp {
 namespace {
     using namespace fight;
-    constexpr uint32_t kP1 = 0x100400, kStage = 0x100B00, kCamera = 0x100A4C, kCameraEnd = 640;
+    constexpr uint32_t kP1 = 0x100400, kStage = 0x100B00, kCamera = 0x100A4C, kCameraEnd = fight::kColumns | (kStage + 0x48);
     constexpr uint32_t kRound = 0x10562D, kPhase = 0x10567A, kClock = 0x105680;
     constexpr uint32_t kPush = 0x648EE;
 

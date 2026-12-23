@@ -166,6 +166,9 @@
 - **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
 - **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 2, Sengoku 3, Eight Man, King of the Monsters, King of
   the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey, Top Hunter and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
+- **Widescreen in every fighting game**: Ragnagard, Voltage Fighter Gowcaizer, 3 Count Bout and Fight Fever have it too (the
+  picture only: their fighters keep the original walls). Fixed: The Last Blade's stages fill the wide picture, and there are no more
+  black bands or wrong tiles at the sides of stages in Kizuna Encounter, KOF '95, KOF 2002, Fatal Fury 3 and Matrimelee
 
 ## 0.4.0-beta.1
 
