@@ -40,6 +40,8 @@ public:
     NeoGeo();
 
     M68K cpu;
+    // The program's offset an SMA board shows at 200000 once `select` is written to its bank register
+    uint32_t SmaBank(uint16_t select) const;
     NeoVideo video;
     NeoSound sound;
     Upd4990a rtc;

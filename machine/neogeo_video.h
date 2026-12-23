@@ -120,10 +120,22 @@ public:
         uint16_t words[64];
     };
     std::vector<PlacedColumn> placed;
+    // Columns of scenery the board does not show, as sprites of full size, in the order of their numbers
+    struct StageColumn {
+        int sprite, x, y, rows;
+        uint16_t words[64];
+    };
+    std::vector<StageColumn> columns;
+    // Where the view goes when the scenery may end past either of the board's edges: the middle, or as far from it as keeps
+    // what is empty out of sight, a few pixels a frame. Told from the last frame drawn wide
+    int SettledView();
     // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
     // itself, where the board's X goes round
     int ringFirst = 0, ringCount = 0;
     std::vector<uint32_t> widePicture;
+    int settledView = kNoView; // (not state: only the picture's)
+    static constexpr int kNoView = 1 << 20;
+    uint16_t emptyLines[512] = {}; // of the last wide frame, by the scene's X & 511
     // Called as the wide picture's first line is about to be drawn: the scenery above made from the sprites as they are
     // shown, the game done changing them
     void (*beforeScene)(void *) = nullptr;

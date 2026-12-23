@@ -388,7 +388,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     };
     // Merge the omitted columns by sprite number so a foreground layer
     // still covers the actors and a background layer stays behind them.
-    size_t layer = 0;
+    size_t layer = 0, stageColumn = 0;
     auto placedAt = [&](int n) -> const PlacedColumn * {
         for (const auto &p : placed) {
             if (p.sprite == n) {
@@ -398,6 +398,16 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         return nullptr;
     };
     auto scenery = [&](int before) {
+        for (; stageColumn < columns.size() && columns[stageColumn].sprite < before; stageColumn++) {
+            const auto &c = columns[stageColumn];
+            if (((line - c.y) & 511) >= c.rows * 16) {
+                continue;
+            }
+            const int oldY = y, oldRows = rows, oldZoom = zoomYv;
+            y = c.y, rows = c.rows, zoomYv = 0xFF;
+            column(c.sprite, c.x, 15, 0, false, c.words);
+            y = oldY, rows = oldRows, zoomYv = oldZoom;
+        }
         while (layer < layers.size() && layers[layer].first < before) {
             const auto &l = layers[layer++];
             if (((line - l.y) & 511) >= l.rows * 16) {
@@ -526,10 +536,39 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     }
     if constexpr (wide) {
         scenery(kMaxSprites);
+        for (int i = 0; i < 512; i++) {
+            emptyLines[i] = static_cast<uint16_t>(emptyLines[i] + (scene[i] == 0));
+        }
     }
 }
 
+int NeoVideo::SettledView() {
+    // (as empty as the emptiest of the board's own columns is no end of the scenery: a sky may be the backdrop's colour)
+    int most = 60;
+    for (int x = 16; x < kWidth - 16; x++) {
+        most = std::max<int>(most, emptyLines[x]);
+    }
+    int left = 0, right = kWidth;
+    while (left > kSceneLeft && emptyLines[(left - 1) & 511] <= most) {
+        left--;
+    }
+    while (right < kSceneRight && emptyLines[right & 511] <= most) {
+        right++;
+    }
+    std::memset(emptyLines, 0, sizeof emptyLines);
+    int target = -kMargin;
+    if (right - left >= kWideWidth) {
+        target = std::clamp(target, left, right - kWideWidth);
+    }
+    settledView = settledView == kNoView ? target : settledView + std::clamp(target - settledView, -4, 4);
+    return settledView;
+}
+
 void NeoVideo::Wide(bool on) {
+    if (!on || widePicture.empty()) {
+        settledView = kNoView;
+        std::memset(emptyLines, 0, sizeof emptyLines);
+    }
     widePicture.resize(on ? kWideWidth * kHeight : 0);
 }
 

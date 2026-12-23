@@ -34,6 +34,7 @@
 //   0x10FD97 / 9D  : the buttons P1 / P2 has just pressed (the BIOS's: bit 7 D, which the game has no use for)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "planes.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -55,6 +56,7 @@ namespace {
     constexpr uint32_t kStatus[2] = {0x100300, 0x1003A0}, kSoldier[2] = {0x100440, 0x1004E0}, kSlug = 0x100580;
     constexpr uint32_t kTargets = 0x100800, kTargets2 = 0x1008A0, kObjectsEnd = 0x100940;
     constexpr uint32_t kCameraX = 0x106F50, kCameraY = 0x106F54, kScript = 0x10815C, kLowestY = 0x10816A, kClockHeld = 0x10E39C;
+    constexpr uint32_t kPlanes[] = {0x106F6C, 0x107FE8, 0x108064, 0x1080E0}; // the ground's, and three behind (planes.h)
     constexpr int kMissions = 6, kFullClock = 60, kFullArmour = 0x30, kFullGrenades = 10;
 
     // 00146C: a new game has chosen its mission (051696) and is about to begin it
@@ -576,6 +578,14 @@ namespace {
             }
         };
         f.stage = CurrentStage;
+        f.scenery = [](Board &b) {
+            if (!nazca::FillsPicture(b, kPlanes[0])) {
+                return false;
+            }
+            b.video.beforeScene = [](void *board) { nazca::PlaceColumns(*static_cast<Board *>(board), kPlanes); };
+            b.video.beforeSceneOf = &b;
+            return true;
+        };
         f.inStage = InStage;
         f.inGame = InGame;
         f.unseenTo = UnseenTo;

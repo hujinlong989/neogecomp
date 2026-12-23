@@ -964,6 +964,14 @@ void NeoGeo::PvcWrite(uint32_t a, uint16_t value, bool high, bool low) {
     l.bankBase = 0x100000 + bank;
 }
 
+uint32_t NeoGeo::SmaBank(uint16_t select) const {
+    const uint32_t base = sma == Sma::Kof99     ? Kof99Bank(select)
+                          : sma == Sma::Kof2000 ? Kof2000Bank(select)
+                          : sma == Sma::Mslug3  ? Mslug3Bank(select)
+                                                : GarouBank(select);
+    return base < program.size() ? base : 0x100000;
+}
+
 bool NeoGeo::CartRead(uint32_t a, uint16_t &value) {
     if (cart == Cart::Mslugx) {
         return MslugxRead(a, value);
@@ -1134,11 +1142,7 @@ bool NeoGeo::CartWrite(uint32_t a, uint16_t value) {
                             : sma == Sma::Mslug3  ? 0x2FFFE4
                                                   : 0x2FFFC0;
     if ((a & ~1u) == bankAt) {
-        const uint32_t base = sma == Sma::Kof99     ? Kof99Bank(value)
-                              : sma == Sma::Kof2000 ? Kof2000Bank(value)
-                              : sma == Sma::Mslug3  ? Mslug3Bank(value)
-                                                    : GarouBank(value);
-        l.bankBase = base < program.size() ? base : 0x100000;
+        l.bankBase = SmaBank(value);
         return true;
     }
     return false;

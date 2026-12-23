@@ -22,6 +22,7 @@
 //   0x10FDB6 / B7   : P1 / P2: 1 playing, 2 at the continue screen, 3 over
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "planes.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -158,6 +159,7 @@ namespace {
     // the left, top, right and bottom bounds, 0x8000 none; the line, 0x10E7A8 for x and 0x10E7AC for y). The soldiers
     // follow it there in play; run on without them, it goes to the bound the way is open (the rooftops above, the slope
     // below), where they come in
+    constexpr uint32_t kPlanes[] = {0x10C538, 0x10D5BE, 0x10E644, 0x10E6CA}; // the ground's, and three more (planes.h)
     constexpr uint32_t kCameraX = 0x10E790, kCameraY = 0x10E794, kCameraWay = 0x10E7B8, kCameraBounds = 0x10E7B0;
     constexpr uint32_t kCameraLineX = 0x10E7A8, kCameraLineY = 0x10E7AC;
     int Across(const Board &b, uint32_t low, uint32_t high, uint32_t line) {
@@ -522,6 +524,14 @@ namespace {
             }
         };
         f.stage = CurrentStage;
+        f.scenery = [](Board &b) {
+            if (!mslug2::FillsPicture(b, kPlanes[0])) {
+                return false;
+            }
+            b.video.beforeScene = [](void *board) { mslug2::PlaceColumns(*static_cast<Board *>(board), kPlanes); };
+            b.video.beforeSceneOf = &b;
+            return true;
+        };
         f.inStage = InStage;
         f.inGame = InGame;
         f.unseenTo = UnseenTo;
