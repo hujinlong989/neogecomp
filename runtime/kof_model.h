@@ -24,20 +24,50 @@ namespace neogecomp::fight {
 struct KofModel {
     uint32_t lists = 0;      // the characters' tables of words, a long each, in the program
     uint32_t records = 0;    // the characters' tables of lists, a long each, in the bank
+    uint32_t numbers = 0;    // (KOF '96: a table of words, the tables' number of each character; 0: the character's own)
+    bool byteLists = false;  // (KOF '94 and '95: the characters' tables are of bytes, two for each action and the second the one meant)
+    bool offsets = false;    // (KOF 2000: the words are the lists' places in the table of lists, in bytes, not their numbers)
+    // (KOF '94's step routine, 48E6, which keeps some of it elsewhere: the frames left at +76, bit 7 of +7A once the action
+    // is over, the character and action begun in the bytes +78 and +79)
+    bool oldest = false;
     uint32_t bank = 0;       // where that bank is in the program ROMs (what is seen at 200000)
+    uint16_t smaBank = 0;    // (a cartridge with an SMA chip: what the step routine writes to the chip for that bank, instead)
+    // (KOF 2001 and 2002: the one character with as many actions again, May Lee once she has changed; the game has +82 of
+    // her block, 400 then, added to the place in the table of words)
+    int twoSets = -1;
+    uint32_t listsFrom = 0x200000; // (the lists are from here on, in the bank or, KOF '96, the program)
     int actions = 0x200;     // how many actions a character has
     // The routines a fighter's block begins with the address of: the one that begins standing, and the one that steps the
     // action and has the fighter drawn, nothing else
     // (and an `rts`: a fighter that does nothing and is not drawn)
     uint32_t stand = 0, step = 0, nothing = 0;
     uint32_t player1 = 0x108100, playerSpace = 0x200;
-    // The objects of the round that are not wanted, by their routines: the shadows' (the fighter each is of at +84, the
-    // palette FE at +3A), and the team waiting beside the fight
-    uint32_t shadow = 0;
-    std::vector<uint32_t> others;
+    // The objects of the round that are not wanted, by their routines: the shadows' (the fighter each is of at +84), and
+    // the team waiting beside the fight
+    std::vector<uint32_t> shadows, others;
     uint32_t objects = 0x100100; // (the objects' blocks, up to the fighters')
     uint32_t screenLeft = 0; // the camera, across (Facts' own)
+    // The palettes of player 1's sprites (its own, then its flames', shots' and the like), and those of what is drawn
+    // neither as the character nor as the stage: the second player's and the faces beside the life bars (one of either
+    // may be among the first)
+    struct Own {
+        uint8_t from, to;
+        int character = -1; // (this one's alone, by the game's number)
+    };
+    std::vector<Own> own = {{0x10, 0x2F}};
+    std::vector<uint8_t> neither = {0x17, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37};
     int groundLevel = 16;    // the picture's row 0 in the fighters' height (+26)
+    // The match: each side's team, so many characters (FF: none yet), and the stage
+    uint32_t teams[2] = {0, 0}, stage = 0, team = 3;
+    uint32_t order = 0;      // (SVC: the same again, so many bytes on, in the order they fight: what the fight goes by)
+    // The characters in the viewer's order: the game's number of each, with kOther for its other version (Start held at the
+    // select screen: a bit for each of the team, in the byte `otherBits` on from it, which sets +1D6 of its block); empty:
+    // the game's own order
+    static constexpr int kOther = 0x100;
+    uint32_t otherBits = 0x0C;
+    std::vector<int> characters;
+    // The round under way: its phase, not 0 (with player 1 free to act: bit 0 of +F4)
+    uint32_t phase = 0;
 };
 
 // (the game's: one a program)
@@ -49,7 +79,8 @@ inline KofModel &TheKofModel() {
 namespace kof_model {
     inline uint8_t ByteAt(const Board &b, uint32_t at) {
         at &= 0xFFFFFF;
-        const size_t place = at < 0x200000 ? at : TheKofModel().bank + (at & 0xFFFFF);
+        const KofModel &k = TheKofModel();
+        const size_t place = at < 0x200000 ? at : (k.smaBank ? b.SmaBank(k.smaBank) : k.bank) + (at & 0xFFFFF);
         return place < b.program.size() ? b.program[place] : 0xFF;
     }
     inline uint32_t WordAt(const Board &b, uint32_t at) {
@@ -62,6 +93,16 @@ namespace kof_model {
         SetWord(b, at, static_cast<uint16_t>(value >> 16));
         SetWord(b, at + 2, static_cast<uint16_t>(value));
     }
+    // (a character of the viewer's list, as the game numbers it)
+    inline int Which(int character) {
+        const std::vector<int> &list = TheKofModel().characters;
+        return static_cast<size_t>(character) < list.size() ? list[static_cast<size_t>(character)] : character;
+    }
+    // (the one in the fight now)
+    inline int &Shown() {
+        static int shown = 0;
+        return shown;
+    }
     constexpr int kMost = 0x100; // (records of an action looked at)
 
     // (a frame of an action, as the viewer has it: never 0, a later one of the same action larger)
@@ -71,18 +112,30 @@ namespace kof_model {
     inline int ActionOf(uint32_t frame) {
         return static_cast<int>(frame >> 12 & 0xFFF);
     }
-    inline uint32_t Table(const Board &b, int character) {
-        return LongAt(b, TheKofModel().lists + 4 * static_cast<uint32_t>(character));
+    inline uint32_t Number(const Board &b, int character) {
+        const KofModel &k = TheKofModel();
+        const uint32_t number = static_cast<uint32_t>(Which(character)) & 0xFF;
+        return k.numbers ? WordAt(b, k.numbers + 2 * number) : number;
     }
+    // (0: it has no such action. The games' tables of lists are full, 200 of them, and what a character has not got is a
+    // list at the end of its own, where, in most of these games, its table of lists itself begins: KOF 2002's Benimaru
+    // from 1F8 on. Its addresses gone through as records take the game down)
     inline uint32_t List(const Board &b, int character, int action) {
         const KofModel &k = TheKofModel();
-        const uint32_t number = WordAt(b, Table(b, character) + 2 * static_cast<uint32_t>(action));
-        return LongAt(b, LongAt(b, k.records + 4 * static_cast<uint32_t>(character)) + 4 * number);
+        const uint32_t of = 4 * Number(b, character);
+        uint32_t list = WordAt(b, LongAt(b, k.lists + of) + 2 * static_cast<uint32_t>(action));
+        if (k.byteLists) {
+            list &= 0xFF;
+        }
+        const uint32_t table = LongAt(b, k.records + of), at = LongAt(b, table + (k.offsets ? 1 : 4) * list);
+        const uint32_t size = 4u * static_cast<uint32_t>(k.actions) * (Which(character) == k.twoSets ? 2 : 1);
+        return at - table < size ? 0 : at;
     }
     // The first of the list's frames from `record` on (0: it ends first; `round`: it goes round, to its beginning)
     inline uint32_t FrameFrom(const Board &b, int character, int action, int record, bool round) {
+        const KofModel &k = TheKofModel();
         const uint32_t list = List(b, character, action);
-        if (list < 0x200000 || list >= 0x300000) {
+        if (list < k.listsFrom || list >= 0x300000 || (list & 1)) {
             return 0;
         }
         for (; record < kMost; record++) {
@@ -101,12 +154,13 @@ namespace kof_model {
     }
     inline uint32_t AnimationAt(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
-        if (action >= TheKofModel().actions) {
+        const KofModel &k = TheKofModel();
+        if (action >= (Which(character) == k.twoSets ? 2 : 1) * k.actions) {
             return 0;
         }
-        // (several actions are the same list, one after another: shown once)
+        // (several actions are the same list: shown once)
         const uint32_t at = List(b, character, action);
-        for (int before = action - 1; before >= 0 && before > action - 8; before--) {
+        for (int before = action - 1; before >= 0; before--) {
             if (List(b, character, before) == at) {
                 return 0;
             }
@@ -114,26 +168,55 @@ namespace kof_model {
         return FrameFrom(b, character, action, 0, false);
     }
     inline int FrameTime(const Board &b, int character, uint32_t frame) {
-        return ByteAt(b, List(b, character, ActionOf(frame)) + 6 * (frame & 0xFFF)) + 1;
+        const int time = ByteAt(b, List(b, character, ActionOf(frame)) + 6 * (frame & 0xFFF));
+        return TheKofModel().oldest ? std::max(time, 1) : time + 1; // (KOF '94 counts the frame it is begun on)
     }
     inline uint32_t NextFrame(const Board &b, int character, uint32_t frame) {
         return FrameFrom(b, character, ActionOf(frame), static_cast<int>(frame & 0xFFF) + 1, true);
     }
 
+    // The frame wanted (the viewer's), and the board's frame it was asked for in
+    struct Wanted {
+        uint32_t frame = 0;
+        uint64_t at = 0;
+    };
+    inline Wanted &TheWanted() {
+        static Wanted w;
+        return w;
+    }
+    // Only the routine is changed here, as the board's frame begins: the game is in the middle of its own then, and may be
+    // reading the rest of the block (KOF '94 goes from the place in the list to the picture's data as it draws, and a place
+    // changed under it hangs it). The rest is done at the step routine itself (KofModelStep)
+    inline void ShowFrame(Board &b, int, uint32_t frame) {
+        const KofModel &k = TheKofModel();
+        TheWanted() = {frame, b.frame};
+        SetLong(b, k.player1, frame ? k.step : k.stand);
+    }
     // The frame given to the step routine as the action's next one, which it then takes in itself; once it has, its time
     // held, so that it never gets to the one after
-    inline void ShowFrame(Board &b, int character, uint32_t frame) {
+    inline void Give(Board &b, uint32_t frame) {
         const KofModel &k = TheKofModel();
         const uint32_t at = k.player1;
-        if (!frame) {
-            SetLong(b, at, k.stand);
-            return;
-        }
-        SetLong(b, at, k.step);
         SetLong(b, at + 0x20, 0); // (on the ground, and moving nowhere)
         SetLong(b, at + 0x50, 0);
         SetLong(b, at + 0x54, 0);
         const uint16_t action = static_cast<uint16_t>(ActionOf(frame)), place = static_cast<uint16_t>(6 * (frame & 0xFFF));
+        if (k.oldest) {
+            const bool there = Word(b, at + 0x72) == static_cast<int16_t>(action) && Byte(b, at + 0x79) == (action & 0xFF) &&
+                               Word(b, at + 0x74) == static_cast<int16_t>(place);
+            SetByte(b, at + 0x7A, Byte(b, at + 0x7A) & 0x7F);
+            SetWord(b, at + 0x76, there ? 0x4000 : 0x0100);
+            if (!there) {
+                SetWord(b, at + 0x72, action);
+                SetByte(b, at + 0x78, Byte(b, at + 0x71));
+                SetByte(b, at + 0x79, static_cast<uint8_t>(action));
+                SetWord(b, at + 0x74, static_cast<uint16_t>(place - 6));
+            }
+            return;
+        }
+        if (k.twoSets >= 0) {
+            SetWord(b, at + 0x82, 0);
+        }
         const bool there = Word(b, at + 0x72) == static_cast<int16_t>(action) && Word(b, at + 0x78) == static_cast<int16_t>(action) &&
                            Word(b, at + 0x74) == static_cast<int16_t>(place);
         SetByte(b, at + 0x7C, Byte(b, at + 0x7C) & 0x7F);
@@ -152,6 +235,7 @@ namespace kof_model {
     // anything; and what else the round has around them put away
     inline void Keep(Board &b, bool shadow) {
         const KofModel &k = TheKofModel();
+        Shown() = Word(b, k.player1 + 0x70);
         const uint32_t one = k.player1, two = one + k.playerSpace;
         SetLong(b, two, k.nothing);
         SetWord(b, two + 0x18, static_cast<uint16_t>(Word(b, one + 0x18) + 0x20));
@@ -163,10 +247,14 @@ namespace kof_model {
         for (uint32_t at = k.objects; at < one; at += k.playerSpace) {
             const uint32_t routine = static_cast<uint32_t>(Word(b, at) & 0xFFFF) << 16 | static_cast<uint32_t>(Word(b, at + 2) & 0xFFFF);
             const uint32_t of = static_cast<uint32_t>(Word(b, at + 0x86) & 0xFFFF);
-            if (routine == k.shadow && (of != (one & 0xFFFF) || !shadow)) {
+            const auto is = [&](uint32_t which) { return std::find(k.shadows.begin(), k.shadows.end(), which) != k.shadows.end(); };
+            // (a shadow put away keeps its routine at the end of its block, which nothing else uses, to have it back)
+            const uint32_t kept = static_cast<uint32_t>(Word(b, at + 0x1FC) & 0xFFFF) << 16 | static_cast<uint32_t>(Word(b, at + 0x1FE) & 0xFFFF);
+            if (is(routine) && (of != (one & 0xFFFF) || !shadow)) {
+                SetLong(b, at + 0x1FC, routine);
                 SetLong(b, at, k.nothing);
-            } else if (routine == k.nothing && shadow && of == (one & 0xFFFF) && Byte(b, at + 0x3A) == 0xFE) {
-                SetLong(b, at, k.shadow);
+            } else if (routine == k.nothing && shadow && of == (one & 0xFFFF) && is(kept)) {
+                SetLong(b, at, kept);
             } else if (std::find(k.others.begin(), k.others.end(), routine) != k.others.end()) {
                 SetLong(b, at, k.nothing);
             }
@@ -178,6 +266,29 @@ namespace kof_model {
         SetWord(b, k.player1 + 0x18, static_cast<uint16_t>(Word(b, k.screenLeft) + NeoVideo::kWidth / 2));
         SetByte(b, k.player1 + 0x31, Byte(b, k.player1 + 0x31) | 1); // (facing right)
     }
+    // (a team written once the player has chosen all of it: the same character each time, the other side another)
+    inline void Choose(Board &b, int of, int stage) {
+        const KofModel &k = TheKofModel();
+        const int which = Which(of), character = which & 0xFF;
+        for (int side = 0; side < 2; side++) {
+            if (Byte(b, k.teams[side] + k.team - 1) == 0xFF) {
+                continue;
+            }
+            for (uint32_t n = 0; n < k.team; n++) {
+                const uint8_t whose = static_cast<uint8_t>(side == 0 ? character : character ? 0 : 1);
+                SetByte(b, k.teams[side] + n, whose);
+                SetByte(b, k.teams[side] + k.order + n, whose);
+            }
+        }
+        if (!k.characters.empty() && Byte(b, k.teams[0] + k.team - 1) != 0xFF) {
+            SetByte(b, k.teams[0] + k.otherBits, which & KofModel::kOther ? 0xFF : 0);
+        }
+        SetByte(b, k.stage, static_cast<uint8_t>(stage));
+    }
+    inline bool Ready(const Board &b) {
+        const KofModel &k = TheKofModel();
+        return Byte(b, k.phase) != 0 && (Byte(b, k.player1 + 0xF4) & 1) != 0;
+    }
     inline void Anchor(const Board &b, int &x, int &y) {
         const KofModel &k = TheKofModel();
         x = Word(b, k.player1 + 0x18) - Word(b, k.screenLeft);
@@ -185,22 +296,37 @@ namespace kof_model {
     }
 } // namespace kof_model
 
-// What is the same in all of them: the animations and the picture. The names, `choose` and `ready` are the game's
+// The hook at the step routine (KofModel::step; the game's start has it, so that the translator sees it)
+inline bool KofModelStep(M68K &c) {
+    Board &b = static_cast<Board &>(c.bus);
+    const kof_model::Wanted &w = kof_model::TheWanted();
+    if (w.frame && b.frame - w.at <= 1 && (c.a[4] & 0xFFFFFF) == TheKofModel().player1) {
+        kof_model::Give(b, w.frame);
+    }
+    return false;
+}
+
+// What is the same in all of them; the names are the game's
 inline model::Description KofDescription(const KofModel &k) {
     TheKofModel() = k;
     model::Description m;
-    m.lists = (k.actions + 255) / 256;
+    m.lists = ((k.twoSets >= 0 ? 2 : 1) * k.actions + 255) / 256;
+    m.choose = kof_model::Choose;
+    m.ready = kof_model::Ready;
     m.begin = kof_model::Begin;
     m.keep = kof_model::Keep;
     m.animationAt = kof_model::AnimationAt;
     m.frameTime = kof_model::FrameTime;
     m.nextFrame = kof_model::NextFrame;
     m.showFrame = kof_model::ShowFrame;
-    // (player 1's sprites are in palettes 10 to 16, player 2's in 30 to 36; 17 and 37 are the faces beside the life bars)
     m.kind = [](uint8_t palette) {
-        return palette >= 0x10 && palette < 0x17                                                 ? NeoVideo::Parts::Model
-               : palette == 0x17 || (palette >= 0x30 && palette < 0x38) ? NeoVideo::Parts::Neither
-                                                                                                 : NeoVideo::Parts::Stage;
+        const KofModel &k = TheKofModel();
+        return std::find(k.neither.begin(), k.neither.end(), palette) != k.neither.end() ? NeoVideo::Parts::Neither
+               : std::any_of(k.own.begin(), k.own.end(), [&](const KofModel::Own &r) {
+                       return palette >= r.from && palette <= r.to && (r.character < 0 || r.character == kof_model::Shown());
+                   })
+                   ? NeoVideo::Parts::Model
+                   : NeoVideo::Parts::Stage;
     };
     m.anchor = kof_model::Anchor;
     return m;

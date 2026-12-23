@@ -47,7 +47,8 @@ template<uint32_t Stage, uint32_t Maps, int stride> void NoiseStage(Board &b) {
         if (x <= -16 || x >= 320 || (x > 0 && !(v[0x8201 + n] & 64)) || rows < 4 || rows > 32 || v[0x8000 + n] != 0xfff) {
             continue;
         }
-        for (uint32_t p = Maps; p < Maps + 4 * stride; p += stride) {
+        // (a stage of Matrimelee's may have a fifth, its floor)
+        for (uint32_t p = Maps; p < Maps + (stride == 10 ? 5 : 4) * stride; p += stride) {
             uint32_t map = (Word(b, p) & 255) << 16 | (Word(b, p + 2) & 65535);
             if (map >= 0x200000 && map < 0x300000) {
                 map -= 0x100000;

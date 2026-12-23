@@ -4,6 +4,7 @@
 // program's tests. Leads: Dammit's Garou hitbox viewer and peon2's training mode.
 // Two human slots and one CPU slot. Each collision list begins with a count.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
@@ -99,8 +100,169 @@ namespace {
         return false;
     }
 
+    // --- the model viewer (runtime/model.h) ---
+    //
+    // A fighter's animations are stepped at 5AF6: the action (+54; +56 is the one it has taken up), the number of the frame
+    // after the one shown (+58), the time that one has left (+5A), and what it is drawn from, taken in at 5C68: its flags
+    // and picture (+36), its size (+42), its colours' place (+3E) and its boxes (+B2). A character (+30) has a table of its
+    // actions (6012), a frame of one is 8 bytes (flags, picture, time, boxes; the last with bit 15), and a table of bytes
+    // says what the action does after it (60A6: 0 goes round, the rest stay).
+    // Player 1's block is written as 5C68 would, for that also moves the fighter with some frames (5B66).
+    constexpr uint32_t kActions = 0x6012, kAfters = 0x60A6, kPictures = 0x5CF0, kColours = 0x613A;
+    constexpr uint32_t kStand = 0x6F5E, kDraw = 0x6F64, kNothing = 0x442E, kShadow = 0x130F6;
+    constexpr int kMostFrames = 0x40;
+
+    uint32_t ProgramWord(const Board &b, uint32_t at) {
+        return at + 1 < b.program.size() ? static_cast<uint32_t>(b.program[at]) << 8 | b.program[at + 1] : 0x8000;
+    }
+    uint32_t ProgramLong(const Board &b, uint32_t at) {
+        return ProgramWord(b, at) << 16 | ProgramWord(b, at + 2);
+    }
+    void SetLongAt(Board &b, uint32_t at, uint32_t value) {
+        SetWord(b, at, static_cast<uint16_t>(value >> 16));
+        SetWord(b, at + 2, static_cast<uint16_t>(value));
+    }
+    // (a frame, as the viewer has it: the action, and the frame's number)
+    uint32_t ModelFrame(int action, int frame) {
+        return 0x1000000u | static_cast<uint32_t>(action) << 8 | static_cast<uint32_t>(frame);
+    }
+    int ActionOf(uint32_t frame) { return static_cast<int>(frame >> 8 & 0xFFFF); }
+    uint32_t ActionAt(const Board &b, int character, int action) {
+        return ProgramLong(b, ProgramLong(b, kActions + 4 * static_cast<uint32_t>(character + 1)) + 4 * static_cast<uint32_t>(action));
+    }
+    uint32_t FrameAt(const Board &b, int character, uint32_t frame) {
+        return ActionAt(b, character, ActionOf(frame)) + 8 * (frame & 0xFF);
+    }
+    uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
+        // (the first of the actions' frames follow the table)
+        const uint32_t table = ProgramLong(b, kActions + 4 * static_cast<uint32_t>(character + 1));
+        const int action = list * 256 + index;
+        for (int i = 0; i <= action; i++) {
+            const uint32_t at = ActionAt(b, character, i);
+            for (int before = 0; before <= action; before++) {
+                if (ActionAt(b, character, before) <= table + 4 * static_cast<uint32_t>(action)) {
+                    return 0;
+                }
+            }
+            if (i < action && at == ActionAt(b, character, action)) {
+                return 0; // (the same one again)
+            }
+        }
+        return ModelFrame(action, 0);
+    }
+    int ModelTime(const Board &b, int character, uint32_t frame) {
+        return static_cast<int>(ProgramWord(b, FrameAt(b, character, frame) + 4) >> 8) + 1;
+    }
+    uint32_t ModelNext(const Board &b, int character, uint32_t frame) {
+        if (!(ProgramWord(b, FrameAt(b, character, frame)) & 0x8000)) {
+            return static_cast<int>(frame & 0xFF) + 1 < kMostFrames ? frame + 1 : 0;
+        }
+        const uint32_t after = ProgramLong(b, kAfters + 4 * static_cast<uint32_t>(character + 1)) + static_cast<uint32_t>(ActionOf(frame));
+        return ProgramWord(b, after & ~1u) >> (after & 1 ? 0 : 8) & 0xFF ? 0 : ModelFrame(ActionOf(frame), 0);
+    }
+    // The opponents, 4 and on, are not for a player to be: player 1's block is given one's number to look at it, standing
+    // still with Start. Their colours (3276C, 32 bytes a palette) are put up by the half of the game the match is in, four
+    // of either in the same palettes, so the one's is asked for here: the last of the palettes the game changes out of
+    // 1073BA, by the list at 1075BA (212BE)
+    int modelCharacter = 0;
+    void BeOpponent(Board &b, int character) {
+        static constexpr struct { uint8_t palette, colours; } kOpponents[] = {
+            {0x40, 0x40}, {0x48, 0x48}, {0x41, 0x41}, {0x49, 0x49}, {0x32, 0x32}, {0x48, 0x78},
+            {0x41, 0x71}, {0x49, 0x79}, {0x48, 0x48}, {0x49, 0x49}, {0x32, 0x32}, {0x41, 0x71},
+        };
+        const auto &o = kOpponents[character - 3];
+        for (uint32_t i = 0; i < 0x20; i += 4) {
+            SetLongAt(b, 0x1073BA + 15 * 0x20 + i, ProgramLong(b, 0x3276Cu + 0x20u * o.colours + i));
+        }
+        SetWord(b, 0x1075BA + 15 * 8 + 2, o.palette);
+        SetByte(b, 0x1075BA + 15 * 8 + 4, 0x80);
+        SetWord(b, kP1 + 0x30, static_cast<uint16_t>(character + 1));
+    }
+    void ModelShow(Board &b, int character, uint32_t frame) {
+        if (character >= 3) {
+            BeOpponent(b, character);
+        }
+        if (!frame) {
+            SetWord(b, kP1 + 0x54, 9); // (standing)
+            SetWord(b, kP1 + 0x56, 0xFFFF);
+            SetByte(b, kP1 + 0xF1, 0);
+            SetLongAt(b, kP1, character < 3 ? kStand : kDraw);
+            SetWord(b, kP1 + 0x5A, 0);
+            return;
+        }
+        const uint32_t at = FrameAt(b, character, frame), id = static_cast<uint32_t>(character + 1);
+        const uint32_t wide = ProgramWord(b, kPictures + 8 * id) & 0xFF, high = ProgramWord(b, kPictures + 8 * id + 2) & 0xFF;
+        const uint32_t picture = ProgramWord(b, at + 2);
+        SetLongAt(b, kP1, kDraw);
+        SetLongAt(b, kP1 + 0x28, 0); // (on the ground, and moving nowhere)
+        for (uint32_t n : {0x9Au, 0x9Eu, 0xA2u, 0xAAu, 0xAEu}) {
+            SetLongAt(b, kP1 + n, 0);
+        }
+        SetWord(b, kP1 + 0x54, static_cast<uint16_t>(ActionOf(frame)));
+        SetWord(b, kP1 + 0x56, static_cast<uint16_t>(ActionOf(frame)));
+        SetWord(b, kP1 + 0x58, static_cast<uint16_t>((frame & 0xFF) + 1));
+        SetWord(b, kP1 + 0x5A, 0x40); // (held: it never gets to the frame after)
+        SetLongAt(b, kP1 + 0xB2, ProgramLong(b, at + 4));
+        SetByte(b, kP1 + 0x42, static_cast<uint8_t>(wide));
+        SetByte(b, kP1 + 0x43, static_cast<uint8_t>(high));
+        SetLongAt(b, kP1 + 0x36, (ProgramLong(b, kPictures + 8 * id + 4) + picture * wide * high * 2) | ProgramWord(b, at) << 16);
+        SetLongAt(b, kP1 + 0x3E, ProgramLong(b, ProgramLong(b, kColours + 4 * id) + 4 * picture));
+    }
+    // Player 2 doing nothing and not drawn, to the right of player 1 (which faces it) and as near as the camera, which
+    // follows both, keeps still for; and each one's shadow, an object of its own that knows whose it is
+    void ModelKeep(Board &b, bool shadow) {
+        if (modelCharacter >= 3 && Word(b, kP1 + 0x30) != modelCharacter + 1) {
+            ModelShow(b, modelCharacter, 0);
+        }
+        SetLongAt(b, kP1 + 0x100, kNothing);
+        SetWord(b, kP1 + 0x120, static_cast<uint16_t>(Word(b, kP1 + 0x20) + 0x50));
+        SetLongAt(b, kP1 + 0x1B2, 0);
+        for (uint32_t at = 0x100500; at < 0x104000; at += 0x100) {
+            const uint32_t now = LongAt(b, at);
+            const int of = Word(b, at + 0xA);
+            if ((now == kShadow || now == kNothing) && Word(b, at + 0x30) == 0x15 && (of == 0x200 || of == 0x300)) {
+                SetLongAt(b, at, shadow && of == 0x200 ? kShadow : kNothing);
+            }
+        }
+    }
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            model::Description m;
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Duck King", "Richard Meyer", "Michael Max",
+                            "Tung Fu Rue", "Hwa Jai", "Raiden", "Billy Kane", "Geese Howard", "Richard Meyer, on his hands",
+                            "Tung Fu Rue, grown", "Hwa Jai, after his drink", "Billy Kane, without his stick"};
+            m.stages = {"West Subway", "Pao Pao Cafe", "Sound Beach", "Howard Arena", "South Town Village", "Dream Amusement Park", "The bridge",
+                        "Geese Tower"};
+            // (the characters chosen are the low bytes at 10A02C and 10A02E, the place the match is in at 100020)
+            m.choose = [](Board &b, int character, int stage) {
+                modelCharacter = character;
+                SetByte(b, 0x10A02D, static_cast<uint8_t>(character < 3 ? character : 0));
+                SetByte(b, 0x10A02F, static_cast<uint8_t>(character ? 0 : 1));
+                SetWord(b, 0x100020, static_cast<uint16_t>(stage));
+            };
+            m.ready = FightingNow;
+            m.begin = [](Board &b) { SetWord(b, kP1 + 0x20, static_cast<uint16_t>(Word(b, kStage + 0x20) + NeoVideo::kWidth / 2)); };
+            m.keep = ModelKeep;
+            m.lists = 1;
+            m.animationAt = ModelAnimation;
+            m.frameTime = ModelTime;
+            m.nextFrame = ModelNext;
+            m.showFrame = ModelShow;
+            m.kind = [](uint8_t palette) {
+                return (palette >= 0x30 && palette < 0x40) || palette == 0x40 || palette == 0x41 || palette == 0x48 || palette == 0x49 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = X(b, kP1);
+                y = Y(b, kP1) + Word(b, kP1 + 0x28);
+            };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 290;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 4; };
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x10A02C + 2 * p) & 0x80) != 0; };

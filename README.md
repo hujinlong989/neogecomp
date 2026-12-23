@@ -13,7 +13,7 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 - **Online play with rollback netcode** in every game, with a lobby, spectators and first-to sets.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
   records and replays.
-- **Experimental widescreen** in nearly every fighting game, the Metal Slug games, and brawlers and action games such as
+- **Experimental widescreen** in every fighting game, the Metal Slug games, and brawlers and action games such as
   Sengoku, King of the Monsters, Magician Lord, Top Hunter and Robo Army. Fight farther apart in 16:9 or turn on
   Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
   and disabled online.
@@ -208,8 +208,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **V-Liner** | 2001 | Dyna, BrezzaSoft | `vliner` |
 | **Jockey Grand Prix** | 2001 | Sun Amusement, BrezzaSoft | `jockeygp` |
 
-That's nearly every Neo Geo arcade game. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
-training mode yet, and Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+That's nearly every Neo Geo arcade game. Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |

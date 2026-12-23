@@ -6,6 +6,7 @@
 // found in this game's own 68000 code by the routine that uses it, and checked in its RAM as it plays.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_model.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -284,6 +285,40 @@ namespace {
         return false;
     }
 
+    // --- The model viewer (runtime/samsho_model.h) ---
+    // (129D8 finds an animation by 89F06, its list 0 at 98000; 1352E goes past a frame's movement by 13590)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::SamshoModel k;
+            k.third = true;
+            k.words = 0x089F06;
+            k.places = 0x098000;
+            k.movements = 0x013590;
+            k.numbers = 0x40F;
+            k.stand = 0x0271D0;
+            k.shadow = 0x06F3DE;
+            k.step = 0x0030B4;
+            k.nothing = 0x012262;
+            k.blocks = kBlocks;
+            k.characters = 0x108470;
+            k.characterBits = 0x0F;
+            k.chosen = [](const Board &b) { return Choices(b) < 0 || (Choices(b) & 0x0C) == 0x0C; };
+            k.people = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13}; // (12 has a stance and no more)
+            k.stage = 0x109068;
+            k.cameraLeft = kCameraLeft;
+            k.cameraY = kCameraY;
+            k.clock = kClock;
+            k.clockFull = 0x9900;
+            return fight::SamshoDescription(
+                k,
+                {"Haohmaru", "Nakoruru", "Rimururu", "Hanzo", "Galford", "Kyoshiro", "Ukyo", "Genjuro", "Basara", "Shizumaru", "Gaira",
+                 "Amakusa", "Zankuro"},
+                {"Cherry trees", "Red maples", "Snow", "Rocks", "Waterfall", "Theatre", "Lake", "Village", "Ruined house", "Bamboo",
+                 "Temple steps", "Standing stones", "Dojo", "Temple of statues", "Temple of statues, burning"});
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 820 frames after both players joined, nothing pressed)
@@ -420,6 +455,7 @@ namespace {
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

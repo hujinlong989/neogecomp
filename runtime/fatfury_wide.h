@@ -10,9 +10,11 @@
 namespace neogecomp::fight {
 
 // How much further than the board's picture the wider one shows on a side: none past the end of the stage. End: how far
-// the camera goes, or where the game keeps that
+// the camera goes, or where the game keeps that, or (kColumns and the address) how many columns the stage has
+constexpr uint32_t kColumns = 0x80000000;
 template<uint32_t Camera, uint32_t End = 320> int FuryRoom(const Board &b, bool right) {
-    const int camera = Word(b, Camera), end = End < 0x100000 ? static_cast<int>(End) : Word(b, End);
+    const int camera = Word(b, Camera), end = End < 0x100000 ? static_cast<int>(End)
+                                            : End >= kColumns ? std::max(Word(b, End & ~kColumns) * 16 - 320, 0) : Word(b, End);
     return std::clamp(right ? end - camera : camera, 0, NeoVideo::kMargin);
 }
 
@@ -39,10 +41,16 @@ inline bool FurySeen(M68K &c) {
 }
 
 // A plane's columns past both sides of the picture, drawn with its chain of 21 columns from sprite n: `word` gives the
-// map's words by column, `left` the column at x. ring: how many columns before it goes round (0: it does not)
-template<class Words> void FuryColumns(NeoVideo &video, int n, int x, int left, int columns, int rows, int ring, Words word) {
+// map's words by column, `left` the column at x. ring: how many columns before it goes round (0: it does not). mirrored: past
+// its ends it goes on as in a mirror
+template<class Words>
+void FuryColumns(NeoVideo &video, int n, int x, int left, int columns, int rows, int ring, Words word, bool mirrored = false) {
     for (int dx = -6; dx <= 26; ++dx) {
-        const int column = ring ? (left + dx + ring) % ring : left + dx;
+        int column = ring ? (left + dx + ring) % ring : left + dx;
+        const bool turned = mirrored && (column < 0 || column >= columns);
+        if (turned) {
+            column = column < 0 ? -1 - column : 2 * columns - 1 - column;
+        }
         if ((dx >= 0 && dx <= 20) || column < 0 || column >= columns) {
             continue;
         }
@@ -50,7 +58,7 @@ template<class Words> void FuryColumns(NeoVideo &video, int n, int x, int left, 
         extra.anchor = n;
         extra.x = x + dx * 16;
         for (int i = 0; i < 64; ++i) {
-            extra.words[i] = i < rows * 2 ? word(column, i) : 0;
+            extra.words[i] = i < rows * 2 ? static_cast<uint16_t>(word(column, i) ^ (turned && (i & 1) ? 1 : 0)) : 0;
         }
     }
 }
@@ -117,21 +125,23 @@ template<uint32_t Planes, uint32_t Camera, uint32_t End> void FuryFirstStage(Boa
 
 // From Fatal Fury 3 on. A plane's object: +48 and +4A its columns and rows, +4C its map (in the program, in
 // Bank of its second ROM from 200000 on, or in work RAM), +50 the column at
-// the picture's left, +5A the mask it goes round by, +60 where its chain's height is written (SCB3).
+// the picture's left, +5A the mask it goes round by, +60 where its chain's height is written (SCB3). Hon Fu's stage in Fatal
+// Fury 3 has five planes, not four, and that 4 further on, their X before it; its sea, the fourth, ends too soon.
 template<uint32_t Planes, uint32_t Camera, uint32_t End = 320, uint32_t Bank = 0> void FuryRomStage(Board &b) {
     auto &video = b.video;
     const auto &v = video.s.vram;
     const auto &rom = b.program;
     video.viewLeft = FuryRoom<Camera, End>(b, true) - FuryRoom<Camera, End>(b, false) - NeoVideo::kMargin;
-    for (uint32_t plane = Planes; plane < Planes + 0x400; plane += 0x100) {
+    for (uint32_t plane = Planes; plane < Planes + 0x500; plane += 0x100) {
         const int columns = Word(b, plane + 0x48), rows = Word(b, plane + 0x4A), left = Word(b, plane + 0x50);
-        const int slot = (Word(b, plane + 0x60) & 0xFFFF) - 0x8200, ring = ((Word(b, plane + 0x5A) & 0xFFFF) + 1) / 16;
+        const int height = Word(b, plane + 0x60) & 0xFFFF;
+        const int slot = (height >= 0x8400 ? Word(b, plane + 0x64) & 0xFFFF : height) - 0x8200, ring = ((Word(b, plane + 0x5A) & 0xFFFF) + 1) / 16;
         uint32_t map = static_cast<uint32_t>(Word(b, plane + 0x4C) & 0xFFFF) << 16 | (Word(b, plane + 0x4E) & 0xFFFF);
         const bool ram = map >= 0x100000 && map < 0x110000;
         if (map >= 0x200000) {
             map += Bank * 0x100000 - 0x100000;
         }
-        if (rows < 1 || rows > 32 || columns < 21 || columns > 256 || left < 0 || left >= columns || slot < 1 || slot > 380 ||
+        if (rows < 1 || rows > 32 || (columns < 21 && columns != ring) || columns < 1 || columns > 256 || left < 0 || left >= columns || slot < 1 || slot > 380 ||
             map + columns * rows * 4 > (ram ? 0x110000 : rom.size())) {
             continue;
         }
@@ -150,7 +160,7 @@ template<uint32_t Planes, uint32_t Camera, uint32_t End = 320, uint32_t Bank = 0
             const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
             for (const int column : {left, left - 1, left + 1}) {
                 if (x <= 0 && x > -16 && column >= 0 && column < columns && FurySame(v, n, column, rows, word)) {
-                    FuryColumns(video, n, x, column, columns, rows, columns == ring ? ring : 0, word);
+                    FuryColumns(video, n, x, column, columns, rows, columns == ring ? ring : 0, word, height >= 0x8400 && plane == Planes + 0x300);
                     break;
                 }
             }

@@ -44,6 +44,7 @@
 #include "../machine/neogeo.h"
 #include "../machine/read_file.h"
 #include "../runtime/game.h"
+#include "../runtime/model.h"
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
 #include "png_write.h"
@@ -456,6 +457,9 @@ int main(int argc, char **argv) {
         }
         if (features && ThisGame().afterFrame) {
             ThisGame().afterFrame(*board, values);
+            if (model::Reported()) {
+                break;
+            }
         }
         if (features && getenv("NEOGECOMP_OVERLAY") && ThisGame().overlay) {
             std::vector<OverlayText> words;

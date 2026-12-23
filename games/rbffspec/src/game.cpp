@@ -6,6 +6,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_model.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -112,8 +113,42 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury_model.h). The two sides' characters are at 106A24 and 106A26, the match's stage at
+    // 106A30, 1 to 10 (a character's own from the table at AA59), named as the game's own test menu has them (A705)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::FuryModel k;
+            k.rows = 0xCD68;
+            k.times = 0xCDCC;
+            k.records = 0xCA40;
+            k.recordSpace = 18;
+            k.banks = 0xCA3E;
+            k.bankSpace = 18;
+            k.stand = 0x2BAAC;
+            k.step = 0x28660;
+            k.nothing = 0x107E;
+            k.follows = 0x106A1C;
+            model::Description m = fight::FuryDescription(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Mai Shiranui", "Geese Howard", "Sokaku Mochizuki", "Bob Wilson",
+                            "Hon-Fu", "Blue Mary", "Franco Bash", "Ryuji Yamazaki", "Jin Chonshu", "Jin Chonrei", "Duck King",
+                            "Kim Kaphwan", "Billy Kane", "Cheng Sinzan", "Tung Fu Rue", "Laurence Blood", "Wolfgang Krauser"};
+            m.stages = {"Japan", "Korea", "Brazil", "China", "Hong Kong", "America", "South Town, the stage", "Germany, day", "Germany, night",
+                        "South Town, the hall"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x106A24, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x106A26, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x106A30, static_cast<uint16_t>(stage + 1));
+                SetWord(b, 0x106A32, static_cast<uint16_t>(stage + 1));
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, kPhase) == 0x44; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.

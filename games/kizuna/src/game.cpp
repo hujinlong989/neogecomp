@@ -36,6 +36,7 @@
 //   1B6, 14E, 17C   the partner's life, and as shown
 // The game has no power gauge: what a fighter may do depends on its life alone.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -201,8 +202,165 @@ namespace {
         }
     }
 
+    // --- the model viewer (runtime/model.h) ---
+    // An animation is begun by its number (+22, and bit 0 of +0E) and stepped at 013700: the character's table of words
+    // (069118) gives a bank (its top four bits) and a number in it, and the bank (080000) where that one's frames are. A
+    // frame (0139EA): its flags (bits 0 and 1 how the animation goes on, bits 2 and 3 how many pictures), its time, a word
+    // a picture, two bytes a picture for its place, a word whose low five bits are something done as it comes up, and the
+    // boxes, then what that something needs. +44 is where the next one is, +94 the one shown
+    constexpr uint32_t kActions = 0x069118, kBanks = 0x080000;
+    constexpr uint32_t kStand = 0x034EA6, kDraw = 0x03E13C, kNothing = 0x03E148, kShadow = 0x03E0B0; // (routines: standing begun; stepped and drawn, no more; an `rts`; a fighter's shadow)
+    constexpr int kModelFrames = 0x80, kActionCount = 0x1E0;
+    constexpr uint32_t kSelectClock = 0x106FC4; // (in the block of the select screens' "TIMECHK")
+
+    uint32_t ProgramWord(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(ProgramByte(b, at)) << 8 | ProgramByte(b, at + 1);
+    }
+    uint32_t ProgramLong(const Board &b, uint32_t at) {
+        return ProgramWord(b, at) << 16 | ProgramWord(b, at + 2);
+    }
+    uint32_t ActionWord(const Board &b, int character, int action) {
+        return ProgramWord(b, ProgramLong(b, kActions + 4u * static_cast<uint32_t>(character)) + 2u * static_cast<uint32_t>(action));
+    }
+    // How long a frame's record is (the last by the table at 014062)
+    uint32_t RecordSize(const Board &b, uint32_t at) {
+        const uint8_t flags = ProgramByte(b, at);
+        uint32_t size = 6u + ((flags & 4) ? 4u : 0u) + ((flags & 8) ? 4u : 0u);
+        const uint32_t does = ProgramWord(b, at + size) & 0x1F, boxes = ProgramWord(b, at + size + 2);
+        size += 4 + ((boxes & 0x10) ? 0 : 6 * (boxes & 7)) + ((boxes & 8) ? 2 : 0);
+        return size + (does ? ProgramByte(b, 0x014062 + does) : 0);
+    }
+    // Where a frame of an action is; 0 if there is none
+    uint32_t RecordOf(const Board &b, int character, uint32_t frame) {
+        const uint32_t word = ActionWord(b, character, static_cast<int>(frame >> 8 & 0xFFFF));
+        const uint32_t bank = kBanks + ProgramLong(b, kBanks + 4 * (word >> 12)), number = word & 0xFFF;
+        if (number >= ProgramWord(b, bank)) {
+            return 0;
+        }
+        uint32_t at = bank + 2 * ProgramWord(b, bank + 2 * number);
+        for (uint32_t n = frame & 0xFF; n; n--) {
+            at += RecordSize(b, at);
+        }
+        return at >= kBanks && at < 0x100000 ? at : 0;
+    }
+    // The partner's who waits at the edge: drawn for that place alone, dark (palettes 20 to 23) and on a shadow that is
+    // part of the picture. The two bosses, who have no partner, have others of theirs under these numbers
+    bool PartnersOwn(int character, int action) {
+        return character != 10 && character != 12 && ((action >= 112 && action <= 129) || (action >= 132 && action <= 138));
+    }
+    // (a frame: never 0, a later one of the same action larger. A word 0 is Hayate's first, and in another's table a number
+    // not used)
+    uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
+        const int action = list * 256 + index;
+        if (action >= kActionCount || PartnersOwn(character, action) || (character && !ActionWord(b, character, action))) {
+            return 0;
+        }
+        const uint32_t frame = 0x1000000u | static_cast<uint32_t>(action) << 8;
+        for (int before = 0; before < action; before++) {
+            if (ActionWord(b, character, before) == ActionWord(b, character, action)) {
+                return 0;
+            }
+        }
+        return RecordOf(b, character, frame) ? frame : 0;
+    }
+    int ModelTime(const Board &b, int character, uint32_t frame) {
+        const int time = ProgramByte(b, RecordOf(b, character, frame) + 1) & 0x7F;
+        return time ? time : 8; // (0: shown for good)
+    }
+    uint32_t ModelNext(const Board &b, int character, uint32_t frame) {
+        const uint32_t at = RecordOf(b, character, frame);
+        const uint8_t flags = ProgramByte(b, at);
+        if (flags & 2) {
+            return frame & ~0xFFu;
+        }
+        return (flags & 1) || !(ProgramByte(b, at + 1) & 0x7F) || static_cast<int>(frame & 0xFF) + 1 >= kModelFrames ? 0 : frame + 1;
+    }
+    // The frame given as the one shown, to be taken in once more (+0D bit 3), and the stepping kept off (+0E bit 1); what
+    // it does as it comes up left out (+0E bit 4)
+    void ModelShow(Board &b, int character, uint32_t frame) {
+        const uint32_t at = Block(0);
+        if (!frame) {
+            fight::SetWord(b, at + 0x22, 0xFFFF);
+            SetLong(b, at, kStand);
+            return;
+        }
+        const bool drawn = Long(b, at) == kDraw;
+        SetLong(b, at, kDraw);
+        fight::SetWord(b, at + kHeight, 0);
+        const uint32_t record = RecordOf(b, character, frame);
+        const uint8_t flags = fight::Byte(b, at + 0x0E);
+        if (drawn && Long(b, at + 0x94) == record) {
+            fight::SetByte(b, at + 0x0E, static_cast<uint8_t>((flags & ~1) | 0x12));
+            return;
+        }
+        fight::SetWord(b, at + 0x22, static_cast<uint16_t>(frame >> 8));
+        SetLong(b, at + 0x94, record);
+        fight::SetByte(b, at + 0x0D, fight::Byte(b, at + 0x0D) | 8);
+        fight::SetByte(b, at + 0x0E, static_cast<uint8_t>((flags & ~1) | 0x12));
+    }
+    // Player 2 and both partners doing nothing, undrawn; player 2 near enough for the picture not to be zoomed out
+    void ModelKeep(Board &b, bool shadow) {
+        SetLong(b, Block(1), kNothing);
+        SetLong(b, Block(1) + kX, Long(b, Block(0) + kX) + (0x10u << 16));
+        SetLong(b, Block(1) + kHeight, 0);
+        fight::SetWord(b, Block(1) + kBoxes, 0);
+        for (uint32_t at = 0x100000; at < 0x108200; at += 0x100) {
+            if (Named(b, at + kName, "RELIEFP")) {
+                SetLong(b, at, kNothing);
+            } else if (Named(b, at + kName, "SHADOW")) {
+                const bool wanted = shadow && (fight::Word(b, at + 0xB0) & 0xFFFF) == static_cast<int>(Block(0) & 0xFFFF);
+                SetLong(b, at, wanted ? kShadow : kNothing);
+            }
+        }
+    }
+    const model::Description &Model() {
+        static const model::Description description = [] {
+            model::Description m;
+            m.characters = {"Hayate", "Eagle", "Gozu", "Mezu", "Rosa", "Kim", "Joker", "Chung", "Gordon", "King Lion", "King Lion, the boss",
+                            "Chung, grown", "Jyazu"};
+            m.stages = {"Old town, dusk", "Old town, night", "Highway, night", "Highway, day", "Harbour, day", "Harbour, night", "Elevator, sunset",
+                        "Elevator, night", "King Lion's hall", "Temple gate"};
+            // (what the select screens leave, and the stage last fought on, kept over a challenger's joining: 00DEF6, 00E060)
+            m.choose = [](Board &b, int character, int stage) {
+                fight::SetByte(b, kFirst, static_cast<uint8_t>(character));
+                fight::SetByte(b, 0x10EE5A, static_cast<uint8_t>(stage));
+                fight::SetByte(b, 0x10EE5B, static_cast<uint8_t>(stage));
+                // (the partners and player 2's are left to the clock, which has no more than a second to go)
+                if (Named(b, kSelectClock - 0xB4, "TIMECHK") && fight::Byte(b, kSelectClock) > 1) {
+                    fight::SetByte(b, kSelectClock, 1);
+                }
+            };
+            // (the poses before the match over: the clock has begun to go)
+            m.ready = [](const Board &b) {
+                return Fighting(b) && (fight::Byte(b, kClock) < 0x99 || fight::Word(b, kClockFrames) < fight::Word(b, kSecond60));
+            };
+            m.begin = [](Board &b) {
+                fight::SetWord(b, Block(0) + kX, static_cast<uint16_t>(fight::Word(b, kCameraX) + NeoVideo::kWidth / 2));
+                fight::SetByte(b, Block(0) + kFlips, fight::Byte(b, Block(0) + kFlips) & ~2);
+            };
+            m.keep = ModelKeep;
+            m.lists = 2;
+            m.animationAt = ModelAnimation;
+            m.frameTime = ModelTime;
+            m.nextFrame = ModelNext;
+            m.showFrame = ModelShow;
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x10 && palette < 0x40 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                const uint32_t at = Block(0);
+                x = fight::Word(b, at + kX) - fight::Word(b, kCameraX);
+                y = kBottom + fight::Word(b, kCameraY) - fight::Word(b, at + kHeight) - (fight::Word(b, at + kDepth) >> 1);
+            };
+            return m;
+        }();
+        return description;
+    }
+
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         // (Start training: How to play, then the team select, on 3328 frames after both players joined, nothing pressed, and lit by these)
         f.selectAfterJoin = 3350;
         f.selecting = Selecting;
@@ -298,27 +456,40 @@ namespace {
             if (640 * zoom / 256 >= NeoVideo::kWideWidth) {
                 video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + 640 * zoom / 256 - NeoVideo::kWideWidth);
             }
-            auto plane = [&](int first, int count) {
+            auto plane = [&](int first, int count, bool round) {
                 for (int n = first; n < first + count; ++n) {
                     const int pos = v[0x8200 + n], rows = pos & 63;
-                    if (!rows || (pos & 64) || !(v[0x8201 + n] & 64)) {
+                    if (!rows || (pos & 64)) {
                         continue;
                     }
                     const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
                     const int scale = (v[0x8000 + n] & 255) + 1;
                     const int left = x - (n - first) * scale / 16;
                     const int span = count * scale / 16;
-                    const int start = span < NeoVideo::kWideWidth ? left :
+                    const int start = round || span < NeoVideo::kWideWidth ? left :
                         std::clamp(left, video.viewLeft + NeoVideo::kWideWidth - span, video.viewLeft);
                     video.sceneOffset[n] = start - left;
                     video.shiftedScene |= start != left;
                     video.layers.push_back({first, count, start, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
+                    if (round) {
+                        for (int x2 : {start - span, start + span}) {
+                            video.layers.push_back({first, count, x2, (512 - (pos >> 7)) & 511, rows, scale, scale - 1, true});
+                        }
+                    }
                     break;
                 }
             };
-            plane(1, 33);
-            plane(34, 35);
-            plane(92, 40);
+            // (the stage's pieces, as the game's drawing of them goes through them (016BF2): 109688 how many, then where each
+            // is; in one, +5E its first sprite, +54 its columns but one, and bit 1 of +53 where it goes round the screen)
+            const int pieces = std::clamp(fight::Word(b, 0x109688), 0, 16);
+            for (int i = 0; i < pieces; ++i) {
+                const uint32_t at = 0x100000u | (fight::Word(b, 0x10968A + 2u * static_cast<uint32_t>(i)) & 0xFFFF);
+                const int first = fight::Word(b, at + 0x5E) + 1, count = fight::Byte(b, at + 0x54) + 1;
+                if (first >= 1 && first + count <= 381) {
+                    plane(first, count, (fight::Byte(b, at + 0x53) & 2) != 0);
+                }
+            }
+            std::sort(video.layers.begin(), video.layers.end(), [](const auto &one, const auto &other) { return one.first < other.first; });
         };
         f.start = [](Board &) {
             static bool added = false;
