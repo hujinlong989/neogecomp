@@ -35,6 +35,10 @@ struct Facts {
     void (*infiniteTime)(Board &b) = nullptr;
     // Score attack: player 1's score as shown on screen (decimal)
     uint32_t (*score)(const Board &b) = nullptr;
+    // Widescreen (offered when set): the picture 406 pixels wide while in a stage, the game itself unchanged. Called before
+    // each such frame, the video's own additions to the scenery cleared (NeoVideo::extra, layers, sceneOffset...), to say
+    // what this frame needs of them; false where the scenery is no wider than the board's picture, which is then shown
+    bool (*scenery)(Board &b) = nullptr;
 };
 
 Game MakeGame(const Facts &facts);
