@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 # The model viewer (runtime/model.h): each character reached, going through its animations with something drawn, and an
-# animation saved whole. The headless runner's build (cmake -DGAME=<id>, target neogecomp-headless), four at a time.
-#   tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]      (CHARACTERS: how many the game has, 14, Garou's; FRAMES: how long a
-#   run is, 5000: more for a game whose match is a long way off, as Kizuna Encounter's)
+# animation saved whole. The headless runner's build (cmake -DGAME=<id>, target neogecomp-headless), four at a time (JOBS=n: n).
+#   tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]
+# (CHARACTERS: how many the game has, 14, Garou's; FRAMES: how far each is run, 5000: more for a game whose way to its
+# round is longer, KOF '97's How to play)
 cd "$(dirname "$0")/.." || exit 1
 ROMS=${1:?usage: tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]}
 RUN=${2:?usage: tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]}
@@ -14,13 +15,13 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 one() {
     # (the command 1 is the viewer's Start and 5 its Save animation: runtime/model.cpp's, after Start training)
-    NEOGECOMP_REPORT_MODEL=1 "$RUN" --roms "$ROMS" --command 0:1 --command $((FRAMES - 100)):5 --saves "$out/$1" --frames "$FRAMES" \
+    NEOGECOMP_REPORT_MODEL=1 "$RUN" --roms "$ROMS" --command 0:1 --command $((FRAMES - 400)):5 --saves "$out/$1" --frames "$FRAMES" \
         --feature model_character="$1" --feature model_background="$1" --feature model_all=1 > "$out/$1.log" 2>&1
 }
 c=0
 while [ "$c" -lt "$COUNT" ]; do
     n=0
-    while [ "$n" -lt 4 ] && [ "$c" -lt "$COUNT" ]; do
+    while [ "$n" -lt "${JOBS:-4}" ] && [ "$c" -lt "$COUNT" ]; do
         one "$c" & c=$((c + 1)); n=$((n + 1))
     done
     wait

@@ -8,6 +8,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -33,6 +34,42 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The teams are at 10A846 and 10A857, three characters each (FF: none yet), the
+    // match's stage at 10A7E8
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.numbers = 0x005C2C; // (4F20, the routine that finds an action's list: its three tables)
+            k.lists = 0x078624;
+            k.records = 0x080000;
+            k.listsFrom = 0x080000;
+            k.bank = 0x100000;
+            k.stand = 0x00EBC6;
+            k.step = 0x023686;
+            k.nothing = 0x004D4E;
+            k.shadows = {0x02471A};
+            k.others = {0x02413A, 0x023BD4}; // (the team beside the fight; the faces by the life bars)
+            k.screenLeft = 0x10B0C6;
+            k.teams[0] = 0x10A846;
+            k.teams[1] = 0x10A857;
+            k.stage = 0x10A7E8;
+            k.own = {{0x10, 0x1F}, {0x60, 0x6F}};
+            k.neither = {0x1F, 0x20, 0x2F}; // (the faces by the life bars)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Leona", "Ralf", "Clark", "Athena Asamiya",
+                            "Sie Kensou", "Chin Gentsai", "Kasumi Todoh", "Mai Shiranui", "King", "Kim Kaphwan",
+                            "Chang Koehan", "Choi Bounge", "Iori Yagami", "Mature", "Vice", "Geese Howard",
+                            "Wolfgang Krauser", "Mr. Big", "Chizuru Kagura", "Goenitz"};
+            m.stages = {"Osaka footbridge", "Railroad crossing", "Railroad crossing, dusk", "Under the bridge",
+                            "Osaka footbridge, Athena's fans", "Ballroom", "Korean palace", "Harbour, night",
+                            "Theatre on the water", "Stadium", "Stadium in ruins"};
+            return m;
+        }();
+        return d;
     }
 
     // How many fighters a side picks: three, or one in a home console's Single play and Single VS (bit 0 of the byte at
@@ -105,8 +142,10 @@ namespace {
                 AddHook(0x04F994, "wide walls", fight::KofWalls);
                 AddHook(0x04FB68, "wide camera", fight::KofCamera);
                 AddHook(0x003164, "boxes tested", fight::BoxesTested);
+                AddHook(0x023686, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace
