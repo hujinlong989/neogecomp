@@ -115,6 +115,16 @@ namespace {
         }
     }
 
+    // How far apart the fighters may be, 384 pixels (their distance in D2 as a step is allowed or not), at the farthest zoom,
+    // B0: as much more as the wider picture shows of the stage there
+    bool WideApart(M68K &c) {
+        if (fight::WideArena(static_cast<Board &>(c.bus))) {
+            constexpr uint32_t kMore = NeoVideo::kMargin * 2 * 256 / (0xB0 + 1) * 256;
+            c.d[2] -= std::min(c.d[2], kMore);
+        }
+        return false;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.fighting = Fighting;
@@ -145,11 +155,16 @@ namespace {
             z.y = kMiddleY;
             return true;
         };
+        // The stage goes round every 64 columns, sprites 52 to 115 (the first 28 again after them): 32 are chained and shown,
+        // their X written again line by line
+        f.strip = {52, 143};
+        f.strip.turn = 64;
         // (the first side's attack tried)
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x25081E, "wide walls", WideApart);
                 AddHook(0x2A6B58, "boxes tested", fight::BoxesTested);
             }
         };

@@ -470,18 +470,20 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                     return zoomXv;
                 };
                 const int step = zoomXv + 1;
-                for (int i = n - 1; i >= strip.first && left > kSceneLeft; --i) {
+                // (a stage that goes round has no first or last column)
+                auto around = [&](int i) { return strip.turn ? strip.first + (i - strip.first + 4 * strip.turn) % strip.turn : i; };
+                for (int i = n - 1; (i >= strip.first || strip.turn) && left > kSceneLeft; --i) {
                     const int z = widthAt(i);
                     left -= z + 1;
-                    column(i, left, z, tt, false);
+                    column(around(i), left, z, tt, false);
                 }
                 int right = sceneX + step;
                 bool active = true; // (a column chained to one that isn't shown isn't either)
-                for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
-                    active = active && (s.vram[0x8200 + i] & 64);
+                for (int i = n + 1; (i <= strip.last || strip.turn) && right < kSceneRight; ++i) {
+                    active = active && i <= strip.last && (s.vram[0x8200 + i] & 64);
                     const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : widthAt(i);
                     if (!active) {
-                        column(i, right, z, tt, false);
+                        column(around(i), right, z, tt, false);
                     }
                     right += z + 1;
                 }

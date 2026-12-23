@@ -91,6 +91,7 @@ public:
     struct StageStrip {
         int first = 0, last = 0; // inclusive range of the stage's columns in SCB1
         int fixedFrom = 381;     // screen-relative sprites (portraits)
+        int turn = 0;            // the stage goes round after so many columns (0: it ends)
     };
     StageStrip strip;
     // Optional presentation offsets for individual sprite chains, indexed by
