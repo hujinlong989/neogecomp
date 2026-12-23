@@ -69,7 +69,7 @@ namespace {
             k.team = 4;
             k.stage = 0x10A79A;
             // (the second player's; the clock, all of D0 to DF; and the faces by the life bars)
-            k.own = {{0x10, 0x1F}, {0x22, 0x22}, {0xE0, 0xEF}};
+            k.own = {{0x10, 0x2F}, {0xE0, 0xEF}};
             k.neither = {0x20, 0xF4, 0xF5};
             for (int n = 0xD0; n < 0xE0; n++) {
                 k.neither.push_back(static_cast<uint8_t>(n));

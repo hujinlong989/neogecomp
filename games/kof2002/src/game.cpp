@@ -68,7 +68,7 @@ namespace {
             k.teams[0] = Team(0) + 4;
             k.teams[1] = Team(1) + 4;
             k.stage = 0x10A79A;
-            k.own = {{0x10, 0x1F}, {0xE0, 0xEF}};
+            k.own = {{0x10, 0x2F}, {0xE0, 0xEF}}; // (its own, and the effects'; the stages' are from 30 on)
             k.neither = {0x20, 0xF4, 0xF5}; // (the second player's, and the faces by the life bars)
             k.phase = kPhase;
             model::Description m = fight::KofDescription(k);
