@@ -46,6 +46,11 @@ struct Places {
     uint32_t frozen = 0, push = 0;       // not stepped, and its push box on
     uint32_t picture = 0, atEnd = 0;     // the picture a frozen fighter goes on being drawn by, and bits: its list at its end
                                          // (0: a game that does not step its fighters in its pause)
+    // Where the pictures are, in the second bank (0: not looked at), whose of them each character is drawn with (a byte
+    // each), where what each one's are made of is (a long each, in the fourth bank), and a character who has another's but for his own, so many further on (Kaede before his power wakes)
+    uint32_t pictures = 0, picturesOf = 0, made = 0;
+    int another = -1;
+    uint32_t further = 0;
     uint32_t outOfPlace = 0;             // a word that which way they turn goes by, with x (0: none)
 };
 
@@ -92,6 +97,42 @@ namespace engine {
     constexpr uint8_t kLengths[64] = {0,  4,  2,  6,  14, 10, 4,  4,  4,  2,  0,  4,  0,  0,  0,  0,  8,  14, 4,  4, 2, 4,
                                       2,  2,  0,  22, 22, 14, 10, 14, 10, 2,  4,  2,  4,  22, 2,  2,  4,  22, 22, 22, 22, 2,
                                       6,  10, 10, 10, 10, 10, 10, 10, 2,  8,  2,  2,  4,  4,  2,  2,  0,  0,  0,  0};
+
+    // Whether a picture is there to see. What it is made of (0E48C), 8 bytes a part: which picture is drawn, so many from its
+    // number (13 bits, the top one the sign), its place, and a word, negative if another part follows, whose number is its
+    // low 12 bits. The pictures (0E5CC): a long for each character from their third byte on, where its own are, then a long
+    // there for where its list is and a word for how many it has; the list has a long for each, all counted from the
+    // pictures' first byte. A picture: a byte of its palette and one of its shape, its columns and its rows, two bytes of where
+    // it is drawn, and its tiles (shape 3: a long each, and tile 0 by itself is nothing)
+    inline bool Seen(const Board &b, int character, uint32_t number) {
+        const Places &p = At();
+        if (number >= kNothing || !p.pictures) {
+            return number < kNothing;
+        }
+        const auto word = [&](uint32_t bank, uint32_t at) {
+            at = 0x100000 * (bank + 1) + (at & 0xFFFFF);
+            return static_cast<uint32_t>(b.program[at]) << 8 | b.program[at + 1];
+        };
+        const auto place = [&](uint32_t at) { return p.pictures + (word(1, at) << 16 | word(1, at + 2)); };
+        const uint32_t who = static_cast<uint32_t>(character), made = RomLong(b, p.made + 4 * who);
+        const uint32_t own = place(p.pictures + 2 + 4u * RomByte(b, p.picturesOf + who)), list = place(own);
+        number += character == p.another ? p.further : 0;
+        for (int part = 0; part < 6; part++) {
+            const uint32_t at = made + 8 * number, from = word(3, at), next = word(3, at + 6);
+            const uint32_t drawn = from & 0x1000 ? number - (from & 0xFFF) : number + (from & 0xFFF);
+            if (drawn < word(1, own + 4)) {
+                const uint32_t picture = place(list + 4 * drawn);
+                if ((word(1, picture) & 0xFF) != 3 || word(1, picture + 2) != 0x0101 || word(1, picture + 6) || word(1, picture + 8)) {
+                    return true;
+                }
+            }
+            if (next < 0x8000) {
+                break;
+            }
+            number = next & 0xFFF;
+        }
+        return false;
+    }
 
     // An action's pictures (none: it is not one)
     inline std::vector<Picture> Read(const Board &b, int character, int action) {
@@ -145,8 +186,8 @@ namespace engine {
             all.resize(kActionsMost);
             for (int n = 0; n < kActionsMost; n++) {
                 std::vector<Picture> pictures = Read(b, character, n);
-                const bool drawn = std::any_of(pictures.begin(), pictures.end(), [](const Picture &p) { return p.number < kNothing; });
-                while (drawn && pictures.back().number >= kNothing) {
+                const bool drawn = std::any_of(pictures.begin(), pictures.end(), [&](const Picture &p) { return Seen(b, character, p.number); });
+                while (drawn && !Seen(b, character, pictures.back().number)) {
                     pictures.pop_back();
                 }
                 if (drawn && std::find(all.begin(), all.begin() + n, pictures) == all.begin() + n) {
