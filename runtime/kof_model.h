@@ -117,6 +117,9 @@ namespace kof_model {
         const uint32_t number = static_cast<uint32_t>(Which(character)) & 0xFF;
         return k.numbers ? WordAt(b, k.numbers + 2 * number) : number;
     }
+    // (0: it has no such action. The games' tables of lists are full, 200 of them, and what a character has not got is a
+    // list at the end of its own, where, in most of these games, its table of lists itself begins: KOF 2002's Benimaru
+    // from 1F8 on. Its addresses gone through as records take the game down)
     inline uint32_t List(const Board &b, int character, int action) {
         const KofModel &k = TheKofModel();
         const uint32_t of = 4 * Number(b, character);
@@ -124,7 +127,9 @@ namespace kof_model {
         if (k.byteLists) {
             list &= 0xFF;
         }
-        return LongAt(b, LongAt(b, k.records + of) + (k.offsets ? 1 : 4) * list);
+        const uint32_t table = LongAt(b, k.records + of), at = LongAt(b, table + (k.offsets ? 1 : 4) * list);
+        const uint32_t size = 4u * static_cast<uint32_t>(k.actions) * (Which(character) == k.twoSets ? 2 : 1);
+        return at - table < size ? 0 : at;
     }
     // The first of the list's frames from `record` on (0: it ends first; `round`: it goes round, to its beginning)
     inline uint32_t FrameFrom(const Board &b, int character, int action, int record, bool round) {
