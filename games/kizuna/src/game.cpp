@@ -456,27 +456,40 @@ namespace {
             if (640 * zoom / 256 >= NeoVideo::kWideWidth) {
                 video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + 640 * zoom / 256 - NeoVideo::kWideWidth);
             }
-            auto plane = [&](int first, int count) {
+            auto plane = [&](int first, int count, bool round) {
                 for (int n = first; n < first + count; ++n) {
                     const int pos = v[0x8200 + n], rows = pos & 63;
-                    if (!rows || (pos & 64) || !(v[0x8201 + n] & 64)) {
+                    if (!rows || (pos & 64)) {
                         continue;
                     }
                     const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
                     const int scale = (v[0x8000 + n] & 255) + 1;
                     const int left = x - (n - first) * scale / 16;
                     const int span = count * scale / 16;
-                    const int start = span < NeoVideo::kWideWidth ? left :
+                    const int start = round || span < NeoVideo::kWideWidth ? left :
                         std::clamp(left, video.viewLeft + NeoVideo::kWideWidth - span, video.viewLeft);
                     video.sceneOffset[n] = start - left;
                     video.shiftedScene |= start != left;
                     video.layers.push_back({first, count, start, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
+                    if (round) {
+                        for (int x2 : {start - span, start + span}) {
+                            video.layers.push_back({first, count, x2, (512 - (pos >> 7)) & 511, rows, scale, scale - 1, true});
+                        }
+                    }
                     break;
                 }
             };
-            plane(1, 33);
-            plane(34, 35);
-            plane(92, 40);
+            // (the stage's pieces, as the game's drawing of them goes through them (016BF2): 109688 how many, then where each
+            // is; in one, +5E its first sprite, +54 its columns but one, and bit 1 of +53 where it goes round the screen)
+            const int pieces = std::clamp(fight::Word(b, 0x109688), 0, 16);
+            for (int i = 0; i < pieces; ++i) {
+                const uint32_t at = 0x100000u | (fight::Word(b, 0x10968A + 2u * static_cast<uint32_t>(i)) & 0xFFFF);
+                const int first = fight::Word(b, at + 0x5E) + 1, count = fight::Byte(b, at + 0x54) + 1;
+                if (first >= 1 && first + count <= 381) {
+                    plane(first, count, (fight::Byte(b, at + 0x53) & 2) != 0);
+                }
+            }
+            std::sort(video.layers.begin(), video.layers.end(), [](const auto &one, const auto &other) { return one.first < other.first; });
         };
         f.start = [](Board &) {
             static bool added = false;

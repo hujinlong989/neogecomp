@@ -1501,9 +1501,12 @@ Game MakeGame(const Facts &facts) {
     game.playing = [](Board &b) { return Fighting(b) && !Viewing(b); };
     if (facts.strip.first || facts.stageColumns) {
         add(kWide, {"widescreen", "Display", "Widescreen",
-                    "Show fights in 16:9 and let the fighters move farther apart. Experimental. Off online.", 0, {}});
-        add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
-                     "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
+                    facts.boardsWalls ? "Show fights in 16:9. The fighters keep to the original fighting area. Experimental. Off online."
+                                      : "Show fights in 16:9 and let the fighters move farther apart. Experimental. Off online.", 0, {}});
+        if (!facts.boardsWalls) {
+            add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
+                         "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
+        }
     }
     if (facts.model) {
         game.commandNow = model::Command;

@@ -7,6 +7,8 @@
   and a GIF
 - A loading screen in place of the game racing by, wherever it is run on to where something begins: Start training, a mode or a
   stage to start at, straight to the title, a jump in a recorded input replay, and the model viewer's characters and stages
+- **A red close button in the launcher**, always at its top right: with a gamepad, Right along the tabs gets to it. It was
+  there only in full screen, and not in Steam's game mode, so a gamepad alone could not close the launcher.
 - **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
   the launcher's pages. What each genre's have in Training mode:
 - **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**
@@ -33,6 +35,11 @@
   (`froman2b`) and **Shougi no Tatsujin** (`moshougi`), with a start further in and no hurry to play
 - **V-Liner** (`vliner`) and **Jockey Grand Prix** (`jockeygp`), a fruit machine and a horse-racing medal game, with endless
   credits
+- **Training mode in Neo Turf Masters and Neo Drift Out**: a start at any hole, holes that never run out and no wind, and a start
+  at any stage with a clock that stands still
+- **The Ultimate 11** (`ssideki4`) has a custom soundtrack
+- **Ninja Combat** and **Ninja Commando** run at the board's speed: their cartridges make the 68000 wait on every read, which they
+  did not here
 - Custom soundtracks in Blazing Star, Ganryu, KOF 2001, King of the Monsters 2 and Spin Master: a sound effect no longer
   counts as a song
 - **Custom soundtracks where the cartridge has no music**: Final Romance 2 and Zintrick play your files where their programs
@@ -52,7 +59,9 @@
   custom soundtrack and online play
 - **Magician Lord** (`maglord`), with a training mode that begins at any stage, hit boxes, invincibility, infinite health and
   lives, score attack, a custom soundtrack and online play
-- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a custom soundtrack, replays, rewind and online play, and no training mode yet
+- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a training
+  mode that begins at any course or hole, a clock that stands still or holes that never run out, a custom soundtrack, replays,
+  rewind and online play
 - **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
   a clock that stands still, score attack, a custom soundtrack and online play
 - **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
@@ -164,6 +173,9 @@
 - **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
 - **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 2, Sengoku 3, Eight Man, King of the Monsters, King of
   the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey, Top Hunter and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
+- **Widescreen in every fighting game**: Ragnagard, Voltage Fighter Gowcaizer, 3 Count Bout and Fight Fever have it too (the
+  picture only: their fighters keep the original walls). Fixed: The Last Blade's stages fill the wide picture, and there are no more
+  black bands or wrong tiles at the sides of stages in Kizuna Encounter, KOF '95, KOF 2002, Fatal Fury 3 and Matrimelee
 
 ## 0.4.0-beta.1
 

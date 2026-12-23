@@ -283,7 +283,7 @@ namespace {
         // The arena is an 800-pixel strip. Only columns crossing the
         // original viewport are enabled in SCB3.
         f.stageColumns = [](Board &b) {
-            const int first = fight::Word(b, 0x10F228);
+            const int first = fight::Word(b, 0x109E10 + 2 * 4); // (the layers' first sprites: the stage is the fourth)
             if (first > 0 && first + 49 < 381) {
                 b.video.strip = {first, first + 49};
             }

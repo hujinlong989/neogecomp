@@ -23,6 +23,7 @@
 //   10811C, 10811D   the rounds each has won
 //   108124           bit 2: the life bars are to be drawn again
 #include "../../../runtime/fight.h"
+#include "../../../runtime/loaded_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -100,6 +101,16 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // (the stage's two planes, 10C300 the far one and 10C400 the near one: each is two pictures of twenty columns, all
+        // loaded into the sprites from its +38)
+        f.stageAtPicture = true;
+        f.boardsWalls = true;
+        f.stageColumns = [](Board &b) {
+            fight::Reach reach;
+            fight::LoadedPlane(b, UWord(b, 0x10C300 + 0x38), 40, reach);
+            fight::LoadedPlane(b, UWord(b, 0x10C400 + 0x38), 40, reach);
+            fight::ViewWithin(b, reach);
+        };
         f.fighting = Fighting;
         f.selectAfterJoin = 960; // (its How to play, then its modes: the match of two chosen by itself)
         f.joinTogether = true;

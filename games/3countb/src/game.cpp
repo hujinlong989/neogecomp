@@ -127,6 +127,11 @@ namespace {
         f.selectAfterJoin = 760;
         f.selecting = Selecting;
         f.chosen = Chosen;
+        // (the game itself keeps 512 pixels of the stage in the sprites, some 80 past each edge of the screen: there is only
+        // the view to place, at the stage's ends)
+        f.stageAtPicture = true;
+        f.boardsWalls = true;
+        f.stageColumns = [](Board &b) { b.video.viewLeft = b.video.SettledView(); };
         f.fighting = Fighting;
         // (a match is one fall)
         f.round = [](const Board &) { return 1; };
