@@ -285,6 +285,9 @@ namespace {
     void Steer(Board &b, std::vector<int> &values) {
         const uint32_t pressed = ui.held & ~ui.before;
         ui.before = ui.held;
+        if (ui.held == ~0u) { // (the viewer's first frame, the controls not read yet: they would move the view)
+            return;
+        }
         if (ui.hintFor > 0) {
             ui.hintFor--;
         }

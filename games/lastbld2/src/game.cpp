@@ -23,6 +23,7 @@
 //   10E594, 10E596   the round's clock (seconds in BCD, 60 at the start) and its state (1 stopped, 2 counting)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "model_facts.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -305,6 +306,7 @@ namespace {
                 AddHook(0x037762, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &lastbld2::Model();
         return f;
     }
 } // namespace
