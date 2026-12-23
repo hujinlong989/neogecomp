@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-beta.1
+
+109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training
+aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and thirteen
+action games more, and every game can show a frame time graph.
 
 - **Model viewer** in the fighting games: any character by itself, at any size, on a stage or a plain colour, through
   every one of its animations a frame at a time, from a panel on the picture; and saved as pictures, a sheet, an animated PNG
@@ -12,7 +16,7 @@
   begin to drop, so how close a game is to that shows while it still runs at full speed.
 - **A red close button in the launcher**, always at its top right: with a gamepad, Right along the tabs gets to it. It was
   there only in full screen, and not in Steam's game mode, so a gamepad alone could not close the launcher.
-- **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
+- **The last 49 of the 109 new games.** Every one has a custom soundtrack, rewind, save states, online play and
   the launcher's pages. What each genre's have in Training mode:
 - **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**
   (`3countb`), with the full training mode, hit boxes, the frame meter and match replays
