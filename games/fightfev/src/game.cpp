@@ -112,6 +112,7 @@ namespace {
     constexpr uint32_t kAnimations = 0x068034, kPictures = 0x068000, kAnimate = 0x030000, kDraw = 0x03F028, kPush = 0x01C264, kColumn = 0x030A80;
     // The match about to be set up: its characters (+B0 of their blocks, and of the select screen's cursors), and its stage in D0
     constexpr uint32_t kCharacter = 0xB0, kCursors = 0x10CA00, kSetUp = 0x0223C6, kStageSet = 0x0223EC;
+    constexpr uint32_t kStageFirst = 11, kStageEnd = 111; // (the stage's sprites)
     constexpr int kPerList = 0xA0;
 
     uint32_t Script(const Board &b, uint32_t at) {
@@ -222,8 +223,12 @@ namespace {
         }
         return false;
     }
-    // A column of the stage about to be written (A6 its layer, A0 its 32 tiles). The first stage's empty tile has a dot in it, and is
-    // in Han Baedal's palette: without the stage behind it, it goes into the sky's
+    // The first stage has a few tiles, its empty ones among them, with a dot or two in Han Baedal's palette, which Kim Hoon has too:
+    // without the stage behind it, a word like that names the palette of the tiles beside it
+    uint16_t Beside(uint32_t how) {
+        return static_cast<uint16_t>(how >> 8 == 0x1E ? 0x7F00 | (how & 0xFF) : how);
+    }
+    // A column of the stage about to be written (A6 its layer, A0 its 32 tiles)
     bool Column(M68K &c) {
         Board &b = static_cast<Board &>(c.bus);
         if (b.frame > g_wanted.viewed || g_wanted.shadow) {
@@ -234,7 +239,7 @@ namespace {
         for (uint32_t n = 0; n < 64; n += 2) {
             const uint32_t tile = model::RomWord(b, from + 2 * n), how = model::RomWord(b, from + 2 * n + 2);
             b.video.s.vram[to + n] = static_cast<uint16_t>(tile);
-            b.video.s.vram[to + n + 1] = static_cast<uint16_t>(tile == 0xB1FF && how == 0x1E00 ? 0x8500 : how);
+            b.video.s.vram[to + n + 1] = Beside(how);
         }
         Return(c);
         return true;
@@ -262,6 +267,10 @@ namespace {
         g_wanted.viewed = b.frame + 1;
         g_wanted.shadow = shadow;
         fight::SetWord(b, At(1) + kX, static_cast<uint16_t>(fight::Word(b, At(0) + kX)));
+        // (the columns there from before; the others, as they are written)
+        for (uint32_t at = kStageFirst * 64; !shadow && at < kStageEnd * 64; at += 2) {
+            b.video.s.vram[at + 1] = Beside(b.video.s.vram[at + 1]);
+        }
     }
     const model::Description &Model() {
         static const model::Description d = [] {
