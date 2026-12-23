@@ -17,6 +17,7 @@
 //   0x10FDB6 / 0x10FDB7 : MVS BIOS player 1 / player 2 active flags (1 in game, 0 at title / game over)
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -168,6 +169,77 @@ namespace {
         }
     }
 
+    // Widescreen: the scenery is objects drawn by 003DA8, each with +A6 (u16) how many maps and from +A8 for each its address
+    // (u32) and where it is (u16 across, u16 down). A map is its columns and rows (u16) and two words a tile, a column after the
+    // other; the game makes a chain of up to 21 sprites of the part in the board's picture anew every frame
+    constexpr uint32_t kObjects = 0x1000B0, kObjectsEnd = 0x10F000, kObjectBytes = 0xFA, kDrawnBy = 0x38, kDrawsMaps = 0x003DA8;
+    constexpr uint32_t kMapCount = 0xA6, kMaps = 0xA8, kCameraX = 0x1084BC, kCameraY = 0x1084C0;
+    constexpr int kChain = 21;
+    void AddMap(Board &b, uint32_t entry) {
+        const uint16_t *vram = b.video.s.vram;
+        const uint32_t map = ring::At(Long(b, entry));
+        const int across = ring::RomWord(b, map), down = ring::RomWord(b, map + 2);
+        const int x = static_cast<int16_t>(Word(b, entry + 4) - Word(b, kCameraX)), y = static_cast<int16_t>(Word(b, entry + 6) - Word(b, kCameraY));
+        const auto cell = [&](int column, int row) { return map + 4 + static_cast<uint32_t>(column * down + row) * 4; };
+        // The chain it has now is known by its first column's tiles, near where that would be (the work RAM may be a frame
+        // ahead of it, so a column or a row to either side too)
+        for (int first = 1; first <= 381 - kChain; first++) {
+            const uint16_t tall = vram[0x8200 + first];
+            const int rows = tall & 63;
+            if ((tall & 64) || rows == 0 || rows > 16) {
+                continue;
+            }
+            const int left = (((vram[0x8400 + first] >> 7) + 96) & 511) - 96, top = (((0x1F0 - (tall >> 7)) + 256) & 511) - 256;
+            const int column = (left - x + 8) >> 4, row = (top - y + 8) >> 4;
+            if (std::abs(x + column * 16 - left) > 8 || std::abs(y + row * 16 - top) > 8 || column < 0 || row < 0 || column >= across || row + rows > down) {
+                continue;
+            }
+            bool same = true;
+            for (int i = 0; i < rows * 2 && same; i++) {
+                same = vram[first * 64 + i] == ring::RomWord(b, cell(column, row) + static_cast<uint32_t>(i) * 2);
+            }
+            if (!same) {
+                continue;
+            }
+            int count = 1;
+            while (count < kChain && (vram[0x8200 + first + count] & 64)) {
+                count++;
+            }
+            for (int at = 0; at < across; at++) {
+                const int there = left + (at - column) * 16;
+                if ((at >= column && at < column + count) || there <= -112 || there >= 416) {
+                    continue;
+                }
+                NeoVideo::StageColumn made{};
+                made.sprite = first;
+                made.x = there;
+                made.y = (0x200 - (tall >> 7)) & 511;
+                made.rows = rows;
+                for (int i = 0; i < rows * 2; i++) {
+                    made.words[i] = ring::RomWord(b, cell(at, row) + static_cast<uint32_t>(i) * 2);
+                }
+                b.video.columns.push_back(made);
+            }
+            return;
+        }
+    }
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        for (uint32_t object = kObjects; object < kObjectsEnd; object += kObjectBytes) {
+            const uint32_t count = Long(b, object + kDrawnBy) == kDrawsMaps ? Word(b, object + kMapCount) : 0;
+            for (uint32_t i = 0; i < count && i < 8; i++) {
+                AddMap(b, object + kMaps + i * 8);
+            }
+        }
+        ring::Sort(b);
+    }
+    bool Scenery(Board &b) {
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 3000) {
             return -1;
@@ -219,6 +291,7 @@ namespace {
         f.infiniteLives = InfiniteLives;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InStage(b) ? FromBcd(Long(b, kP1Score)) : 0u; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

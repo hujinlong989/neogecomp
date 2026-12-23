@@ -86,53 +86,95 @@ namespace {
     }
 
     // The stage's 40 columns: a pointer to each from its object, to a count and as many tiles. 21 are shown, each a sprite by
-    // itself. A second object may have them in another light, one or the other shown, and each has two places by turns.
-    void ColumnsBeyond(Board &b, uint32_t stage, int first) {
-        constexpr int kShown = 21, kColumns = 40;
-        auto &video = b.video;
-        const auto &v = video.s.vram;
-        const uint32_t pointers = Long(b, stage + 0x3E);
-        const auto column = [&](int k) { return RomLong(b, pointers + static_cast<uint32_t>(k) * 4); };
-        // Which of the columns one that is shown is: as its sprite has it, a frame behind the object
-        int from = -1, x = 0;
-        for (int n = first; n < first + kShown && from < 0; ++n) {
-            const int at = ((v[0x8400 + n] >> 7) + 64) % 512 - 64;
-            if (!(v[0x8200 + n] & 63) || at < 0 || at >= 320) {
+    // itself. There are up to three objects, for a stage's layers or another light, one or the other shown; each has two places
+    // by turns, and which of them has the first sprites is each stage's own.
+    constexpr int kShown = 21, kColumns = 40;
+    uint32_t Column(const Board &b, uint32_t stage, int k) {
+        return RomLong(b, Long(b, stage + 0x3E) + static_cast<uint32_t>(k) * 4);
+    }
+    struct Match {
+        int count = 0, from = 0, x = 0, anchor = 0; // the sprites that are its columns; one of those, the tallest: its column and place
+    };
+    // How the sprites from `first` are the object's columns: as they have them, a frame behind the object
+    Match Compare(const Board &b, uint32_t stage, int first) {
+        const auto &v = b.video.s.vram;
+        Match match;
+        int tallest = 0;
+        for (int n = first; n < first + kShown; ++n) {
+            const int at = ((v[0x8400 + n] >> 7) + 64) % 512 - 64, tall = v[0x8200 + n] & 63;
+            if (!tall || at < 0 || at >= 320) {
                 continue;
             }
             const int guess = (at - fight::Word(b, stage + kX) + 8) / 16;
             for (int k : {guess, guess - 1, guess + 1}) {
-                if (k >= 0 && k < kColumns && RomWord(b, column(k) + 2) == v[n * 64] && RomWord(b, column(k) + 14) == v[n * 64 + 6]) {
-                    from = k;
-                    x = at;
+                if (k < 0 || k >= kColumns) {
+                    continue;
+                }
+                const uint32_t data = Column(b, stage, k);
+                const int tiles = std::min(RomWord(b, data), 32);
+                bool same = tiles != 0;
+                for (int i = 0; i < tiles && same; ++i) {
+                    same = RomWord(b, data + 2 + static_cast<uint32_t>(i) * 4) == v[n * 64 + i * 2];
+                }
+                if (same) {
+                    match.count++;
+                    if (tall > tallest) {
+                        tallest = tall;
+                        match.from = k, match.x = at, match.anchor = n;
+                    }
                     break;
                 }
             }
         }
-        for (int k = 0; k < kColumns && from >= 0; ++k) {
-            const int at = x + (k - from) * 16;
-            if (at <= -NeoVideo::kMargin * 2 - 16 || at >= 320 + NeoVideo::kMargin * 2 || (at >= 0 && at <= 304)) {
+        return match;
+    }
+    // (how far down a column begins: a word each, as a sprite's height word has it)
+    int Lower(const Board &b, uint32_t stage, int k) {
+        return RomWord(b, Long(b, stage + 0x36) + static_cast<uint32_t>(k) * 2) >> 7;
+    }
+    void ColumnsBeyond(Board &b, uint32_t stage, const Match &match) {
+        const int top = 0x200 - (b.video.s.vram[0x8200 + match.anchor] >> 7) - Lower(b, stage, match.from);
+        // (a sky that is the board's picture and no more, the middle 20 columns, goes on from its other end)
+        const auto tilesOf = [&](int k) { return RomWord(b, Column(b, stage, k)); };
+        const bool picture = !tilesOf(9) && !tilesOf(30) && tilesOf(10) && tilesOf(29);
+        for (int column = 0; column < kColumns; ++column) {
+            const int k = picture ? 10 + (column + 10) % 20 : column;
+            const int at = match.x + (column - match.from) * 16;
+            const uint32_t data = Column(b, stage, k);
+            const int tiles = std::min(RomWord(b, data), 32);
+            if (tiles == 0 || at <= -NeoVideo::kMargin * 2 - 16 || at >= 320 + NeoVideo::kMargin * 2 || (at >= 0 && at <= 304)) {
                 continue;
             }
-            auto &extra = video.extra.emplace_back();
-            extra.anchor = first;
-            extra.x = at;
-            std::fill(std::begin(extra.words), std::end(extra.words), uint16_t{0});
-            const uint32_t data = column(k);
-            const int words = std::min(RomWord(b, data), 32) * 2;
-            for (int i = 0; i < words; ++i) {
-                extra.words[i] = static_cast<uint16_t>(RomWord(b, data + 2 + static_cast<uint32_t>(i) * 2));
+            NeoVideo::StageColumn made{};
+            made.sprite = match.anchor;
+            made.x = at;
+            made.y = (top + Lower(b, stage, k)) & 511;
+            made.rows = tiles;
+            for (int i = 0; i < tiles * 2; ++i) {
+                made.words[i] = static_cast<uint16_t>(RomWord(b, data + 2 + static_cast<uint32_t>(i) * 2));
             }
+            b.video.columns.push_back(made);
         }
     }
     void StageColumns(Board &b) {
         b.video.viewLeft = Room(b, true) - Room(b, false) - NeoVideo::kMargin;
-        for (int light = 0; light < 2; ++light) {
-            const uint32_t stage = Pointer(b, kStage + 4 * static_cast<uint32_t>(light));
-            for (int first : {1 + 21 * light, 191 + 21 * light}) {
-                if (stage && (b.video.s.vram[0x8200 + first] & 63)) {
-                    ColumnsBeyond(b, stage, first);
+        b.video.columns.clear();
+        const uint32_t objects[3] = {Pointer(b, kStage), Pointer(b, kStage + 4), Pointer(b, kStage + 8)};
+        if (!objects[0]) {
+            b.video.viewLeft = -NeoVideo::kMargin; // (How to play has no stage: the board's picture in the middle)
+        }
+        for (int first : {1, 1 + kShown, 1 + 2 * kShown, 191, 191 + kShown, 191 + 2 * kShown}) {
+            Match best;
+            uint32_t of = 0;
+            for (uint32_t stage : objects) {
+                const Match match = stage ? Compare(b, stage, first) : Match{};
+                if (match.count > best.count) {
+                    best = match;
+                    of = stage;
                 }
+            }
+            if (of) {
+                ColumnsBeyond(b, of, best);
             }
         }
     }
