@@ -39,7 +39,7 @@ inline void KeepInside(Board &b, int moved, int width) {
 }
 
 // The plane's columns past the board's edges: `words(column, out)` writes a column's 32 tiles as SCB1 has them (out is
-// all `blank` tiles before), or returns false where the map has none
+// all `blank` tiles before)
 template <typename Words> void Place(Board &b, int first, int moved, uint16_t blank, Words words) {
     auto &video = b.video;
     const int from = (video.viewLeft - moved) >> 4;
@@ -56,6 +56,45 @@ template <typename Words> void Place(Board &b, int first, int moved, uint16_t bl
         }
         video.placed.push_back(made);
     }
+}
+
+// The same for a plane that keeps only the columns in the board's picture on the screen, the rest of its 32 sprites having
+// no height: its other columns are added, as high and as far down as those shown, all full size. `words` as above,
+// false for no column at all
+template <typename Words> void Add(Board &b, int first, int moved, uint16_t blank, Words words) {
+    auto &video = b.video;
+    const uint16_t *vram = video.s.vram;
+    int like = -1;
+    for (int i = 0; i < 32 && like < 0; i++) {
+        like = (vram[0x8200 + first + i] & 63) && !(vram[0x8200 + first + i] & 64) ? first + i : -1;
+    }
+    if (like < 0) {
+        return;
+    }
+    // (all that the picture may show wherever the view goes, for NeoVideo::SettledView to see where the scenery ends)
+    const int from = (-96 - moved) >> 4;
+    for (int column = from; column < from + 32; column++) {
+        const int sprite = first + (column & 31), x = moved + column * 16;
+        if ((vram[0x8200 + sprite] & 63) && (vram[0x8400 + sprite] >> 7) == (x & 511)) {
+            continue; // (the board shows it)
+        }
+        NeoVideo::StageColumn made{};
+        made.sprite = sprite;
+        made.x = x;
+        made.y = (0x200 - (vram[0x8200 + like] >> 7)) & 511;
+        made.rows = std::min(vram[0x8200 + like] & 63, 32);
+        for (int row = 0; row < 32; row++) {
+            made.words[row * 2] = blank;
+        }
+        if (words(column, made.words)) {
+            video.columns.push_back(made);
+        }
+    }
+}
+
+// Once every plane is added: the renderer takes the columns in the order of their sprites
+inline void Sort(Board &b) {
+    std::stable_sort(b.video.columns.begin(), b.video.columns.end(), [](const auto &a, const auto &c) { return a.sprite < c.sprite; });
 }
 
 } // namespace neogecomp::ring
