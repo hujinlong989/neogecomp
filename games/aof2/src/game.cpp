@@ -16,7 +16,7 @@
 //                    none; 6A what it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its
 //                    left and right, 7C and 7A its bottom and top (the stage's x; heights from the ground)
 //   109790, 109794   the camera's x and y; 10979A and 1097B4 the picture's shakes; 1097E4 the zoom (100 full size)
-//   109EF6, 109EF7   each side's character chosen at the select screen (2)
+//   109EBE, 109FBE   1 once each side's character is chosen at the select screen (00C7F4)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
 #include "../../../runtime/samsho_wide.h"
@@ -28,7 +28,7 @@ namespace neogecomp {
 namespace {
     constexpr uint32_t kRounds = 0x108402, kMostRounds = 0x108405, kClock = 0x108406, kRunning = 0x108421;
     constexpr uint32_t kPlayedBy = 0x1090E0, kFighters = 0x109280, kSide = 0x100;
-    constexpr uint32_t kEighth = 0x1094A2, kSpirit = 0x1094A4, kChosen = 0x109EF6, kUserMode = 0x10FDAF;
+    constexpr uint32_t kEighth = 0x1094A2, kSpirit = 0x1094A4, kChosen = 0x109EBE, kUserMode = 0x10FDAF;
     constexpr uint32_t kObjects[2] = {0x109000, 0x10A000}, kObjectSize = 0x100, kObjectCount = 16;
     constexpr uint32_t kCameraX = 0x109790, kCameraY = 0x109794, kShakeY = 0x10979A, kShake = 0x1097B4, kZoom = 0x1097E4;
     // In a fighter's block, and an object's
@@ -72,9 +72,9 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.fighting = Fighting;
-        f.selectAfterJoin = 1345; // (its How to play, then the select screen)
+        f.selectAfterJoin = 75; // (player 2 comes in only as the How to play ends, and the select screen follows)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
-        f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + static_cast<uint32_t>(p)) != 0; };
+        f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + kSide * static_cast<uint32_t>(p)) != 0; };
         f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };
         f.airborne = [](const Board &b, int p) { return fight::Word(b, Fighter(p) + kHeight) > 0; };
