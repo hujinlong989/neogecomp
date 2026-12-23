@@ -18,7 +18,7 @@
 //   1019B6           for each side, from whose pictures its boxes are taken (four bytes apart; 0A and 0C later the two's thrown)
 //   101230, 101234   the camera's place, across and up, as the fighters'; 10124C the zoom, less one (FF full size)
 //   101258           1 while a round is fought
-//   1051B0           the round's clock (a word, 60 down)
+//   101252           the round's clock (a word, 9C12 down: 28F a second), and 1051B0 the seconds shown, counted from it (0062EA)
 //   105C2C, 105C2D   7 while a side chooses its character
 // A picture's boxes (2002CE) are six numbers: three where it can be hit, one unused here, its attack, and the one that pushes;
 // each is a box of the table at 2E1B3A: from, how wide, from how far up, how high (0 none).
@@ -34,14 +34,14 @@ namespace neogecomp {
 namespace {
     constexpr uint32_t kFighters = 0x101000, kFighterSize = 0x116;
     constexpr uint32_t kThrown[] = {0x1012A8, 0x1013C0}, kThrownSize = 0x46, kThrownCount = 4;
-    constexpr uint32_t kPictures = 0x1019B6, kCameraX = 0x101230, kCameraY = 0x101234, kZoom = 0x10124C, kFought = 0x101258, kClock = 0x1051B0;
+    constexpr uint32_t kPictures = 0x1019B6, kCameraX = 0x101230, kCameraY = 0x101234, kZoom = 0x10124C, kFought = 0x101258, kClock = 0x1051B0, kTimeLeft = 0x101252;
     constexpr uint32_t kChoosing = 0x105C2C, kPlayerIn = 0x10FDB6, kUserMode = 0x10FDAF;
     // In a fighter's block (and what is thrown's)
     constexpr uint32_t kX = 0x04, kY = 0x08, kFacing = 0x0C, kDoing = 0x0E, kPicture = 0x12, kFrame = 0x1C, kHasHit = 0x30, kHitsLeft = 0x32, kLife = 0x3C,
                        kWon = 0x7E;
     // The program's tables
     constexpr uint32_t kBoxLists = 0x201478, kBoxTable = 0x2E1B3A;
-    constexpr int kLifeFull = 0xFFF0, kClockFull = 60;
+    constexpr int kLifeFull = 0xFFF0, kTimeFull = 0x9C12;
     constexpr float kMiddleX = 160, kMiddleY = 112;
 
     uint32_t At(int player) {
@@ -368,7 +368,8 @@ namespace {
         f.setLife = [](Board &b, int p, int life) { fight::SetWord(b, At(p) + kLife, static_cast<uint16_t>(life)); };
         f.lifeFull = kLifeFull;
         f.clockValue = [](const Board &b) { return fight::Word(b, kClock); };
-        f.holdClock = [](Board &b) { fight::SetWord(b, kClock, kClockFull); };
+        // (never two frames the same: the round ends when it has stood still for 900, 200A26)
+        f.holdClock = [](Board &b) { fight::SetWord(b, kTimeLeft, static_cast<uint16_t>(kTimeFull - (b.frame & 1))); };
         f.act = [](const Board &b, int p) {
             const int doing = Unsigned(b, At(p) + kDoing);
             return doing < 0x27 ? fight::Act::Free : doing < 0x2B ? fight::Act::Guard : doing < 0x5F ? fight::Act::Hit : fight::Act::Busy;
