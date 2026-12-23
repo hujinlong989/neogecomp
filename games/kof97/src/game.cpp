@@ -45,6 +45,8 @@ namespace {
             fight::KofModel k;
             k.lists = 0x0AFBCA; // (5A46)
             k.records = 0x200002;
+            k.pictures = {0x200002, 0x200000}; // (5910)
+            k.pieces = {0x250000, 0x200000}; // (5A6C)
             k.bank = 0x300000;
             k.stand = 0x00F43E;
             k.step = 0x02A8E8;
