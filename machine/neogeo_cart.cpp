@@ -16,6 +16,9 @@
 // decryption is done at load from the player's own set. The games' sprite keys are not here: each is found at
 // load from the set's own sprites (CmcSolveKey), as Samurai Shodown V Special's sample values are (Pcm2Solve); the Z80 program's key is the sum of its ROM's first 64 KB.
 //
+// BrezzaSoft's (V-Liner, Jockey Grand Prix): 8 KB of battery-backed RAM at 200000 and input ports at 280000 and 2C0000, as
+// the two games' own programs use them; the MiSTer core has neither.
+//
 // The MiSTer core (the reference this port is held to) decrypts nothing itself: its loader takes sets already decrypted
 // (the same data these algorithms make from MAME's set), and the core has only the run-time parts: the SMA, the
 // NEO-PVC (rtl/io/neo_pvc.v, whose rules the port's follow), and
@@ -661,6 +664,12 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         cart = Cart::Mslugx;
         return true;
     }
+    if (kind == "brezza") {
+        // (a plain program with RAM and ports beside it: CartRead)
+        cart = Cart::Brezza;
+        backup.resize(0x10000 + kBrezzaRam, 0);
+        return true;
+    }
     if (kind == "ct0") {
         // (a plain program with the PRO-CT0 security chip beside it: Ct0Write, Ct0Byte)
         cart = Cart::Ct0;
@@ -708,9 +717,10 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         cart = Cart::Plain;
         return true;
     }
-    if (kind == "cmc50") {
+    if (kind == "cmc50" || kind == "jockeygp") {
         // Plain 68000 program and samples with SNK's CMC50: the sprites and the Z80's program encrypted, the fix tiles the
-        // sprites' last 128 KB, not banked (KOF 2001: MAME's fixed_layer_bank_type 0; the core's romsets.xml names no cmc)
+        // sprites' last 128 KB, not banked (KOF 2001: MAME's fixed_layer_bank_type 0; the core's romsets.xml names no cmc).
+        // Jockey Grand Prix is the same on BrezzaSoft's cartridge ("brezza")
         const int key = CmcSolveKey(kCmc50, sprites, check);
         if (key < 0 || m1.size() < 0x10000) {
             return false;
@@ -720,6 +730,10 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         video.fixBankType = 0;
         Cmc50M1Decrypt(m1);
         cart = Cart::Plain;
+        if (kind == "jockeygp") {
+            cart = Cart::Brezza;
+            backup.resize(0x10000 + kBrezzaRam, 0);
+        }
         return true;
     }
     if (kind == "mslug4" || kind == "rotd") {
@@ -962,6 +976,20 @@ bool NeoGeo::CartRead(uint32_t a, uint16_t &value) {
     if (cart == Cart::Mslugx) {
         return MslugxRead(a, value);
     }
+    if (cart == Cart::Brezza) {
+        if (a < 0x200000 + kBrezzaRam) {
+            const uint32_t at = 0x10000 + (a & (kBrezzaRam - 2));
+            value = static_cast<uint16_t>(backup[at] << 8 | backup[at + 1]);
+            return true;
+        }
+        if ((a & ~1u) == 0x280000 || (a & ~1u) == 0x2C0000) {
+            const int which = (a & 0x40000) != 0 ? 1 : 0;
+            InputsRead();
+            value = cartPort ? cartPort(*this, which) : which == 0 ? static_cast<uint16_t>(~inputs[1]) : 0;
+            return true;
+        }
+        return false;
+    }
     if (cart == Cart::Ct0) {
         // (the chip drives the low byte of every read in 200000-2FFFFF, as the MiSTer core's neogeo.sv has it; the high
         // byte is the program's)
@@ -1071,6 +1099,18 @@ bool NeoGeo::CartWrite(uint32_t a, uint16_t value) {
     }
     if (cart == Cart::Pvc) {
         PvcWrite(a, value, true, true);
+        return true;
+    }
+    if (cart == Cart::Brezza) {
+        if (a >= 0x200000 + kBrezzaRam) {
+            return false;
+        }
+        const uint32_t at = 0x10000 + (a & (kBrezzaRam - 2));
+        const uint8_t bytes[2] = {static_cast<uint8_t>(value >> 8), static_cast<uint8_t>(value)};
+        for (uint32_t i = 0; i < 2; i++) {
+            backupChanged = backupChanged || backup[at + i] != bytes[i];
+            backup[at + i] = bytes[i];
+        }
         return true;
     }
     if (cart == Cart::Kof98) {

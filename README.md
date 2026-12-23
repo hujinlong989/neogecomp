@@ -36,14 +36,14 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 107 games](docs/screenshots/titles.png)
+![The title screens of the 156 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All 107 games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All 156 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
-> match replays. Magical Drop III, the first puzzle game, has a choice of opponent, practice aids and match replays,
-> and Twinkle Star Sprites, a two-player shooter, has those and hit boxes.
+> match replays. Puzzle, racing, quiz, mahjong, board and medal games have practice aids, most with a choice of where to
+> start, and those for two players have match replays.
 > There will be bugs, I'm very responsive to fixing them so please report.
 
 ## The games
@@ -98,13 +98,25 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
 | **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
+| **Ragnagard** | 1996 | Saurus, SNK | `ragnagrd` |
+| **Voltage Fighter Gowcaizer** | 1995 | Technos Japan | `gowcaizr` |
+| **Fight Fever** | 1994 | Viccom | `fightfev` |
+| **3 Count Bout** | 1993 | SNK | `3countb` |
+| **Legend of Success Joe** | 1991 | Wave | `legendos` |
 | **Baseball Stars 2** | 1992 | SNK | `bstars2` |
 | **Baseball Stars Professional** | 1990 | SNK | `bstars` |
 | **2020 Super Baseball** | 1991 | SNK | `2020bb` |
+| **Football Frenzy** | 1992 | SNK | `fbfrenzy` |
+| **Soccer Brawl** | 1991 | SNK | `socbrawl` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
 | **Top Player's Golf** | 1990 | SNK | `tpgolf` |
+| **League Bowling** | 1990 | SNK | `lbowling` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
 | **Over Top** | 1996 | ADK, SNK | `overtop` |
+| **Riding Hero** | 1990 | SNK | `ridhero` |
+| **Thrash Rally** | 1991 | ADK, SNK | `trally` |
+| **Stakes Winner** | 1995 | Saurus | `stakwin` |
+| **Stakes Winner 2** | 1996 | Saurus | `stakwin2` |
 | **Sengoku** | 1991 | SNK | `sengoku` |
 | **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
@@ -113,6 +125,11 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Burning Fight** | 1991 | SNK | `burningf` |
 | **King of the Monsters** | 1991 | SNK | `kotm` |
 | **King of the Monsters 2** | 1992 | SNK | `kotm2` |
+| **The Super Spy** | 1990 | SNK | `superspy` |
+| **Eight Man** | 1991 | Pallas, SNK | `eightman` |
+| **Ninja Combat** | 1990 | ADK, SNK | `ncombat` |
+| **Crossed Swords** | 1991 | ADK, SNK | `crsword` |
+| **Crossed Swords II** | 1995 | ADK, SNK | `crswd2bl` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
 | **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
 | **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
@@ -125,6 +142,8 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Zed Blade** | 1994 | NMK | `zedblade` |
 | **Alpha Mission II** | 1991 | SNK | `alpham2` |
 | **Ghost Pilots** | 1991 | SNK | `gpilots` |
+| **Ironclad** | 1996 | Saurus | `ironclad` |
+| **Ninja Commando** | 1992 | ADK, SNK | `ncommand` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
@@ -132,6 +151,13 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Ganryu** | 1999 | Visco, SNK | `ganryu` |
 | **Spin Master** | 1993 | Data East, SNK | `spinmast` |
 | **NAM-1975** | 1990 | SNK | `nam1975` |
+| **Cyber-Lip** | 1990 | SNK | `cyberlip` |
+| **Blue's Journey** | 1990 | ADK, SNK | `bjourney` |
+| **Bang Bang Busters** | 2000 | Visco | `b2b` |
+| **Zupapa!** | 2001 | SNK | `zupapa` |
+| **Nightmare in the Dark** | 2000 | Eleven, Gavaking | `nitd` |
+| **Digger Man** | 2000 | Kyle Hodgetts | `diggerma` |
+| **The Irritating Maze** | 1997 | SNK, Saurus | `irrmaze` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
@@ -142,12 +168,20 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Street Hoop** | 1994 | Data East | `strhoop` |
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
+| **Magical Drop II** | 1996 | Data East | `magdrop2` |
 | **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
 | **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
 | **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
 | **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
 | **Battle Flip Shot** | 1998 | Visco | `flipshot` |
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
+| **Puzzled** | 1990 | SNK | `joyjoy` |
+| **Panic Bomber** | 1994 | Eighting | `panicbom` |
+| **Gururin** | 1994 | Face | `gururin` |
+| **Treasure of the Caribbean** | 1994 | Face, NCI | `totc` |
+| **Ghostlop** | 1996 | Data East | `ghostlop` |
+| **Zintrick** | 1996 | ADK | `zintrckb` |
+| **Pochi and Nyaa** | 2003 | Aiky, Taito | `pnyaa` |
 | **Bang Bead** | 2000 | Visco | `bangbead` |
 | **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
 | **Neo Bomberman** | 1997 | Hudson Soft, SNK | `neobombe` |
@@ -156,11 +190,25 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
 | **Super Sidekicks 3** | 1995 | SNK | `ssideki3` |
 | **The Ultimate 11** | 1996 | SNK | `ssideki4` |
+| **Neo-Geo Cup '98: The Road to the Victory** | 1998 | SNK | `neocup98` |
 | **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
-| **MANY MORE TO COME** | 19XX | SNK | `xxxxxx` |
+| **Pleasure Goal: 5 on 5 Mini Soccer** | 1996 | Saurus | `pgoal` |
+| **Power Spikes II** | 1994 | Video System | `pspikes2` |
+| **Quiz Daisousa Sen: The Last Count Down** | 1991 | SNK | `quizdais` |
+| **Quiz Meitantei Neo & Geo: Quiz Daisousa Sen Part 2** | 1992 | SNK | `quizdai2` |
+| **Quiz King of Fighters** | 1995 | Saurus | `quizkof` |
+| **Chibi Maruko-chan: Maruko Deluxe Quiz** | 1995 | Takara | `marukodq` |
+| **Mahjong Kyo Retsuden** | 1990 | SNK | `mahretsu` |
+| **Minna-san no Okagesama Desu! Dai Sugoroku Taikai** | 1990 | Monolith | `minasan` |
+| **Bakatonosama Mahjong Manyuuki** | 1991 | Monolith | `bakatono` |
+| **Janshin Densetsu: Quest of Jongmaster** | 1994 | Yubis, Aicom | `janshin` |
+| **Idol Mahjong Final Romance 2** | 1995 | Video System | `froman2b` |
+| **Shougi no Tatsujin: Master of Shougi** | 1995 | ADK, SNK | `moshougi` |
+| **V-Liner** | 2001 | Dyna, BrezzaSoft | `vliner` |
+| **Jockey Grand Prix** | 2001 | Sun Amusement, BrezzaSoft | `jockeygp` |
 
-Obviously very fighting game heavy at the moment. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
-training mode yet, and Neo Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+That's nearly every Neo Geo arcade game. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
+training mode yet, and Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |

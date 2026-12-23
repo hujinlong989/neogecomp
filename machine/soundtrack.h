@@ -32,17 +32,18 @@ public:
         Nazca,    // Nazca (turfmast): prefix < 0x20 sets category; prefix == 0x00 + cmd >= 0x20 plays BGM, 0x06 stops BGM
         DataEast, // Data East (wjammers): 2-byte pairs; 0x16/0x17 + song plays BGM, 0x15 stops BGM, 0x16 0x00 stops BGM
         Adk,      // ADK (twinspri): 0xFC makes the next byte a song, 0xFF stops everything, 0xF0/0xF1 fade out, 0xFE undoes 0xFC
+        Tracks,   // no sound program's: a conversion of a CD game whose program asks for the disc's tracks (froman2b, by a hook: Track)
     };
 
     struct Config {
         Driver driver = Driver::None;
         uint32_t table = 0;       // M1 offset of the command-type table (SnkTable), or pointer/table address (Nazca, DataEast), or the 4-byte-per-entry table of the commands after 0xFC (Adk)
         uint32_t tableBase = 0;   // first command in table (0x20 for SNK Ver 1.x, 0x00 for MAKOTO 3.0)
-        uint16_t musicFrom = 0;   // Range: first BGM command (inclusive)
+        uint16_t musicFrom = 0;   // Range: first BGM command (inclusive); Tracks: the first track, and below musicBelow
         uint16_t musicBelow = 0;  // Range, Nazca (0: 0x80), SnkTable (0: 0x100): past last BGM command (exclusive)
         uint8_t stopCmd = 0x20;   // command that stops BGM on the board
         uint8_t fadeCmd = 0x0A;   // SnkTable: 2-byte fade-out command (0: none)
-        uint32_t paramCmds = 0;   // SnkTable: the commands below 0x20 a byte follows, a bit each (1u << command): that byte asks for no music
+        uint32_t paramCmds = 0;   // SnkTable, Range: the commands below 0x20 a byte follows, a bit each (1u << command): that byte asks for no music
         uint8_t afterStopCmd = 0;  // Range: a command sent after stopCmd in the same frame (Pulstar: its reset, 03, is followed by 07; 0: none)
         uint8_t prefixFrom = 0;    // Range: commands from this one up (but 0xFF) are followed by a parameter byte, which is no song (0: none); 02 and FF then reset (Super Dodge Ball)
         uint8_t stopAllCmd = 0;    // Range: a second command that stops BGM, with every other sound (Aero Fighters 2's 0A; 0: none)
@@ -59,6 +60,8 @@ public:
         // SnkTable: a command (one of twoParamCmds) that ends what the command named by its first byte plays: sampleCmd's
         // pieces, where they are the music (Puzzle Bobble 2's 14; 0: none)
         uint8_t endCmd = 0;
+        // Range: the commands among its first 32 that are effects, no music, a bit each (1u << (command - musicFrom))
+        uint32_t effects = 0;
     };
 
     // Inspect the cartridge's decrypted M1 ROM and build the list of music song numbers.
@@ -111,6 +114,12 @@ public:
     // The 68000 wrote `code` to $320000: returns the byte the Z80 should receive instead.
     // (NEOGECOMP_SOUNDTRACK_LOG: each piece of music asked for, and each stop/fade, to stderr with the frame)
     uint8_t Request(uint8_t code, uint64_t frame);
+    // The game asked for a CD's track (Driver::Tracks), or for the music to stop (one that is no music: 0)
+    void Track(uint8_t track, uint64_t frame) {
+        m_track = true;
+        Request(track, frame);
+        m_track = false;
+    }
     // A frame has passed
     void Frame();
     // A command the Z80 is to have besides the 68000's, once (0: none): ADK's driver needs two to stop its music where a
@@ -135,6 +144,8 @@ private:
     std::vector<bool> m_music, m_replaced;
     std::vector<uint16_t> m_songs;
     bool m_onlyStarted = false;
+    uint64_t m_onlyFrame = 0;
+    bool m_track = false; // (within Track: the code is a track, not a command for the Z80)
     uint8_t m_nothing = 0xFF; // (the command --only-song sends after the song: one the driver does nothing for)
     uint64_t m_lastStart = 0; // (the frame a replaced song was last asked for: Request)
 };

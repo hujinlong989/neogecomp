@@ -254,6 +254,7 @@ const Game &ThisGame() {
         // (SNK's driver as Yumekobo had it: the commands' types at 0x5C50 in M1, 0x20 the first song, 0x5F silence; a byte
         // follows commands 10, 14, 18 and 19, and 0A, the fade)
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5C50, 0x00, 0, 0, 0x5F, 0x0A, 1u << 0x10 | 1u << 0x14 | 1u << 0x18 | 1u << 0x19};
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         return g;
     }();
     return game;

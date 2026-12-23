@@ -139,6 +139,8 @@ struct Game {
     std::vector<recomp::FeatureInfo> features;
     // Before each frame, with each feature's value (in the order of `features`)
     void (*beforeFrame)(Board &board, const std::vector<int> &values) = nullptr;
+    // The cartridge's own ports, where it has any: what answers on them, on every board, features or none
+    void (*wire)(Board &board) = nullptr;
     // When the board is made (and made anew at a reset): the game's hooks put on its CPU
     void (*start)(Board &board) = nullptr;
     // Asked before each frame: -1, or (the game is being run to where a mode begins, unseen and as fast as the

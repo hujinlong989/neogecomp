@@ -24,6 +24,20 @@
 		<rom name="030-s1.s1" size="131072" crc="7015b8fc" sha1="8c09bc3e6c62e0f7c9557c1e10c901be325bae7f"/>
 		<rom name="030-m1.m1" size="131072" crc="4cf466ec" sha1="6a003b53c7a4af9d7529e2c10f27ffc4e58dcda5"/>
 	</game>
+	<game name="3countb" romof="neogeo">
+		<description>3 Count Bout / Fire Suplex (NGM-043 ~ NGH-043)</description>
+		<year>1993</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="043-p1.p1" size="1048576" crc="ffbdd928" sha1="05b24655ca32723661adc5509b450824deb0c176"/>
+		<rom name="043-v1.v1" size="2097152" crc="63688ce8" sha1="5c6ac29a0cc0655a87cfe3ada8706838b86b86e4"/>
+		<rom name="043-v2.v2" size="2097152" crc="c69a827b" sha1="f5197ea87bb6573fa6aef3a1713c3679c58c1e74"/>
+		<rom name="043-c1.c1" size="2097152" crc="bad2d67f" sha1="04928e50ca75b7fbc52b64e816ec5701901f5893"/>
+		<rom name="043-c2.c2" size="2097152" crc="a7fbda95" sha1="9da3c5faf22592a7eaf8df9fa6454f48c2a927ae"/>
+		<rom name="043-c3.c3" size="2097152" crc="f00be011" sha1="2721cdba37a511a966a2a53b9bd6240f181d920c"/>
+		<rom name="043-c4.c4" size="2097152" crc="1887e5c0" sha1="9b915359add7c10c78d8b281b4084eceea8f0499"/>
+		<rom name="043-s1.s1" size="131072" crc="c362d484" sha1="a3c029292572842feabe9aa8c3372628fb63978d"/>
+		<rom name="043-m1.m1" size="131072" crc="7eab59cb" sha1="5ae4107457e091f73960bfba39b589ae36d51ca3"/>
+	</game>
 	<game name="alpham2" romof="neogeo">
 		<description>Alpha Mission II / ASO II - Last Guardian (NGM-007 ~ NGH-007)</description>
 		<year>1991</year>
@@ -122,6 +136,31 @@
 		<rom name="096-s1.s1" size="131072" crc="cc7fd344" sha1="2c6846cf8ea61fb192ba181dbccb63594d572c0e"/>
 		<rom name="096-m1.m1" size="131072" crc="cb07b659" sha1="940b379957c2987d7ab0443cb80c3ff58f6ba559"/>
 	</game>
+	<game name="b2b" romof="neogeo">
+		<description>Bang Bang Busters (2010 NCI release)</description>
+		<year>2000</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="071.p1" size="524288" crc="7687197d" sha1="4bb9cb7819807f7a7e1f85f1c4faac4a2f8761e8"/>
+		<rom name="071.v1" size="1048576" crc="50feffb0" sha1="00127dae0130889995bfa7560bc4b0662f74fba5"/>
+		<rom name="071.c1" size="2097152" crc="23d84a7a" sha1="9034658ad40e2c45558abc3db312aa2764102fc4"/>
+		<rom name="071.c2" size="2097152" crc="ce7b6248" sha1="ad1cd5adae5c151e183ff88b68afe10f7009f48e"/>
+		<rom name="071.s1" size="131072" crc="44e5f154" sha1="b3f80051789e60e5d8c5df0408f1aba51616e92d"/>
+		<rom name="071.m1" size="131072" crc="6da739ad" sha1="cbf5f55c54b4ee00943e2a411eeee4e465ce9c34"/>
+	</game>
+	<game name="bakatono" romof="neogeo">
+		<description>Bakatonosama Mahjong Manyuuki (MOM-002 ~ MOH-002)</description>
+		<year>1991</year>
+		<manufacturer>Monolith Corp.</manufacturer>
+		<rom name="036-p1.p1" size="524288" crc="1c66b6fa" sha1="6c50cc452971c46c763ae0b2def95792671a1798"/>
+		<rom name="036-v1.v1" size="1048576" crc="1c335dce" sha1="493c273fa71bf81861a20af4c4eaae159e169f39"/>
+		<rom name="036-v2.v2" size="1048576" crc="bbf79342" sha1="45a4f40e415cdf35c3073851506648c8f7d53958"/>
+		<rom name="036-c1.c1" size="1048576" crc="fe7f1010" sha1="5b6f5053821f4da8dc3768371e2cd51bb29da963"/>
+		<rom name="036-c2.c2" size="1048576" crc="bbf003f5" sha1="054b2a3327e038836eece652055bb84c115cf8ed"/>
+		<rom name="036-c3.c3" size="1048576" crc="9ac0708e" sha1="8decfe06d73a3dd3c3cf280719978fcf6d559d29"/>
+		<rom name="036-c4.c4" size="1048576" crc="f2577d22" sha1="a37db8055ca4680e244c556dc6df8bdba16c2083"/>
+		<rom name="036-s1.s1" size="131072" crc="f3ef4485" sha1="c30bfceed7e669e4c97b0b3ec2e9f4271e5b6662"/>
+		<rom name="036-m1.m1" size="131072" crc="f1385b96" sha1="e7e3d1484188a115e262511116aaf466b8b1f428"/>
+	</game>
 	<game name="bangbead" romof="neogeo">
 		<description>Bang Bead</description>
 		<year>2000</year>
@@ -132,6 +171,20 @@
 		<rom name="259-c1.c1" size="8388608" crc="1f537f74" sha1="b8ef691e92191c20a5ed4f20a75cca3c7383bca6"/>
 		<rom name="259-c2.c2" size="8388608" crc="0efd98ff" sha1="d350315d3c7f26d638458e5ccf2126069a4c7a5b"/>
 		<rom name="259-m1.m1" size="131072" crc="85668ee9" sha1="7d3f51710cf90c097cd3faaeeef10ceb85cbb3e8"/>
+	</game>
+	<game name="bjourney" romof="neogeo">
+		<description>Blue's Journey / Raguy (ALM-001 ~ ALH-001)</description>
+		<year>1990</year>
+		<manufacturer>Alpha Denshi Co.</manufacturer>
+		<rom name="022-p1.p1" size="1048576" crc="6a2f6d4a" sha1="b8ca548e56f1c7abcdce415ba7329e0cf698ee13"/>
+		<rom name="022-v11.v11" size="1048576" crc="2cb4ad91" sha1="169ec7303c4275155a66a88cc08270c24132bb36"/>
+		<rom name="022-v22.v22" size="1048576" crc="65a54d13" sha1="a591fbcedca8f679dacbebcd554e3aa3fd163e92"/>
+		<rom name="022-c1.c1" size="1048576" crc="4d47a48c" sha1="6e282285be72583d828e7765b1c1695ecdc44777"/>
+		<rom name="022-c2.c2" size="1048576" crc="e8c1491a" sha1="c468d2556b3de095aaa05edd1bc16d71303e9478"/>
+		<rom name="022-c3.c3" size="524288" crc="66e69753" sha1="974b823fc62236fbc23e727f25b61a805a707a9e"/>
+		<rom name="022-c4.c4" size="524288" crc="71bfd48a" sha1="47288be69e6992d09ebef108b4de9ffab6293dc8"/>
+		<rom name="022-s1.s1" size="131072" crc="843c3624" sha1="dbdf86c193b7c1d795f8c21f2c103c1d3e18abbe"/>
+		<rom name="022-m1.m1" size="131072" crc="8e1d4ab6" sha1="deabc11ab81e7e68a3e041c03a127ae28d0d7264"/>
 	</game>
 	<game name="blazstar" romof="neogeo">
 		<description>Blazing Star</description>
@@ -230,6 +283,60 @@
 		<rom name="018-s1.s1" size="131072" crc="6799ea0d" sha1="ec75ef9dfdcb0b123574fc6d81ebaaadfba32fb5"/>
 		<rom name="018-m1.m1" size="131072" crc="0c939ee2" sha1="57d580d3279e66b9fe66bbcc68529d3384a926ff"/>
 	</game>
+	<game name="crswd2bl" romof="neogeo">
+		<description>Crossed Swords 2 (bootleg of CD version)</description>
+		<year>1996</year>
+		<manufacturer>bootleg (Razoola)</manufacturer>
+		<rom name="054-p1.p1" size="2097152" crc="64836147" sha1="083cb1626885893e736fc9998036c952cd4d503b"/>
+		<rom name="054-v1.v1" size="2097152" crc="22d4b93b" sha1="0515f2ee5d9a8ce424c80721e06f746ac6a543a8"/>
+		<rom name="054-c1.c1" size="4194304" crc="8221b712" sha1="7e68871f1bfc402ef27c8fa088c680cbd133f71a"/>
+		<rom name="054-c2.c2" size="4194304" crc="d6c6183d" sha1="cc546ff063fae2c01c109fabcd5b2d29ec3299db"/>
+		<rom name="054-s1.s1" size="131072" crc="22e02ddd" sha1="ebd834affc763cc5854abf1c6c42f43f3f3755fd"/>
+		<rom name="054-m1.m1" size="131072" crc="63e28343" sha1="f46dbc2f1d6033b11047cca31a9a7d715dc69cb2"/>
+	</game>
+	<game name="crsword" romof="neogeo">
+		<description>Crossed Swords (ALM-002 ~ ALH-002)</description>
+		<year>1991</year>
+		<manufacturer>Alpha Denshi Co.</manufacturer>
+		<rom name="037-p1.p1" size="524288" crc="e7f2553c" sha1="8469ecb900477feed05ae3311fe9515019bbec2a"/>
+		<rom name="037-v1.v1" size="1048576" crc="61fedf65" sha1="98f31d1e23bf7c1f7844e67f14707a704134042e"/>
+		<rom name="037-c1.c1" size="1048576" crc="09df6892" sha1="df2579dcf9c9dc88d461212cb74de106be2983c1"/>
+		<rom name="037-c2.c2" size="1048576" crc="ac122a78" sha1="7bfa4d29b7d7d9443f64d81caeafa74fe05c606e"/>
+		<rom name="037-c3.c3" size="1048576" crc="9d7ed1ca" sha1="2bbd25dc3a3f825d0af79a418f06a23a1bf03cc0"/>
+		<rom name="037-c4.c4" size="1048576" crc="4a24395d" sha1="943f911f40985db901eaef4c28dfcda299fca73e"/>
+		<rom name="037-s1.s1" size="131072" crc="74651f27" sha1="bff7ff2429d2be82c1647abac2ee45b339b3b310"/>
+		<rom name="037-m1.m1" size="131072" crc="9504b2c6" sha1="9ce8e681b9df6eacd0d23a36bad836bd5074233d"/>
+	</game>
+	<game name="cyberlip" romof="neogeo">
+		<description>Cyber-Lip (NGM-010)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="010-p1.p1" size="524288" crc="69a6b42d" sha1="6e7cb089de83f1d22cc4a87db5b1a94bf76fb1e8"/>
+		<rom name="010-v11.v11" size="524288" crc="90224d22" sha1="5443ee6f90d80d43194cb4b4f0e08851a59e7784"/>
+		<rom name="010-v12.v12" size="524288" crc="a0cf1834" sha1="8df57a7941bdae7e446a6056039adb012cdde246"/>
+		<rom name="010-v13.v13" size="524288" crc="ae38bc84" sha1="c0937b4f89b8b26c8a0e747b234f44ad6a3bf2ba"/>
+		<rom name="010-v14.v14" size="524288" crc="70899bd2" sha1="8cf01144f0bcf59f09777175ae6b71846b09f3a1"/>
+		<rom name="010-v21.v21" size="524288" crc="586f4cb2" sha1="588460031d84c308e3353ecf714db9986425c21c"/>
+		<rom name="010-c1.c1" size="524288" crc="8bba5113" sha1="70f0926409ab265da4b8632500d1d32d63cf77cf"/>
+		<rom name="010-c2.c2" size="524288" crc="cbf66432" sha1="cc529640c475d08330e116ea9c5e5a28b7cd13db"/>
+		<rom name="010-c3.c3" size="524288" crc="e4f86efc" sha1="fa60863d8a7ed4f21d30f91eb1936d0b8329db7a"/>
+		<rom name="010-c4.c4" size="524288" crc="f7be4674" sha1="b4ad0432d4bb6d5a98e27015910343c964b73ed4"/>
+		<rom name="010-c5.c5" size="524288" crc="e8076da0" sha1="3ec5cc19809dea688041a42b32c13d257576f3da"/>
+		<rom name="010-c6.c6" size="524288" crc="c495c567" sha1="2f58475fbb5f1adafce027d396fb05dd71e8fb55"/>
+		<rom name="010-s1.s1" size="131072" crc="79a35264" sha1="c2819a82adbe1f5e489496e0e03477863a5b7665"/>
+		<rom name="010-m1.m1" size="131072" crc="8be3a078" sha1="054ec6a061fcc88df1ecbb0a01611a31f37a7709"/>
+	</game>
+	<game name="diggerma" romof="neogeo">
+		<description>Digger Man (prototype)</description>
+		<year>2000</year>
+		<manufacturer>Kyle Hodgetts</manufacturer>
+		<rom name="dig-p1.bin" size="524288" crc="eda433d7" sha1="abb14c66777ab0fe4ac76a402e253a49df7178d8"/>
+		<rom name="dig-v1.bin" size="524288" crc="ee15bda4" sha1="fe2206728e6efd02d6302869a98b196eb19a17df"/>
+		<rom name="dig-c1.bin" size="524288" crc="3db0a4ed" sha1="6214faa883d97ea05809b6af7e0c85a236a18a28"/>
+		<rom name="dig-c2.bin" size="524288" crc="3e632161" sha1="83711c4286fb1d9f3f91414ac6e5fed36618033e"/>
+		<rom name="dig-s1.bin" size="131072" crc="9b3168f0" sha1="9be8c625686a1482f7399e5a856cfe2fef25ec52"/>
+		<rom name="dig-m1.bin" size="131072" crc="e777a234" sha1="9f3974ac07859337bc0203f903c40ae3f60dc1fb"/>
+	</game>
 	<game name="doubledr" romof="neogeo">
 		<description>Double Dragon (Neo-Geo)</description>
 		<year>1995</year>
@@ -247,6 +354,20 @@
 		<rom name="082-c8.c8" size="1048576" crc="69a5fa37" sha1="020e70e0e8b3c5d00a40fe97e418115a3187e50a"/>
 		<rom name="082-s1.s1" size="131072" crc="bef995c5" sha1="9c89adbdaa5c1f827632c701688563dac2e482a4"/>
 		<rom name="082-m1.m1" size="131072" crc="10b144de" sha1="cf1ed0a447da68240c62bcfd76b1569803f6bf76"/>
+	</game>
+	<game name="eightman" romof="neogeo">
+		<description>Eight Man (NGM-025 ~ NGH-025)</description>
+		<year>1991</year>
+		<manufacturer>SNK / Pallas</manufacturer>
+		<rom name="025-p1.p1" size="524288" crc="43344cb0" sha1="29dfd699f35b0a74e20fedd6c9174c289f0ef6e0"/>
+		<rom name="025-v1.v1" size="1048576" crc="4558558a" sha1="a4b277703ed67225c652be0d618daeca65a27b88"/>
+		<rom name="025-v2.v2" size="1048576" crc="c5e052e9" sha1="fa1119c90ce4c706a6aa0c17d7bc06aa3068d9b2"/>
+		<rom name="025-c1.c1" size="1048576" crc="555e16a4" sha1="1c96f3d2fd0991680fbf627a6cdd26ad2cd60319"/>
+		<rom name="025-c2.c2" size="1048576" crc="e1ee51c3" sha1="da8d074bb4e923ed7b8a154fd31b42f2d65b8e96"/>
+		<rom name="025-c3.c3" size="524288" crc="0923d5b0" sha1="ab72ba1e3ebf56dd356f9ad181f986b1360a1089"/>
+		<rom name="025-c4.c4" size="524288" crc="e3eca67b" sha1="88154cbc1a261c2f425430119ebc08a30adc9675"/>
+		<rom name="025-s1.s1" size="131072" crc="a402202b" sha1="75c44e1af459af155f5b892fd18706268dd5e602"/>
+		<rom name="025-m1.m1" size="131072" crc="9927034c" sha1="205665361c5b2ab4f01ec480dd3c9b69db858d09"/>
 	</game>
 	<game name="fatfursp" romof="neogeo">
 		<description>Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 1)</description>
@@ -313,6 +434,34 @@
 		<rom name="069-s1.s1" size="131072" crc="0b33a800" sha1="b7d2cc97da4f30ddebc7b801f5e1d17d2306b2db"/>
 		<rom name="069-m1.m1" size="131072" crc="fce72926" sha1="a40c74f793900b8542f0b8383ce4bf46fca112d4"/>
 	</game>
+	<game name="fbfrenzy" romof="neogeo">
+		<description>Football Frenzy (NGM-034 ~ NGH-034)</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="034-p1.p1" size="524288" crc="cdef6b19" sha1="97482db0dffc6d625fb41fa38449c0a74d741a72"/>
+		<rom name="034-v1.v1" size="1048576" crc="50c9d0dd" sha1="2b3f2875b00e5f307d274128bd73c1521a7d901b"/>
+		<rom name="034-v2.v2" size="1048576" crc="5aa15686" sha1="efe47954827a98d539ba719347c5f8aa60e6338b"/>
+		<rom name="034-c1.c1" size="1048576" crc="91c56e78" sha1="2944d49ebfc71239d345209ca7f25993c2cc5a77"/>
+		<rom name="034-c2.c2" size="1048576" crc="9743ea2f" sha1="cf4fccdf10d521d555e92bc24123142393c2b3bb"/>
+		<rom name="034-c3.c3" size="524288" crc="e5aa65f5" sha1="714356a2cee976ec0f515b1034ce971018e5c02e"/>
+		<rom name="034-c4.c4" size="524288" crc="0eb138cc" sha1="21d31e1f136c674caa6dd44073281cd07b72ea9b"/>
+		<rom name="034-s1.s1" size="131072" crc="8472ed44" sha1="42e1a9671dddd090d2a634cff986f6c73ba08b70"/>
+		<rom name="034-m1.m1" size="131072" crc="f41b16b8" sha1="f3e1cfc4cd2c5baece176f169906aa796367d303"/>
+	</game>
+	<game name="fightfev" romof="neogeo">
+		<description>Fight Fever / Wang Jung Wang (set 1)</description>
+		<year>1994</year>
+		<manufacturer>Viccom</manufacturer>
+		<rom name="060-p1.p1" size="1048576" crc="2a104b50" sha1="3eb663d3df7074e1cdf4c0e450a35c9cf55d8979"/>
+		<rom name="060-v1.v1" size="2097152" crc="f417c215" sha1="0f53b8dd056f43b5d880628e8b74c2b27881ffac"/>
+		<rom name="060-v2.v2" size="1048576" crc="efcff7cf" sha1="e8372303724284a750b706dc6bf7641e4c52bb95"/>
+		<rom name="060-c1.c1" size="2097152" crc="8908fff9" sha1="f8c16ab0248b60f3a62e0d4d65c456e2f8e4da49"/>
+		<rom name="060-c2.c2" size="2097152" crc="c6649492" sha1="5d39b077387ed6897ac075ede4a2aa94bb64545e"/>
+		<rom name="060-c3.c3" size="2097152" crc="0956b437" sha1="c70be8b5cebf321afe4c3f5e9a12413c3077694a"/>
+		<rom name="060-c4.c4" size="2097152" crc="026f3b62" sha1="d608483b70d60e7aa0e41f25a8b3fed508129eb7"/>
+		<rom name="060-s1.s1" size="131072" crc="d62a72e9" sha1="a23e4c4fd4ec11a7467ce41227c418b4dd1ef649"/>
+		<rom name="060-m1.m1" size="131072" crc="0b7c4e65" sha1="999a1e784de18db3f1332b30bc425836ea6970be"/>
+	</game>
 	<game name="flipshot" romof="neogeo">
 		<description>Flip Shot</description>
 		<year>1998</year>
@@ -323,6 +472,17 @@
 		<rom name="247-c2.c2" size="2097152" crc="7d6d6e87" sha1="6475b58b9f91c20d1f465f3e892de0c68e12a92b"/>
 		<rom name="247-s1.s1" size="131072" crc="6300185c" sha1="cb2f1de085fde214f96a962b1c2fa285eb387d44"/>
 		<rom name="247-m1.m1" size="131072" crc="a9fe0144" sha1="4cc076ecce9216a373f3dcd7ba28a03d6050e522"/>
+	</game>
+	<game name="froman2b" romof="neogeo">
+		<description>Idol Mahjong Final Romance 2 (Neo-Geo, bootleg of CD version)</description>
+		<year>1995</year>
+		<manufacturer>bootleg</manufacturer>
+		<rom name="098.p1" size="524288" crc="09675541" sha1="6afb89d43e67f93e40f3877cbedfec9566e3ff0f"/>
+		<rom name="098.v1" size="1048576" crc="6f8ccddc" sha1="696df2d0f416c2374b0eb7c858486054688c5bca"/>
+		<rom name="098.c1" size="4194304" crc="29148bf7" sha1="75097fbe8877720afbcbe4dbe30bc600466d759f"/>
+		<rom name="098.c2" size="4194304" crc="226b1263" sha1="dee6a4a0a727c1d8a6d298cb38ed1b9901992d5b"/>
+		<rom name="098.s1" size="131072" crc="0e6a7c73" sha1="31b1194524dcc80ec4d63bac088b6fb4909f496c"/>
+		<rom name="098.m1" size="131072" crc="da4878cf" sha1="ce13d18a4c5d01974df8542c67c4df00dbc6e7c1"/>
 	</game>
 	<game name="galaxyfg" romof="neogeo">
 		<description>Galaxy Fight - Universal Warriors</description>
@@ -376,6 +536,17 @@
 		<rom name="253-c8.c8" size="8388608" crc="21a11303" sha1="fd61221ad257c185ef5c1f9694bd6b840b591af3"/>
 		<rom name="253-m1.m1" size="262144" crc="36a806be" sha1="90fb44dc0c3fb57946a0f35716056abb84a0f191"/>
 	</game>
+	<game name="ghostlop" romof="neogeo">
+		<description>Ghostlop (prototype)</description>
+		<year>1996</year>
+		<manufacturer>Data East Corporation</manufacturer>
+		<rom name="proto_228-p1.p1" size="1048576" crc="6033172e" sha1="f57fb706aa8dd9e5f9e992a5d35c1799578b59f8"/>
+		<rom name="proto_228-v1.v1" size="2097152" crc="c603fce6" sha1="5a866471d35895b2ae13cbd5d1cb41bf2e72e1b8"/>
+		<rom name="proto_228-c1.c1" size="4194304" crc="bfc99efe" sha1="5cd2545310142080b8286e787cf5b859f627b3db"/>
+		<rom name="proto_228-c2.c2" size="4194304" crc="69788082" sha1="c3ecb42ddcbd9e16d0018a0c3adb56a911d813ca"/>
+		<rom name="proto_228-s1.s1" size="131072" crc="83c24e81" sha1="585ef209d8bfc23bdccc1f37d8b764eeedfedc1c"/>
+		<rom name="proto_228-m1.m1" size="131072" crc="fd833b33" sha1="ab6c218c42cba821654cbdae154efecb69f844f6"/>
+	</game>
 	<game name="goalx3" romof="neogeo">
 		<description>Goal! Goal! Goal!</description>
 		<year>1995</year>
@@ -388,6 +559,25 @@
 		<rom name="209-c4.c4" size="1048576" crc="1e9f76f2" sha1="b57fdc226bfe328b8848127fb4292295f1287bf6"/>
 		<rom name="209-s1.s1" size="131072" crc="c0eaad86" sha1="99412093c9707d51817893971e73fb8469cdc9d0"/>
 		<rom name="209-m1.m1" size="131072" crc="cd758325" sha1="b51eac634fc646c07210dff993018ad9ebabd3f9"/>
+	</game>
+	<game name="gowcaizr" romof="neogeo">
+		<description>Voltage Fighter - Gowcaizer / Choujin Gakuen Gowcaizer</description>
+		<year>1995</year>
+		<manufacturer>Technos Japan</manufacturer>
+		<rom name="094-p1.p1" size="2097152" crc="33019545" sha1="213db6c0b7d24b74b809854f9c606dbea1d9ba00"/>
+		<rom name="094-v1.v1" size="2097152" crc="6c31223c" sha1="ede3a2806d7d872a0f737626a23ecce200b534e6"/>
+		<rom name="094-v2.v2" size="2097152" crc="8edb776c" sha1="a9eac5e24f83ccdcf303d63261747b1bad876a24"/>
+		<rom name="094-v3.v3" size="1048576" crc="c63b9285" sha1="6bbbacfe899e204e74657d6c3f3d05ce75e432f1"/>
+		<rom name="094-c1.c1" size="2097152" crc="042f6af5" sha1="1c50df6a1a53ffb3079ea0a19c746f5c9536a3ed"/>
+		<rom name="094-c2.c2" size="2097152" crc="0fbcd046" sha1="9a6dc920a877f27424477c3478907b23afbaa5ea"/>
+		<rom name="094-c3.c3" size="2097152" crc="58bfbaa1" sha1="4c6f9cf138c5e6dfe89a45e2a690a986c75f5bfc"/>
+		<rom name="094-c4.c4" size="2097152" crc="9451ee73" sha1="7befee4a886b1d7493c06cefb7abf4ec01c14a8b"/>
+		<rom name="094-c5.c5" size="2097152" crc="ff9cf48c" sha1="5f46fb5d0812275b0006919d8540f22be7c16492"/>
+		<rom name="094-c6.c6" size="2097152" crc="31bbd918" sha1="7ff8c5e3f17d40e7a8a189ad8f8026de55368810"/>
+		<rom name="094-c7.c7" size="2097152" crc="2091ec04" sha1="a81d4bdbef1ac6ea49845dc30e31bf9745694100"/>
+		<rom name="094-c8.c8" size="2097152" crc="d80dd241" sha1="1356a64e4d4e271f62cd0d83f79ee9c906440810"/>
+		<rom name="094-s1.s1" size="131072" crc="2f8748a2" sha1="5cc723c4284120473d63d8b0c1a3b3be74bdc324"/>
+		<rom name="094-m1.m1" size="131072" crc="78c851cb" sha1="a9923c002e4e2171a564af45cff0958c5d57b275"/>
 	</game>
 	<game name="gpilots" romof="neogeo">
 		<description>Ghost Pilots (NGM-020 ~ NGH-020)</description>
@@ -404,6 +594,75 @@
 		<rom name="020-c4.c4" size="1048576" crc="edde439b" sha1="79be7b10ecdab54c2f77062b8f5fda0e299fa982"/>
 		<rom name="020-s1.s1" size="131072" crc="a6d83d53" sha1="9a8c092f89521cc0b27a385aa72e29cbaca926c5"/>
 		<rom name="020-m1.m1" size="131072" crc="48409377" sha1="0e212d2c76856a90b2c2fdff675239525972ac43"/>
+	</game>
+	<game name="gururin" romof="neogeo">
+		<description>Gururin</description>
+		<year>1994</year>
+		<manufacturer>Face</manufacturer>
+		<rom name="067-p1.p1" size="524288" crc="4cea8a49" sha1="cea4a35db8de898e30eb40dd339b3cbe77ac0856"/>
+		<rom name="067-v1.v1" size="524288" crc="cf23afd0" sha1="10f87014ee10613f92b04f482f449721a6379db7"/>
+		<rom name="067-c1.c1" size="2097152" crc="35866126" sha1="e4b24670ccc7901af5f66b11b15fae4e67f843ab"/>
+		<rom name="067-c2.c2" size="2097152" crc="9db64084" sha1="68a43c12f63f5e98d68ad0902a6551c5d30f8543"/>
+		<rom name="067-s1.s1" size="131072" crc="b119e1eb" sha1="f63a68a71aea220d3d4475847652e2a1f68b2b6f"/>
+		<rom name="067-m1.m1" size="131072" crc="9e3c6328" sha1="17e8479c258f28a01d2283be9e692ff7685898cc"/>
+	</game>
+	<game name="ironclad" romof="neogeo">
+		<description>Choutetsu Brikin'ger / Iron Clad (prototype)</description>
+		<year>1996</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="proto_220-p1.p1" size="2097152" crc="62a942c6" sha1="12aaa7d9bd84328d1bf4610e056b5c57d0252537"/>
+		<rom name="proto_220-v1.v1" size="4194304" crc="8f30a215" sha1="0ee866a468c4c3608d55df2b5cb9243c8016d77c"/>
+		<rom name="proto_220-c1.c1" size="4194304" crc="9aa2b7dc" sha1="6b3dff292c86f949890b1f8201bc5278f38c2668"/>
+		<rom name="proto_220-c2.c2" size="4194304" crc="8a2ad708" sha1="9568ac4cc0552e7fd3e50d3cd8d9f0f4fe7df1d4"/>
+		<rom name="proto_220-c3.c3" size="4194304" crc="d67fb15a" sha1="842971aeaf3c92e70f7c653bbf29058bc60f5b71"/>
+		<rom name="proto_220-c4.c4" size="4194304" crc="e73ea38b" sha1="27138d588e61e86c292f12d16e36c3681075c607"/>
+		<rom name="proto_220-s1.s1" size="131072" crc="372fe217" sha1="493433e682f519bf647e1481c8bdd3a980830ffb"/>
+		<rom name="proto_220-m1.m1" size="131072" crc="3a08bb63" sha1="d8fbbf42a006ccafc3cd99808d28c82dbaac4590"/>
+	</game>
+	<game name="irrmaze" romof="neogeo">
+		<description>The Irritating Maze / Ultra Denryu Iraira Bou</description>
+		<year>1997</year>
+		<manufacturer>SNK / Saurus</manufacturer>
+		<rom name="236-p1.p1" size="2097152" crc="4c2ff660" sha1="4a0cbd09044648ff9ec67723729f16d422c34bda"/>
+		<rom name="236-v1.v1" size="2097152" crc="5f89c3b4" sha1="dc8fd561cf8dfdd41696dcf14ea8d2d0ac4eec4b"/>
+		<rom name="236-v2.v2" size="1048576" crc="72e3add7" sha1="dc49f05274693255416d2e41ecc088027b798eb9"/>
+		<rom name="236-c1.c1" size="4194304" crc="c1d47902" sha1="727001c34f979226fc8f581113ce2aaac4fc0d42"/>
+		<rom name="236-c2.c2" size="4194304" crc="e15f972e" sha1="6a329559c57a67be73a6733513b59e9e6c8d61cc"/>
+		<rom name="236-s1.s1" size="131072" crc="5d1ca640" sha1="40a9668a1742a44597a07ce72273d17119815637"/>
+		<rom name="236-m1.m1" size="131072" crc="880a1abd" sha1="905afa157aba700e798243b842792e50729b19a0"/>
+	</game>
+	<game name="janshin" romof="neogeo">
+		<description>Janshin Densetsu - Quest of Jongmaster</description>
+		<year>1994</year>
+		<manufacturer>Aicom</manufacturer>
+		<rom name="048-p1.p1" size="1048576" crc="fa818cbb" sha1="afee2c897b766c84f13891fb52c574fb18df0951"/>
+		<rom name="048-v1.v1" size="2097152" crc="f1947d2b" sha1="955ff91ab24eb2a7ec51ff46c9f9f2ec060456b2"/>
+		<rom name="048-c1.c1" size="2097152" crc="3fa890e9" sha1="e73d2802bacfbc2b2b16fbbedddde17488e4bbde"/>
+		<rom name="048-c2.c2" size="2097152" crc="59c48ad8" sha1="2630817e735a6d197377558f4324c1442803fe15"/>
+		<rom name="048-s1.s1" size="131072" crc="8285b25a" sha1="d983640cda3e346e38469b4d3ec8048b116a7bb7"/>
+		<rom name="048-m1.m1" size="131072" crc="310467c7" sha1="c529961195c9bdf5d1ce70a38ad129002d1f3b5f"/>
+	</game>
+	<game name="jockeygp" romof="neogeo">
+		<description>Jockey Grand Prix (set 1)</description>
+		<year>2001</year>
+		<manufacturer>Sun Amusement / BrezzaSoft</manufacturer>
+		<rom name="008-epr.p1" size="1048576" crc="2fb7f388" sha1="e3c9b03944b4c10cf5081caaf9c8be1f08c06493"/>
+		<rom name="008-v1.v1" size="2097152" crc="443eadba" sha1="3def3c22f0e276bc4c2fc7ff70ce473c08b0d2df"/>
+		<rom name="008-c1.c1" size="8388608" crc="a9acbf18" sha1="d55122c70cbe78c2679598dc07863e1d1d1a31df"/>
+		<rom name="008-c2.c2" size="8388608" crc="6289eef9" sha1="a2ede77bb2468a2e1486d74745a22a5451026039"/>
+		<rom name="008-mg1.m1" size="524288" crc="d163c690" sha1="1dfd04d20c5985037f07cd01000d0b04f3a8f4f4"/>
+	</game>
+	<game name="joyjoy" romof="neogeo">
+		<description>Puzzled / Joy Joy Kid (NGM-021 ~ NGH-021)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="021-p1.p1" size="524288" crc="39c3478f" sha1="06ebe54c9c4e14c5c31e770013d58b7162359ecc"/>
+		<rom name="021-v11.v11" size="524288" crc="66c1e5c4" sha1="7e85420021d4c39c36ed75a1cec567c5610ffce0"/>
+		<rom name="021-v21.v21" size="524288" crc="8ed20a86" sha1="d15cba5eac19ea56fdd4877541f1bb3eb755ebba"/>
+		<rom name="021-c1.c1" size="524288" crc="509250ec" sha1="d6ddb16d8222088f153a85a905bcb99541a5f2cf"/>
+		<rom name="021-c2.c2" size="524288" crc="09ed5258" sha1="6bf50cd10236e29146b49e714a0e0ebcfe30a682"/>
+		<rom name="021-s1.s1" size="131072" crc="6956d778" sha1="e3757776d60dc07d8e07c9ca61b223b14732f860"/>
+		<rom name="021-m1.m1" size="262144" crc="5a4be5e8" sha1="552f025ce0d51c25f42e1a81cf0d08376ca5475d"/>
 	</game>
 	<game name="kabukikl" romof="neogeo">
 		<description>Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den</description>
@@ -739,6 +998,32 @@
 		<rom name="243-s1.s1" size="131072" crc="c9cd2298" sha1="a9a18b5347f9dbe29a2ccb63fd4c8fd19537bf8b"/>
 		<rom name="243-m1.m1" size="131072" crc="acf12d10" sha1="6e6b98cc1fa44f24a5168877559b0055e6957b60"/>
 	</game>
+	<game name="lbowling" romof="neogeo">
+		<description>League Bowling (NGM-019 ~ NGH-019)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="019-p1.p1" size="524288" crc="a2de8445" sha1="893d7ae72b4644123469de143fa35fac1cbcd61e"/>
+		<rom name="019-v11.v11" size="524288" crc="0fb74872" sha1="38c555926c77576d63472bc075210c42e9ce13a3"/>
+		<rom name="019-v12.v12" size="524288" crc="029faa57" sha1="7bbaa87e38929ab1e32df5f6a2ec0fd5001e7cdb"/>
+		<rom name="019-v21.v21" size="524288" crc="2efd5ada" sha1="8ba70f5f665d566824333075227d9bce1253b8d8"/>
+		<rom name="019-c1.c1" size="524288" crc="4ccdef18" sha1="5011e30ec235d0b0a5a513a11d4275777e61acdb"/>
+		<rom name="019-c2.c2" size="524288" crc="d4dd0802" sha1="82069752028c118d42384a95befde45844f0f247"/>
+		<rom name="019-s1.s1" size="131072" crc="5fcdc0ed" sha1="86415077e7adc3ba6153eeb4fb0c62cf36e903fa"/>
+		<rom name="019-m1.m1" size="131072" crc="d568c17d" sha1="a2e318ed6ad1809c79f3f0853d75e0dd1a2f275c"/>
+	</game>
+	<game name="legendos" romof="neogeo">
+		<description>Legend of Success Joe / Ashita no Joe Densetsu</description>
+		<year>1991</year>
+		<manufacturer>SNK / Wave</manufacturer>
+		<rom name="029-p1.p1" size="524288" crc="9d563f19" sha1="9bff7bf9fdcf81a0a6c4ce3e196097d4f05e67b6"/>
+		<rom name="029-v1.v1" size="1048576" crc="85065452" sha1="7154b7c59b16c32753ac6b5790fb50b51ce30a20"/>
+		<rom name="029-c1.c1" size="1048576" crc="2f5ab875" sha1="3e060973bba41a6c22ff7054104bdc5eee1fa13a"/>
+		<rom name="029-c2.c2" size="1048576" crc="318b2711" sha1="7014110cee98280317e1189f306ca40652b61f6f"/>
+		<rom name="029-c3.c3" size="1048576" crc="6bc52cb2" sha1="14323a4664b7dcbcde82e594168e535d7a921e44"/>
+		<rom name="029-c4.c4" size="1048576" crc="37ef298c" sha1="7a0c4c896dc3e730e06dcadbf00cf354f08a4466"/>
+		<rom name="029-s1.s1" size="131072" crc="bcd502f0" sha1="a3400f52c037aa6a42e59e602cc24fa45fcbc951"/>
+		<rom name="029-m1.m1" size="131072" crc="6f2843f0" sha1="975fb1598b87a2798fff05e951fca2e2e0329e79"/>
+	</game>
 	<game name="lresort" romof="neogeo">
 		<description>Last Resort</description>
 		<year>1992</year>
@@ -752,6 +1037,17 @@
 		<rom name="024-c4.c4" size="524288" crc="7382fefb" sha1="e916dec5bb5462eb9ae9711f08c7388937abb980"/>
 		<rom name="024-s1.s1" size="131072" crc="5cef5cc6" sha1="9ec305007bdb356e9f8f279beae5e2bcb3f2cf7b"/>
 		<rom name="024-m1.m1" size="131072" crc="cec19742" sha1="ab6c6ba7737e68d2420a0617719c6d4c89039c45"/>
+	</game>
+	<game name="magdrop2" romof="neogeo">
+		<description>Magical Drop II</description>
+		<year>1996</year>
+		<manufacturer>Data East Corporation</manufacturer>
+		<rom name="221-p1.p1" size="524288" crc="7be82353" sha1="08ab39f52b893591c13a7d7aa26b20ce86e9ddf5"/>
+		<rom name="221-v1.v1" size="2097152" crc="7e5e53e4" sha1="72b063b2d4acaaf72a20d14ad5bfc90cb64d3fed"/>
+		<rom name="221-c1.c1" size="4194304" crc="1f862a14" sha1="1253e8b65d863d552d00dbdbfc5c168f5fc7edd1"/>
+		<rom name="221-c2.c2" size="4194304" crc="14b90536" sha1="e0d41f6b84d8261729f154b44ddd95c9b9c0714a"/>
+		<rom name="221-s1.s1" size="131072" crc="2a4063a3" sha1="0e09a7d88d85b1a2100888f4211960ea56ef978b"/>
+		<rom name="221-m1.m1" size="131072" crc="bddae628" sha1="02c77e6aaaed43e39778bf83a3184e7c21db63d4"/>
 	</game>
 	<game name="magdrop3" romof="neogeo">
 		<description>Magical Drop III</description>
@@ -784,6 +1080,37 @@
 		<rom name="005-s1.s1" size="131072" crc="1c5369a2" sha1="db0dba0a7dced6c9ca929c5abda491b05d84199c"/>
 		<rom name="005-m1.m1" size="262144" crc="26259f0f" sha1="4f3e500093d61585048767dbd9fa09b3911a05d6"/>
 	</game>
+	<game name="mahretsu" romof="neogeo">
+		<description>Mahjong Kyo Retsuden (NGM-004 ~ NGH-004)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="004-p1.p1" size="524288" crc="fc6f53db" sha1="64a62ca4c8fb68954e06121399c9402278bd0467"/>
+		<rom name="004-v11.v11" size="524288" crc="b2fb2153" sha1="36e0cc8927b11105de40188af46f6cf532794c10"/>
+		<rom name="004-v12.v12" size="524288" crc="8503317b" sha1="ab22f1aba1e977ab234a4f1d73dc6ed789dbeb85"/>
+		<rom name="004-v21.v21" size="524288" crc="4999fb27" sha1="2d4926a220ea21bdd5e816bb16f985fff089500a"/>
+		<rom name="004-v22.v22" size="524288" crc="776fa2a2" sha1="e7d5a362ab7806b7b009700a435c815a20e8ec68"/>
+		<rom name="004-v23.v23" size="524288" crc="b3e7eeea" sha1="4d1e97f380702a3a06e7f954b4caddd9c4119d8f"/>
+		<rom name="004-c1.c1" size="524288" crc="f1ae16bc" sha1="df68feed4dcba1e1566032b01ebb7b478a1792bf"/>
+		<rom name="004-c2.c2" size="524288" crc="bdc13520" sha1="2bc4c996d019a4c539f6c3188ef18089e54b7efa"/>
+		<rom name="004-c3.c3" size="524288" crc="9c571a37" sha1="21388aeb92bb8e15a55a063701ca9df79e292127"/>
+		<rom name="004-c4.c4" size="524288" crc="7e81cb29" sha1="5036f04df30cf6903bd1a8cc06ff6f015c24a74b"/>
+		<rom name="004-s1.s1" size="131072" crc="2bd05a06" sha1="876deadd4645373d82a503154eeddf18f440d743"/>
+		<rom name="004-m1.m1" size="131072" crc="c71fbb3b" sha1="59c58665b53da61352359d191a0569de5dd1f4b3"/>
+	</game>
+	<game name="marukodq" romof="neogeo">
+		<description>Chibi Maruko-chan: Maruko Deluxe Quiz</description>
+		<year>1995</year>
+		<manufacturer>Takara</manufacturer>
+		<rom name="206-p1.p1" size="1048576" crc="c33ed21e" sha1="bffff0d17e587e67672227e60c0ebd3f3a7193e6"/>
+		<rom name="206-v1.v1" size="2097152" crc="5385eca8" sha1="1ca171ce74a5885ae8841d0924de21dc0af2214e"/>
+		<rom name="206-v2.v2" size="2097152" crc="f8c55404" sha1="cecc41e9e08a7ff05b6f62e713fc86a816bf55a2"/>
+		<rom name="206-c1.c1" size="4194304" crc="846e4e8e" sha1="ba9b96340aca7fadaff0e6d484391ddb5c5e7bd4"/>
+		<rom name="206-c2.c2" size="4194304" crc="1cba876d" sha1="3254ceb5a2f76c172930d9889d5d81e093e87628"/>
+		<rom name="206-c3.c3" size="1048576" crc="79aa2b48" sha1="31f94217cd35f48845c74a55256314c16fd26ed7"/>
+		<rom name="206-c4.c4" size="1048576" crc="55e1314d" sha1="fffbc9eb9000ff5b1063af1817de7ea4a267fedd"/>
+		<rom name="206-s1.s1" size="131072" crc="f0b68780" sha1="3f60950b14d121a5af3e6a8155ae9832ddc6ec46"/>
+		<rom name="206-m1.m1" size="131072" crc="0e22902e" sha1="fb8466c342d4abd8bb4cad01c6ceab03f96cdad8"/>
+	</game>
 	<game name="matrim" romof="neogeo">
 		<description>Matrimelee / Shin Gouketsuji Ichizoku Toukon (NGM-2660 ~ NGH-2660)</description>
 		<year>2003</year>
@@ -814,6 +1141,31 @@
 		<rom name="231-c4.c4" size="1048576" crc="2e35e71b" sha1="6f248191c2c60ca1b1b4f2ebf08756e036682144"/>
 		<rom name="231-s1.s1" size="131072" crc="fe0c0c53" sha1="54d56d4463db193e504658f4f6f4997a62ae3d95"/>
 		<rom name="231-m1.m1" size="131072" crc="de41301b" sha1="59ce3836ac8f064d56a446c9374f05bcb40fcfd8"/>
+	</game>
+	<game name="minasan" romof="neogeo">
+		<description>Minasan no Okagesamadesu! Dai Sugoroku Taikai (MOM-001 ~ MOH-001)</description>
+		<year>1990</year>
+		<manufacturer>Monolith Corp.</manufacturer>
+		<rom name="027-p1.p1" size="524288" crc="c8381327" sha1="c8f8be0ba276c6d12ef13d05af3cf83a2b924894"/>
+		<rom name="027-v11.v11" size="1048576" crc="59ad4459" sha1="bbb8ba8a8e337dd2946eefda4757e80d0547d54a"/>
+		<rom name="027-v21.v21" size="1048576" crc="df5b4eeb" sha1="134f3bcc3bb82e2a5711496af1019f343f9c0f7e"/>
+		<rom name="027-c1.c1" size="1048576" crc="d0086f94" sha1="7d6579530ccb5188f653be69b1df17e47e40e7a6"/>
+		<rom name="027-c2.c2" size="1048576" crc="da61f5a6" sha1="82c5b4e5c5c5e30a3fd1c2e11c6157f39d033c42"/>
+		<rom name="027-c3.c3" size="1048576" crc="08df1228" sha1="288b7ad328c2249f28d17df4dad3584995dca7bf"/>
+		<rom name="027-c4.c4" size="1048576" crc="54e87696" sha1="90816dc86be3983dc57f56ededf7738475c0c61e"/>
+		<rom name="027-s1.s1" size="131072" crc="e5824baa" sha1="8230ff7fe3cabeacecc762d90a084e893db84906"/>
+		<rom name="027-m1.m1" size="131072" crc="add5a226" sha1="99995bef2584abbba16777bac52f55523f7aa97d"/>
+	</game>
+	<game name="moshougi" romof="neogeo">
+		<description>Shougi no Tatsujin - Master of Shougi</description>
+		<year>1995</year>
+		<manufacturer>ADK / SNK</manufacturer>
+		<rom name="203-p1.p1" size="1048576" crc="7ba70e2d" sha1="945f472cc3e7706f613c52df18de35c986d166e7"/>
+		<rom name="203-v1.v1" size="2097152" crc="baa2b9a5" sha1="914782b6c81d9a76ce02251575592b0648434ba3"/>
+		<rom name="203-c1.c1" size="2097152" crc="bba9e8c0" sha1="db89b7275a59ae6104a8308025c7e142a67b947b"/>
+		<rom name="203-c2.c2" size="2097152" crc="2574be03" sha1="198cfd697c623022919ae4118928a7fe30cd6c46"/>
+		<rom name="203-s1.s1" size="131072" crc="bfdc8309" sha1="781337eab932a130b396a6c1080611d6f9c24c6e"/>
+		<rom name="203-m1.m1" size="131072" crc="a602c2c2" sha1="19fd5d0379244c528b58343f6cbf78b4766fb23d"/>
 	</game>
 	<game name="mslug" romof="neogeo">
 		<description>Metal Slug - Super Vehicle-001</description>
@@ -949,6 +1301,38 @@
 		<rom name="001-s1.s1" size="131072" crc="7988ba51" sha1="bc2f661f381b06b34ac2fa215dd5689d3bf84832"/>
 		<rom name="001-m1.m1" size="262144" crc="ba874463" sha1="a83514f4b20301f84a98699900e2593f1c1b8846"/>
 	</game>
+	<game name="ncombat" romof="neogeo">
+		<description>Ninja Combat (NGM-009)</description>
+		<year>1990</year>
+		<manufacturer>Alpha Denshi Co.</manufacturer>
+		<rom name="009-p1.p1" size="524288" crc="b45fcfbf" sha1="3872147dda2d1ba905d35f4571065d87b1958b4a"/>
+		<rom name="009-v11.v11" size="524288" crc="cf32a59c" sha1="af5b7fcd8a4aff1307c0a1d937e5f0460c32de79"/>
+		<rom name="009-v12.v12" size="524288" crc="7b3588b7" sha1="a4e6d9d4113ff4ce48b371f65e9187d551821d3b"/>
+		<rom name="009-v13.v13" size="524288" crc="505a01b5" sha1="9426a4f5b31e16f74e72e61951c189a878f211c5"/>
+		<rom name="009-v21.v21" size="524288" crc="365f9011" sha1="aebd292214ab280b05ee9e759b7e9a681a099c4a"/>
+		<rom name="009-c1.c1" size="524288" crc="33cc838e" sha1="c445c891c0ba4190aa0b472786150620e76df5b4"/>
+		<rom name="009-c2.c2" size="524288" crc="26877feb" sha1="8f48097fb8e4757f50b6d86219122fbf4b6f87ef"/>
+		<rom name="009-c3.c3" size="524288" crc="3b60a05d" sha1="0a165a17af4834876fcd634599cd2208adc9248f"/>
+		<rom name="009-c4.c4" size="524288" crc="39c2d039" sha1="8ca6c3f977c43c7abba2a00a0e70f02e2a49f5f2"/>
+		<rom name="009-c5.c5" size="524288" crc="67a4344e" sha1="b325f152c7b2388fc92c5826e1dc99094b9ea749"/>
+		<rom name="009-c6.c6" size="524288" crc="2eca8b19" sha1="16764ef10e404325ba0a1a2ad3a4c0af287be21f"/>
+		<rom name="009-s1.s1" size="131072" crc="d49afee8" sha1="77615f12edf08ae8f1353f7a056a8f3a50d3ebdc"/>
+		<rom name="009-m1.m1" size="131072" crc="b5819863" sha1="6f2309d51531052dbf7d712993c9e35649db0d84"/>
+	</game>
+	<game name="ncommand" romof="neogeo">
+		<description>Ninja Commando</description>
+		<year>1992</year>
+		<manufacturer>Alpha Denshi Co.</manufacturer>
+		<rom name="050-p1.p1" size="1048576" crc="4e097c40" sha1="43311a7ca14a14dcd4a99d8576a12e897b078643"/>
+		<rom name="050-v1.v1" size="1048576" crc="23c3ab42" sha1="b6c59bb180f1aa34c95f3ec923f3aafb689d57b0"/>
+		<rom name="050-v2.v2" size="524288" crc="80b8a984" sha1="950cf0e78ceffa4037663f1086fbbc88588f49f2"/>
+		<rom name="050-c1.c1" size="1048576" crc="87421a0a" sha1="1d8faaf03778f7c5b062554d7333bbd3f0ca12ad"/>
+		<rom name="050-c2.c2" size="1048576" crc="c4cf5548" sha1="ef9eca5aeff9dda2209a050c2af00ed8979ae2bc"/>
+		<rom name="050-c3.c3" size="1048576" crc="03422c1e" sha1="920e5015aebe2ffc5ce43a52365c7f0a705f3b9e"/>
+		<rom name="050-c4.c4" size="1048576" crc="0845eadb" sha1="3c71a02bf0e07a5381846bb6d75bbe7dd546adea"/>
+		<rom name="050-s1.s1" size="131072" crc="db8f9c8e" sha1="11cb82cf3c4d0fc2da5df0c26410a64808093610"/>
+		<rom name="050-m1.m1" size="131072" crc="6fcf07d3" sha1="e9ecff4bfec1f5964bf06645f75d80d611b6231c"/>
+	</game>
 	<game name="neobombe" romof="neogeo">
 		<description>Neo Bomberman</description>
 		<year>1997</year>
@@ -962,6 +1346,18 @@
 		<rom name="093-c4.c4" size="524288" crc="59826783" sha1="0110a2b6186cca95f75225d4d0269d61c2ad25b1"/>
 		<rom name="093-s1.s1" size="131072" crc="4b3fa119" sha1="41cb0909bfb017eb6f2c530cb92a423319ed7ab1"/>
 		<rom name="093-m1.m1" size="131072" crc="e81e780b" sha1="c56c53984e0f92e180e850c60a75f550ee84917c"/>
+	</game>
+	<game name="neocup98" romof="neogeo">
+		<description>Neo-Geo Cup '98 - The Road to the Victory</description>
+		<year>1998</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="244-p1.p1" size="2097152" crc="f8fdb7a5" sha1="f34ee5d1c24e70427d05ef488f46906dbd9f9950"/>
+		<rom name="244-v1.v1" size="4194304" crc="79def46d" sha1="63414235de2e177654508f1c840040424f8993e6"/>
+		<rom name="244-v2.v2" size="2097152" crc="b231902f" sha1="9209772e947a2c7ac31b49dd613bf2eab0cb3358"/>
+		<rom name="244-c1.c1" size="8388608" crc="c7a62b23" sha1="4534ecc9ade69c543188c66229dcad89dbc48668"/>
+		<rom name="244-c2.c2" size="8388608" crc="33aa0f35" sha1="3443c7765c6aa177003d42bbfcac9f31d1e12575"/>
+		<rom name="244-s1.s1" size="131072" crc="9bddb697" sha1="2f479bcd5a433201168792a578de3057252d649f"/>
+		<rom name="244-m1.m1" size="131072" crc="a701b276" sha1="055550ebc650835bcf8ea4457b2c91bd73e21281"/>
 	</game>
 	<game name="neodrift" romof="neogeo">
 		<description>Neo Drift Out - New Technology</description>
@@ -1016,6 +1412,16 @@
 		<rom name="217-s1.s1" size="131072" crc="8ff782f0" sha1="90099c154357042ba658d4ef6abe4d9335bb7172"/>
 		<rom name="217-m1.m1" size="131072" crc="d00fb2af" sha1="6bcaa52e1641cc24288e1f22f4dc98e8d8921b90"/>
 	</game>
+	<game name="nitd" romof="neogeo">
+		<description>Nightmare in the Dark</description>
+		<year>2000</year>
+		<manufacturer>Eleven / Gavaking</manufacturer>
+		<rom name="260-p1.p1" size="524288" crc="61361082" sha1="441f3f41c1aa752c0e0a9a0b1d92711d9e636b85"/>
+		<rom name="260-v1.v1" size="4194304" crc="24b0480c" sha1="d769e621be52a5cd2e2568891b5f95a48268e1e0"/>
+		<rom name="260-c1.c1" size="8388608" crc="147b0c7f" sha1="a647c3a2f6d146ff47521c1d39f58830601f5781"/>
+		<rom name="260-c2.c2" size="8388608" crc="d2b04b0d" sha1="ce4322e6cfacb627fe997efe81018861e21d3c27"/>
+		<rom name="260-m1.m1" size="524288" crc="6407c5e5" sha1="d273e154cc905b63205a17a1a6d419cac3485a92"/>
+	</game>
 	<game name="overtop" romof="neogeo">
 		<description>Over Top</description>
 		<year>1996</year>
@@ -1030,6 +1436,18 @@
 		<rom name="212-c6.c6" size="2097152" crc="0589c15e" sha1="b1167caf7cb61f3e05a5d342290bfe00e02e9d38"/>
 		<rom name="212-s1.s1" size="131072" crc="481d3ddc" sha1="7b0df3fc5b19f282abfd0eb5a4c6ed836a536ece"/>
 		<rom name="212-m1.m1" size="131072" crc="fcab6191" sha1="488b8310b0957f0012fe50f73641b606f6ac4a57"/>
+	</game>
+	<game name="panicbom" romof="neogeo">
+		<description>Panic Bomber</description>
+		<year>1994</year>
+		<manufacturer>Eighting / Hudson Soft</manufacturer>
+		<rom name="073-p1.p1" size="524288" crc="adc356ad" sha1="801e0a54b65d7a3500e6cef2d6bba40c6356dc1f"/>
+		<rom name="073-v1.v1" size="2097152" crc="7fc86d2f" sha1="aa4234d22157060e0ba97a09c4e85c5276b74099"/>
+		<rom name="073-v2.v2" size="1048576" crc="082adfc7" sha1="19c168e9a6cadcbed79033c320bcf3a45f846daf"/>
+		<rom name="073-c1.c1" size="1048576" crc="8582e1b5" sha1="e17d8f57b8ebee14b8e705374b34abe928937258"/>
+		<rom name="073-c2.c2" size="1048576" crc="e15a093b" sha1="548a418c81af79cd7ab6ad165b8d6daee30abb49"/>
+		<rom name="073-s1.s1" size="131072" crc="b876de7e" sha1="910347d7657470da914fb0a6b0ea02891e13c081"/>
+		<rom name="073-m1.m1" size="131072" crc="3cdf5d88" sha1="6d8365a946fbd0b7c7b896536322638d80f6a764"/>
 	</game>
 	<game name="pbobbl2n" romof="neogeo">
 		<description>Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)</description>
@@ -1063,6 +1481,29 @@
 		<rom name="d96-04.s1" size="131072" crc="9caae538" sha1="cf2d90a7c1a42107c0bb8b9a61397634286dbe0a"/>
 		<rom name="d96-06.m1" size="131072" crc="f424368a" sha1="5e5bbcaeb82bed2ee17df08f005ca20ad1030723"/>
 	</game>
+	<game name="pgoal" romof="neogeo">
+		<description>Pleasure Goal / Futsal - 5 on 5 Mini Soccer (NGM-219)</description>
+		<year>1996</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="219-p1.p1" size="2097152" crc="6af0e574" sha1="c3f0fed0d942e48c99c80b1713f271c033ce0f4f"/>
+		<rom name="219-v1.v1" size="4194304" crc="d0ae33d9" sha1="cb21a91184d9d84ff25ca86c00dcadfc210272a8"/>
+		<rom name="219-c1.c1" size="4194304" crc="67fec4dc" sha1="b99767972a2a4fce2b704df8d08e6b092665a696"/>
+		<rom name="219-c2.c2" size="4194304" crc="86ed01f2" sha1="9d7d1493946e8fbbd572503d2362b0156c023b76"/>
+		<rom name="219-c3.c3" size="2097152" crc="5fdad0a5" sha1="56f6d2a7224aa4e82a1858079f918e85cadbd6c2"/>
+		<rom name="219-c4.c4" size="2097152" crc="f57b4a1c" sha1="875ca69afbc5304ec23f4bc9186abe92f477f6c8"/>
+		<rom name="219-s1.s1" size="131072" crc="002f3c88" sha1="a8a5bbc5397c8ae9858e38997ebdc713b7b4f50a"/>
+		<rom name="219-m1.m1" size="131072" crc="958efdc8" sha1="aacc6056b1ff48cde8f241a11a27473cfb4b4aa3"/>
+	</game>
+	<game name="pnyaa" romof="neogeo">
+		<description>Pochi and Nyaa (Ver 2.02)</description>
+		<year>2003</year>
+		<manufacturer>Aiky / Taito</manufacturer>
+		<rom name="pn202.p1" size="1048576" crc="bf34e71c" sha1="cfa7a2c7c41601a758414faf34e59583d7537363"/>
+		<rom name="267-v1.v1" size="4194304" crc="e2e8e917" sha1="7f412d55aebff3d38a225a88c632916295ab0584"/>
+		<rom name="267-c1.c1" size="8388608" crc="5eebee65" sha1="7eb3eefdeb24e19831d0f51d4ea07a0292c25ab6"/>
+		<rom name="267-c2.c2" size="8388608" crc="2b67187b" sha1="149c3efd3c444fd0d35a97fa2268102bf76be3ed"/>
+		<rom name="m1.m1" size="524288" crc="c7853ccd" sha1="1b7a4c5093cf0fe3861ce44fd1d3b30c71ad0abe"/>
+	</game>
 	<game name="popbounc" romof="neogeo">
 		<description>Pop 'n Bounce / Gapporin</description>
 		<year>1997</year>
@@ -1089,6 +1530,23 @@
 		<rom name="255-c5.c5" size="8388608" crc="0b2e6adf" sha1="15c7d9aa8b1ad9a071e6fd0ef0de8a057c23b02e"/>
 		<rom name="255-c6.c6" size="8388608" crc="b001bdd3" sha1="394ba8004644844ee97a120cfda48aeac685af8a"/>
 		<rom name="255-m1.m1" size="131072" crc="8efd4014" sha1="5b73809b6e4e49264d281ef3e5004ac8a9de296d"/>
+	</game>
+	<game name="pspikes2" romof="neogeo">
+		<description>Power Spikes II (NGM-068)</description>
+		<year>1994</year>
+		<manufacturer>Video System Co.</manufacturer>
+		<rom name="068-pg1.p1" size="1048576" crc="105a408f" sha1="2ee51defa1c24c66c63a6498ee542ac26de3cfbb"/>
+		<rom name="068-v1.v1" size="1048576" crc="2ced86df" sha1="d6b73d1f31efbd74fb745200d4dade5f80b71541"/>
+		<rom name="068-v2.v2" size="1048576" crc="970851ab" sha1="6c9b04e9cc6b92133f1154e5bdd9d38d8ef050a7"/>
+		<rom name="068-v3.v3" size="1048576" crc="81ff05aa" sha1="d74302f38c59055bfc83b39dff798a585314fecd"/>
+		<rom name="068-c1.c1" size="1048576" crc="7f250f76" sha1="5109a41adcb7859e24dc43d88842d4cc18cd3305"/>
+		<rom name="068-c2.c2" size="1048576" crc="20912873" sha1="2df8766b531e47ffc30457e41c63b83557b4f468"/>
+		<rom name="068-c3.c3" size="1048576" crc="4b641ba1" sha1="7a9c42a30163eda455f7bde2302402b1a5de7178"/>
+		<rom name="068-c4.c4" size="1048576" crc="35072596" sha1="4150a21041f06514c97592bd8af686504b06e187"/>
+		<rom name="068-c5.c5" size="1048576" crc="151dd624" sha1="f2690a3fe9c64f70f283df785a5217d5b92a289f"/>
+		<rom name="068-c6.c6" size="1048576" crc="a6722604" sha1="b40c57fb4be93ac0b918829f88393ced3d4f8bde"/>
+		<rom name="068-sg1.s1" size="131072" crc="18082299" sha1="efe93fabe6a76a5dc8cf12f255e571480afb40a0"/>
+		<rom name="068-mg1.m1" size="131072" crc="b1c7911e" sha1="27b298e7d50981331e17aa642e2e363ffac4333a"/>
 	</game>
 	<game name="pulstar" romof="neogeo">
 		<description>Pulstar</description>
@@ -1119,6 +1577,64 @@
 		<rom name="202-c2.c2" size="1048576" crc="42371307" sha1="df794f989e2883634bf7ffeea48d6bc3854529af"/>
 		<rom name="202-s1.s1" size="131072" crc="cd19264f" sha1="531be2305cd56d332fb7a53ab924214ade34a9e8"/>
 		<rom name="202-m1.m1" size="131072" crc="9c0291ea" sha1="3fa67c62acba79be6b3a98cc1601e45569fa11ae"/>
+	</game>
+	<game name="quizdai2" romof="neogeo">
+		<description>Quiz Meitantei Neo &amp; Geo - Quiz Daisousa Sen part 2 (NGM-042 ~ NGH-042)</description>
+		<year>1992</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="042-p1.p1" size="1048576" crc="ed719dcf" sha1="12baf2601e86c0e4358517b9fa1c55f2f5835f1d"/>
+		<rom name="042-v1.v1" size="1048576" crc="af7f8247" sha1="99a47014017c20e4e22010c60612b6b7f6efc9e5"/>
+		<rom name="042-v2.v2" size="1048576" crc="c6474b59" sha1="a6c5054032b698116247b2f09a8b94a1b588c4f1"/>
+		<rom name="042-c1.c1" size="1048576" crc="cb5809a1" sha1="b53d06685246dd51b82b5c1d54d639d10e2ec26d"/>
+		<rom name="042-c2.c2" size="1048576" crc="1436dfeb" sha1="27d136fb1be793bd345a741f5e55a977275fff86"/>
+		<rom name="042-c3.c3" size="524288" crc="bcd4a518" sha1="f355298fe0f2cf50ddcc0d613db56a5c04d7230f"/>
+		<rom name="042-c4.c4" size="524288" crc="d602219b" sha1="34cf0f16db1e224396464ac838f4cd2e6d1c640e"/>
+		<rom name="042-s1.s1" size="131072" crc="164fd6e6" sha1="dad35bedc33d502a5ae745a45a972af8d901b160"/>
+		<rom name="042-m1.m1" size="131072" crc="bb19995d" sha1="ed458fad5a23c6bd0d099927d98c31e1e6562d1b"/>
+	</game>
+	<game name="quizdais" romof="neogeo">
+		<description>Quiz Daisousa Sen - The Last Count Down (NGM-023 ~ NGH-023)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="023-p1.p1" size="1048576" crc="c488fda3" sha1="4cdf2f1837fffd720efef42f81f933bdf2ef1402"/>
+		<rom name="023-v1.v1" size="1048576" crc="a53e5bd3" sha1="cf115c6478ce155d889e6a5acb962339e08e024b"/>
+		<rom name="023-c1.c1" size="1048576" crc="2999535a" sha1="0deabf771039987b559edc2444eea741bd7ba861"/>
+		<rom name="023-c2.c2" size="1048576" crc="876a99e6" sha1="8d1dcfc0927d7523f8be8203573192406ec654b4"/>
+		<rom name="023-s1.s1" size="131072" crc="ac31818a" sha1="93c8d67a93606a2e02f12ca4cab849dc3f3de286"/>
+		<rom name="023-m1.m1" size="131072" crc="2a2105e0" sha1="26fc13556fda2dbeb7b5b035abd994e302dc7662"/>
+	</game>
+	<game name="quizkof" romof="neogeo">
+		<description>Quiz King of Fighters (SAM-080 ~ SAH-080)</description>
+		<year>1995</year>
+		<manufacturer>Saurus (SNK license)</manufacturer>
+		<rom name="080-p1.p1" size="1048576" crc="4440315e" sha1="f4adba8e341d64a1f6280dfd98ebf6918c00608d"/>
+		<rom name="080-v1.v1" size="2097152" crc="0be18f60" sha1="05c8b7d9f5a8583015f31902ad16d9c621f47d4e"/>
+		<rom name="080-v2.v2" size="2097152" crc="4abde3ff" sha1="0188bfcafa9a1aac302705736a2bcb26b9d684c2"/>
+		<rom name="080-v3.v3" size="2097152" crc="f02844e2" sha1="8c65ebe146f4ddb6c904f8125cb32767f74c24d5"/>
+		<rom name="080-c1.c1" size="2097152" crc="ea1d764a" sha1="78cc1735624c37f90607baa92e110a3c5cc54c6f"/>
+		<rom name="080-c2.c2" size="2097152" crc="d331d4a4" sha1="94228d13fb1e30973eb54058e697f17456ee16ea"/>
+		<rom name="080-c3.c3" size="2097152" crc="b4851bfe" sha1="b8286c601de5755c1681ea46e177fc89006fc066"/>
+		<rom name="080-c4.c4" size="2097152" crc="ca6f5460" sha1="ed36e244c9335f4c0a97c57b7b7f1b849dd3a90d"/>
+		<rom name="080-s1.s1" size="131072" crc="d7b86102" sha1="09e1ca6451f3035ce476e3b045541646f860aad5"/>
+		<rom name="080-m1.m1" size="131072" crc="f5f44172" sha1="eaaba1781622901b91bce9257be4e05f84df053b"/>
+	</game>
+	<game name="ragnagrd" romof="neogeo">
+		<description>Ragnagard / Shin-Oh-Ken</description>
+		<year>1996</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="218-p1.p1" size="2097152" crc="ca372303" sha1="67991e4fef9b36bc7d909810eebb857ac2f906f1"/>
+		<rom name="218-v1.v1" size="4194304" crc="61eee7f4" sha1="5b11b1a0b1b74dfbc2998cbda9f8f7a5e9059957"/>
+		<rom name="218-v2.v2" size="4194304" crc="6104e20b" sha1="18e8aae3e51e141977d523a10e737ff68fe81910"/>
+		<rom name="218-c1.c1" size="4194304" crc="c31500a4" sha1="cc82100038988872721028044ed2e9764bcc2fb0"/>
+		<rom name="218-c2.c2" size="4194304" crc="98aba1f9" sha1="121276c569967e501d8e1b83747f1bdebff612ea"/>
+		<rom name="218-c3.c3" size="4194304" crc="833c163a" sha1="b7e5356bbd9efab67fedb5bc671ba8bbd661fe0f"/>
+		<rom name="218-c4.c4" size="4194304" crc="c1a30f69" sha1="f87ddda4695abcd14f5c2d4b7d41f72ad5b064cc"/>
+		<rom name="218-c5.c5" size="4194304" crc="6b6de0ff" sha1="1abb24cb407258235f4a572cf101d0774823040b"/>
+		<rom name="218-c6.c6" size="4194304" crc="94beefcf" sha1="d2ff0bac325c9c823dba68bd4f281b3b9f8f68e7"/>
+		<rom name="218-c7.c7" size="4194304" crc="de6f9b28" sha1="455adb6bb986af8a00d7f32b7f4f3715fc3007f6"/>
+		<rom name="218-c8.c8" size="4194304" crc="d9b311f6" sha1="ba61a7ab3f08bb7348ad6cd01e5d29ca5ee75074"/>
+		<rom name="218-s1.s1" size="131072" crc="7d402f9a" sha1="59ec29d03e62e7a8bef689a124a9164f43b2ace1"/>
+		<rom name="218-m1.m1" size="131072" crc="17028bcf" sha1="7a4e8f33ce9b41beac2152b8f6003f247699e2e1"/>
 	</game>
 	<game name="rbff1" romof="neogeo">
 		<description>Real Bout Fatal Fury / Real Bout Garou Densetsu (NGM-095 ~ NGH-095)</description>
@@ -1178,6 +1694,24 @@
 		<rom name="223-c8.c8" size="4194304" crc="5ad62102" sha1="e28cc9840caed2a1a8bd65a03bef05231071040c"/>
 		<rom name="223-s1.s1" size="131072" crc="7ecd6e8c" sha1="465455afc4d83cbb118142be4671b2539ffafd79"/>
 		<rom name="223-m1.m1" size="131072" crc="3fee46bf" sha1="e750f85233953853618fcdff980a4721af1710a3"/>
+	</game>
+	<game name="ridhero" romof="neogeo">
+		<description>Riding Hero (NGM-006 ~ NGH-006)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="006-p1.p1" size="524288" crc="d4aaf597" sha1="34d35b71adb5bd06f4f1b50ffd9c58ab9c440a84"/>
+		<rom name="006-v11.v11" size="524288" crc="cdf74a42" sha1="a17106cc3f9e5c5d52b4def861c0545a98151da2"/>
+		<rom name="006-v12.v12" size="524288" crc="e2fd2371" sha1="cc95297bee7ffbdcb24ac4daeb5307cb39a52067"/>
+		<rom name="006-v21.v21" size="524288" crc="94092bce" sha1="1a2906271fe6bc396898a756153629a5862930eb"/>
+		<rom name="006-v22.v22" size="524288" crc="4e2cd7c3" sha1="72fb215a4f208a22a764e801186d1643d3d840ca"/>
+		<rom name="006-v23.v23" size="524288" crc="069c71ed" sha1="f450e9f60cd6ef846dbc77993159ec6157fb64e7"/>
+		<rom name="006-v24.v24" size="524288" crc="89fbb825" sha1="656a97c6a8832dab3a5e1577d9cd257b561cc356"/>
+		<rom name="006-c1.c1" size="524288" crc="4a5c7f78" sha1="f8f1e6b7841c74368210d52a84307bb28f722a2d"/>
+		<rom name="006-c2.c2" size="524288" crc="e0b70ece" sha1="e2b750e43cdddcea29d1c9c943a3628117a16a1b"/>
+		<rom name="006-c3.c3" size="524288" crc="8acff765" sha1="11fe89b9d112d0658c9ddf40d928584de6ea9202"/>
+		<rom name="006-c4.c4" size="524288" crc="205e3208" sha1="aa2acf2c6f48ffffdcc0c94ddc031acc9e4a2e68"/>
+		<rom name="006-s1.s1" size="131072" crc="eb5189f0" sha1="0239c342ea62e73140a2306052f226226461a478"/>
+		<rom name="006-m1.m1" size="262144" crc="92e7b4fe" sha1="d240056cd632f92bdfaa5e0492c09aa9bd7b0471"/>
 	</game>
 	<game name="roboarmy" romof="neogeo">
 		<description>Robo Army</description>
@@ -1458,6 +1992,20 @@
 		<rom name="238-s1.s1" size="131072" crc="1f95cedb" sha1="adfa74868147fd260481e4c387d254d3b6de83f4"/>
 		<rom name="238-m1.m1" size="131072" crc="075b9518" sha1="ac21b88a860b9572bf24432b4cadcc96d108055d"/>
 	</game>
+	<game name="socbrawl" romof="neogeo">
+		<description>Soccer Brawl (NGM-031)</description>
+		<year>1991</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="031-pg1.p1" size="524288" crc="17f034a7" sha1="2e66c7bd93a08efe63c4894494db50bbf58f60e4"/>
+		<rom name="031-v1.v1" size="1048576" crc="cc78497e" sha1="895bd647150fae9b2259ef043ed681f4c4de66ea"/>
+		<rom name="031-v2.v2" size="1048576" crc="dda043c6" sha1="08165a59700ab6b1e523079dd2a3549e520cc594"/>
+		<rom name="031-c1.c1" size="1048576" crc="bd0a4eb8" sha1="b67988cb3e550d083e81c9bd436da55b242785ed"/>
+		<rom name="031-c2.c2" size="1048576" crc="efde5382" sha1="e42789c8d87ee3d4549d0a903e990c03338cbbd8"/>
+		<rom name="031-c3.c3" size="524288" crc="580f7f33" sha1="f4f95a7c8de00e1366a723fc4cd0e8c1905af636"/>
+		<rom name="031-c4.c4" size="524288" crc="ed297de8" sha1="616f8fa4c86231f3e79faf9f69f8bb909cbc35f0"/>
+		<rom name="031-s1.s1" size="131072" crc="4c117174" sha1="26e52c4f628338a9aa1c159517cdf873f738fb98"/>
+		<rom name="031-m1.m1" size="131072" crc="cb37427c" sha1="99efe9600ebeda48331f396e3203c7588bdb7d24"/>
+	</game>
 	<game name="sonicwi2" romof="neogeo">
 		<description>Aero Fighters 2 / Sonic Wings 2</description>
 		<year>1994</year>
@@ -1562,6 +2110,33 @@
 		<rom name="215-s1.s1" size="131072" crc="f0fe5c36" sha1="b7badd6d2ac3788ce5cace1fcf5cdad14734e4e6"/>
 		<rom name="215-m1.m1" size="131072" crc="a932081d" sha1="376a45e19edb780ac8798c41ae2260c8a8a4bba8"/>
 	</game>
+	<game name="stakwin" romof="neogeo">
+		<description>Stakes Winner / Stakes Winner - GI Kinzen Seiha e no Michi</description>
+		<year>1995</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="088-p1.p1" size="2097152" crc="bd5814f6" sha1="95179a4dee61ae88bb5d9fd74af0c56c8c29f5ea"/>
+		<rom name="088-v1.v1" size="2097152" crc="b7785023" sha1="d11df1e623434669cd3f97f0feda747b24dac05d"/>
+		<rom name="088-c1.c1" size="2097152" crc="6e733421" sha1="b67c5d2654a62cc4e44bd54d28e62c7da5eea424"/>
+		<rom name="088-c2.c2" size="2097152" crc="4d865347" sha1="ad448cf96f3dce44c83412ed6878c495eb4a8a1e"/>
+		<rom name="088-c3.c3" size="2097152" crc="8fa5a9eb" sha1="7bee19d8a2bccedd8e2cf0c0e9138902b9dafc23"/>
+		<rom name="088-c4.c4" size="2097152" crc="4604f0dc" sha1="ddf5dbb5e07313998a8f695ad19354ea54585dd6"/>
+		<rom name="088-s1.s1" size="131072" crc="073cb208" sha1="c5b4697d767575884dd49ae416c1fe4a4a92d3f6"/>
+		<rom name="088-m1.m1" size="131072" crc="2fe1f499" sha1="5b747eeef65be04423d2db05e086df9132758a47"/>
+	</game>
+	<game name="stakwin2" romof="neogeo">
+		<description>Stakes Winner 2</description>
+		<year>1996</year>
+		<manufacturer>Saurus</manufacturer>
+		<rom name="227-p1.p1" size="2097152" crc="daf101d2" sha1="96b90f884bae2969ebd8c04aba509928464e2433"/>
+		<rom name="227-v1.v1" size="4194304" crc="b8f24181" sha1="0a3af88d20ff65b82c58325d32c20b99fc07f7f3"/>
+		<rom name="227-v2.v2" size="4194304" crc="ee39e260" sha1="4ed6802564ce262ebe92c7276424056b70998758"/>
+		<rom name="227-c1.c1" size="4194304" crc="7d6c2af4" sha1="e54f0ab15c95d7a6f965b5d8ab28b5445100650b"/>
+		<rom name="227-c2.c2" size="4194304" crc="7e402d39" sha1="9d3a44f98ddd0b606c8b3efa0c6b9d5a46c0bfeb"/>
+		<rom name="227-c3.c3" size="2097152" crc="93dfd660" sha1="5b473c556ef919cd7a872351dbb20a636aae32b6"/>
+		<rom name="227-c4.c4" size="2097152" crc="7efea43a" sha1="3f2b1718fe7be06b6d75ec34badc2de2a3554d3e"/>
+		<rom name="227-s1.s1" size="131072" crc="2a8c4462" sha1="9155fbb5fee6d46a68d17ea780a7a92565f9aa47"/>
+		<rom name="227-m1.m1" size="131072" crc="c8e5e0f9" sha1="09bb05ae6f09b59b9e4871fae1fc7c3bafd07394"/>
+	</game>
 	<game name="strhoop" romof="neogeo">
 		<description>Street Hoop / Street Slam / Dunk Dream (DEM-004 ~ DEH-004)</description>
 		<year>1994</year>
@@ -1575,6 +2150,22 @@
 		<rom name="079-c4.c4" size="2097152" crc="a4c90213" sha1="1b9f7b5f31acd6df2bdab81b849f32c13aa1b884"/>
 		<rom name="079-s1.s1" size="131072" crc="3ac06665" sha1="ba9ab51eb95c3568304377ef6d7b5f32e8fbcde1"/>
 		<rom name="079-m1.m1" size="131072" crc="bee3455a" sha1="fd5345d9847982085a9b364fff542580889bf02f"/>
+	</game>
+	<game name="superspy" romof="neogeo">
+		<description>The Super Spy (NGM-011 ~ NGH-011)</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="011-p1.p1" size="524288" crc="c7f944b5" sha1="da7560e09187c68f1d9f7656218497b4464c56c9"/>
+		<rom name="sp2.p2" size="131072" crc="811a4faf" sha1="8169dfaf79f52d80ecec402ce1b1ab9cafb7ebdd"/>
+		<rom name="011-v11.v11" size="1048576" crc="5c674d5c" sha1="d7b9beddeb247b584cea9ca6c43ec6869809b673"/>
+		<rom name="011-v12.v12" size="524288" crc="9f513d5a" sha1="37b04962f0b8e2a74abd35c407337a6151dc4e95"/>
+		<rom name="011-v21.v21" size="524288" crc="426cd040" sha1="b2b45189837c8287223c2b8bd4df9525b72a3f16"/>
+		<rom name="011-c1.c1" size="1048576" crc="cae7be57" sha1="43b35b349594535689c358d9f324adda55e5281a"/>
+		<rom name="011-c2.c2" size="1048576" crc="9e29d986" sha1="b417763bad1acf76116cd56f4203c2d2677e22e5"/>
+		<rom name="011-c3.c3" size="1048576" crc="14832ff2" sha1="1179792d773d97d5e45e7d8f009051d362d72e24"/>
+		<rom name="011-c4.c4" size="1048576" crc="b7f63162" sha1="077a81b2bb0a8f17c9df6945078608f74432877a"/>
+		<rom name="011-s1.s1" size="131072" crc="ec5fdb96" sha1="8003028025ac7bf531e568add6ba66c02d0b7e84"/>
+		<rom name="011-m1.m1" size="262144" crc="ca661f1b" sha1="4e3cb57db716ec48487c1b070c3a55a5faf40856"/>
 	</game>
 	<game name="svc" romof="neogeo">
 		<description>SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)</description>
@@ -1615,6 +2206,18 @@
 		<rom name="046-s1.s1" size="131072" crc="14b01d7b" sha1="618ce75c25d6cc86a3b46bd64a0aa34ab82f75ae"/>
 		<rom name="046-m1.m1" size="131072" crc="3f84bb9f" sha1="07446040871d11da3c2217ee9d1faf8c3cae7420"/>
 	</game>
+	<game name="totc" romof="neogeo">
+		<description>Treasure of the Caribbean</description>
+		<year>1994</year>
+		<rom name="316-p1.p1" size="1048576" crc="99604539" sha1="88d5f4fe56516aa36496cafd2508f6864118f1e2"/>
+		<rom name="316-v1.v1" size="2097152" crc="15c7f9e6" sha1="c51328a92dc7c612fd6c2f3841caee4fbd120f36"/>
+		<rom name="316-v2.v2" size="2097152" crc="1b264559" sha1="50c28858304e51cdc60f425483a1d1d2bbfb2f8d"/>
+		<rom name="316-v3.v3" size="1048576" crc="84b62c5d" sha1="30d7f2e16c6d602cebce5e9b4b8a5b2bde20af58"/>
+		<rom name="316-c1.c1" size="2097152" crc="cdd6600f" sha1="85649c199b32db7553012cb5a058a92bbbb7355a"/>
+		<rom name="316-c1.c2" size="2097152" crc="f362c271" sha1="4a2efa043cd2553ff7039cb18a1dba8b41493be7"/>
+		<rom name="316-s1.s1" size="131072" crc="0a3fee41" sha1="0ab2120e462086be942efcf6ffb37f58ea966ca3"/>
+		<rom name="316-m1.m1" size="131072" crc="18b23ace" sha1="d55495f3d8bb5568c8f2322763278a86ba5297b3"/>
+	</game>
 	<game name="tpgolf" romof="neogeo">
 		<description>Top Player's Golf (NGM-003 ~ NGH-003)</description>
 		<year>1990</year>
@@ -1636,6 +2239,21 @@
 		<rom name="003-c8.c8" size="524288" crc="422af22d" sha1="f67c844c34545de6ea187f5bfdf440dec8518532"/>
 		<rom name="003-s1.s1" size="131072" crc="7b3eb9b1" sha1="39cd8bad9f8bfdeb8ac681b5b79ae5aa81c8dd5f"/>
 		<rom name="003-m1.m1" size="131072" crc="4cc545e6" sha1="8e014b8cab3e5b3995756a4ea52ce49c36866377"/>
+	</game>
+	<game name="trally" romof="neogeo">
+		<description>Thrash Rally (ALM-003 ~ ALH-003)</description>
+		<year>1991</year>
+		<manufacturer>Alpha Denshi Co.</manufacturer>
+		<rom name="038-p1.p1" size="524288" crc="1e52a576" sha1="a1cb56354c3378e955b0cd482c3c41ae15add952"/>
+		<rom name="038-p2.p2" size="524288" crc="a5193e2f" sha1="96803480439e90da23cdca70d59ff519ee85beeb"/>
+		<rom name="038-v1.v1" size="1048576" crc="5ccd9fd5" sha1="c3c8c758a320c39e4ceb0b6d9f188ed6d122eec4"/>
+		<rom name="038-v2.v2" size="524288" crc="ddd8d1e6" sha1="65c819fa2392f264f5a1a0a4967c96775732500b"/>
+		<rom name="038-c1.c1" size="1048576" crc="c58323d4" sha1="a6bd277471a4b612d165f8b804f3cb662f499b70"/>
+		<rom name="038-c2.c2" size="1048576" crc="bba9c29e" sha1="b70bbfdfa8c4f9ea76406530e86b16e42498d284"/>
+		<rom name="038-c3.c3" size="524288" crc="3bb7b9d6" sha1="bc1eae6181ad5abf79736afc8db4ca34113d43f8"/>
+		<rom name="038-c4.c4" size="524288" crc="a4513ecf" sha1="934aa103c226eac55157b44d7b4dfa35515322c3"/>
+		<rom name="038-s1.s1" size="131072" crc="fff62ae3" sha1="6510a762ea41557a8938cbfc0557cd5921306061"/>
+		<rom name="038-m1.m1" size="131072" crc="0908707e" sha1="df7489ea6abf84d7f137ba7a8f52a4fd1b088fd7"/>
 	</game>
 	<game name="turfmast" romof="neogeo">
 		<description>Neo Turf Masters / Big Tournament Golf</description>
@@ -1676,6 +2294,16 @@
 		<rom name="051-c2.c2" size="2097152" crc="40d69f1e" sha1="ec4a13582772594957f927622d50f54b0dfcd8d8"/>
 		<rom name="051-s1.s1" size="131072" crc="9fea5758" sha1="5c6f01da89f2639cf741ee7c39e27023b8083052"/>
 		<rom name="051-m1.m1" size="131072" crc="8e69f29a" sha1="7a25f4997996434ea1b7d0d1ca9e7aaf966cbd03"/>
+	</game>
+	<game name="vliner" romof="neogeo">
+		<description>V-Liner (v0.7a)</description>
+		<year>2001</year>
+		<manufacturer>Dyna / BrezzaSoft</manufacturer>
+		<rom name="epr_7a.p1" size="524288" crc="052f93ed" sha1="3a5330073d21fd068d44956680cfae7faa4f3951"/>
+		<rom name="c-1.c1" size="524288" crc="5118f7c0" sha1="b6fb6e9cbb660580d98e00780ebf248c0995145a"/>
+		<rom name="c-2.c2" size="524288" crc="efe9b33e" sha1="910c651aadce9bf59e51c338ceef62287756d2e8"/>
+		<rom name="s-1.s1" size="131072" crc="972d8c31" sha1="41f09ef28a3791668ea304c74b8b06c117a50e9a"/>
+		<rom name="m-1.m1" size="65536" crc="9b92b7d1" sha1="2c9b777feb9a8e43fa1bd942aba5afe3b5427d94"/>
 	</game>
 	<game name="wakuwak7" romof="neogeo">
 		<description>Waku Waku 7</description>
@@ -1792,5 +2420,26 @@
 		<rom name="076-c4.c4" size="2097152" crc="4b1c089b" sha1="cd63961d88c5be84673cce83c683a86b222a064d"/>
 		<rom name="076-s1.s1" size="131072" crc="f4c25dd5" sha1="8ec9026219f393930634f9170edbaaee479f875e"/>
 		<rom name="076-m1.m1" size="131072" crc="7b5f3d0a" sha1="4a301781a57ff236f49492b576ff4858b0ffbdf8"/>
+	</game>
+	<game name="zintrckb" romof="neogeo">
+		<description>Zintrick / Oshidashi Zentrix (bootleg of CD version)</description>
+		<year>1996</year>
+		<manufacturer>bootleg</manufacturer>
+		<rom name="zin-p1.bin" size="1048576" crc="06c8fca7" sha1="b7bf38965c3d0db4d7a9684d14cac94a45b4a45b"/>
+		<rom name="zin-v1.bin" size="2097152" crc="c09f74f1" sha1="d0b56a780a6eba85ff092240b1f1cc6718f17c21"/>
+		<rom name="zin-c1.bin" size="2097152" crc="76aee189" sha1="ad6929804c5b9a59aa609e6baebc6aa37e858a47"/>
+		<rom name="zin-c2.bin" size="2097152" crc="844ed4b3" sha1="fb7cd057bdc6cbe8b78097dd124118bae7402256"/>
+		<rom name="zin-s1.bin" size="131072" crc="a7ab0e81" sha1="f0649819b96cea79b05411e0b15c8edc677d79ba"/>
+		<rom name="zin-m1.bin" size="131072" crc="fd9627ca" sha1="b640c1f1ff466f734bb1cb5d7b589cb7e8a55346"/>
+	</game>
+	<game name="zupapa" romof="neogeo">
+		<description>Zupapa!</description>
+		<year>2001</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="070-p1.p1" size="1048576" crc="5a96203e" sha1="49cddec9ca6cc51e5ecf8a34e447a23e1f8a15a1"/>
+		<rom name="070-v1.v1" size="2097152" crc="d3a7e1ff" sha1="4a4a227e10f4af58168f6c26011ea1d414253f92"/>
+		<rom name="070-c1.c1" size="8388608" crc="f8ad02d8" sha1="9be54532332a8e963ec35ff1e518947bb11ebade"/>
+		<rom name="070-c2.c2" size="8388608" crc="70156dde" sha1="06286bf043d50199b47df9a76ca91f39cb28cb90"/>
+		<rom name="070-epr.m1" size="131072" crc="5a3b3191" sha1="fa9a9930e18c64e598841fb344c4471d3d2c1964"/>
 	</game>
 </datafile>
