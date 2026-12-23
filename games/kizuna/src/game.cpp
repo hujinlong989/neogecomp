@@ -275,6 +275,19 @@ namespace {
         }
         return (flags & 1) || !(ProgramByte(b, at + 1) & 0x7F) || static_cast<int>(frame & 0xFF) + 1 >= kModelFrames ? 0 : frame + 1;
     }
+    // How far up an animation's picture is put: 0, or its own height where it is one picture that begins under the ground,
+    // off the screen (the lower halves of Kim's phoenix, drawn in the game by an object up in the air). A picture's word is
+    // looked up as 013A40 does: its top four bits a bank of them at 200000, its columns and rows in the long found there
+    int ModelLift(const Board &b, uint32_t record) {
+        const uint8_t flags = ProgramByte(b, record);
+        const int up = 2 * static_cast<int8_t>(ProgramByte(b, record + 5)); // (its top, over the ground)
+        if ((flags & 0x0C) || !(flags & 3) || up >= 0) {
+            return 0;
+        }
+        const uint32_t word = ProgramWord(b, record + 2), bank = 0x100000 + 4 * (word >> 12);
+        const uint32_t at = 0x100000 + (ProgramLong(b, bank) & 0xFFFFFE) + 4 * (word & 0xFFF);
+        return at < 0x100000 + (ProgramLong(b, bank + 0x40) & 0xFFFFFE) ? 16 * ((ProgramByte(b, at) & 0xF) + 1) : 0;
+    }
     // The frame given as the one shown, to be taken in once more (+0D bit 3), and the stepping kept off (+0E bit 1); what
     // it does as it comes up left out (+0E bit 4)
     void ModelShow(Board &b, int character, uint32_t frame) {
@@ -290,6 +303,9 @@ namespace {
         const uint32_t record = RecordOf(b, character, frame);
         const uint8_t flags = fight::Byte(b, at + 0x0E);
         if (drawn && Long(b, at + 0x94) == record) {
+            if (const int lift = frame & 0xFF ? 0 : ModelLift(b, record)) {
+                fight::SetWord(b, at + 0x6C, static_cast<uint16_t>(2 * static_cast<int8_t>(ProgramByte(b, record + 5)) + lift));
+            }
             fight::SetByte(b, at + 0x0E, static_cast<uint8_t>((flags & ~1) | 0x12));
             return;
         }

@@ -128,7 +128,14 @@ namespace fury_model {
         ends = (flags & 0x10) != 0;
         round = (flags & 0x20) != 0;
     }
-    // Whether nothing is drawn in any frame of an action: the picture there is then has no place (0, 0)
+    // Whether a picture is a single tile, the blank one: what a frame with nothing to be seen has. (Real Bout Fatal Fury
+    // 2's 11E7A: the pictures of all are in bank 0, a character's a long each, its columns and rows and where its tiles are)
+    inline bool Blank(const Board &b, int character, uint32_t picture) {
+        const uint32_t of = 0x201000 + 4 * static_cast<uint32_t>(character + 1);
+        const uint32_t what = LongAt(b, 0x201000 + LongAt(b, of) + 4 * (picture & 0x7FF));
+        return what >> 19 == 0x600 && !LongAt(b, 0x201000 + LongAt(b, of + 0x80) + (what & 0x7FFFF));
+    }
+    // Whether nothing is drawn in any frame of an action: each has no place (0, 0), or a blank picture
     inline bool Nothing(const Board &b, int character, int action) {
         if (TheFuryModel().places) {
             return false;
@@ -136,7 +143,8 @@ namespace fury_model {
         bool ends = false, round = false;
         for (int number = 0; number < kFrames && !ends && !round; number++) {
             const uint32_t frame = FrameOf(action, number);
-            if (LongAt(b, Record(b, character, frame) + 2, Bank(b, character))) {
+            const uint32_t record = Record(b, character, frame), bank = Bank(b, character);
+            if (LongAt(b, record + 2, bank) && !Blank(b, character, WordAt(b, record, bank))) {
                 return false;
             }
             Flags(b, character, frame, ends, round);
