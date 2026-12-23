@@ -20,6 +20,7 @@
 // from its end back: bit 1 it harms, bit 2 or 3 it
 // can be shot, bit 5 a thing to take (02E894). The player and its shots are tested by the box around them.
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/screens.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
 
@@ -149,6 +150,13 @@ namespace {
         }
     }
 
+    // Widescreen: the planes' columns past the board's edges, from their screens
+    bool Scenery(Board &b) {
+        b.video.beforeScene = [](void *board) { screens::Place(*static_cast<Board *>(board), 0x100000, 3); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through How to play
     int UnseenTo(Board &b, int stage, bool) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : InStage(b))) {
@@ -186,6 +194,7 @@ namespace {
         f.score = [](const Board &b) { return InGame(b) ? runngun::FromBcd(Long(b, kScores)) * 10 : 0u; };
         f.boxes = ReadBoxes;
         f.boxKinds = (1u << HitBox::Ship) | (1u << HitBox::Body) | (1u << HitBox::Bullet) | (1u << HitBox::Shot) | (1u << HitBox::Pickup);
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

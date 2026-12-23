@@ -164,8 +164,8 @@
 - **Timing:** the waits of a cartridge's second program ROM (200000-2FFFFF) are counted for the code run from it, not only
   for what is read there: KOF '94: Team Edit Edition, whose own code is there, keeps step with the MiSTer core
 - **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
-- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 2, Eight Man, King of the Monsters and King of the
-  Monsters 2: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
+- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 2, Sengoku 3, Eight Man, King of the Monsters, King of
+  the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey, Top Hunter and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
 
 ## 0.4.0-beta.1
 

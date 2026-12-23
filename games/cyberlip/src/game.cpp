@@ -13,6 +13,7 @@
 //                          score, BCD; +1D lives, BCD; +65 which weapon; +6C-+74 (u16) what is left for each, BCD
 //   0x107E25-0x107E27    : the clock: seconds and minutes, BCD, and the frames of this second
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
 
@@ -165,6 +166,67 @@ namespace {
         }
     }
 
+    // Widescreen: the planes' columns past the board's edges, from the maps as 003B7E and 003CCE read them. Each has a block,
+    // +2 (u16), +7 (u8) what of the map is loaded next, +8 (u8) into which of its sprites, and the sprites' places; the front
+    // one is 22 sprites, two at a time, the back one 21. A stage that goes to the left has its map from right to left
+    constexpr uint32_t kFront = 0x1010FC, kBack = 0x10113C, kFrontPlaces = 0x10117C, kBackPlaces = 0x1011D4;
+    constexpr int kFrontFirst = 22, kFrontCount = 22, kBackFirst = 1, kBackCount = 21;
+    constexpr uint32_t kFrontMap = 0x34900, kBlocks = 0x38EE0, kBackMap = 0x38660, kStrips = 0x3EEE0, kPalettes = 0x1F7C8;
+    int PlaceOf(const Board &b, uint32_t places, int sprite) { // (from the board's left edge)
+        return ((Word(b, places + static_cast<uint32_t>(sprite) * 4) + 96) & 511) - 96;
+    }
+    // Which of the map's columns sprite 0 would have, going on from `loaded` in sprite `at`, and the plane's columns
+    template <typename Words> void AddPlane(Board &b, uint32_t places, int first, int count, int at, int loaded, int along, Words words) {
+        const int moved = PlaceOf(b, places, at) - along * at * 16;
+        const int seen = b.video.s.vram[0x8400 + first + at] >> 7, lag = ((seen - PlaceOf(b, places, at) + 256) & 511) - 256;
+        ring::Add(b, first, moved + lag, 0, [&](int column, uint16_t *out) { return words(loaded + column * along - at, out); }, count, along);
+    }
+    int Along(const Board &b, uint32_t places, int before, int at) {
+        return ((PlaceOf(b, places, at) - PlaceOf(b, places, before) + 256) & 511) < 256 ? -1 : 1;
+    }
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        const int front = (Byte(b, kFront + 8) + kFrontCount - 2) % kFrontCount;
+        AddPlane(b, kFrontPlaces, kFrontFirst, kFrontCount, front, (Word(b, kFront + 2) - 1) * 2, Along(b, kFrontPlaces, front, front + 1),
+                 [&](int column, uint16_t *words) {
+                     if (column < 0) {
+                         return false;
+                     }
+                     for (uint32_t row = 0; row < 16; row++) {
+                         const uint32_t block = ring::RomWord(b, kFrontMap + static_cast<uint32_t>(column >> 1) * 16 + (row >> 1) * 2);
+                         const uint16_t cell = ring::RomWord(b, kBlocks + (block * 8 & 0xFFFF) + static_cast<uint32_t>(column & 1) * 4 + (row & 1) * 2);
+                         words[row * 2] = cell & 0x3FFF;
+                         words[row * 2 + 1] = static_cast<uint16_t>(b.program[kPalettes + (cell & 0x3FFF)] << 8 | (cell >> 14 & 1) | (cell >> 12 & 8));
+                     }
+                     return true;
+                 });
+        const int back = Byte(b, kBack + 8) % kBackCount, before = (back + kBackCount - 1) % kBackCount;
+        AddPlane(b, kBackPlaces, kBackFirst, kBackCount, back, Word(b, kBack + 2) * 16 + Byte(b, kBack + 7) - 1, Along(b, kBackPlaces, before, back),
+                 [&](int column, uint16_t *words) {
+                     if (column < 0) {
+                         return false;
+                     }
+                     const uint16_t strip = ring::RomWord(b, kBackMap + static_cast<uint32_t>(column) * 2);
+                     for (uint32_t row = 0; row < 16; row++) {
+                         const uint16_t cell = ring::RomWord(b, kStrips + (strip & 0xFFFu) * 32 + row * 2);
+                         words[row * 2] = cell & 0x7FFF;
+                         words[row * 2 + 1] = static_cast<uint16_t>(b.program[kPalettes + (cell & 0x7FFF)] << 8 | (cell >> 12 & 8) | strip >> 15);
+                     }
+                     return true;
+                 });
+        ring::Sort(b);
+    }
+    bool Scenery(Board &b) {
+        // (the shafts have walls as wide as the board's picture, and nothing past them)
+        if (Word(b, kFrontPlaces + 2) != 0) {
+            return false;
+        }
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, and Start
     int UnseenTo(Board &b, int stage, bool) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : InStage(b))) {
@@ -209,6 +271,7 @@ namespace {
         f.score = [](const Board &b) { return InGame(b) ? runngun::FromBcd(Long(b, kPlayers)) : 0u; };
         f.boxes = ReadBoxes;
         f.boxKinds = (1u << HitBox::Ship) | (1u << HitBox::Body) | (1u << HitBox::Bullet) | (1u << HitBox::Shot) | (1u << HitBox::Pickup);
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

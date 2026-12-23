@@ -16,6 +16,10 @@ namespace neogecomp::ring {
 inline uint16_t RomWord(const Board &b, uint32_t at) {
     return at + 1 < b.program.size() ? static_cast<uint16_t>(b.program[at] << 8 | b.program[at + 1]) : 0;
 }
+// ... and of an address of the 68000's: the second megabyte is seen from 200000
+inline uint32_t At(uint32_t address) {
+    return address >= 0x200000 ? address - 0x100000 : address;
+}
 inline uint32_t RomLong(const Board &b, uint32_t at) {
     return static_cast<uint32_t>(RomWord(b, at)) << 16 | RomWord(b, at + 2);
 }
@@ -60,12 +64,13 @@ template <typename Words> void Place(Board &b, int first, int moved, uint16_t bl
 
 // The same for a plane that keeps only the columns in the board's picture on the screen, the rest of its 32 sprites having
 // no height: its other columns are added, as high and as far down as those shown, all full size. `words` as above,
-// false for no column at all
-template <typename Words> void Add(Board &b, int first, int moved, uint16_t blank, Words words) {
+// false for no column at all. A plane of other than 32 sprites gives its `count`; `along` is -1 where its sprites go from
+// the right to the left
+template <typename Words> void Add(Board &b, int first, int moved, uint16_t blank, Words words, int count = 32, int along = 1) {
     auto &video = b.video;
     const uint16_t *vram = video.s.vram;
     int like = -1;
-    for (int i = 0; i < 32 && like < 0; i++) {
+    for (int i = 0; i < count && like < 0; i++) {
         like = (vram[0x8200 + first + i] & 63) && !(vram[0x8200 + first + i] & 64) ? first + i : -1;
     }
     if (like < 0) {
@@ -74,7 +79,7 @@ template <typename Words> void Add(Board &b, int first, int moved, uint16_t blan
     // (all that the picture may show wherever the view goes, for NeoVideo::SettledView to see where the scenery ends)
     const int from = (-96 - moved) >> 4;
     for (int column = from; column < from + 32; column++) {
-        const int sprite = first + (column & 31), x = moved + column * 16;
+        const int turn = (column * along) % count, sprite = first + (turn < 0 ? turn + count : turn), x = moved + column * 16;
         if ((vram[0x8200 + sprite] & 63) && (vram[0x8400 + sprite] >> 7) == (x & 511)) {
             continue; // (the board shows it)
         }
