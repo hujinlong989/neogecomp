@@ -2,10 +2,12 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 // What the beat-'em-ups share (runtime/beat.cpp): free play, Start at stage (and Begin at the stage), the Cheats page
 // (infinite health, infinite lives, infinite time), and Score attack (one player, one credit, no continues, no cheats,
-// best score saved beside settings.ini). Made from each game's facts (Facts below); no game's addresses live here.
+// best score saved beside settings.ini), and the model viewer where a game has a match for it. Made from each game's facts
+// (Facts below); no game's addresses live here.
 #pragma once
 
 #include "game.h"
+#include "model.h"
 
 #include <cstdint>
 #include <string>
@@ -38,6 +40,11 @@ struct Facts {
     // Widescreen (offered when set): what a frame of a stage needs of it, or false for the board's own picture
     // (arcade::Widescreen, runtime/arcade.h)
     bool (*scenery)(Board &b) = nullptr;
+    // The model viewer (model.h), for a game with a match of one player against the other: what it needs of the game, or
+    // none. The match is reached unseen, with both players' Starts, then A for both now and again, what is chosen written
+    // over their choices from `chooseAfterJoin` frames after both have joined. The two infinite cheats above hold it
+    const model::Description *model = nullptr;
+    int chooseAfterJoin = 60;
 };
 
 Game MakeGame(const Facts &facts);
