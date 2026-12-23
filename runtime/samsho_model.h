@@ -33,9 +33,12 @@ struct SamshoModel {
     uint32_t places = 0;      // a byte for each character: IV its first list's number, V its bank
     uint32_t movements = 0;   // the bytes a frame's movement takes, by its kind
     int numbers = 0x800;      // the numbers a character has
+    uint32_t blank = 0x10000; // the picture of the numbers not used: nothing to see
+    std::vector<uint8_t> stages; // the stages' numbers in the game (none: 0 on)
     // The routines an object's block begins with the address of: a fighter's as it stands, its shadow's, one that steps the
     // animation and has the object drawn and nothing else, and an `rts`
     uint32_t stand = 0, shadow = 0, step = 0, nothing = 0;
+    uint8_t shadowPalette = 0x20;
     uint32_t blocks = 0;                 // the fighters' blocks, a long each
     uint32_t characters = 0, stage = 0;  // each side's character (FF until chosen), and the stage's word
     uint32_t cameraLeft = 0, cameraY = 0, cameraMiddle = 0; // (the middle: what the camera is moved by, 0A5F2)
@@ -123,7 +126,7 @@ namespace samsho_model {
             if (place >= end) {
                 f.picture = f.picture && n > 0;
             } else {
-                f.drawn |= (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
+                f.drawn |= word != TheSamshoModel().blank && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
             }
         }
         const uint32_t kind = RomWord(b, at + 6 + 4 * more) & 0x1F, boxes = RomWord(b, at + 8 + 4 * more);
@@ -259,7 +262,7 @@ inline model::Description SamshoDescription(const SamshoModel &game, std::vector
         if (Byte(b, k.characters) != 0xFF && Byte(b, k.characters + 1) != 0xFF) {
             SetByte(b, k.characters, static_cast<uint8_t>(character));
             SetByte(b, k.characters + 1, 0);
-            SetWord(b, k.stage, static_cast<uint16_t>(stage));
+            SetWord(b, k.stage, k.stages.empty() ? static_cast<uint16_t>(stage) : k.stages[static_cast<size_t>(stage)]);
         }
     };
     m.ready = [](const Board &b) {
@@ -281,9 +284,9 @@ inline model::Description SamshoDescription(const SamshoModel &game, std::vector
     m.nextFrame = NextFrame;
     m.showFrame = ShowFrame;
     // (player 1's sprites, and what is player 1's, are in palettes 80 to 9F, player 2's in A0 to BF, the stage's from C0 on,
-    // the round's own pictures and gauges below 80, but the shadows in 20)
+    // the round's own pictures and gauges below 80, but the shadows')
     m.kind = [](uint8_t palette) {
-        return palette == 0x20 ? NeoVideo::Parts::Stage : palette < 0x80 ? NeoVideo::Parts::Neither : palette < 0xA0 ? NeoVideo::Parts::Model
+        return palette == TheSamshoModel().shadowPalette ? NeoVideo::Parts::Stage : palette < 0x80 ? NeoVideo::Parts::Neither : palette < 0xA0 ? NeoVideo::Parts::Model
              : palette < 0xC0 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Stage;
     };
     m.anchor = [](const Board &b, int &x, int &y) {
