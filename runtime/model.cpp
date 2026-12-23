@@ -668,8 +668,50 @@ namespace {
             Say(ok ? "SAVED " + std::to_string(count) + " FRAMES  exports/" + shown : "NOT ALL SAVED  exports/" + shown);
         }).detach();
     }
+
+    // --- The check's words (tools/check_model_viewer.sh: NEOGECOMP_REPORT_MODEL=1) ---
+    // Each animation as it is left, "model: A34 20 2": the frames it was shown for and how many of them had nothing drawn.
+    // Once "Play all" is back at its first, "model: round", an animation with something drawn is saved and the run is
+    // over; "model: lost": the round went away under the viewer (the game began again), and it is over at once
+    enum class Reporting { Not, Shown, Round, Saving, Over } g_reporting = Reporting::Not;
+    bool ToReport() {
+        static const bool report = getenv("NEOGECOMP_REPORT_MODEL") != nullptr;
+        return report;
+    }
+    void Report(Board &b) {
+        static int first = 0, shown = 0, frames = 0, empty = 0;
+        if (!ToReport() || !b.video.parts.on) { // (off: still on the way to the round)
+            return;
+        }
+        if (g_reporting == Reporting::Not) {
+            g_reporting = Reporting::Shown;
+        }
+        if (g.choice != shown) {
+            if (shown) {
+                printf("model: %s %d %d\n", AnimationName(shown).c_str(), frames, empty);
+                if (g_reporting == Reporting::Shown && g.choice == first) {
+                    printf("model: round\n");
+                    g_reporting = Reporting::Round;
+                }
+            }
+            first = first ? first : g.choice;
+            shown = g.choice;
+            frames = empty = 0;
+        }
+        frames++;
+        empty += !g.seen;
+        if (g_reporting == Reporting::Round && g.seen && frames > kSettleFrames) { // (its own by now, not the last one's)
+            Command(b, g_firstCommand + kSaveAnimation);
+            g_reporting = Reporting::Saving;
+        } else if (g_reporting == Reporting::Saving && !g.exportWanted && g.saidFor > 0 && !g.said.starts_with("SAVING")) {
+            g_reporting = Reporting::Over;
+        }
+    }
 } // namespace
 
+bool Reported() {
+    return g_reporting == Reporting::Over;
+}
 bool IsStart(int which) {
     return !g_d.characters.empty() && which == g_firstCommand + kStart;
 }
@@ -800,22 +842,14 @@ void AfterFrame(Board &b, const std::vector<int> &values) {
         g.named--;
     }
     TakeSaid();
-    // (checks, tools/check_model_viewer.sh: NEOGECOMP_REPORT_MODEL=1 says each animation as it is left: "model: A34 20 2",
-    // the frames it was shown for and how many of them had nothing drawn)
-    static const bool report = getenv("NEOGECOMP_REPORT_MODEL") != nullptr;
-    static int shown = 0, frames = 0, empty = 0;
-    if (report && g.choice != shown) {
-        if (shown) {
-            printf("model: %s %d %d\n", AnimationName(shown).c_str(), frames, empty);
-        }
-        shown = g.choice;
-        frames = empty = 0;
-    }
-    frames++;
-    empty += !g.seen;
+    Report(b);
 }
 
 void Off(Board &b) {
+    if (g_reporting != Reporting::Not && g_reporting != Reporting::Over) {
+        printf("model: lost at frame %llu\n", static_cast<unsigned long long>(b.frame));
+        g_reporting = Reporting::Over;
+    }
     if (b.video.parts.on) {
         b.video.parts = {};
         g.choice = 0;
