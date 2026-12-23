@@ -39,7 +39,7 @@ struct SamshoModel {
     // The routines an object's block begins with the address of: a fighter's as it stands, its shadow's, one that steps the
     // animation and has the object drawn and nothing else, and an `rts`
     uint32_t stand = 0, shadow = 0, step = 0, nothing = 0;
-    uint8_t shadowPalette = 0x20;
+    uint8_t shadowPalette = 0x20, otherShadows = 0xFF; // (III has another where the floor is water)
     uint32_t blocks = 0;                 // the fighters' blocks, a long each
     uint32_t characters = 0, stage = 0;  // each side's character (FF until chosen), and the stage's word
     uint32_t cameraLeft = 0, cameraY = 0, cameraMiddle = 0; // (the middle: what the camera is moved by, 0A5F2; III: none)
@@ -235,13 +235,15 @@ namespace samsho_model {
     }
 
     // What goes with the first fighter (its animal, its crystal: 81 on the end of whose it is, A1 its shadow) as it stands
-    // or is played, not in an animation shown by itself: the object's routine kept here meanwhile
-    inline void KeepCompanions(Board &b, bool away) {
+    // or is played, not in an animation shown by itself, nor its shadow where the fighter has none: the object's routine
+    // kept here meanwhile
+    inline void KeepCompanions(Board &b, bool everything, bool shadows) {
         static uint32_t routines[0x80];
         const SamshoModel &k = TheSamshoModel();
         for (uint32_t n = 2; n < 0x80; n++) {
             const uint32_t at = 0x100000 + 0x100 * n, side = Word(b, at + 0x1C) & 0xFFFF;
             const bool companion = Byte(b, at + 0x10) != 0 && (side == 0x81 || side == 0xA1);
+            const bool away = everything || (shadows && side == 0xA1);
             const uint32_t now = Long(b, at);
             if (companion && away && now != k.nothing) {
                 routines[n] = now;
@@ -260,7 +262,7 @@ namespace samsho_model {
         SetLong(b, two, k.nothing);
         SetWord(b, two + Field(0x2E), static_cast<uint16_t>(Word(b, one + Field(0x2E)) + 2));
         SetLong(b, two + Field(0x32), 0);
-        KeepCompanions(b, Long(b, one) == k.step);
+        KeepCompanions(b, Long(b, one) == k.step, !shadow);
         for (uint32_t at = 0x100200; at < 0x108000; at += 0x100) {
             const uint32_t routine = Long(b, at);
             if (Long(b, at + 0x10) == 0x53484144u && (Word(b, at + 0x1C) & 0x80) == 0 &&
@@ -315,8 +317,9 @@ inline model::Description SamshoDescription(const SamshoModel &game, std::vector
     // (player 1's sprites, and what is player 1's, are in palettes 80 to 9F, player 2's in A0 to BF, the stage's from C0 on,
     // the round's own pictures and gauges below 80, but the shadows')
     m.kind = [](uint8_t palette) {
-        return palette == TheSamshoModel().shadowPalette ? NeoVideo::Parts::Stage : palette < 0x80 ? NeoVideo::Parts::Neither : palette < 0xA0 ? NeoVideo::Parts::Model
-             : palette < 0xC0 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Stage;
+        const SamshoModel &k = TheSamshoModel();
+        return palette == k.shadowPalette || palette == k.otherShadows || palette >= 0xC0 ? NeoVideo::Parts::Stage
+             : palette >= 0x80 && palette < 0xA0 ? NeoVideo::Parts::Model : NeoVideo::Parts::Neither;
     };
     m.anchor = [](const Board &b, int &x, int &y) {
         const SamshoModel &k = TheSamshoModel();
