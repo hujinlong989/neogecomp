@@ -83,6 +83,26 @@ namespace {
         }
         return RomLong(b, table + 4 * static_cast<uint32_t>(action));
     }
+    // (player 1's sprites are in palettes 10 to 17, player 2's 8 on (25D3E: with the rage's one or two more), what a
+    // fighter throws or makes from 20 on and the animals from 90 and from B0 on; 22 is the shadows' and the
+    // dust's, 9E the referee's, A0 to AF and from C0 on the stages')
+    NeoVideo::Parts::Kind Kind(uint8_t palette) {
+        const bool stage = palette < 0x10 || palette == 0x22 || palette == 0x9E || (palette & 0xF0) == 0xA0 || palette >= 0xC0;
+        return stage ? NeoVideo::Parts::Stage : (palette & 0xF8) == 0x18 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Model;
+    }
+    // Whether a sprite's picture is in the fighter's palettes or in those of what it throws, not nothing (one empty tile),
+    // dust or the stage's: by its first tile (04120). Its long is in the table at 72000: its shape in the top four bits, its
+    // size in the next ones and its data's place in words from 82004 on. The data: the tile's number and its attributes,
+    // whose high byte is the palette, for shape 0; a word first for 9 (045E8); the attributes first for the others
+    bool Seen(const Board &b, uint32_t picture) {
+        const uint32_t about = RomLong(b, 0x72000 + 4 * (picture & 0x7FFF)), shape = about >> 28;
+        const uint32_t data = 0x82004 + 2 * (about & 0x7FFFF);
+        if (shape == 0 && (about >> 19 & 0x1FF) == 0 && RomWord(b, data) == 0) {
+            return false;
+        }
+        return Kind(RomByte(b, data + (shape == 0 ? 2 : shape == 9 ? 4 : 0))) == NeoVideo::Parts::Model;
+    }
+
     struct Record {
         uint32_t next = 0;  // where the one after it is
         int time = 1;       // the frames it is shown for
@@ -113,7 +133,7 @@ namespace {
             at += 2 * static_cast<uint32_t>(took);
         }
         for (uint32_t n = 0; n < sprites; n++) {
-            r.drawn |= RomWord(b, at + 2 * n) != 0;
+            r.drawn |= Seen(b, RomWord(b, at + 2 * n));
         }
         r.next = words == 0 ? at + 2 * sprites : 0;
         return r;
@@ -128,7 +148,7 @@ namespace {
                 return 0;
             }
         }
-        // (one that has nothing to draw, or that never ends, is not one)
+        // (one with nothing of the fighter's to draw, or that never ends, is not one)
         bool drawn = false;
         uint32_t at = first;
         for (int n = 0; n < kMostRecords && InBank(at); n++) {
@@ -267,13 +287,7 @@ const model::Description &Model() {
         m.frameTime = FrameTime;
         m.nextFrame = NextFrame;
         m.showFrame = ShowFrame;
-        // (player 1's sprites are in palettes 10 to 17, player 2's 8 on (25D3E: with the rage's one or two more), what a
-        // fighter throws or makes from 20 on and the animals from 90 and from B0 on; 22 is the shadows' and the
-        // dust's, 9E the referee's, A0 to AF and from C0 on the stages')
-        m.kind = [](uint8_t palette) {
-            const bool stage = palette < 0x10 || palette == 0x22 || palette == 0x9E || (palette & 0xF0) == 0xA0 || palette >= 0xC0;
-            return stage ? NeoVideo::Parts::Stage : (palette & 0xF8) == 0x18 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Model;
-        };
+        m.kind = Kind;
         // (0385C: the camera's word is half the way across)
         m.anchor = [](const Board &b, int &x, int &y) {
             const uint32_t at = Block(b, 0);
