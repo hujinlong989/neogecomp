@@ -209,7 +209,7 @@ And only where the cartridge needs them:
 cart               the chips undone at load: "cmc50" (the CMC50 alone: KOF 2001), "garou" (SMA + CMC42),
                    "kof99" (SMA + CMC42), "mslug3" (SMA + CMC42), "kof2000" (SMA + CMC50), "kof98", "matrim", "kof2002", "samsh5sp" (CMC50 + PCM2), "samsho5" (as samsh5sp, its program in another order), "kof2003" (PVC + CMC50 + PCM2), "svc" (as kof2003, its program in another order),
                    "mslug4" (CMC50 + the 1999 PCM2: its span found by sample_check, the CRC-32 of the samples' first 64 KB), "rotd" (as mslug4, its fix tiles 128 KB and not banked),
-                   "mslug5" (PVC + CMC50 + PCM2, as kof2003, its fix tiles not banked; the first MB's XORs found by its commonest byte, 00),
+                   "mslug5" (PVC + CMC50 + PCM2, as kof2003, its fix tiles 128 KB and not banked; the first MB's XORs found by its commonest byte, 00),
                    "brezza" (BrezzaSoft's: battery RAM and two ports of its own; the game answers on them, Game::wire),
                    "jockeygp" (the same with CMC50),
                    "mslugx" (its protection chip, answered as the game reads it), "ct0" (the PRO-CT0 security chip: Fatal Fury 2, Super Sidekicks)

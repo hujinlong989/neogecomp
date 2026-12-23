@@ -156,6 +156,7 @@
   does, which 1.2.4 could not
 - **Timing:** the waits of a cartridge's second program ROM (200000-2FFFFF) are counted for the code run from it, not only
   for what is read there: KOF '94: Team Edit Edition, whose own code is there, keeps step with the MiSTer core
+- **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
 
 ## 0.4.0-beta.1
 
