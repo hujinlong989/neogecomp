@@ -34,8 +34,7 @@ struct SamshoModel {
     uint32_t places = 0;      // a byte for each character: IV its first list's number, V its bank (III: where list 0 is, in the program)
     uint32_t movements = 0;   // the bytes a frame's movement takes, by its kind
     int numbers = 0x800;      // the numbers a character has
-    uint32_t blank = 0x10000; // the picture of the numbers not used: nothing to see
-    uint32_t shared = 0x10000; // the first picture of the group that is everyone's: sparks and shines, not in a character's palettes
+    uint32_t blank = 0x10000; // the picture that is nothing but empty tiles
     std::vector<uint8_t> people, stages; // the characters' and the stages' numbers in the game (none: 0 on)
     // The routines an object's block begins with the address of: a fighter's as it stands, its shadow's, one that steps the
     // animation and has the object drawn and nothing else, and an `rts`
@@ -133,6 +132,19 @@ namespace samsho_model {
         const uint32_t at = (start + (RomLong(b, bank + (start & 0xFFFFF) + 4 * group) & 0xFFFFFE)) & 0xFFFFFF;
         return at < 0x100000 ? at : bank + (at & 0xFFFFF);
     }
+    // The palette of a picture's first tile (FF: a shape that draws nothing). A picture's long: its shape in the top four
+    // bits, its rows less one in bits 24 to 27, its columns less one in 19 to 23, its data's place in the rest. The data:
+    // a tile's number and its attributes, whose high byte is the palette, and what follows by the shape (03B84); some
+    // shapes have first the bits of the rows that are not empty, a byte a column or a word a column
+    inline uint32_t PaletteOf(const Board &b, uint32_t picture, uint32_t data) {
+        const uint32_t shape = picture >> 28, columns = (picture >> 19 & 31) + 1;
+        switch (shape) {
+            case 5: case 8: case 11: data += (columns + 1) & ~1u; break;
+            case 6: case 9: case 12: data += 2 * columns; break;
+            case 13: case 14: case 15: return 0xFF;
+        }
+        return RomByte(b, data + (picture & 0x7FFFF) + 2);
+    }
     struct Frame {
         uint32_t next = 0; // the one after it
         int time = 0;      // how long it is shown (0: it stays)
@@ -144,16 +156,22 @@ namespace samsho_model {
         const uint32_t more = (head >> 2 & 1) + (head >> 3 & 1);
         f.time = static_cast<int>(RomByte(b, at + 1));
         f.over = (head & 3) != 0 || f.time == 0;
-        // (a picture: its group and its place there, in the first bank; the shape F of its last nibble but one draws
-        // nothing: 01DB4 to 01E64, 03202)
+        // (a picture: its group and its place there, in the first bank: 01DB4 to 01E64)
         f.picture = true;
+        // (its top, in twos of lines up from the floor, is under the screen's edge, 16 lines below that: not drawn, 0338C, and
+        // in III nor are the others if the first one's is)
+        const auto below = [&](uint32_t n) {
+            return static_cast<int8_t>(RomByte(b, at + 5 + 2 * more + 2 * n)) <= -8;
+        };
         for (uint32_t n = 0; n <= more; n++) {
             const uint32_t word = RomWord(b, at + 2 + 2 * n), groups = TheSamshoModel().third ? 16 : 32, each = 0x10000 / groups;
             const uint32_t place = PictureAt(b, word / each) + 4 * (word % each), end = PictureAt(b, word / each + groups);
             if (place >= end) {
                 f.picture = f.picture && n > 0;
             } else {
-                f.drawn |= word != TheSamshoModel().blank && word / each != TheSamshoModel().shared / each && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
+                // (a fighter's own palettes: not everyone's sparks, a blank, a shadow nor a pool on the floor)
+                const uint32_t palette = PaletteOf(b, RomLong(b, place), end);
+                f.drawn |= !below(n) && !(TheSamshoModel().third && below(0)) && word != TheSamshoModel().blank && palette >= 0x80 && palette < 0xA0;
             }
         }
         const uint32_t kind = RomWord(b, at + 6 + 4 * more) & 0x1F, boxes = RomWord(b, at + 8 + 4 * more);
@@ -161,8 +179,8 @@ namespace samsho_model {
         return f;
     }
 
-    // (which numbers are animations of their own, found once a character: several numbers are the same one, one is
-    // nothing to see, or its frames' pictures are not there)
+    // (which numbers are animations of their own, found once a character: several numbers are the same one, one has
+    // nothing of the fighter's in any frame, or its frames' pictures are not there)
     inline uint32_t AnimationAt(const Board &b, int character, int list, int index) {
         static std::vector<uint32_t> found[64];
         std::vector<uint32_t> &all = found[character & 63];
