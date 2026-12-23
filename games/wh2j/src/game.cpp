@@ -146,6 +146,8 @@ namespace {
         static const model::Description d = [] {
             fight::AdkModel k;
             k.actions = 0x09002C;
+            k.pictures = 0x250000;
+            k.fighters = 17;
             k.firsts = 0x040092;
             k.perCharacter = 0x100;
             k.extra = 0x018DEA;
