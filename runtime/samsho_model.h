@@ -35,6 +35,7 @@ struct SamshoModel {
     uint32_t movements = 0;   // the bytes a frame's movement takes, by its kind
     int numbers = 0x800;      // the numbers a character has
     uint32_t blank = 0x10000; // the picture of the numbers not used: nothing to see
+    uint32_t shared = 0x10000; // the first picture of the group that is everyone's: sparks and shines, not in a character's palettes
     std::vector<uint8_t> people, stages; // the characters' and the stages' numbers in the game (none: 0 on)
     // The routines an object's block begins with the address of: a fighter's as it stands, its shadow's, one that steps the
     // animation and has the object drawn and nothing else, and an `rts`
@@ -152,8 +153,7 @@ namespace samsho_model {
             if (place >= end) {
                 f.picture = f.picture && n > 0;
             } else {
-                // (III's last group is everyone's: sparks and shines, in palettes that are not the character's)
-                f.drawn |= word != TheSamshoModel().blank && !(TheSamshoModel().third && word >= 0xF000) && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
+                f.drawn |= word != TheSamshoModel().blank && word / each != TheSamshoModel().shared / each && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
             }
         }
         const uint32_t kind = RomWord(b, at + 6 + 4 * more) & 0x1F, boxes = RomWord(b, at + 8 + 4 * more);
