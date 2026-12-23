@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 //
-// The model viewer (runtime/model.h) of Samurai Shodown IV, V and V Special: how their engine keeps an animation, read
+// The model viewer (runtime/model.h) of Samurai Shodown III, IV, V and V Special: how their engine keeps an animation, read
 // from the games' own programs (IV's step routine, 017AE, and what it calls). A game gives a SamshoModel, its own
 // addresses.
 //
@@ -9,10 +9,10 @@
 // its name at +10, whose it is at +1C (1 and 2 the players' own, 21 and 22 what belongs to them), its character at +1E, the
 // state it is in at +20 and the state it is to go to at +FE. The animation asked for is at +22, begun as bit 0 of +0E is
 // set: the frame's place in the ROMs is then at +4E (its first byte the bank's), and once shown the next one's; its time so
-// far is at +52, its own at +54 (0: it stays), the byte it began with at +58. While bit 4 of +0E is set a frame's own
+// far is at +52, its own at +54 (0: it stays), the byte it began with at +58. (III has every field from +2E on 0A lower.) While bit 4 of +0E is set a frame's own
 // movement is gone past, and bit 6 of +0F keeps its sound off.
 //
-// A character's animations are a list in its bank. IV gives each number a word in the program first, the animation's place
+// A character's animations are a list in its bank. III and IV give each number a word in the program first, the animation's place
 // in the list and which of the character's two lists it is in; in V the number is the place. A frame: a byte (bit 0 the
 // last one, bit 1 back to the first after it, bits 2 and 3 a second and a third picture), the time, a word for each
 // picture, a word that says where it is drawn for each, a word for the boxes (3 bits their number, 6 bytes each, none if
@@ -29,20 +29,25 @@
 namespace neogecomp::fight {
 
 struct SamshoModel {
-    uint32_t words = 0;       // IV: the characters' tables of a word for each number, a long each, in the program
-    uint32_t places = 0;      // a byte for each character: IV its first list's number, V its bank
+    bool third = false;       // III: its fields' places, its lists by the words alone, its pictures in the second bank
+    uint32_t words = 0;       // III, IV: the characters' tables of a word for each number, a long each, in the program
+    uint32_t places = 0;      // a byte for each character: IV its first list's number, V its bank (III: where list 0 is, in the program)
     uint32_t movements = 0;   // the bytes a frame's movement takes, by its kind
     int numbers = 0x800;      // the numbers a character has
     uint32_t blank = 0x10000; // the picture of the numbers not used: nothing to see
-    std::vector<uint8_t> stages; // the stages' numbers in the game (none: 0 on)
+    std::vector<uint8_t> people, stages; // the characters' and the stages' numbers in the game (none: 0 on)
     // The routines an object's block begins with the address of: a fighter's as it stands, its shadow's, one that steps the
     // animation and has the object drawn and nothing else, and an `rts`
     uint32_t stand = 0, shadow = 0, step = 0, nothing = 0;
     uint8_t shadowPalette = 0x20;
     uint32_t blocks = 0;                 // the fighters' blocks, a long each
     uint32_t characters = 0, stage = 0;  // each side's character (FF until chosen), and the stage's word
-    uint32_t cameraLeft = 0, cameraY = 0, cameraMiddle = 0; // (the middle: what the camera is moved by, 0A5F2)
-    uint32_t clock = 0;                  // the round's: 6000 until the fighters may move
+    uint32_t cameraLeft = 0, cameraY = 0, cameraMiddle = 0; // (the middle: what the camera is moved by, 0A5F2; III: none)
+    uint32_t clock = 0;       // the round's, and what it is at until the fighters may move
+    int clockFull = 0x6000;
+    // (III: whether both sides have chosen, and which bits of a side's choice are its character)
+    bool (*chosen)(const Board &b) = nullptr;
+    uint8_t characterBits = 0xFF;
 };
 
 // (the game's: one a program)
@@ -75,10 +80,29 @@ namespace samsho_model {
         return Long(b, TheSamshoModel().blocks + 4 * static_cast<uint32_t>(player));
     }
 
+    // A field of the block by its place in IV's
+    inline uint32_t Field(uint32_t at) {
+        return TheSamshoModel().third ? at - 0x0A : at;
+    }
+
+    inline uint32_t NumberOf(const std::vector<uint8_t> &numbers, int which) {
+        return numbers.empty() ? static_cast<uint32_t>(which) : numbers[static_cast<size_t>(which)];
+    }
+
     // Where animation `number` of a character begins in the program ROMs (0: none)
     inline uint32_t Find(const Board &b, int character, int number) {
         const SamshoModel &k = TheSamshoModel();
-        const uint32_t c = static_cast<uint32_t>(character), n = static_cast<uint32_t>(number);
+        const uint32_t c = NumberOf(k.people, character), n = static_cast<uint32_t>(number);
+        if (k.third) { // (III's 129D8; a character's words end where the next's begin)
+            const uint32_t words = RomLong(b, k.words + 4 * c);
+            if (words + 2 * n >= RomLong(b, k.words + 4 * c + 4)) {
+                return 0;
+            }
+            const uint32_t word = RomWord(b, words + 2 * n), which = word >> 11;
+            const uint32_t from = which ? 0x100000 + (RomLong(b, 0x100000 + 4 * which) & 0xFFFFF) : k.places + RomLong(b, k.places);
+            const uint32_t place = word & 0x7FF;
+            return place && place < RomWord(b, from) ? from + 2 * RomWord(b, from + 2 * place) : 0;
+        }
         if (k.words) { // (01AA0)
             const uint32_t word = RomWord(b, RomLong(b, k.words + 4 * c) + 2 * n);
             const uint32_t bank = word & 0x8000 ? 0x300000 : 0x200000;
@@ -102,9 +126,11 @@ namespace samsho_model {
     }
 
     // (a group of pictures: its long is from 200000 on, back into the program below 100000 for some: 01DFE to 01E22)
+    // (III's are in the second bank, from 215000 on: 12C10)
     inline uint32_t PictureAt(const Board &b, uint32_t group) {
-        const uint32_t at = (0x200000 + (RomLong(b, group) & 0xFFFFFE)) & 0xFFFFFF;
-        return at < 0x100000 ? at : 0x100000 + (at & 0xFFFFF);
+        const uint32_t start = TheSamshoModel().third ? 0x215000 : 0x200000, bank = TheSamshoModel().third ? 0x200000 : 0x100000;
+        const uint32_t at = (start + (RomLong(b, bank + (start & 0xFFFFF) + 4 * group) & 0xFFFFFE)) & 0xFFFFFF;
+        return at < 0x100000 ? at : bank + (at & 0xFFFFF);
     }
     struct Frame {
         uint32_t next = 0; // the one after it
@@ -121,12 +147,13 @@ namespace samsho_model {
         // nothing: 01DB4 to 01E64, 03202)
         f.picture = true;
         for (uint32_t n = 0; n <= more; n++) {
-            const uint32_t word = RomWord(b, at + 2 + 2 * n), group = 0x100000 + 4 * (word >> 11);
-            const uint32_t place = PictureAt(b, group) + 4 * (word & 0x7FF), end = PictureAt(b, group + 0x80);
+            const uint32_t word = RomWord(b, at + 2 + 2 * n), groups = TheSamshoModel().third ? 16 : 32, each = 0x10000 / groups;
+            const uint32_t place = PictureAt(b, word / each) + 4 * (word % each), end = PictureAt(b, word / each + groups);
             if (place >= end) {
                 f.picture = f.picture && n > 0;
             } else {
-                f.drawn |= word != TheSamshoModel().blank && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
+                // (III's last group is everyone's: sparks and shines, in palettes that are not the character's)
+                f.drawn |= word != TheSamshoModel().blank && !(TheSamshoModel().third && word >= 0xF000) && (RomLong(b, place) >> 24 & 0xF0) != 0xF0;
             }
         }
         const uint32_t kind = RomWord(b, at + 6 + 4 * more) & 0x1F, boxes = RomWord(b, at + 8 + 4 * more);
@@ -182,9 +209,9 @@ namespace samsho_model {
         const SamshoModel &k = TheSamshoModel();
         const uint32_t at = Block(b, 0);
         for (uint32_t speed : {0x3Eu, 0x42u, 0x46u, 0x90u, 0x94u}) {
-            SetLong(b, at + speed, 0);
+            SetLong(b, at + Field(speed), 0);
         }
-        SetLong(b, at + 0x32, 0); // (on the ground)
+        SetLong(b, at + Field(0x32), 0); // (on the ground)
         SetWord(b, at + 0x22, 0);
         const uint8_t flags = Byte(b, at + 0x0E) & ~0x1F, more = Byte(b, at + 0x0F) & ~0x40;
         if (!frame) {
@@ -196,15 +223,15 @@ namespace samsho_model {
         }
         SetLong(b, at, k.step);
         SetWord(b, at + 0xFE, 0xFFFF);
-        SetWord(b, at + 0x4A, 0);
-        const uint32_t bank = (frame >> 20) - 2;
-        SetLong(b, at + 0x4E, 0x200000u | (frame & 0xFFFFF) | (k.words ? bank << 30 : bank << 24));
-        SetWord(b, at + 0x52, 0xFE00);
-        SetByte(b, at + 0x58, 0);
+        SetWord(b, at + Field(0x4A), 0);
+        const uint32_t bank = k.third ? 0 : (frame >> 20) - 2;
+        SetLong(b, at + Field(0x4E), frame < 0x100000 ? frame : 0x200000u | (frame & 0xFFFFF) | (k.words ? bank << 30 : bank << 24));
+        SetWord(b, at + Field(0x52), 0xFE00);
+        SetByte(b, at + Field(0x58), 0);
         SetByte(b, at + 0x0E, flags | 0x10);
         SetByte(b, at + 0x0F, more | 0x40);
         SetByte(b, at + 0x0D, Byte(b, at + 0x0D) & ~1);
-        SetByte(b, at + 0x5A, 0); // (no shadow the size of the last one's: 02C816)
+        SetByte(b, at + Field(0x5A), 0); // (no shadow the size of the last one's: 02C816)
     }
 
     // What goes with the first fighter (its animal, its crystal: 81 on the end of whose it is, A1 its shadow) as it stands
@@ -231,8 +258,8 @@ namespace samsho_model {
         const SamshoModel &k = TheSamshoModel();
         const uint32_t one = Block(b, 0), two = Block(b, 1);
         SetLong(b, two, k.nothing);
-        SetWord(b, two + 0x2E, static_cast<uint16_t>(Word(b, one + 0x2E) + 2));
-        SetLong(b, two + 0x32, 0);
+        SetWord(b, two + Field(0x2E), static_cast<uint16_t>(Word(b, one + Field(0x2E)) + 2));
+        SetLong(b, two + Field(0x32), 0);
         KeepCompanions(b, Long(b, one) == k.step);
         for (uint32_t at = 0x100200; at < 0x108000; at += 0x100) {
             const uint32_t routine = Long(b, at);
@@ -259,22 +286,24 @@ inline model::Description SamshoDescription(const SamshoModel &game, std::vector
     // (once both sides have chosen: the select screen's own pictures follow the cursors until then)
     m.choose = [](Board &b, int character, int stage) {
         const SamshoModel &k = TheSamshoModel();
-        if (Byte(b, k.characters) != 0xFF && Byte(b, k.characters + 1) != 0xFF) {
-            SetByte(b, k.characters, static_cast<uint8_t>(character));
-            SetByte(b, k.characters + 1, 0);
-            SetWord(b, k.stage, k.stages.empty() ? static_cast<uint16_t>(stage) : k.stages[static_cast<size_t>(stage)]);
+        if (k.chosen ? k.chosen(b) : Byte(b, k.characters) != 0xFF && Byte(b, k.characters + 1) != 0xFF) {
+            SetByte(b, k.characters, static_cast<uint8_t>((Byte(b, k.characters) & ~k.characterBits) | samsho_model::NumberOf(k.people, character)));
+            SetByte(b, k.characters + 1, Byte(b, k.characters + 1) & ~k.characterBits);
+            SetWord(b, k.stage, static_cast<uint16_t>(samsho_model::NumberOf(k.stages, stage)));
         }
     };
     m.ready = [](const Board &b) {
         const uint32_t one = Block(b, 0), two = Block(b, 1);
         const int clock = Word(b, TheSamshoModel().clock) & 0xFFFF;
-        return one >= 0x100000 && one < 0x108000 && two >= 0x100000 && two < 0x108000 && clock > 0 && clock < 0x6000;
+        return one >= 0x100000 && one < 0x108000 && two >= 0x100000 && two < 0x108000 && clock > 0 && clock < TheSamshoModel().clockFull;
     };
     m.begin = [](Board &b) {
         const uint32_t one = Block(b, 0);
-        SetLong(b, one + 0x2E, static_cast<uint32_t>(kMiddle) << 16);
-        SetLong(b, one + 0x32, 0);
-        SetWord(b, TheSamshoModel().cameraMiddle, kMiddle);
+        SetLong(b, one + Field(0x2E), static_cast<uint32_t>(kMiddle) << 16);
+        SetLong(b, one + Field(0x32), 0);
+        if (TheSamshoModel().cameraMiddle) {
+            SetWord(b, TheSamshoModel().cameraMiddle, kMiddle);
+        }
         SetByte(b, one + 0x0F, Byte(b, one + 0x0F) & ~6);
         ShowFrame(b, 0, 0);
     };
@@ -292,8 +321,9 @@ inline model::Description SamshoDescription(const SamshoModel &game, std::vector
     m.anchor = [](const Board &b, int &x, int &y) {
         const SamshoModel &k = TheSamshoModel();
         const uint32_t at = Block(b, 0);
-        x = Word(b, at + 0x2E) - Word(b, k.cameraLeft);
-        y = 208 - ((Word(b, at + 0x36) >> 1) + Word(b, at + 0x32) + Word(b, k.cameraY));
+        const int up = (Word(b, at + Field(0x36)) >> 1) + Word(b, at + Field(0x32));
+        x = Word(b, at + Field(0x2E)) - Word(b, k.cameraLeft);
+        y = k.third ? 240 - up + Word(b, k.cameraY) : 208 - up - Word(b, k.cameraY);
     };
     return m;
 }
