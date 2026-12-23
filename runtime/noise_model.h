@@ -158,6 +158,8 @@ namespace engine {
         const int ahead = p.speed ? std::max(static_cast<int>(Word(b, p.player1 + p.speed)), 0) : 0;
         SetWord(b, p.player2 + p.x, static_cast<uint16_t>(Word(b, p.player1 + p.x) + ahead + (ahead ? 2 : 1)));
         SetWord(b, p.player2 + p.height, 0);
+        // (its list, which would draw it again as it gets up, kept from going on)
+        SetWord(b, p.player2 + p.time, 4);
         p.hide(b, p.player2);
     }
 } // namespace engine
