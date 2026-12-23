@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
+  frame, as bars against the board's own frame time: green with time to spare, yellow, then red at the line where frames
+  begin to drop, so how close a game is to that shows while it still runs at full speed.
 - **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
   the launcher's pages. What each genre's have in Training mode:
 - **Ragnagard** (`ragnagrd`), **Voltage Fighter Gowcaizer** (`gowcaizr`), **Fight Fever** (`fightfev`) and **3 Count Bout**
