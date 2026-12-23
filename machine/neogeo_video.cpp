@@ -389,6 +389,14 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     // Merge the omitted columns by sprite number so a foreground layer
     // still covers the actors and a background layer stays behind them.
     size_t layer = 0;
+    auto placedAt = [&](int n) -> const PlacedColumn * {
+        for (const auto &p : placed) {
+            if (p.sprite == n) {
+                return &p;
+            }
+        }
+        return nullptr;
+    };
     auto scenery = [&](int before) {
         while (layer < layers.size() && layers[layer].first < before) {
             const auto &l = layers[layer++];
@@ -444,7 +452,20 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             x = scb4 >> 7;
             zoomXv = (scb2 >> 8) & 0xF;
         }
-        column(n, x, zoomXv, tt, true);
+        const PlacedColumn *instead = wide && !placed.empty() ? placedAt(n) : nullptr;
+        if constexpr (wide) {
+            const int own = sceneX;
+            if (instead) {
+                sceneX = kSceneRight; // (its own place is only the board's)
+            }
+            column(n, x, zoomXv, tt, true);
+            sceneX = own;
+            if (instead) {
+                column(n, instead->x, zoomXv, tt, false, instead->given ? instead->words : nullptr);
+            }
+        } else {
+            column(n, x, zoomXv, tt, true);
+        }
         if constexpr (wide) {
             if (static_cast<unsigned>(n - ringFirst) < static_cast<unsigned>(ringCount)) {
                 column(n, sceneX - 512, zoomXv, tt, false);

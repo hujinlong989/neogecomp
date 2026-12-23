@@ -3,9 +3,9 @@
 // The beat-'em-ups' shared features (runtime/beat.h). All per-board state lives in Board::featureWords so save states,
 // rewind, run-ahead and online rollback restore it exactly.
 #include "beat.h"
+#include "arcade.h"
 
 #include <cstdio>
-#include <algorithm>
 #include <fstream>
 #include <string>
 
@@ -134,22 +134,10 @@ namespace {
         return bits;
     }
 
-    void Widescreen(Board &b, const std::vector<int> &values) {
-        if (!g_facts.scenery) {
-            return;
-        }
-        auto &video = b.video;
-        video.extra.clear();
-        video.layers.clear();
-        video.ringCount = 0;
-        video.fixEdges = false;
-        video.viewLeft = -NeoVideo::kMargin;
-        std::fill(std::begin(video.sceneOffset), std::end(video.sceneOffset), 0);
-        video.Wide(Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0 && g_facts.scenery(b));
-    }
-
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
-        Widescreen(b, values);
+        if (g_facts.scenery) {
+            arcade::Widescreen(b, Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
+        }
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
         if (scoreAttack) {
             // Free play OFF (MVS DIP 7 set); Start at stage and all cheats disabled
@@ -291,8 +279,7 @@ Game MakeGame(const Facts &facts) {
     }
 
     if (facts.scenery) {
-        add(kWide, {"widescreen", "Display", "Widescreen",
-                    "Show the stages in 16:9. The game plays as it does on the board. Experimental. Off online.", 0, {}});
+        add(kWide, arcade::WidescreenFeature());
     }
 
     if (facts.score && facts.inGame) {

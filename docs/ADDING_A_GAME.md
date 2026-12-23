@@ -61,6 +61,11 @@ A beat-'em-up gives `runtime/beat.h`'s `Facts` and returns `beat::MakeGame(Facts
 | Cheats page: Infinite health, Infinite lives, Infinite time (disabled automatically during Score attack) | `infiniteHealth`, `infiniteLives`, `infiniteTime` |
 | Score attack (`Alternative modes → Start score attack`): one player, one credit, no continues, no cheats, from the first stage; best score saved in `score_attack.txt` | `canStart`, `inGame`, `score`, `unseenTo` |
 
+**Widescreen** (`Facts::scenery`, for the brawlers and the run-and-guns; `arcade::Widescreen`) is the picture only: the
+work RAM must be the same, frame by frame, with it on and off (`--state-log`). Look at every part of every stage: scenery
+past the board's edges that the game has not written yet comes from its maps (`NeoVideo::placed`, as in Ganryu), and a
+place drawn for one screen only (often a boss's) returns false and keeps the board's picture (as in Robo Army).
+
 ### Every shoot-'em-up: the common feature set
 
 A shoot-'em-up gives `runtime/shmup.h`'s `Facts` and returns `shmup::MakeGame(Facts())` from `ThisGame()` (as

@@ -7,6 +7,9 @@
 #include "../machine/board.h"
 #include "game.h"
 
+#include <algorithm>
+#include <iterator>
+
 namespace neogecomp::arcade {
 
 inline recomp::FeatureInfo FreePlayFeature() {
@@ -65,6 +68,28 @@ inline void CreditAtStart(Board &board, uint32_t creditsAddress, bool on, uint32
         }
     }
     word = hold | (who << 8) | (since << 16);
+}
+
+// Widescreen for the games that keep to the board's own rules in it: the picture 406 pixels wide, the game itself unchanged
+inline recomp::FeatureInfo WidescreenFeature() {
+    return {"widescreen", "Display", "Widescreen",
+            "Show the stages in 16:9. The game plays as it does on the board. Experimental. Off online.", 0, {}};
+}
+
+// Before each frame: `on` when it is chosen and a stage is played. `scenery` says what this frame needs of the video's own
+// additions (NeoVideo::extra, layers, sceneOffset..., all cleared here), or false where the scenery is no wider than the
+// board's picture, which is then shown
+inline void Widescreen(Board &b, bool on, bool (*scenery)(Board &b)) {
+    auto &video = b.video;
+    video.extra.clear();
+    video.layers.clear();
+    video.placed.clear();
+    video.beforeScene = nullptr;
+    video.ringCount = 0;
+    video.fixEdges = false;
+    video.viewLeft = -NeoVideo::kMargin;
+    std::fill(std::begin(video.sceneOffset), std::end(video.sceneOffset), 0);
+    video.Wide(on && scenery(b));
 }
 
 // The Game of a game that has no facts of its own yet: the board's own free play (its BIOS's, as the fighting games'
