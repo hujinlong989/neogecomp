@@ -29,6 +29,7 @@
 #include <algorithm>
 
 #include "../../../runtime/fight.h"
+#include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "ngcd.h"
@@ -42,8 +43,8 @@ namespace {
     constexpr uint32_t kCameraX = 0x104A4E, kCameraY = 0x104A52, kLift = 0x104A5C;
     constexpr uint32_t kZoomMiddle = 0x104A60, kZoomEdge = 0x104A5A, kZoomHeight = 0x104A62, kZoom = 0x104A64;
     constexpr uint32_t kAttacks = 0x104AAE, kHurts = 0x104B34;
-    constexpr uint32_t kPeople = 0x104BD6, kStage = 0x104BEA, kRoundsDecided = 0x104BEC;
-    constexpr uint32_t kClockFlags = 0x10DF0E, kClock = 0x10DF0F, kClockFrames = 0x10DF11;
+    constexpr uint32_t kPeople = 0x104BD6, kStageNext = 0x104BE8, kStage = 0x104BEA, kRoundsDecided = 0x104BEC;
+    constexpr uint32_t kChosen = 0x104C0C, kClockFlags = 0x10DF0E, kClock = 0x10DF0F, kClockFrames = 0x10DF11;
     // In a block
     constexpr uint32_t kMet = 0x0A, kName = 0x18, kTakesCommands = 0x2F, kCommands = 0x30, kLife = 0x68, kSpirit = 0x6A, kSide = 0x70;
     constexpr uint32_t kX = 0x80, kLine = 0x84, kHeight = 0x88, kRight = 0x8C, kCharacter = 0xBE, kDoing = 0xCA;
@@ -213,8 +214,218 @@ namespace {
         }
     }
 
+    // --- the model viewer (runtime/model.h) ---
+    // An animation is a list of words (00A43C): a picture's number, or with the top bit set a command (its number in the low
+    // 7 bits of its first byte, 00A474 their routines, each taking the bytes it reads from after it), FFFF its end. A
+    // picture is shown with the commands before it done. 81 gives how fast the time runs (+98, added to +99 each frame:
+    // the next picture as it carries), 87 what comes after the picture that follows (00A256): 1 it stays, 2 from the start
+    // again, 3 from the mark that command 88 set, that many times (0: for good), and others that wait for something. A
+    // character's animations are longs from its own table (at 10C0, by +BE), by +CA
+    constexpr uint32_t kActions = 0x0010C0;
+    constexpr int kActionCount = 0x200, kModelFrames = 0x100;
+    constexpr uint32_t kDraw = 0x0C, kNext = 0x28, kWait = 0x60, kPicture = 0x9A, kLayerMore = 0x9E, kOrderMore = 0x9F;
+    constexpr uint32_t kOffsetX = 0xC4, kOffsetY = 0xC6;
+    // (routines: what a fighter does is begun by its number at +28; its place told to the camera, no more;
+    // a shadow drawn; an `rts`)
+    constexpr uint32_t kStand = 0x013958, kStill = 0x0138C4, kDrawShadow = 0x03FEE8, kNothing = 0x013A6E;
+
+    void SetLong(Board &b, uint32_t address, uint32_t value) {
+        fight::SetWord(b, address, static_cast<uint16_t>(value >> 16));
+        fight::SetWord(b, address + 2, static_cast<uint16_t>(value));
+    }
+    // (the program as the 68000 sees it: its first MB at 000000, its second at 200000)
+    uint32_t ProgramWord(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(RomWord(b, at >= 0x200000 ? at - 0x100000 : at));
+    }
+    uint32_t ProgramLong(const Board &b, uint32_t at) {
+        return ProgramWord(b, at) << 16 | ProgramWord(b, at + 2);
+    }
+    // An animation gone through as the game would, a picture at a time
+    struct Script {
+        uint32_t at = 0, mark = 0; // (0: there is none)
+        int picture = -1, speed = 0xFF, after = 0, times = 0xFF;
+        int layer = 0, order = 0, x = 0, y = 0;
+        bool turned = false;
+        // The picture that begins at `at`; false: there is none
+        bool Take(const Board &b) {
+            // (bytes of each command)
+            static constexpr uint8_t kLengths[] = {2, 2, 2, 6, 6, 6, 6, 2, 2, 4, 4, 4, 2, 2, 6, 4, 6, 6, 2, 2, 2, 2, 6,
+                                                   2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 4, 4, 4, 6, 2, 4, 2, 2, 4};
+            x = y = after = 0;
+            for (int n = 0; n < 0x80; n++) {
+                const uint32_t word = ProgramWord(b, at), command = word >> 8 & 0x7F, value = word & 0xFF;
+                if (!(word & 0x8000)) {
+                    picture = static_cast<int>(word);
+                    at += 2;
+                    return true;
+                }
+                if (command >= sizeof kLengths) {
+                    return false;
+                }
+                switch (command) {
+                    case 0x01: speed = static_cast<int>(value); break;
+                    case 0x02: turned = value == 2 ? turned : turned != ((value & 1) != 0); break;
+                    case 0x03:
+                        x = static_cast<int16_t>(ProgramWord(b, at + 2));
+                        y = static_cast<int16_t>(ProgramWord(b, at + 4));
+                        break;
+                    case 0x07: after = static_cast<int>(value); break;
+                    case 0x08: mark = at + 2, times = value ? static_cast<int>(value) : 0xFF; break;
+                    case 0x0C: layer = static_cast<int>(value); break;
+                    case 0x0D: order = static_cast<int>(value); break;
+                }
+                at += kLengths[command];
+            }
+            return false;
+        }
+    };
+    // (a frame: the animation's number, and where its picture's words begin in the character's table: never 0, a later one of
+    // the same animation larger)
+    uint32_t TableOf(const Board &b, int character) {
+        return ProgramLong(b, kActions + 4u * static_cast<uint32_t>(character));
+    }
+    uint32_t BeginningOf(const Board &b, int character, uint32_t action) {
+        return ProgramLong(b, TableOf(b, character) + 4 * action);
+    }
+    // The animation at a frame; false: it has none there
+    bool ScriptAt(const Board &b, int character, uint32_t frame, Script &script) {
+        const uint32_t table = TableOf(b, character), from = BeginningOf(b, character, frame >> 20);
+        script = Script{};
+        script.at = table + from;
+        for (int n = 0; from < 0x15000 && n < kModelFrames; n++) {
+            const uint32_t begins = script.at;
+            if (!script.Take(b)) {
+                return false;
+            }
+            if (begins == table + (frame & 0xFFFFF)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
+        const uint32_t action = static_cast<uint32_t>(list * 256 + index);
+        if (action >= kActionCount) {
+            return 0;
+        }
+        const uint32_t from = BeginningOf(b, character, action), frame = action << 20 | from;
+        for (uint32_t before = 0; before < action; before++) {
+            if (BeginningOf(b, character, before) == from) {
+                return 0;
+            }
+        }
+        Script script;
+        return ScriptAt(b, character, frame, script) ? frame : 0;
+    }
+    int ModelTime(const Board &b, int character, uint32_t frame) {
+        Script script;
+        return ScriptAt(b, character, frame, script) && script.speed ? std::max(1, (0x100 + script.speed / 2) / script.speed) : 8;
+    }
+    uint32_t ModelNext(const Board &b, int character, uint32_t frame) {
+        Script script;
+        if (!ScriptAt(b, character, frame, script) || !script.speed || script.after == 1 || script.after == 0x0A) {
+            return 0;
+        }
+        uint32_t next = script.at;
+        if (script.after == 2) {
+            next = TableOf(b, character) + BeginningOf(b, character, frame >> 20);
+        } else if (script.after == 3 && script.mark && script.times == 0xFF) {
+            next = script.mark;
+        }
+        next = (frame & ~0xFFFFFu) | (next - TableOf(b, character));
+        return ScriptAt(b, character, next, script) ? next : 0;
+    }
+    // A frame's picture given to the block with what the commands before it leave there, the fighter doing nothing but be
+    // drawn: its commands would also make sounds, sparks and shots
+    void ModelShow(Board &b, int character, uint32_t frame) {
+        const uint32_t at = Block(b, 0);
+        fight::SetWord(b, at + kHeight, 0);
+        fight::SetWord(b, at + kHeight + 2, 0);
+        Script script;
+        if (!frame || !ScriptAt(b, character, frame, script)) {
+            fight::SetByte(b, at + kRight, 1);
+            fight::SetByte(b, at + kWait, 0);
+            fight::SetWord(b, at + kNext, 0);
+            SetLong(b, at, kStand);
+            return;
+        }
+        SetLong(b, at, kStill);
+        SetLong(b, at + kPushBox, 0);
+        SetLong(b, at + kBoxIds, 0xFFFFFFFF);
+        SetLong(b, at + kBoxIds + 4, 0xFFFFFFFF);
+        fight::SetByte(b, at + kRight, script.turned ? 0 : 1);
+        fight::SetByte(b, at + kLayerMore, static_cast<uint8_t>(script.layer));
+        fight::SetByte(b, at + kOrderMore, static_cast<uint8_t>(script.order));
+        fight::SetWord(b, at + kOffsetX, static_cast<uint16_t>(script.turned ? script.x : -script.x));
+        fight::SetWord(b, at + kOffsetY, static_cast<uint16_t>(script.y));
+        fight::SetWord(b, at + kPicture, static_cast<uint16_t>(script.picture));
+    }
+    // Player 2 doing nothing, undrawn, near enough for the picture not to be zoomed out
+    void ModelKeep(Board &b, bool shadow) {
+        const uint32_t one = Block(b, 0), two = Block(b, 1);
+        SetLong(b, two, kStill);
+        SetLong(b, two + kDraw, kNothing);
+        fight::SetWord(b, two + kX, static_cast<uint16_t>(fight::Word(b, one + kX) + 0x10));
+        SetLong(b, two + kHeight, 0);
+        SetLong(b, two + kPushBox, 0);
+        SetLong(b, two + kBoxIds, 0xFFFFFFFF);
+        SetLong(b, two + kBoxIds + 4, 0xFFFFFFFF);
+        for (uint32_t at = 0x100000; at < 0x104000; at += 0x100) {
+            if (Named(b, at, "SHADW 1P")) {
+                SetLong(b, at + kDraw, shadow ? kDrawShadow : kNothing);
+            } else if (Named(b, at, "SHADW 2P")) {
+                SetLong(b, at + kDraw, kNothing);
+            }
+        }
+    }
+    constexpr uint8_t kStages[] = {1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 14}; // (by the game's numbers)
+    const model::Description &Model() {
+        static const model::Description description = [] {
+            model::Description m;
+            m.characters = {"Robert Garcia", "Ryo Sakazaki", "Karman Cole", "Kasumi Todoh", "Rody Birts", "Lenny Creston", "Wang Koh-San", "Jin Fu-Ha", "Sinclair", "Wyler"};
+            // (the ones its lists of a character's fights have, 00BD56; 0, 8, 10 and 11 have no picture, or no whole one)
+            m.stages = {"Filling station at sunset", "Filling station at night", "Railway by day", "Railway at night", "Street at night", "Village square",
+                        "Gate", "Glasshouse", "Waterfalls by day", "Waterfalls at night", "Graveyard"};
+            // (only once the game itself runs: it tests its memory before)
+            m.choose = [](Board &b, int character, int stage) {
+                if (fight::Byte(b, kUserMode) != 2) {
+                    return;
+                }
+                fight::SetWord(b, kChosen, static_cast<uint16_t>(character));
+                fight::SetWord(b, kStageNext, kStages[stage]);
+                if (const uint32_t at = Select(b)) {
+                    fight::SetByte(b, at + 0x50 + (fight::Word(b, at + 0x66) & 15), static_cast<uint8_t>(character));
+                }
+            };
+            m.ready = [](const Board &b) { return Fighting(b) && (fight::Byte(b, kClockFlags) & 2); };
+            m.begin = [](Board &b) {
+                const uint32_t at = Block(b, 0);
+                fight::SetWord(b, at + kX, static_cast<uint16_t>(fight::Word(b, kCameraX) + kScreenLeft + NeoVideo::kWidth / 2));
+                fight::SetByte(b, at + kRight, 1);
+            };
+            m.keep = ModelKeep;
+            m.lists = 2;
+            m.animationAt = ModelAnimation;
+            m.frameTime = ModelTime;
+            m.nextFrame = ModelNext;
+            m.showFrame = ModelShow;
+            m.largeLift = 64; // (its fighters are taller than most)
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x10 && palette < 0x20 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                const uint32_t at = Block(b, 0);
+                x = fight::Word(b, at + kX) - fight::Word(b, kCameraX) - kScreenLeft;
+                y = kBottom + fight::Word(b, kCameraY) - fight::Word(b, kLift) - fight::Word(b, at + kLine) - fight::Word(b, at + kHeight);
+            };
+            return m;
+        }();
+        return description;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         // (Start training: its How to play, then the player select, first shown 1427 frames after both players joined, nothing
         // pressed)
         f.selectAfterJoin = 1440;
