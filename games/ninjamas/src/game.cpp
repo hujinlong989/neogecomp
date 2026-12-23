@@ -174,7 +174,9 @@ namespace {
             if (!command) {
                 if (now.body || now.weapon || now.thrown) {
                     now.time = std::clamp(time < 0 ? 30 : time, 1, 250);
-                    if (time) {
+                    // (a character's pictures are numbered from 1000 times one more than its own number: the few of others among
+                    // them are left there, Sasuke's jump most often, and are drawn in the wrong colours)
+                    if (time && (!now.body || now.body >> 12 == character + 1)) {
                         s.steps.push_back(now);
                     }
                 }
