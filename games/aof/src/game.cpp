@@ -21,6 +21,7 @@
 //   109EC5, 109EC7   1 once each side's character is chosen at the select screen
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
+#include "../../../runtime/aof_model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -33,7 +34,7 @@ namespace {
     constexpr uint32_t kObjects = 0x109000, kObjectSize = 0x100, kObjectCount = 0x60, kProjectiles = 0x20;
     constexpr uint32_t kCameraX = 0x109784, kCameraY = 0x109788, kShake = 0x10978E, kZoom = 0x1097D0;
     // In a fighter's block, and an object's
-    constexpr uint32_t kX = 0x04, kY = 0x08, kHeight = 0x0C, kDoing = 0x30, kFacing = 0x47, kLife = 0x4C, kFlags = 0x50;
+    constexpr uint32_t kX = 0x04, kY = 0x08, kHeight = 0x0C, kDoing = 0x30, kCharacter = 0x42, kFacing = 0x47, kLife = 0x4C, kFlags = 0x50;
     constexpr uint32_t kOwner = 0x02, kHits = 0x58, kHitBy = 0x59, kBoxOn = 0x5A, kLeft = 0x60, kRight = 0x62, kTop = 0x64, kBottom = 0x66;
     constexpr int kLines = 240; // (where its heights count from: 16 lines under the picture)
 
@@ -67,8 +68,86 @@ namespace {
         }
     }
 
+    // --- the model viewer (runtime/aof_model.h) ---
+    // The states whose routines (at 01250A) do nothing (012654) and wait for an animation to be over (012666); a piece's
+    // routine by its number (006D5E): D the shadow's, 1 an `rts`
+    constexpr uint32_t kAnimations = 0x26000; // (the table whose address is at FC)
+    uint32_t AnimationAt(const Board &b, uint32_t number) {
+        return fight::aof_model::ProgramLong(b, kAnimations + 4 * number) & 0xFFFFFF;
+    }
+    // Each character has 40 numbers from 80 on, and its data is together; a few numbers more are of it, among another's or
+    // after them all, and some of its own are filled up with an empty one (0275DE) or are another's
+    std::vector<uint32_t> Numbers(const Board &b, int character) {
+        constexpr uint32_t kFirst = 0x80, kEach = 0x40, kAll = 0x34A, kEmpty = 0x0275DE, kEnd = 0x0389E6;
+        constexpr uint32_t kUncoloured = 0x174; // (and the one after: Todo's, of a palette the match does not fill)
+        constexpr uint32_t kBroken = 0x204; // (its pictures' data is another's list of frames: the game would crash on it)
+        const uint32_t own = kFirst + kEach * static_cast<uint32_t>(character);
+        // (Todo's second is before his first)
+        const auto begins = [&](uint32_t first) { return std::min(AnimationAt(b, first), AnimationAt(b, first + 1)); };
+        const uint32_t from = begins(own), to = character < 9 ? begins(own + kEach) : kEnd;
+        std::vector<uint32_t> list;
+        for (uint32_t n = own; n < own + kEach; n++) {
+            const uint32_t at = AnimationAt(b, n);
+            if (at != kEmpty && n != kBroken && ((at >= from && at < to) || at >= kEnd)) {
+                list.push_back(n);
+            }
+        }
+        for (uint32_t n = 1; n < kAll; n++) {
+            const uint32_t at = AnimationAt(b, n);
+            if (n != kUncoloured && n != kUncoloured + 1 && (n < own || n >= own + kEach) && at >= from && at < to) {
+                list.push_back(n);
+            }
+        }
+        return list;
+    }
+    fight::AofModel Animations() {
+        fight::AofModel m;
+        m.number = 0x4A, m.time = 0x45, m.speed = 0x46, m.frame = 0x48, m.flags = 0x49, m.facing = 0x47;
+        m.x = kX, m.height = kHeight, m.speeds = 0x14;
+        m.state = kDoing;
+        m.still = 0x14, m.waits = 0x17;
+        m.shadow = 0x400, m.portrait = 0x700;
+        m.leftSet = m.carries = true;
+        m.boxOn = kBoxOn, m.boxTop = kTop;
+        m.shadowDrawn = 0x0D, m.nothing = 0x01;
+        m.cameraX = kCameraX, m.zoom = kZoom, m.zooming = 0x1097B0;
+        m.numbers = Numbers;
+        return m;
+    }
+    const model::Description &Model() {
+        static const model::Description description = [] {
+            model::Description m = fight::AofDescription(Animations());
+            m.characters = {"Ryo", "Robert", "Todo", "Jack", "Lee", "King", "Micky", "John", "Mr. Big", "Mr. Karate"};
+            // (from Todo's on: Ryo and Robert have none of their own)
+            m.stages = {"Todo: garden", "Jack: bar", "Lee: Chinatown", "King: restaurant", "Micky: alley", "John: air base",
+                        "Mr. Big: factory", "Mr. Karate: dojo"};
+            // (the match is on the stage of the one of the two characters whose number is higher, taken as it leaves the
+            // select screen: both are the stage's until then. A moment later the characters' pictures are made)
+            m.choose = [](Board &b, int character, int stage) {
+                const uint8_t running = fight::Byte(b, kRunning);
+                const bool begun = (running & 0x0F) == 0 && ((running & 0x80) || fight::Word(b, kClock) != 0);
+                fight::SetWord(b, Fighter(0) + kCharacter, static_cast<uint16_t>(begun ? character : stage + 2));
+                fight::SetWord(b, Fighter(1) + kCharacter, static_cast<uint16_t>(stage + 2));
+            };
+            m.ready = [](const Board &b) { return Fighting(b) && fight::Word(b, kClock) != 0x603C; };
+            // (6 or 16 palettes a character: Ryo's from 80, Robert's from 90, Todo's from A0, and so on; D0 a shadow's, those
+            // after it flames' and sparks')
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x80 && palette < 0xE0 && palette != 0xD0 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.largeLift = 72;
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = fight::Word(b, Fighter(0) + kX) - fight::Word(b, kCameraX);
+                y = kLines - (fight::Word(b, Fighter(0) + kY) - fight::Word(b, kCameraY) - fight::Word(b, kShake));
+            };
+            return m;
+        }();
+        return description;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         f.fighting = Fighting;
         f.selectAfterJoin = 60; // (player 2 comes in during the How to play, which gives way to the select screen)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };

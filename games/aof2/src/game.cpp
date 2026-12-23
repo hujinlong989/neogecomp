@@ -13,8 +13,9 @@
 //                    flags (bit 14 hit or guarding), 6C life; and for each side at 1094A2 (and 1095A2)
 //                    an eighth of the round's full life, 1094A4 its spirit
 //   109000..109F00   player 1's objects, a block of 100 each, 10A000..10AF00 player 2's: 00 (a word) its routine's number, 0
-//                    none; 5E bit 0 facing right (each side's first is its fighter's body); 6A what it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its
-//                    left and right, 7C and 7A its bottom and top (the stage's x; heights from the ground)
+//                    none; 5E bit 0 facing right (each side's first is its fighter's body); 6A what
+//                    it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its left and
+//                    right, 7C and 7A its bottom and top (the stage's x; heights from the ground)
 //   109790, 109794   the camera's x and y; 10979A and 1097B4 the picture's shakes; 1097E4 the zoom (100 full size)
 //   109EBE, 109FBE   1 once each side's character is chosen at the select screen (00C7F4)
 #include "../../../runtime/fight.h"
@@ -84,10 +85,15 @@ namespace {
         m.boxOn = kBoxOn, m.boxTop = kTop;
         m.shadowDrawn = 0x0D, m.nothing = 0x04;
         m.thrown = {0x12, 0x16, 0x1A};
-        m.cameraX = kCameraX;
+        m.cameraX = kCameraX, m.zoom = kZoom, m.zooming = 0x1097C0;
         // (80 numbers each, one character after another)
-        m.first = [](int character) { return 0x100u + 0x80u * static_cast<uint32_t>(character); };
-        m.count = [](int) { return 0x80; };
+        m.numbers = [](const Board &, int character) {
+            std::vector<uint32_t> list;
+            for (uint32_t n = 0; n < 0x80; n++) {
+                list.push_back(0x100u + 0x80u * static_cast<uint32_t>(character) + n);
+            }
+            return list;
+        };
         return m;
     }
     const model::Description &Model() {
