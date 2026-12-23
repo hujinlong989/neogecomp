@@ -17,7 +17,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
 | Video | Video size, Replay length |
-| Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Stage in front, Panel, Export size, SVG pictures too |
+| Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Panel, Export size, SVG pictures too |
 | Scene export | Clip length |
 
 Online play: [ONLINE.md](ONLINE.md).
@@ -62,7 +62,7 @@ controls:
 
 | Control | What it does |
 | --- | --- |
-| Up, Down | Choose a row: Character, Background, Size, Animation, Frame, Play all, Speed, Repeat after, Stage in front, Save picture, Save animation |
+| Up, Down | Choose a row: Character, Background, Size, Animation, Frame, Play all, Speed, Repeat after, Save picture, Save animation |
 | Left, Right | Change it (hold to go faster); on Frame, stop and step a frame |
 | A | Pause and play; on a Save row, save |
 | B held, and the stick | Move the view |
@@ -70,7 +70,7 @@ controls:
 | D | Put the panel away; the stick then goes through the animations and the sizes |
 | Start | Play as the character, and back |
 
-The bar under the rows is the animation's frames, each as wide as the time it is shown for.
+A choice that is not as it is to begin with has its value in yellow. The bar under the rows is the animation's frames, each as wide as the time it is shown for.
 
 **Save picture** saves the character as shown, on a see-through background, as a PNG. **Save animation** makes a folder of
 the animation: each frame as a PNG, a sheet of them all, a looping animated PNG and GIF with the game's own timing (at the

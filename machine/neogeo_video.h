@@ -96,7 +96,7 @@ public:
         Kind (*kind)(uint8_t palette) = nullptr;
         void (*made)(void *of, uint32_t *picture) = nullptr;
         void *of = nullptr;
-        std::vector<uint32_t> stage, model, both; // (stage: the backdrop's colour where no sprite is; both: over each other as the board has them)
+        std::vector<uint32_t> stage, model; // (stage: the backdrop's colour where no sprite is)
     } parts;
     // Optional presentation data. Never part of the board's saved line buffers.
     static constexpr int kWideWidth = 406, kMargin = (kWideWidth - kWidth) / 2;
@@ -171,7 +171,7 @@ private:
     std::vector<uint32_t> m_stamp;
     uint32_t m_paletteStamp[2][0x1000] = {};
     uint32_t m_lineStamp = 1;
-    uint16_t m_partBuffer[2][3][512] = {}; // (parts on: the line buffers' stage, model and both; not state)
+    uint16_t m_partBuffer[2][2][512] = {}; // (parts on: the line buffers' stage and model; not state)
     void ShowParts(int line);
     uint16_t m_ownerBuffer[2][512] = {}; // (spriteOwners kept: the sprite each pixel of the line buffers is from; not state)
     // (a long write is two word writes: the first's time put right when the second comes, as the bus has them)

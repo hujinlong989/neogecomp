@@ -386,7 +386,6 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 }
                 if (kind != Parts::Neither) {
                     part[kind == Parts::Model][ox & 511] = colour;
-                    part[2][ox & 511] = colour;
                 }
                 if (track && owners) {
                     owners[ox & 0x1FF] = static_cast<uint16_t>(n);
@@ -686,8 +685,8 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
 void NeoVideo::ShowParts(int line) {
     const size_t size = static_cast<size_t>(kWidth) * kHeight;
     const uint32_t *colours = s.shadow ? T().shadowed : T().colour;
-    std::vector<uint32_t> *into[3] = {&parts.stage, &parts.model, &parts.both};
-    for (int n = 0; n < 3; n++) {
+    std::vector<uint32_t> *into[2] = {&parts.stage, &parts.model};
+    for (int n = 0; n < 2; n++) {
         into[n]->resize(size);
         uint32_t *row = into[n]->data() + static_cast<size_t>(line - kFirstLine) * kWidth;
         for (int x = 0; x < kWidth; x++) {

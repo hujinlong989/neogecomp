@@ -21,6 +21,7 @@ struct Panel {
         std::string name, value; // (no value: something A does, not a choice)
         bool dim = false;        // (nothing to change just now)
         bool line = false;       // a line above it: another group
+        bool changed = false;    // (not as it is to begin with: its value in another colour)
     };
     struct Hint {
         std::string button, what;
@@ -40,7 +41,7 @@ struct Panel {
     std::string Key() const {
         std::string key = std::to_string(shown) + title + "|" + std::to_string(chosen) + "|" + std::to_string(frame) + std::to_string(paused) + "|" + note;
         for (const Row &row : rows) {
-            key += "|" + row.name + "=" + row.value + (row.dim ? "-" : "");
+            key += "|" + row.name + "=" + row.value + (row.dim ? "-" : "") + (row.changed ? "*" : "");
         }
         for (const Hint &hint : hints) {
             key += "|" + hint.button + ":" + hint.what;
@@ -124,6 +125,7 @@ struct Panel {
         const float rowTall = crt ? 11 * look.u : 13 * dot, pad = crt ? 4 * look.u : 6 * dot;
         const float across = std::min(w - 2 * edge, std::max(std::round(w * (crt ? 0.46f : 0.35f)), 27 * recomp::text::kCharWidth * dot + 2 * pad));
         const bool strip = !times.empty();
+        const Color changedInk = crt ? look.changed : Color{255, 200, 87, 255}; // (the window look's own is too near its values')
         float lines = 0;
         for (const Row &row : rows) {
             lines += row.line ? 4 * dot : 0;
@@ -149,7 +151,7 @@ struct Panel {
             const Color name = on && crt ? look.onAccent : row.dim ? look.dim : look.textColor;
             text(left + pad, y + inkDown, name, row.name);
             if (!row.value.empty()) {
-                const Color ink = on && crt ? look.onAccent : row.dim ? look.dim : look.value;
+                const Color ink = on && crt ? look.onAccent : row.dim ? look.dim : row.changed ? changedInk : look.value;
                 const float arrows = 9 * dot, room = across - 2 * pad - textWidth(row.name) - 8 * dot - 2 * arrows;
                 const std::string value = fit(row.value, room);
                 const float x = left + across - pad - arrows - textWidth(value);

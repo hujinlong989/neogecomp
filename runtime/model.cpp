@@ -49,9 +49,9 @@ namespace {
     int g_firstCommand = 0; // the page's commands in Game::commands: these, in turn
     enum { kStart, kLeave, kReset, kSavePicture, kSaveAnimation, kShowFolder, kCommands };
 
-    enum Choice { kCharacter, kBackground, kSize, kAnimation, kPlayAll, kSpeed, kRepeat, kForeground, kPanelOn, kExportSize, kExportSvg, kRows };
+    enum Choice { kCharacter, kBackground, kSize, kAnimation, kPlayAll, kSpeed, kRepeat, kPanelOn, kExportSize, kExportSvg, kRows };
     constexpr const char *kNames[kRows] = {"model_character", "model_background", "model_size", "model_animation", "model_all",
-                                           "model_speed", "model_repeat", "model_foreground", "model_panel",
+                                           "model_speed", "model_repeat", "model_panel",
                                            "model_export_size", "model_export_svg"};
     size_t g_at[kRows] = {};
 
@@ -75,7 +75,6 @@ namespace {
         int named = 0;        // frames the animation's name is still shown for
         int anchorX = kWidth / 2, anchorY = kHeight - 24; // where the character stands in the picture about to be made
         int size = 4;
-        bool front = false;
         bool seen = false; // the character was in the last picture made
         int exportWanted = 0; // (kSavePicture or kSaveAnimation: asked for, made after the next frame)
         std::string said;
@@ -83,7 +82,7 @@ namespace {
         int changedFor = 0; // frames since a character or stage was chosen that is not the one here
     } g;
     // What the player does with the viewer, kept as it begins again with another character
-    enum Row { kRowCharacter, kRowBackground, kRowSize, kRowAnimation, kRowFrame, kRowAll, kRowSpeed, kRowRepeat, kRowForeground, kRowPicture, kRowSaveAll, kPanelRows };
+    enum Row { kRowCharacter, kRowBackground, kRowSize, kRowAnimation, kRowFrame, kRowAll, kRowSpeed, kRowRepeat, kRowPicture, kRowSaveAll, kPanelRows };
     struct Ui {
         bool playing = false; // the controls are the character's, not the panel's
         bool paused = false;
@@ -278,7 +277,6 @@ namespace {
         case kRowAll: Turn(values, kPlayAll, by); break;
         case kRowSpeed: Turn(values, kSpeed, by); break;
         case kRowRepeat: Turn(values, kRepeat, by); break;
-        case kRowForeground: Turn(values, kForeground, by); break;
         default: break;
         }
     }
@@ -397,9 +395,13 @@ namespace {
             p.rows[kRowAll] = {"Play all", named(kPlayAll)};
             p.rows[kRowSpeed] = {"Speed", named(kSpeed)};
             p.rows[kRowRepeat] = {"Repeat after", named(kRepeat)};
-            p.rows[kRowForeground] = {"Stage in front", named(kForeground), Plain() || g.size != 4};
             p.rows[kRowPicture] = {"Save picture", "", false, true};
             p.rows[kRowSaveAll] = {"Save animation", "", !g.choice};
+            for (const auto &[row, choice] : {std::pair{kRowCharacter, kCharacter}, {kRowBackground, kBackground}, {kRowSize, kSize}, {kRowAnimation, kAnimation},
+                                              {kRowAll, kPlayAll}, {kRowSpeed, kSpeed}, {kRowRepeat, kRepeat}}) {
+                p.rows[static_cast<size_t>(row)].changed = Value(values, choice) != 0;
+            }
+            p.rows[kRowFrame].changed = g.choice && ui.paused;
         }
         g_panel = std::move(p);
     }
@@ -409,7 +411,7 @@ namespace {
     void Compose(void *of, uint32_t *picture) {
         const NeoVideo::Parts &parts = static_cast<Board *>(of)->video.parts;
         const size_t size = static_cast<size_t>(kWidth) * kHeight;
-        if (parts.stage.size() < size || parts.model.size() < size || parts.both.size() < size) {
+        if (parts.stage.size() < size || parts.model.size() < size) {
             return;
         }
         g.seen = std::any_of(parts.model.begin(), parts.model.end(), [](uint32_t p) { return p != 0; });
@@ -441,8 +443,8 @@ namespace {
                 }
                 const size_t at = static_cast<size_t>(sourceY) * kWidth + sourceX;
                 if (parts.model[at]) {
-                    // (what the stage has in front of the character stays in front of it, where that is chosen)
-                    picture[static_cast<size_t>(y) * kWidth + x] = g.front ? parts.both[at] : parts.model[at];
+                    // (over all of the stage, what it has in front of the fighters too: the whole character is seen)
+                    picture[static_cast<size_t>(y) * kWidth + x] = parts.model[at];
                 }
             }
         }
@@ -762,7 +764,6 @@ void BeforeFrame(Board &b, const std::vector<int> &given) {
     }
     g.size = Pick(kSizes, Value(values, kSize));
     const bool own = g.size == 4 && !ui.panX && !ui.panY; // (where the board has it, at its own size)
-    g.front = own && !Plain() && Value(values, kForeground) == 0;
     NeoVideo::Parts &parts = b.video.parts;
     parts.on = true;
     parts.kind = g_d.kind;
@@ -878,10 +879,6 @@ void Register(const Description &description, Game &game) {
     add(kSpeed, kPage, "Speed", "How fast the animations go, and the game while you play as the character.", {"Full", "1/2", "1/4", "1/8"});
     add(kRepeat, kPage, "Repeat after", "How long an animation's last frame stays before it starts again.",
         {"At once", "1 second", "2 seconds", "3 seconds", "4 seconds", "5 seconds", "6 seconds", "7 seconds", "8 seconds", "9 seconds", "10 seconds"});
-    add(kForeground, kPage, "Stage in front",
-        "What the stage has in front of the fighters: in front of the character too, as in a fight, or behind it so that all of it is "
-        "seen. In front only at the character's own size.",
-        {"In front", "Behind"});
     add(kPanelOn, kPage, "Panel", "The panel on the picture while viewing (the D button shows it and puts it away).", {"Shown", "Hidden"});
     add(kExportSize, kExportPage, "Export size", "How large the saved pictures are, the board's pixels kept square.",
         {"1x", "2x", "3x", "4x", "6x", "8x", "12x", "16x"});

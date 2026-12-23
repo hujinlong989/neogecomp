@@ -62,6 +62,7 @@
 #include "ngcd_soundtrack.h"
 #include "backdrop.h"
 #include "gadgets.h"
+#include "loading.h"
 #include "side_art.h"
 #include "touch.h"
 #include "user_cheats.h"
@@ -4397,6 +4398,29 @@ int main(int argc, char **argv) {
 
     // (an online match: the boot run here and now on both sides, from the power-on both have, before the match's first
     // frame; the other side kept told this one is still here)
+    // The loading screen, while the game is run unseen to where something begins: drawn a few times a second whatever the
+    // speed the frames go at (called after any of them)
+    auto loadingShown = std::chrono::steady_clock::time_point{};
+    int loadingStep = 0;
+    auto loading = [&]() {
+        const auto now = std::chrono::steady_clock::now();
+        const auto since = now - loadingShown;
+        if (since < std::chrono::milliseconds(66)) {
+            return;
+        }
+        loadingStep = since > std::chrono::seconds(1) ? 3 : loadingStep + 1; // (a new one: from its beginning)
+        loadingShown = now;
+        int w = 0, h = 0;
+        canvasSize(w, h);
+        const bool crt = compactMenu();
+        const int step = loadingStep;
+        hud.Begin(w, h, menuTurnNow(), crt);
+        hud.Layer("loading " + std::to_string(step), [crt, step](uint32_t *px, int pw, int ph, float) { port::DrawLoading(px, pw, ph, crt, step); }, true);
+        hud.Changed();
+        shown.assign(static_cast<size_t>(w) * h, 0xFF000000u);
+        hud.Over(shown.data());
+        show(shown, w, h);
+    };
     auto bootUnseen = [&](port::Netplay *keepAlive) {
         if (!skipBoot()) {
             return;
@@ -4418,6 +4442,7 @@ int main(int argc, char **argv) {
             if (keepAlive && board->frame % 30 == 0) {
                 keepAlive->KeepAlive();
             }
+            loading();
         }
         controls.forced = forcedBefore;
         booting = false;
@@ -4913,6 +4938,7 @@ int main(int argc, char **argv) {
                 if (net && board->frame % 30 == 0) {
                     net->KeepAlive();
                 }
+                loading();
             }
             controls.forced = forcedBefore;
             booting = false;
@@ -6552,8 +6578,8 @@ int main(int argc, char **argv) {
         } else {
             matchRetryHeld = false;
         }
-        // A game being run unseen to where a mode begins (the game says so, and with what controls): no picture but
-        // a few a second, no sound, as fast as the machine goes
+        // A game being run unseen to where a mode begins (the game says so, and with what controls): the loading
+        // screen in its place, no sound, as fast as the machine goes
         const int slowedBy = !netOn && ThisGame().slowedBy ? std::max(1, ThisGame().slowedBy(*board, features)) : 1;
         const int unseenBits = ThisGame().unseen ? ThisGame().unseen(*board, features) : -1;
         const bool unseen = unseenBits >= 0;
@@ -6564,8 +6590,6 @@ int main(int argc, char **argv) {
             if (unseenFrames++ == 0) {
                 clearAudio();
             }
-            note = "ON THE WAY THERE...";
-            noteFrames = 2;
         } else if (unseenFrames) {
             // (there: this is where practice begins)
             unseenFrames = 0;
@@ -7058,9 +7082,11 @@ int main(int argc, char **argv) {
 
         // Run-ahead: the game run on unseen for the picture a few frames from now (the controls as they are), then put
         // back as it was
-        if (((unseen && unseenFrames % 20 != 1) || (replayRun.skipTo && board->frame % 20 != 0)) && !sideArtAt.count(frameCount)) {
-            // (a side art moment is made even in a frame not shown)
+        if ((unseen || replayRun.skipTo) && !sideArtAt.count(frameCount) && !shots.count(frameCount) && !windowShots.count(frameCount) &&
+            !gpuWindowShots.count(frameCount) && !(pictures && (unseen ? unseenFrames : board->frame) % 20 == 1)) {
+            // (a side art moment is made even in a frame not shown, and a check's picture of one)
             hw.Sound().clear();
+            loading();
             continue; // (not shown; a replay's jump forward likewise)
         }
         if (booting && !pictures && !shots.count(frameCount) && !sideArtAt.count(frameCount) && !windowShots.count(frameCount) && !ramDumps.count(frameCount) &&
@@ -7070,18 +7096,7 @@ int main(int argc, char **argv) {
             if (stopAfter && frameCount >= stopAfter && !waitingHost) {
                 running = false;
             }
-            if (frameCount % 15 == 1) {
-                // (the boot takes a few seconds even so: said, on black, a few times a second)
-                int w = 0, h = 0;
-                canvasSize(w, h);
-                hud.Begin(w, h, menuTurnNow(), compactMenu());
-                hud.Opacity(overlayOpacity());
-                hud.Text(0.5f, 0.5f, 0, "STRAIGHT TO THE TITLE...", 0xFFB0B0B0u);
-                hud.Changed();
-                shown.assign(static_cast<size_t>(w) * h, 0xFF000000u);
-                hud.Over(shown.data());
-                show(shown, w, h);
-            }
+            loading(); // (the boot takes a few seconds even so)
             continue; // (straight to the title: the boot not shown; a check's picture of a frame of it still is)
         }
         // (nor stopped, a frame on at a time, slowed or faster, or watching online: there the frame shown is the game's own)
