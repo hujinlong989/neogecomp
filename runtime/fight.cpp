@@ -383,6 +383,7 @@ namespace {
     void Scenery(Board &b) {
         b.video.extra.clear();
         b.video.layers.clear();
+        b.video.ringCount = 0;
         b.video.viewLeft = -NeoVideo::kMargin;
         if (!b.video.widePicture.empty() && g_facts.stageColumns) {
             g_facts.stageColumns(b);

@@ -110,6 +110,9 @@ public:
         uint16_t words[64];
     };
     std::vector<ExtraColumn> extra;
+    // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
+    // itself, where the board's X goes round
+    int ringFirst = 0, ringCount = 0;
     std::vector<uint32_t> widePicture;
     // Called as the wide picture's first line is about to be drawn: the scenery above made from the sprites as they are
     // shown, the game done changing them

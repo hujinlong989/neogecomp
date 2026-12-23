@@ -446,6 +446,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         }
         column(n, x, zoomXv, tt, true);
         if constexpr (wide) {
+            if (static_cast<unsigned>(n - ringFirst) < static_cast<unsigned>(ringCount)) {
+                column(n, sceneX - 512, zoomXv, tt, false);
+            }
             if (!(scb3 & 64)) {
                 for (const auto &c : extra) {
                     if (c.anchor == n) {

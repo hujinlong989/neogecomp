@@ -57,7 +57,8 @@ def check(game, frame, choose, folder, args):
     if game.startswith("kof") or game in ("svc", "breakers", "breakrev", "samsho2", "matrim", "rotd", "samsh5sp", "aof3", "kizuna",
                                            "samsho", "samsho3", "samsho4", "samsho5",
                                            "fatfury1", "fatfury2", "fatfursp", "fatfury3",
-                                           "rbff1", "rbffspec", "rbff2"):
+                                           "rbff1", "rbffspec", "rbff2",
+                                           "wh1", "wh2", "wh2j", "whp"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -152,6 +153,10 @@ if __name__ == "__main__":
         "rbff1": (3750, range(1000, 3001, 100)),
         "rbffspec": (4000, range(1000, 3001, 100)),
         "rbff2": (4000, range(1000, 3001, 100)),
+        "wh1": (6000, range(1000, 3001, 100)),
+        "wh2": (6500, range(1000, 3001, 100)),
+        "wh2j": (6500, range(1000, 3001, 100)),
+        "whp": (5200, range(1000, 3001, 100)),
     }
     with tempfile.TemporaryDirectory() as temp:
         for game in ([options.game] if options.game else ("garou", "lastbld2", "lastblad", "wakuwak7")):
