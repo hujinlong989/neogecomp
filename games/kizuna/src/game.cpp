@@ -243,10 +243,16 @@ namespace {
         }
         return at >= kBanks && at < 0x100000 ? at : 0;
     }
-    // (a frame: never 0, a later one of the same action larger)
+    // The partner's who waits at the edge: drawn for that place alone, dark (palettes 20 to 23) and on a shadow that is
+    // part of the picture. The two bosses, who have no partner, have others of theirs under these numbers
+    bool PartnersOwn(int character, int action) {
+        return character != 10 && character != 12 && ((action >= 112 && action <= 129) || (action >= 132 && action <= 138));
+    }
+    // (a frame: never 0, a later one of the same action larger. A word 0 is Hayate's first, and in another's table a number
+    // not used)
     uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
-        if (action >= kActionCount) {
+        if (action >= kActionCount || PartnersOwn(character, action) || (character && !ActionWord(b, character, action))) {
             return 0;
         }
         const uint32_t frame = 0x1000000u | static_cast<uint32_t>(action) << 8;
