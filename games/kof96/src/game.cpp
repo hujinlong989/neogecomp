@@ -44,6 +44,8 @@ namespace {
             k.numbers = 0x005C2C; // (4F20, the routine that finds an action's list: its three tables)
             k.lists = 0x078624;
             k.records = 0x080000;
+            k.pictures = {0x23C008, 0x100000}; // (4E14)
+            k.pieces = {0x26C000, 0x100000}; // (4F4E)
             k.listsFrom = 0x080000;
             k.bank = 0x100000;
             k.stand = 0x00EBC6;
