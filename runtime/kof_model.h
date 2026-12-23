@@ -37,6 +37,15 @@ struct KofModel {
     int twoSets = -1;
     uint32_t listsFrom = 0x200000; // (the lists are from here on, in the bank or, KOF '96, the program)
     int actions = 0x200;     // how many actions a character has
+    // The pictures' data, to tell an action that draws nothing: each character's table of pictures (the record's number is
+    // into it, 6 bytes each; 0: the record has the picture's address itself, KOF '94 and '95) and its table of pieces (a
+    // long each), and the banks they are read in (as `bank` and `smaBank`). 0 for `pieces`: not looked at
+    struct Place {
+        uint32_t at = 0, bank = 0;
+        uint16_t smaBank = 0;
+    };
+    Place pictures, pieces;
+    bool piecesTables = false; // (KOF 2001 and 2002: `pieces` is, for each character, the place of such a table)
     // The routines a fighter's block begins with the address of: the one that begins standing, and the one that steps the
     // action and has the fighter drawn, nothing else
     // (and an `rts`: a fighter that does nothing and is not drawn)
@@ -77,11 +86,13 @@ inline KofModel &TheKofModel() {
 }
 
 namespace kof_model {
-    inline uint8_t ByteAt(const Board &b, uint32_t at) {
+    inline uint8_t ByteIn(const Board &b, uint32_t bank, uint16_t smaBank, uint32_t at) {
         at &= 0xFFFFFF;
-        const KofModel &k = TheKofModel();
-        const size_t place = at < 0x200000 ? at : (k.smaBank ? b.SmaBank(k.smaBank) : k.bank) + (at & 0xFFFFF);
+        const size_t place = at < 0x200000 ? at : (smaBank ? b.SmaBank(smaBank) : bank) + (at & 0xFFFFF);
         return place < b.program.size() ? b.program[place] : 0xFF;
+    }
+    inline uint8_t ByteAt(const Board &b, uint32_t at) {
+        return ByteIn(b, TheKofModel().bank, TheKofModel().smaBank, at);
     }
     inline uint32_t WordAt(const Board &b, uint32_t at) {
         return static_cast<uint32_t>(ByteAt(b, at)) << 8 | ByteAt(b, at + 1);
@@ -152,6 +163,79 @@ namespace kof_model {
         }
         return 0;
     }
+
+    // Whether a palette is the character's (the game's number)
+    inline bool OwnPalette(int character, uint8_t palette) {
+        const KofModel &k = TheKofModel();
+        return std::find(k.neither.begin(), k.neither.end(), palette) == k.neither.end() &&
+               std::any_of(k.own.begin(), k.own.end(), [&](const KofModel::Own &r) {
+                   return palette >= r.from && palette <= r.to && (r.character < 0 || r.character == character);
+               });
+    }
+    // Whether a piece of a picture has no tile at all. Its data (KOF 2002's drawing, 6944, and the eleven ways to write a
+    // piece it goes on to, 6BE4; the same in the others from '96): the palette, the way, the columns, the rows (either 0: none),
+    // then, in all ways but 2 and 3, a mask for each column of the tiles it has, a word or a byte. '94 and '95: the
+    // columns, the rows, the palette, three bytes, the masks, in '95 bytes for eight rows or fewer
+    inline bool NoTiles(const Board &b, uint32_t at) {
+        const KofModel &k = TheKofModel();
+        const auto byte = [&](uint32_t n) { return ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + n); };
+        uint32_t size = 0, masks = 6;
+        bool words = false;
+        const bool old = !k.pictures.at;
+        if (!old) {
+            static constexpr uint8_t kMasks[] = {8, 8, 0, 0, 8, 4, 4, 6, 6, 6, 6};
+            const uint8_t way = byte(1);
+            size = 2;
+            masks = way < sizeof kMasks ? kMasks[way] : 0;
+            words = way == 0 || way == 4 || way == 5 || way == 7 || way == 9;
+        }
+        const uint32_t columns = byte(size), rows = byte(size + 1);
+        if (!columns || !rows) {
+            return true;
+        }
+        if (!masks) {
+            return false;
+        }
+        words = words || (old && (k.oldest || rows > 8));
+        for (uint32_t n = 0; n < columns; n++) {
+            const uint32_t mask = words ? static_cast<uint32_t>(byte(masks + 2 * n)) << 8 | byte(masks + 2 * n + 1) : static_cast<uint32_t>(byte(masks + n)) << 8;
+            if (mask >> (16 - std::min(rows, 16u))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether a frame draws nothing: its picture's pieces (6 bytes each: across, up, and a word with the piece's number,
+    // bit 13 another after it) have no tiles, or are in the stage's palettes: an effect that only the game's own object for
+    // it gives its colours
+    inline bool Blank(const Board &b, int character, uint32_t frame) {
+        const KofModel &k = TheKofModel();
+        if (!k.pieces.at) {
+            return false;
+        }
+        const auto longIn = [&](const KofModel::Place &p, uint32_t at) {
+            uint32_t value = 0;
+            for (uint32_t n = 0; n < 4; n++) {
+                value = value << 8 | ByteIn(b, p.bank, p.smaBank, at + n);
+            }
+            return value;
+        };
+        const uint32_t of = 4 * Number(b, character), record = List(b, character, ActionOf(frame)) + 6 * (frame & 0xFFF);
+        uint32_t picture = k.pictures.at ? longIn(k.pictures, k.pictures.at + of) + 6 * WordAt(b, record + 2) : LongAt(b, record);
+        const uint32_t pieces = longIn(k.pieces, k.piecesTables ? longIn(k.pieces, k.pieces.at + of) + of : k.pieces.at + of);
+        for (int n = 0; n < 32; n++, picture += 6) {
+            const uint32_t piece = longIn(k.pictures, picture + 2) & 0xFFFF;
+            const uint32_t at = longIn(k.pieces, pieces + 4 * (piece & (k.pictures.at ? 0x3FF : 0x1FF)));
+            if (!NoTiles(b, at) && OwnPalette(Which(character) & 0xFF, ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + (k.pictures.at ? 0 : 2)))) {
+                return false;
+            }
+            if (!(piece & 0x2000)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     inline uint32_t AnimationAt(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
         const KofModel &k = TheKofModel();
@@ -165,7 +249,15 @@ namespace kof_model {
                 return 0;
             }
         }
-        return FrameFrom(b, character, action, 0, false);
+        // (nor one with nothing drawn from its beginning to its end: what a character has not got may be a list of the
+        // blank picture)
+        const uint32_t first = FrameFrom(b, character, action, 0, false);
+        for (uint32_t frame = first; frame; frame = FrameFrom(b, character, action, static_cast<int>(frame & 0xFFF) + 1, false)) {
+            if (!Blank(b, character, frame)) {
+                return first;
+            }
+        }
+        return 0;
     }
     inline int FrameTime(const Board &b, int character, uint32_t frame) {
         const int time = ByteAt(b, List(b, character, ActionOf(frame)) + 6 * (frame & 0xFFF));
@@ -320,13 +412,11 @@ inline model::Description KofDescription(const KofModel &k) {
     m.nextFrame = kof_model::NextFrame;
     m.showFrame = kof_model::ShowFrame;
     m.kind = [](uint8_t palette) {
-        const KofModel &k = TheKofModel();
-        return std::find(k.neither.begin(), k.neither.end(), palette) != k.neither.end() ? NeoVideo::Parts::Neither
-               : std::any_of(k.own.begin(), k.own.end(), [&](const KofModel::Own &r) {
-                       return palette >= r.from && palette <= r.to && (r.character < 0 || r.character == kof_model::Shown());
-                   })
-                   ? NeoVideo::Parts::Model
-                   : NeoVideo::Parts::Stage;
+        const std::vector<uint8_t> &neither = TheKofModel().neither;
+        if (std::find(neither.begin(), neither.end(), palette) != neither.end()) {
+            return NeoVideo::Parts::Neither;
+        }
+        return kof_model::OwnPalette(kof_model::Shown(), palette) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
     };
     m.anchor = kof_model::Anchor;
     return m;
