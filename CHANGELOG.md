@@ -10,6 +10,8 @@
   too (one saved before has none: Reset to default, or set it up again). An arcade stick the system knows only as a
   joystick plays as well, as it did in the launcher.
 
+## Unreleased
+
 ## 0.5.0-beta.1
 
 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training

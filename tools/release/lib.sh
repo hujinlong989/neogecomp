@@ -137,8 +137,8 @@ build_programs() {
         [ "${LEAN:-}" != 1 ] || find "$build/games/CMakeFiles/neogecomp_${game}_gen.dir" \( -name '*.o' -o -name '*.a' \) -type f -delete
         mkdir -p "$build/game-$game"
         cp -p "$build/games-out/$game/"* "$build/game-$game/"
-        # (LEAN=1: each program kept once, not twice)
-        [ "${LEAN:-}" != 1 ] || rm -rf "$build/games-out/$game"
+        # (LEAN=1: each program kept once, not twice, and not its translated code's library, some 40 MB each)
+        [ "${LEAN:-}" != 1 ] || rm -rf "$build/games-out/$game" "$build/games/libneogecomp_${game}_gen.a"
         if [ "${HEADLESS:-}" = 1 ]; then
             cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
                 $CCACHE_ARGS "$@" >/dev/null || return 1
