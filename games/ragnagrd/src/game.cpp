@@ -166,6 +166,7 @@ namespace {
         fight::Facts f;
         // (the stage's two planes are the objects at 109A04 and 109A00, each loaded whole into the sprites after its +12)
         f.stageAtPicture = true;
+        f.boardsWalls = true;
         f.stageColumns = [](Board &b) {
             fight::Reach reach;
             for (const uint32_t plane : {0x109A04u, 0x109A00u}) {

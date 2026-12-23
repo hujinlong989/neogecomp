@@ -104,6 +104,7 @@ namespace {
         // (the stage's two planes, 10C300 the far one and 10C400 the near one: each is two pictures of twenty columns, all
         // loaded into the sprites from its +38)
         f.stageAtPicture = true;
+        f.boardsWalls = true;
         f.stageColumns = [](Board &b) {
             fight::Reach reach;
             fight::LoadedPlane(b, UWord(b, 0x10C300 + 0x38), 40, reach);
