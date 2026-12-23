@@ -41,6 +41,7 @@ struct FuryModel {
     // Whose palettes the sprites are in: 60 to 6F player 1's and 70 to 7F player 2's; or, if this is not 0, each character
     // has its own, whichever side it is on, from 10 up to this, and the stage the rest
     uint8_t ownPalettes = 0;
+    uint8_t fire = 0; // one more of the fighters' by itself, theirs who burn as they strike (0: none)
     uint32_t player1 = 0x100400, player2 = 0x100500, stage = 0x100E00; // (what the picture is placed by)
     int apart = 0x80; // how far off player 2 is kept
 };
@@ -106,6 +107,13 @@ namespace fury_model {
         const FuryModel &f = TheFuryModel();
         return f.banks ? WordAt(b, f.banks + f.bankSpace * static_cast<uint32_t>(character + 1)) & 3 : 0;
     }
+    // (the later games' records, 8 bytes a frame: the picture, its place in two words, the flags)
+    inline uint32_t Record(const Board &b, int character, uint32_t frame) {
+        const FuryModel &f = TheFuryModel();
+        const uint32_t at = f.records + f.recordSpace * static_cast<uint32_t>(character + 1), base = LongAt(b, at + 4);
+        const uint32_t word = WordAt(b, base + 2 * (16 * Row(b, character, ActionOf(frame)) + (frame & 0xFF)), Bank(b, character));
+        return base + LongAt(b, at) + static_cast<uint32_t>(4 * static_cast<int16_t>(word));
+    }
     // Whether the action ends with a frame, or goes round from it
     inline void Flags(const Board &b, int character, uint32_t frame, bool &ends, bool &round) {
         const FuryModel &f = TheFuryModel();
@@ -116,12 +124,24 @@ namespace fury_model {
             round = (flags & 0x40) != 0;
             return;
         }
-        const uint32_t at = f.records + f.recordSpace * static_cast<uint32_t>(character + 1), bank = Bank(b, character);
-        const uint32_t base = LongAt(b, at + 4);
-        const uint32_t word = WordAt(b, base + 2 * (16 * Row(b, character, ActionOf(frame)) + number), bank);
-        const uint8_t flags = ByteAt(b, base + LongAt(b, at) + static_cast<uint32_t>(4 * static_cast<int16_t>(word)) + 6, bank);
+        const uint8_t flags = ByteAt(b, Record(b, character, frame) + 6, Bank(b, character));
         ends = (flags & 0x10) != 0;
         round = (flags & 0x20) != 0;
+    }
+    // Whether nothing is drawn in any frame of an action: the picture there is then has no place (0, 0)
+    inline bool Nothing(const Board &b, int character, int action) {
+        if (TheFuryModel().places) {
+            return false;
+        }
+        bool ends = false, round = false;
+        for (int number = 0; number < kFrames && !ends && !round; number++) {
+            const uint32_t frame = FrameOf(action, number);
+            if (LongAt(b, Record(b, character, frame) + 2, Bank(b, character))) {
+                return false;
+            }
+            Flags(b, character, frame, ends, round);
+        }
+        return true;
     }
     inline uint32_t AnimationAt(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
@@ -133,6 +153,9 @@ namespace fury_model {
             if (Row(b, character, before) == Row(b, character, action) && Times(b, character, before) == Times(b, character, action)) {
                 return 0;
             }
+        }
+        if (Nothing(b, character, action)) {
+            return 0;
         }
         return FrameOf(action, 0);
     }
@@ -251,7 +274,7 @@ inline model::Description FuryDescription(const FuryModel &f) {
     m.showFrame = fury_model::ShowFrame;
     m.kind = [](uint8_t palette) {
         if (const uint8_t end = TheFuryModel().ownPalettes) {
-            return palette >= 0x10 && palette < end ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            return (palette >= 0x10 && palette < end) || (palette && palette == TheFuryModel().fire) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
         }
         return (palette & 0xF0) == 0x60 ? NeoVideo::Parts::Model : (palette & 0xF0) == 0x70 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Stage;
     };
