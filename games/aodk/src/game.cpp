@@ -124,12 +124,24 @@ namespace {
     constexpr uint32_t kFreeze = 0xCD, kPicture = 0x94, kPictureNow = 0xA0, kHeld = 0x5600, kShadow = 0x4800, kShadowPicture = 0xA2C0, kDoingNow = 0x82;
     constexpr int kLists = 8, kPerList = 256, kStand = 0x02;
     constexpr size_t kMostSteps = 0x100;
-    // How many bytes follow each command (W: a word a character)
+    // How many bytes follow each command (W: a word a character; sixteen commands a row)
     constexpr const char *kFollow =
-        "0200000000020000666666666600000006666666600600000662222000200000"
-        "2220222022202220222200222222002222220000000222220000040000002222"
-        "20202200000000002020220200000000W0W0WW0W00000000W0W0WW0W00W0WW00"
-        "WWWW00WW00000000002222020000220000000000000022WW0000000000000000";
+        "0200000000020000"
+        "6666666666000000"
+        "0666666660060000"
+        "0662222000200000"
+        "2220222022202220"
+        "2222002222220022"
+        "2222000000022222"
+        "0000040000002222"
+        "2020220000000000"
+        "2020220200000000"
+        "W0W0WW0W00000000"
+        "W0W0WW0W00W0WW00"
+        "WWWW00WW00000000"
+        "0022220200002200"
+        "00000000000022WW"
+        "0000000000000000";
     // (the character of each place at the select screen, 021EDC: 0 and 9 are nobody's. And the stages with a picture, 01358E)
     constexpr uint8_t kPicks[] = {7, 2, 1, 9, 8, 3, 5, 4};
     constexpr uint8_t kStages[] = {0x0B, 0x0C, 0x0D, 0x0E, 0x10, 0x12, 0x13, 0x14};
