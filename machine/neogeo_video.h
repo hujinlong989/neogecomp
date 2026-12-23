@@ -112,6 +112,14 @@ public:
         uint16_t words[64];
     };
     std::vector<ExtraColumn> extra;
+    // A stage whose columns go round the hardware's 512 pixels, its next ones written just before the board shows them: in
+    // the wide picture such a sprite is drawn at `x` instead of its own place, with `words` for its tiles where `given`
+    struct PlacedColumn {
+        int sprite, x;
+        bool given;
+        uint16_t words[64];
+    };
+    std::vector<PlacedColumn> placed;
     // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
     // itself, where the board's X goes round
     int ringFirst = 0, ringCount = 0;

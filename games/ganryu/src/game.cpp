@@ -15,6 +15,9 @@
 //                          at 02A29C, 16 bytes a part, 256 a stage; the 16th part's is the boss's
 //   0x106F54 (u16)       : 0 until the boss's place is reached, 1 as the boss comes, 2 as it fights, 3 once beaten (its bonus counts the
 //                          time left down); 0x1067BE (u16) not 0: a life is lost
+//   0x106688, 0x1066C0   : the scenery before and behind: +0 (u32) its map, the numbers of blocks 4 tiles by 4, +4, +6 (u16) its
+//                          width and height in them, +0E (u32) the blocks, no width: there is none. Sprites 33-64 and 1-32, a column for each 16 pixels
+//                          of the map, going round. 0x10061C, 0x10061E and 0x1067BA, 0x1067BC: how far each is moved
 //   0x109CE0             : the player: +0E (u16) the frame of its animation, +1A not 0: facing left, +30 (u16) frames for which nothing
 //                          harms it, +3E 2 as the sword is swung, +54 (u32) its frames' boxes
 //   0x109E9A             : the sword: +14, +16 where it is, +18 its box, about that
@@ -28,6 +31,8 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
+
+#include <algorithm>
 
 namespace neogecomp {
 
@@ -207,6 +212,72 @@ namespace {
         }
     }
 
+    // Widescreen: the game writes a column of the scenery as it comes to the board's picture, so those past its edges are
+    // read from the maps here
+    struct Plane {
+        uint32_t block, x, y;
+        int first;
+        uint16_t palettes;
+    };
+    constexpr Plane kPlanes[2] = {{0x106688, 0x10061C, 0x10061E, 33, 0x1000}, {0x1066C0, 0x1067BA, 0x1067BC, 1, 0x2000}};
+    constexpr int kBlockPixels = 64;
+    int PlaneWidth(const Board &b, const Plane &p) {
+        return Word(b, p.block + 4) * kBlockPixels;
+    }
+    // Where the plane's left edge is seen from the board's (the sprites' place: the work RAM may be a frame ahead)
+    int Moved(const Board &b, const Plane &p) {
+        const int at = SWord(b, p.x), shown = b.video.s.vram[0x8400 + p.first] >> 7;
+        return at + (((shown - at + 256) & 511) - 256);
+    }
+    void PlaceColumns(Board &b) {
+        auto &video = b.video;
+        video.placed.clear();
+        // (the view stays inside the map of the scenery before)
+        const int least = Moved(b, kPlanes[0]), most = least + PlaneWidth(b, kPlanes[0]) - NeoVideo::kWideWidth;
+        video.viewLeft = std::max(least, std::min(most, -NeoVideo::kMargin));
+        for (const Plane &p : kPlanes) {
+            const int moved = Moved(b, p), wide = Word(b, p.block + 4), high = Word(b, p.block + 6), top = SWord(b, p.y) >> 4;
+            const uint32_t map = Long(b, p.block), blocks = Long(b, p.block + 0x0E);
+            if (wide == 0) {
+                continue;
+            }
+            const int from = (video.viewLeft - moved) >> 4;
+            for (int column = from; column < from + 32; column++) {
+                NeoVideo::PlacedColumn made{};
+                made.sprite = p.first + (column & 31);
+                made.x = moved + column * 16;
+                made.given = made.x <= -16 || made.x >= 320;
+                if (made.given) {
+                    // (the scenery behind may be a picture as wide as the board's: past its ends it is seen as in a mirror)
+                    const bool mirrored = column < 0 || column >= wide * 4;
+                    const int at = std::clamp(column < 0 ? -1 - column : mirrored ? wide * 8 - 1 - column : column, 0, wide * 4 - 1);
+                    std::copy_n(&video.s.vram[(p.first + (at & 31)) * 64], 64, made.words);
+                    for (int row = std::max(top, 0); row < top + 32 && row < high * 4; row++) {
+                        const uint32_t block = static_cast<uint16_t>(RomWord(b, map + static_cast<uint32_t>((row >> 2) * wide + (at >> 2)) * 2));
+                        const uint32_t tile = blocks + block * 64 + static_cast<uint32_t>((row & 3) * 16 + (at & 3) * 4);
+                        made.words[(row & 31) * 2] = static_cast<uint16_t>(RomWord(b, tile));
+                        made.words[(row & 31) * 2 + 1] = static_cast<uint16_t>(RomWord(b, tile + 2) + p.palettes);
+                    }
+                    for (int row = 0; mirrored && row < 32; row++) {
+                        made.words[row * 2 + 1] ^= 1;
+                    }
+                }
+                video.placed.push_back(made);
+            }
+        }
+    }
+    bool Scenery(Board &b) {
+        // (the bosses' places, and what is said before them, are no wider than the board's picture; the last stage's have
+        // nothing drawn past it)
+        if (Word(b, kPart) == kBossPart || Word(b, kBoss) != 0 || PlaneWidth(b, kPlanes[0]) < 512) {
+            return false;
+        }
+        b.video.fixEdges = true; // (the black line along the top)
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through the character and How to play
     int UnseenTo(Board &b, int stage, bool) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : InStage(b))) {
@@ -249,6 +320,7 @@ namespace {
             const uint32_t at = Long(b, kScoreAt);
             return InGame(b) && at >= 0x100000 && at < 0x10F000 ? Word(b, at + 2) * 10000u + Word(b, at) : 0u;
         };
+        f.scenery = Scenery;
         f.boxes = ReadBoxes;
         f.boxKinds = (1u << HitBox::Ship) | (1u << HitBox::Body) | (1u << HitBox::Bullet) | (1u << HitBox::Shot) | (1u << HitBox::Pickup);
         return f;

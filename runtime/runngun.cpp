@@ -3,6 +3,7 @@
 // The run-and-gun games' shared features (runtime/runngun.h). All per-board state lives in Board::featureWords so save
 // states, rewind, run-ahead and online rollback restore it exactly.
 #include "runngun.h"
+#include "arcade.h"
 
 #include "hit_boxes.h"
 
@@ -20,6 +21,7 @@ namespace {
     enum Feature {
         kFreePlay,
         kStartStage,
+        kWide,
         kToBoss,
         kInvincible,
         kInfHealth,
@@ -186,6 +188,9 @@ namespace {
     }
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        if (g_facts.scenery) {
+            arcade::Widescreen(b, Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
+        }
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
         if (scoreAttack) {
             b.dips |= 0x40u;
@@ -405,6 +410,10 @@ Game MakeGame(const Facts &facts) {
     }
     if (facts.infiniteTime) {
         add(kInfTime, {"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still.", 0, {}});
+    }
+
+    if (facts.scenery) {
+        add(kWide, arcade::WidescreenFeature());
     }
 
     if (facts.score && facts.inGame) {
