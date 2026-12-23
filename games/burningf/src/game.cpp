@@ -9,9 +9,11 @@
 //                          pictures and its time)
 //   0x100200, 0x100280   : the two players: +20 (u16) health, 00FF when full; +30 (u8) lives, this one too
 //   0x10C004 (u32)       : player 1's score, BCD, in tenths of a point
+//   0x100016, 0x10001A   : (u16) where the picture is in the scenery before, across and up; 0x100030, 0x1001C0 behind it
 //   0x10D002 (u16)       : the clock: seconds in BCD, then 96 to 0 of one
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -83,6 +85,72 @@ namespace {
         }
     }
 
+    // Widescreen: the two planes' columns past the board's edges, from the scene's maps as 002028 reads them. A map is blocks
+    // of 16 tiles by 16: +0 (u8) how many across, +4 (u16 each) their numbers
+    struct Plane {
+        int first;
+        uint32_t maps, x, y;
+    };
+    constexpr Plane kPlanes[2] = {{33, 0x20000, 0x100016, 0x10001A}, {1, 0x20034, 0x100030, 0x1001C0}};
+    constexpr uint32_t kBlocks = 0x2858A, kPalettes = 0x2058A;
+    constexpr uint16_t kBlank = 0x00FF;
+    constexpr int kBlockPixels = 256;
+
+    // The number of the block at a place in the map, or -1: 0 is the first scene's first, and elsewhere none
+    int BlockAt(const Board &b, uint32_t map, int across, int down) {
+        const int wide = ring::RomWord(b, map) >> 8;
+        if (across < 0 || across >= wide) {
+            return -1;
+        }
+        const int block = ring::RomWord(b, map + 4 + static_cast<uint32_t>(down * wide + across) * 2);
+        return block == 0 && (Word(b, kScene) != 0 || across != 0) ? -1 : block;
+    }
+    void PlaceColumns(Board &b) {
+        b.video.placed.clear();
+        const uint32_t scene = Word(b, kScene);
+        for (const Plane &p : kPlanes) {
+            if (!ring::Shown(b, p.first)) {
+                continue;
+            }
+            const uint32_t map = ring::RomLong(b, p.maps + scene * 4);
+            const int bottom = (Word(b, p.y) + 0x110) ^ 0xFF, moved = ring::Moved(b, p.first, Word(b, p.x));
+            if (&p == &kPlanes[0]) {
+                // (the view stays inside the blocks drawn, from the one in the middle of the board's picture)
+                const int middle = (160 - moved) / kBlockPixels, level = (Word(b, p.y) + 0x80) >> 8;
+                int from = middle, to = middle + 1;
+                while (BlockAt(b, map, from - 1, level) >= 0) {
+                    from--;
+                }
+                while (BlockAt(b, map, to, level) >= 0) {
+                    to++;
+                }
+                ring::KeepInside(b, moved + from * kBlockPixels, (to - from) * kBlockPixels);
+            }
+            ring::Place(b, p.first, moved, kBlank, [&](int column, uint16_t *words) {
+                for (int i = 0, up = bottom >> 4; i < 17; i++, up = (up & 15) == 15 ? up - 31 : up + 1) {
+                    const int block = up < 0 ? -1 : BlockAt(b, map, column >> 4, up >> 4);
+                    if (block < 0) {
+                        continue;
+                    }
+                    const uint32_t at = kBlocks + static_cast<uint32_t>(block * 0x400 + (column & 15) * 64 + (up & 15) * 4);
+                    const uint16_t tile = ring::RomWord(b, at);
+                    const uint32_t palette = kPalettes + tile;
+                    words[(up & 31) * 2] = tile;
+                    words[(up & 31) * 2 + 1] = static_cast<uint16_t>(b.program[palette] << 8 | ring::RomWord(b, at + 2));
+                }
+            });
+        }
+    }
+    bool Scenery(Board &b) {
+        // (the lift's shaft, and what is after the last stage, are drawn for one screen only)
+        if (Word(b, kScene) == 5 || Word(b, kScene) > kFirstScene[kStages]) {
+            return false;
+        }
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through How to play and the player select; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -116,6 +184,7 @@ namespace {
         f.infiniteLives = InfiniteLives;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kScore)) / 10 : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace
