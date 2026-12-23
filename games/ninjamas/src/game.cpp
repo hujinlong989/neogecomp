@@ -45,6 +45,38 @@ namespace {
         return kSides + kSideSpace * static_cast<uint32_t>(player);
     }
 
+    // How much more of the stage the wider picture shows on a side
+    int Room(const Board &b, bool right) {
+        const int camera = fight::Word(b, 0x10C900);
+        return std::clamp(right ? 320 - camera : camera + 320, 0, NeoVideo::kMargin);
+    }
+
+    // The two faces beside the clock stay with it, among the sprites of what else there is
+    void Faces(Board &b) {
+        auto &video = b.video;
+        const auto &v = video.s.vram;
+        video.viewLeft = Room(b, true) - Room(b, false) - NeoVideo::kMargin;
+        std::fill_n(video.sceneOffset, 381, 0);
+        for (int n = 1; n < 381; ++n) {
+            const int x = v[0x8400 + n] >> 7, y = (512 - (v[0x8200 + n] >> 7)) & 511;
+            if (y == 8 && (v[0x8200 + n] & 63) == 3 && (x == 96 || x == 160)) {
+                video.sceneOffset[n] = video.viewLeft + NeoVideo::kMargin;
+            }
+        }
+    }
+
+    // A fighter is stopped 128 pixels from the camera's X, 64 to a pixel. As a distance (its side in D1's or D0's sign) or a
+    // place in register Value is about to be tried against that, it is taken back by as much more as the wider picture shows
+    template<int Value, int Sign, bool distance> bool WideWall(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            const bool right = static_cast<int16_t>(c.d[Sign]) >= 0;
+            const int room = Room(b, right) * 64;
+            c.d[Value] += static_cast<uint32_t>(right || distance ? -room : room);
+        }
+        return false;
+    }
+
     bool Fighting(const Board &b) {
         return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kFought) & 1) != 0 && fight::Byte(b, kRows[0] + kThere) && fight::Byte(b, kRows[1] + kThere);
     }
@@ -124,10 +156,20 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (where the game tests them: the fighters' attacks, then what they throw)
+        f.strip = {1, 60, 369}; // the stage, then the life bars
+        f.stageAtPicture = true;
+        f.stageColumns = Faces;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x017EEA, "wide walls", WideWall<1, 0, true>);
+                AddHook(0x017F78, "wide walls", WideWall<4, 1, true>);
+                AddHook(0x017F9E, "wide walls", WideWall<5, 1, true>);
+                AddHook(0x018320, "wide walls", WideWall<0, 0, false>);
+                AddHook(0x01832E, "wide walls", WideWall<0, 0, false>);
+                AddHook(0x018352, "wide walls", WideWall<0, 0, false>);
+                AddHook(0x018360, "wide walls", WideWall<0, 0, false>);
                 AddHook(0x016D00, "boxes tested", fight::BoxesTested);
             }
         };

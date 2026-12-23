@@ -28,6 +28,7 @@
 // chooses. The mode after it (Normal or Death match) is player 1's to choose
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -170,10 +171,13 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests a fighter's attack)
+        f.stageAtPicture = true;
+        f.stageColumns = fight::AdkStage<0x10821A, -96, 96>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x019C90, "wide walls", fight::AdkWalls<0x10C104, 0x4000, 0xB000, 0x10821A, -96, 96>);
                 AddHook(0x062BA6, "boxes tested", fight::BoxesTested);
             }
         };

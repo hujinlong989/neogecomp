@@ -44,6 +44,7 @@
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
 #include "png_write.h"
+#include "state_file.h"
 
 #include <chrono>
 #include <cstdio>
@@ -314,6 +315,10 @@ int main(int argc, char **argv) {
             }
             fclose(f);
         }
+        if (bytes.empty() || !UnpackState(bytes)) {
+            fprintf(stderr, "cannot read %s\n", loadState.c_str());
+            return 1;
+        }
         Archive ar(bytes, false);
         board->Serialize(ar);
         if (!ar.Ok()) {
@@ -500,12 +505,14 @@ int main(int argc, char **argv) {
             }
         }
         if (const auto it = saveStates.find(done); it != saveStates.end()) {
-            std::vector<uint8_t> bytes;
+            std::vector<uint8_t> bytes, packed;
             Archive ar(bytes, true);
             board->Serialize(ar);
-            if (FILE *out = fopen(it->second.c_str(), "wb")) {
-                fwrite(bytes.data(), 1, bytes.size(), out);
-                fclose(out);
+            if (PackState(bytes, packed)) {
+                if (FILE *out = fopen(it->second.c_str(), "wb")) {
+                    fwrite(packed.data(), 1, packed.size(), out);
+                    fclose(out);
+                }
             }
         }
     }

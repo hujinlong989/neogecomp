@@ -9,6 +9,8 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
+#include <algorithm>
+
 namespace neogecomp {
 
 namespace {
@@ -44,6 +46,104 @@ namespace {
     bool Fighting(const Board &b) {
         return fight::GameRunning(b, kPlayer1) && fight::Byte(b, kUserMode) == 2 && fight::Word(b, kPhase) == 2 &&
                fight::Byte(b, kStep) != 0;
+    }
+
+    int DataWord(const Board &b, uint32_t at) {
+        return static_cast<int16_t>(Data(b, at) << 8 | Data(b, at + 1));
+    }
+
+    // How much more of the stage, the camera at 320 to 640 in it, the wider picture shows on a side
+    int Room(const Board &b, bool right) {
+        const int camera = fight::Word(b, kCameraX);
+        return std::clamp(right ? 640 - camera : camera - 320, 0, NeoVideo::kMargin);
+    }
+    // A fighter's side is stopped 16 pixels from the picture's. Its place on the screen, 65536 to a pixel, or the place it is
+    // put at, is in Register as it is about to be used: moved by as many times the room on the left and on the right
+    template<int Register, int Left, int Right> bool WideWall(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            c.d[Register] += static_cast<uint32_t>((Left * Room(b, false) + Right * Room(b, true)) * 0x10000);
+        }
+        return false;
+    }
+
+    // The same for the right wall's test at 00CB1C, unsigned: a place that comes out left of 0 is not beyond it (Register is
+    // not used after)
+    template<int Register> bool WideRightTest(M68K &c) {
+        WideWall<Register, -1, -1>(c);
+        if (static_cast<int32_t>(c.d[Register]) < 0 && fight::WideArena(static_cast<Board &>(c.bus))) {
+            c.d[Register] = 0;
+        }
+        return false;
+    }
+
+    // The stage (00AB58): three lists by its number, of columns each a sprite by itself from 33 on: how many rows, their
+    // tiles, and its place in its layer, y then x. All their tiles are in VRAM; those off the screen have no height. The
+    // floor before them, 512 pixels, goes round.
+    void StageColumns(Board &b) {
+        auto &video = b.video;
+        const auto &v = video.s.vram;
+        video.viewLeft = Room(b, true) - Room(b, false) - NeoVideo::kMargin;
+        video.ringFirst = 1;
+        video.ringCount = 32;
+        const uint32_t lists = (fight::Word(b, kRoundsFought) ? 0x7592u : 0x7544u) + 6u * static_cast<uint32_t>(fight::Word(b, 0x103464) & 15);
+        int first = 33;
+        for (uint32_t layer = 0; layer < 3; ++layer) {
+            const uint32_t entry = static_cast<uint32_t>(DataWord(b, lists + layer * 2) & 0xFFFF);
+            if (!entry) {
+                continue;
+            }
+            uint32_t at = static_cast<uint32_t>(DataWord(b, 0x90020 + entry) & 0xFFFF) << 16 | static_cast<uint32_t>(DataWord(b, 0x90022 + entry) & 0xFFFF);
+            const int count = Data(b, at + 1);
+            const int across = 0x280 - fight::Word(b, 0x103434 + layer * 16);
+            const int down = fight::Word(b, 0x103438 + layer * 16) + fight::Word(b, kShake);
+            // (the sprites are a frame behind the camera: by how much, as one that is shown has it)
+            int late = 0;
+            bool known = false;
+            // (the first layer begins with the backdrop, one tall column beside the other)
+            int backdrop = 0, backdropX = 0, backdropY = 0, backdropRows = 0;
+            const size_t from = video.layers.size();
+            at += 2;
+            for (int n = first; n < first + count && n < 381; ++n) {
+                const int rows = DataWord(b, at) & 63;
+                at += 2 + 4 * static_cast<uint32_t>(rows);
+                const int x = DataWord(b, at + 2) + across;
+                const int y = (DataWord(b, at) + 1 + down + 0x100) & 511;
+                at += 4;
+                if (layer == 0 && (n == first || (n == first + backdrop && x == backdropX + backdrop * 16 && y == backdropY && rows == backdropRows))) {
+                    if (n == first) {
+                        backdropX = x;
+                        backdropY = y;
+                        backdropRows = rows;
+                    }
+                    ++backdrop;
+                }
+                if (!(v[0x8200 + n] & 63)) {
+                    if (rows) {
+                        video.layers.push_back({n, 1, x, y, rows, 256, 255});
+                    }
+                } else if (!known) {
+                    late = (((v[0x8400 + n] >> 7) - x + 256) & 511) - 256;
+                    known = true;
+                }
+            }
+            // The backdrop is no wider than the board ever shows of it: it goes on from its other end
+            if (backdrop >= 16) {
+                for (int i = 0; i < backdrop; ++i) {
+                    for (int x : {backdropX + (i - backdrop) * 16, backdropX + (i + backdrop) * 16}) {
+                        if (x > video.viewLeft - 32 && x < video.viewLeft + NeoVideo::kWideWidth + 16) {
+                            video.layers.push_back({first + i, 1, x, backdropY, backdropRows, 256, 255, true});
+                        }
+                    }
+                }
+            }
+            for (size_t i = from; i < video.layers.size(); ++i) {
+                video.layers[i].x += late;
+            }
+            std::stable_sort(video.layers.begin() + static_cast<std::ptrdiff_t>(from), video.layers.end(),
+                             [](const auto &p, const auto &q) { return p.first < q.first; });
+            first += count;
+        }
     }
 
     // Where a thing is on the screen: across, and its floor
@@ -146,10 +246,42 @@ namespace {
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::Throw | 1u << HitBox::ShotAttack;
         // (where the game tests its boxes, throws first, then the fighters' attacks and the projectiles': an attack that
         // lands is marked there)
+        f.strip.fixedFrom = 379; // (the clock)
+        f.stageAtPicture = true;
+        f.stageColumns = StageColumns;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // (compared as unsigned, the room on the left added first so none is below 0)
+                AddHook(0x00C6C2, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00C6C6, "wide walls", WideWall<1, 1, 0>);
+                AddHook(0x00C6D0, "wide walls", WideWall<0, -1, 0>);
+                AddHook(0x00C6DA, "wide walls", WideWall<1, -1, 0>);
+                AddHook(0x00C880, "wide walls", WideWall<0, 1, 1>);
+                AddHook(0x00C882, "wide walls", WideWall<1, 1, 1>);
+                AddHook(0x00C654, "wide walls", WideWall<6, 1, 0>);
+                AddHook(0x00C664, "wide walls", WideWall<6, -1, -1>);
+                AddHook(0x00C686, "wide walls", WideWall<7, 1, 0>);
+                AddHook(0x00C698, "wide walls", WideWall<7, -1, -1>);
+                AddHook(0x00C854, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00C85E, "wide walls", WideWall<0, -1, -1>);
+                AddHook(0x00C868, "wide walls", WideWall<1, 1, 0>);
+                AddHook(0x00C872, "wide walls", WideWall<1, -1, -1>);
+                AddHook(0x00C95E, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00C96C, "wide walls", WideWall<5, -1, 0>);
+                AddHook(0x00C980, "wide walls", WideWall<0, 0, -1>);
+                AddHook(0x00C98E, "wide walls", WideWall<5, 0, 1>);
+                AddHook(0x00CA0C, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00CA1A, "wide walls", WideWall<5, -1, 0>);
+                AddHook(0x00CA2E, "wide walls", WideWall<0, 0, -1>);
+                AddHook(0x00CA3C, "wide walls", WideWall<5, 0, 1>);
+                AddHook(0x00CB0C, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00CB14, "wide walls", WideWall<1, 1, 0>);
+                AddHook(0x00CB1C, "wide walls", WideRightTest<0>);
+                AddHook(0x00CB24, "wide walls", WideRightTest<1>);
+                AddHook(0x00CB56, "wide walls", WideWall<0, 1, 0>);
+                AddHook(0x00CB8E, "wide walls", WideWall<0, 0, -1>);
                 AddHook(0x015BDC, "boxes tested", fight::BoxesTested);
             }
         };

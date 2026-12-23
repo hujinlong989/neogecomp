@@ -27,6 +27,7 @@
 //   93 bit 1 an attack, 2 guarding, 3 hit, 5 crouching, 6 in the air;
 //   94  life (F0 full); 9A what is left of its being dazed; A6 not negative: nothing hits it yet
 #include "../../../runtime/fight.h"
+#include "../../../runtime/edges_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -234,10 +235,12 @@ namespace {
             return true;
         };
         // (the game's one box test, after every object has run)
+        f.strip = {1, 40};
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x01FCC6, "wide edges", fight::WideEdges<0x109772, 0x109774, kZoom, 640>);
                 AddHook(kBoxTest, "boxes tested", fight::BoxesTested);
             }
         };

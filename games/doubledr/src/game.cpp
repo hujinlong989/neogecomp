@@ -157,10 +157,20 @@ namespace {
             z.y = GroundY(b);
             return true;
         };
+        f.strip = {1, 40};
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The zoom wanted in D0: the stage shown at (256 - it) / 256, 320 pixels of it at 0 and all its 640 at 128.
+                // The wider picture has as much in it zoomed out less, and all of it at 93
+                AddHook(0x00E222, "wide zoom", [](M68K &c) {
+                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int zoom = 256 - (256 - static_cast<int>(c.d[0] & 0xFFFF)) * NeoVideo::kWideWidth / NeoVideo::kWidth;
+                        c.d[0] = (c.d[0] & 0xFFFF0000u) | static_cast<uint32_t>(std::clamp(zoom, 0, 93));
+                    }
+                    return false;
+                });
                 AddHook(kBoxTest, "boxes tested", fight::BoxesTested);
             }
         };

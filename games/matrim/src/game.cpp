@@ -8,6 +8,7 @@
 // from it).
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/noise_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -201,10 +202,27 @@ namespace {
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every attack against every fighter and object: an attack that lands is taken in there,
         // its long at 88 cleared, so after the frame it is gone)
+        f.stageColumns = fight::NoiseStage<0x10B136, 0x102A8A, 10>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The video screen is a separate animated object. Stop
+                // scrolling before the game drops it at the old edge.
+                AddHook(0x00CA22, "wide camera", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const int lo = fight::Word(b, 0x10B14E) + NeoVideo::kMargin;
+                        const int hi = fight::Word(b, 0x10B150) - 320 - NeoVideo::kMargin;
+                        if (lo <= hi) {
+                            const int target = static_cast<int16_t>(c.d[0]);
+                            c.d[0] += std::clamp(target, lo, hi) - target;
+                        }
+                    }
+                    return false;
+                });
+                AddHook(0x078992, "wide left wall", fight::NoiseWall<0x10B136, false>);
+                AddHook(0x07899A, "wide right wall", fight::NoiseWall<0x10B136, true>);
                 AddHook(0x079DA2, "boxes tested", fight::BoxesTested);
             }
         };

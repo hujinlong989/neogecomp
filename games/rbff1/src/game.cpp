@@ -5,6 +5,7 @@
 // CA84 compares five-byte records in the first bank, from each object's list.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -12,7 +13,7 @@
 namespace neogecomp {
 namespace {
     using namespace fight;
-    constexpr uint32_t kP1 = 0x100400, kStage = 0x100B00, kSelect = 0x106A24;
+    constexpr uint32_t kP1 = 0x100400, kStage = 0x100B00, kCamera = 0x100A4C, kCameraEnd = 0x10967E, kSelect = 0x106A24;
     constexpr uint32_t kRound = 0x106A39, kPhase = 0x106AA2, kClock = 0x106AA8;
     constexpr uint32_t kPush = 0x6C244;
 
@@ -163,10 +164,17 @@ namespace {
         };
         f.boxKinds = 1u << HitBox::Push | 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack | 1u << HitBox::Throw;
+        f.stageAtPicture = true;
+        f.stageColumns = fight::FuryRomStage<kStage, kCamera, kCameraEnd>;
         f.start = [](Board &) {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x002762, "wide sprites", fight::FurySeen);
+            AddHook(0x00C7C6, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);
+            AddHook(0x00C7D2, "wide right wall", FuryWall<kCamera, true, kCameraEnd>);
+            AddHook(0x00C7FE, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);
+            AddHook(0x00C80A, "wide right wall", FuryWall<kCamera, true, kCameraEnd>);
             AddHook(0x00CA84, "collision test", fight::BoxesTested);
             AddHook(0x06BE16, "object contact", fight::BoxesTested);
             AddHook(0x06CB58, "ground throw", Throw);

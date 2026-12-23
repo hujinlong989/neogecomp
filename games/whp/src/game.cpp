@@ -28,6 +28,7 @@
 //   10C109           the round's clock (BCD); 10C120 not 0 while no round is fought; 10C121 the round; 10C148 as +605D, for both
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -186,10 +187,14 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests them: projectiles, then the fighters' attacks)
+        f.strip.fixedFrom = 300; // (the portraits)
+        f.stageAtPicture = true;
+        f.stageColumns = fight::AdkStage<0x10821A, 64, 384>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x04D144, "wide walls", fight::AdkWalls<0x10C104, 0x5400, 0xCC00, 0x10821A, 64, 384>);
                 AddHook(0x04CE14, "boxes tested", fight::BoxesTested);
             }
         };
