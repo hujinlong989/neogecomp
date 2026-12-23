@@ -36,32 +36,45 @@ template<uint32_t CameraX, uint32_t Zoom> bool SamshoPivotWall(M68K &c) {
     return false;
 }
 
+// A plane that is in VRAM in full, Count columns from sprite First, the visible ones chained: all of it drawn. Its left end,
+// and its width as shown (0 where it isn't). Of two planes, the one with the lower sprites goes first.
+struct PlaneSpan {
+    int left = 0, width = 0;
+};
+template<int First, int Count> PlaneSpan WholePlane(NeoVideo &video) {
+    const auto &v = video.s.vram;
+    for (int n = First; n < First + Count; ++n) {
+        const int pos = v[0x8200 + n], rows = pos & 63;
+        if ((pos & 64) || rows < 32 || !(v[0x8201 + n] & 64)) {
+            continue;
+        }
+        const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+        const int scale = (v[0x8000 + n] & 255) + 1;
+        const int origin = x - (n - First) * scale / 16;
+        video.layers.push_back({First, Count, origin, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
+        return {origin, Count * scale / 16};
+    }
+    return {};
+}
+
+// The view kept on a plane as wide as it, or in the middle of a narrower one
+inline void ViewOn(NeoVideo &video, PlaneSpan plane) {
+    if (plane.width >= NeoVideo::kWideWidth) {
+        video.viewLeft = std::clamp(-NeoVideo::kMargin, plane.left, plane.left + plane.width - NeoVideo::kWideWidth);
+    }
+}
+
 // The back plane scrolls more slowly and the 640-pixel floor
 // shrinks with the fighters. Both retain all their strips in VRAM, the
 // floor's 40 right after the back plane's (30 in IV, 40 in V; none in the first).
 template<int Back> void SamshoStage(Board &b) {
     auto &video = b.video;
-    const auto &v = video.s.vram;
     video.shiftedScene = false;
     std::fill_n(video.sceneOffset, 381, 0);
-    constexpr int floor = 1 + Back;
-    for (int first = Back ? 1 : floor; first <= floor; first += Back ? Back : 1) {
-        const int count = first == floor ? 40 : Back;
-        for (int n = first; n < first + count; ++n) {
-            const int pos = v[0x8200 + n], rows = pos & 63;
-            if ((pos & 64) || rows < 32 || !(v[0x8201 + n] & 64)) {
-                continue;
-            }
-            const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
-            const int scale = (v[0x8000 + n] & 255) + 1;
-            const int origin = x - (n - first) * scale / 16;
-            video.layers.push_back({first, count, origin, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
-            if (first == floor && count * scale / 16 >= NeoVideo::kWideWidth) {
-                video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + count * scale / 16 - NeoVideo::kWideWidth);
-            }
-            break;
-        }
+    if constexpr (Back) {
+        WholePlane<1, Back>(video);
     }
+    ViewOn(video, WholePlane<1 + Back, 40>(video));
 }
 
 } // namespace neogecomp::fight

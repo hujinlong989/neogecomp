@@ -19,6 +19,7 @@
 //   109784, 109788   the camera's x and y; 10978E the picture's shake; 1097D0 the zoom (100 full size)
 //   109EC5, 109EC7   1 once each side's character is chosen at the select screen
 #include "../../../runtime/fight.h"
+#include "../../../runtime/edges_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -107,10 +108,12 @@ namespace {
             z.y = kLines;
             return true;
         };
+        f.strip = {1, 48, 333}; // (the portraits)
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x0096A4, "wide walls", fight::WideWalls<0x1097C0, 0x1097D0, 768>);
                 AddHook(0x010C4E, "boxes tested", fight::BoxesTested);
             }
         };

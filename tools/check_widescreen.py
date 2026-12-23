@@ -58,7 +58,8 @@ def check(game, frame, choose, folder, args):
                                            "samsho", "samsho3", "samsho4", "samsho5",
                                            "fatfury1", "fatfury2", "fatfursp", "fatfury3",
                                            "rbff1", "rbffspec", "rbff2",
-                                           "wh1", "wh2", "wh2j", "whp"):
+                                           "wh1", "wh2", "wh2j", "whp",
+                                           "aof", "aof2", "savagere", "doubledr", "aodk"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -106,7 +107,8 @@ def check(game, frame, choose, folder, args):
         # the far side should reappear beyond either end of that map.
         for y in range(224):
             assert pictures[1][y][:43*3] == pictures[1][y][-43*3:] == bytes(43*3)
-    for wide in pictures[2 if game == "wakuwak7" else 1:]:
+    # (Double Dragon too shows its whole stage zoomed out, in the 320 pixels)
+    for wide in pictures[2 if game in ("wakuwak7", "doubledr") else 1:]:
         for edge in (0, 363):
             pixels = {row[x:x+3] for row in wide for x in range(edge*3, (edge+43)*3, 3)}
             assert len(pixels) > 16, "Empty side of the stage"
@@ -157,6 +159,11 @@ if __name__ == "__main__":
         "wh2": (6500, range(1000, 3001, 100)),
         "wh2j": (6500, range(1000, 3001, 100)),
         "whp": (5200, range(1000, 3001, 100)),
+        "aof": (2700, range(1000, 3001, 100)),
+        "aof2": (4000, range(1000, 3001, 100)),
+        "savagere": (5250, range(1000, 3001, 100)),
+        "doubledr": (4500, range(1000, 3001, 100)),
+        "aodk": (5500, range(1000, 3001, 100)),
     }
     with tempfile.TemporaryDirectory() as temp:
         for game in ([options.game] if options.game else ("garou", "lastbld2", "lastblad", "wakuwak7")):

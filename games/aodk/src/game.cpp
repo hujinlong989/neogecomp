@@ -26,6 +26,7 @@
 //   10C043           the rounds before this one
 //   10CE02, 10CE04, 10CE06   the camera's place, in pixels: across, up, into the picture
 #include "../../../runtime/fight.h"
+#include "../../../runtime/adk_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -145,10 +146,22 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests its attacks)
+        f.strip.fixedFrom = 350; // (the life bars)
+        f.stageAtPicture = true;
+        f.stageColumns = fight::AdkStage<0x108216, -160, 160>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // A fighter's X, 64 to a pixel, stopped D1 from the camera's (in D5)
+                AddHook(0x036CDE, "wide walls", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const bool right = static_cast<int16_t>(c.d[4]) >= static_cast<int16_t>(c.d[5]);
+                        c.d[1] += static_cast<uint32_t>(fight::AdkRoom<0x10CE02, -160, 160>(b, right) * 64);
+                    }
+                    return false;
+                });
                 AddHook(0x0393E2, "boxes tested", fight::BoxesTested);
             }
         };
