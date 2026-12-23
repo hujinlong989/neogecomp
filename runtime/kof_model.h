@@ -172,56 +172,66 @@ namespace kof_model {
                    return palette >= r.from && palette <= r.to && (r.character < 0 || r.character == character);
                });
     }
-    // Whether a piece of a picture has no tile at all. Its data (KOF 2002's drawing, 6944, and the eleven ways to write a
-    // piece it goes on to, 6BE4; the same in the others from '96): the palette, the way, the columns, the rows (either 0: none),
-    // then, in all ways but 2 and 3, a mask for each column of the tiles it has, a word or a byte. '94 and '95: the
-    // columns, the rows, the palette, three bytes, the masks, in '95 bytes for eight rows or fewer
-    inline bool NoTiles(const Board &b, uint32_t at) {
-        const KofModel &k = TheKofModel();
-        const auto byte = [&](uint32_t n) { return ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + n); };
-        uint32_t size = 0, masks = 6;
-        uint8_t way = 0xFF;
-        bool words = false;
-        const bool old = !k.pictures.at;
-        if (!old) {
-            static constexpr uint8_t kMasks[] = {8, 8, 0, 0, 8, 4, 4, 6, 6, 6, 6};
-            way = byte(1);
-            size = 2;
-            masks = way < sizeof kMasks ? kMasks[way] : 0;
-            words = way == 0 || way == 4 || way == 5 || way == 7 || way == 9;
-        }
-        const uint32_t columns = byte(size), rows = byte(size + 1);
+    // Whether a piece of a picture has no tile with a pixel in it. Its data (KOF 2002's drawing, 6944, and the eleven ways
+    // to write a piece it goes on to, 6BE4; the same in the others from '96, and in KOF 2003): the palette, the way, the
+    // columns, the rows (either 0: none), and from the fifth byte on
+    //   0, 1, 4: the first tile's number (a long), the masks; the others' numbers follow on
+    //   2, 5, 6: (5 and 6: the masks,) three bytes a tile, its number's word and a byte with bits 16 to 19 at its top, in
+    //            turns the word first and the byte first
+    //   3, 7, 8: a word with bits 16 to 19 of all of them, (7 and 8: the masks,) a word a tile
+    //   9, 10:   that word with bits 8 to 15 as well, the masks, a byte a tile
+    // A mask is the tiles a column has, from the top: a word, or for the ways 1, 6, 8 and 10 a byte. '94 and '95: the
+    // columns, the rows, the palette, a byte with bits 16 to 19, the first tile's word, the masks, in '95 bytes for eight
+    // rows or fewer
+    // (`byte`: the piece's bytes, by their place in it; `old`: '94's and '95's, `wordsOnly` '94's)
+    template <class Bytes> bool NoTiles(const Board &b, const Bytes &byte, bool old = false, bool wordsOnly = false) {
+        const auto word = [&](uint32_t at) { return static_cast<uint32_t>(byte(at)) << 8 | byte(at + 1); };
+        const uint32_t way = old ? 0 : byte(1), columns = byte(old ? 0 : 2), rows = byte(old ? 1 : 3);
         if (!columns || !rows) {
             return true;
         }
-        if (way == 2) {
-            // (each tile by itself: its number's word and a byte with the number's bits 16 to 19 at its top, in turns before
-            // and after. None, if none of them has a pixel: KOF 2001's Choi, A190)
-            for (uint32_t n = 0; n < columns * rows; n++) {
-                const uint32_t from = 4 + 3 * n, word = from + (n & 1), high = n & 1 ? from : from + 2;
-                const size_t tile = (static_cast<uint32_t>(byte(high) & 0xF0) << 12 | static_cast<uint32_t>(byte(word)) << 8 | byte(word + 1)) * size_t{128};
-                if (tile + 128 > b.sprites.size() ||
-                    std::any_of(b.sprites.begin() + static_cast<ptrdiff_t>(tile), b.sprites.begin() + static_cast<ptrdiff_t>(tile + 128),
-                                [](uint8_t pixels) { return pixels != 0; })) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        if (!masks) {
+        if (way > 10) {
             return false;
         }
-        words = words || (old && (k.oldest || rows > 8));
-        for (uint32_t n = 0; n < columns; n++) {
-            const uint32_t mask = words ? static_cast<uint32_t>(byte(masks + 2 * n)) << 8 | byte(masks + 2 * n + 1) : static_cast<uint32_t>(byte(masks + n)) << 8;
-            if (mask >> (16 - std::min(rows, 16u))) {
-                return false;
+        const bool run = way == 0 || way == 1 || way == 4, threes = way == 2 || way == 5 || way == 6;
+        const bool masked = way != 2 && way != 3;
+        const bool words = old ? wordsOnly || rows > 8 : way == 0 || way == 4 || way == 5 || way == 7 || way == 9;
+        const uint32_t masks = old ? 6 : run ? 8 : threes ? 4 : 6;
+        uint32_t tiles = masks + (masked ? (words ? 2 : 1) * columns : 0);
+        if (way < 9) {
+            tiles = (tiles + 1) & ~1u; // (words are at even places)
+        }
+        const uint32_t shared = old ? static_cast<uint32_t>(byte(3) & 0x0F) << 16 | word(4)
+                                : run ? (word(4) & 0x0F) << 16 | word(6)
+                                      : (word(4) & 0xF0) << 12 | (word(4) & 0xFF00); // (the ways 9 and 10's)
+        uint32_t n = 0; // (the tiles gone past)
+        for (uint32_t column = 0; column < columns; column++) {
+            const uint32_t mask = !masked ? 0 : words ? word(masks + 2 * column) : static_cast<uint32_t>(byte(masks + column)) << 8;
+            for (uint32_t row = 0; row < rows; row++) {
+                if (masked && (row > 15 || !(mask << row & 0x8000))) {
+                    continue;
+                }
+                uint32_t number = shared + n;
+                if (threes) {
+                    const uint32_t at = tiles + 3 * n;
+                    number = static_cast<uint32_t>(byte(n & 1 ? at : at + 2) & 0xF0) << 12 | word(at + (n & 1));
+                } else if (way == 3 || way == 7 || way == 8) {
+                    number = (shared & 0xF0000) | word(tiles + 2 * n);
+                } else if (way >= 9) {
+                    number = shared | byte(tiles + n);
+                }
+                n++;
+                const size_t from = number * size_t{128};
+                if (from + 128 > b.sprites.size() || std::any_of(b.sprites.begin() + static_cast<ptrdiff_t>(from), b.sprites.begin() + static_cast<ptrdiff_t>(from + 128),
+                                                                 [](uint8_t pixels) { return pixels != 0; })) {
+                    return false;
+                }
             }
         }
         return true;
     }
     // Whether a frame draws nothing: its picture's pieces (6 bytes each: across, up, and a word with the piece's number,
-    // bit 13 another after it) have no tiles, or are in the stage's palettes: an effect that only the game's own object for
+    // bit 13 another after it) have nothing in them, or are in the stage's palettes: an effect that only the game's own object for
     // it gives its colours
     inline bool Blank(const Board &b, int character, uint32_t frame) {
         const KofModel &k = TheKofModel();
@@ -241,7 +251,8 @@ namespace kof_model {
         for (int n = 0; n < 32; n++, picture += 6) {
             const uint32_t piece = longIn(k.pictures, picture + 2) & 0xFFFF;
             const uint32_t at = longIn(k.pieces, pieces + 4 * (piece & (k.pictures.at ? 0x3FF : 0x1FF)));
-            if (!NoTiles(b, at) && OwnPalette(Which(character) & 0xFF, ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + (k.pictures.at ? 0 : 2)))) {
+            const auto byte = [&](uint32_t n) { return ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + n); };
+            if (!NoTiles(b, byte, !k.pictures.at, k.oldest) && OwnPalette(Which(character) & 0xFF, byte(k.pictures.at ? 0 : 2))) {
                 return false;
             }
             if (!(piece & 0x2000)) {

@@ -13,6 +13,7 @@
 #pragma once
 
 #include "../../../runtime/fight.h"
+#include "../../../runtime/kof_model.h"
 #include "../../../runtime/model.h"
 
 #include <algorithm>
@@ -113,6 +114,60 @@ inline uint32_t RecordAt(const Board &b, int character, uint32_t frame, int *fla
     return at;
 }
 
+// The character's own palettes: its first sixteen, and from 80 on its effects' (the stages' are from C0 on, and 7F)
+inline bool OwnPalette(uint8_t palette) {
+    return (palette >= 0x10 && palette <= 0x1F) || (palette >= 0x80 && palette <= 0xBF);
+}
+// Where the data of a picture's piece is (0: there is none). The picture's number (its low ten bits) is into the
+// character's pieces, at 100000 as the bank chip counts (loaded at 10AF8): a long for each character, then a word for each
+// piece, how many words on it is, the first how many there are
+inline uint32_t PieceAt(const Board &b, int character, uint32_t picture) {
+    const uint32_t pieces = 0x100000 + RomLong(b, 0x100000 + 4 * static_cast<uint32_t>(character));
+    picture &= 0x3FF;
+    return picture < RomWord(b, pieces) ? pieces + 2 * RomWord(b, pieces + 2 * picture) : 0;
+}
+// Each picture of an action's list from the record `at` on: `each(where it is in the record, its piece's data)`
+template <class Each> void ForPictures(const Board &b, int character, uint32_t at, const Each &each) {
+    for (int n = 0; n < kFrames; n++) {
+        const Record r = ReadRecord(b, at);
+        for (uint32_t picture = at + 6, m = 0; m < 3; m++, picture += 4) {
+            if (const uint32_t piece = PieceAt(b, character, RomWord(b, picture))) {
+                each(picture, piece);
+            }
+            if (!(RomWord(b, picture) & 0x800)) {
+                break;
+            }
+        }
+        if (r.flags & (kEnds | kGoesRound)) {
+            break;
+        }
+        at = r.after;
+    }
+}
+// Whether an action draws anything of the character
+inline bool Drawn(const Board &b, int character, uint32_t at) {
+    bool drawn = false;
+    ForPictures(b, character, at, [&](uint32_t, uint32_t piece) {
+        const auto byte = [&](uint32_t place) { return RomByte(b, piece + place); };
+        drawn = drawn || (OwnPalette(byte(0)) && !fight::kof_model::NoTiles(b, byte));
+    });
+    return drawn;
+}
+// How far up an action is put. One the game has in the air may have all its pictures' places below the ground, and where
+// the character stands the game's test of what is on the screen (158E8, which does not know a picture turned over) then has
+// it not drawn at all: up by as much as has them all pass (a picture's fourth byte is half its top's height)
+inline int Lift(const Board &b, int character, uint32_t at) {
+    int highest = -0x200, lowest = 0;
+    ForPictures(b, character, at, [&](uint32_t picture, uint32_t piece) {
+        if (RomByte(b, piece + 3)) { // (it has rows)
+            const int top = 2 * static_cast<int8_t>(RomByte(b, picture + 3));
+            highest = std::max(highest, top);
+            lowest = std::min(lowest, top);
+        }
+    });
+    return highest <= -16 ? -lowest : 0;
+}
+
 inline uint32_t AnimationAt(const Board &b, int character, int list, int index) {
     const int action = list * 256 + index;
     if (action >= kActions) {
@@ -128,7 +183,8 @@ inline uint32_t AnimationAt(const Board &b, int character, int list, int index) 
             return 0;
         }
     }
-    return FrameOf(action, 0);
+    // (nor one with nothing drawn from its beginning to its end)
+    return Drawn(b, character, at) ? FrameOf(action, 0) : 0;
 }
 inline int FrameTime(const Board &b, int character, uint32_t frame) {
     return std::max<int>(1, RomByte(b, RecordAt(b, character, frame)));
@@ -156,6 +212,7 @@ inline void ShowFrame(Board &b, int, uint32_t frame) {
     g_wanted = frame;
     g_wantedAt = b.frame;
     if (!frame) {
+        SetLong(b, at + 0x28, 0);
         SetByte(b, at + 0x0E, Byte(b, at + 0x0E) & ~0x0C);
     }
     SetLong(b, at, frame ? kStep : kStand);
@@ -168,7 +225,7 @@ inline void Give(Board &b, uint32_t at, uint32_t frame) {
     SetByte(b, at + 0x0E, static_cast<uint8_t>((Byte(b, at + 0x0E) & ~0x03) | 0x0C));
     // (on the ground, moving nowhere: an action's frames may move it)
     SetLong(b, at + 0x24, static_cast<uint32_t>(g_across) << 16);
-    SetLong(b, at + 0x28, 0);
+    SetLong(b, at + 0x28, static_cast<uint32_t>(Lift(b, character, ListAt(b, character, ListNumber(b, character, ActionOf(frame))))) << 16);
     for (uint32_t n = 0x34; n < 0x44; n += 4) {
         SetLong(b, at + n, 0);
     }
@@ -261,7 +318,7 @@ inline const model::Description &Model(uint32_t (*fighter)(const Board &b, int p
         m.nextFrame = NextFrame;
         m.showFrame = ShowFrame;
         m.kind = [](uint8_t palette) {
-            return (palette & 0xF0) == 0x10 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            return OwnPalette(palette) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
         };
         m.anchor = [](const Board &b, int &x, int &y) {
             const uint32_t at = g_fighter(b, 0);
