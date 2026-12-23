@@ -38,7 +38,8 @@ inline bool KofCamera(M68K &c) {
 
 // Each plane has its own scroll and a ring of SCB1 columns. The game disables
 // the columns beyond its window in SCB3 but keeps their tile data in the ring.
-template<uint32_t Left, bool early = false> void KofStage(Board &b) {
+// KOF '95 has no width in columns: Width reads it from the plane's map.
+template<uint32_t Left, int (*Width)(const Board &, uint32_t) = nullptr> void KofStage(Board &b) {
     auto &video = b.video;
     const auto &v = video.s.vram;
     constexpr int side = NeoVideo::kMargin;
@@ -63,10 +64,16 @@ template<uint32_t Left, bool early = false> void KofStage(Board &b) {
     for (uint32_t plane = Left; plane < Left + 0x1000; plane += 0x100) {
         const int first = (Word(b, plane + 0x5A) & 0xffff) - 0x8400;
         const int count = Word(b, plane + 0x60);
-        // The earlier engine uses 32-slot rings without a width field.
-        // The floor spans the camera range and the sky scrolls at half speed.
-        const int width = early ? 20 + (hi - lo) / (plane == Left ? 16 : 32) : Word(b, plane + 0x62);
-        if (first < 1 || count < 20 || count > 32 || first + count > 381 || width < count) {
+        if (first < 1 || count < 20 || count > 32 || first + count > 381) {
+            continue;
+        }
+        int width = 0;
+        if constexpr (Width != nullptr) {
+            width = Width(b, plane);
+        } else {
+            width = Word(b, plane + 0x62);
+        }
+        if (width < (Width ? 20 : count)) {
             continue;
         }
         const int scroll = Word(b, plane);
@@ -81,8 +88,10 @@ template<uint32_t Left, bool early = false> void KofStage(Board &b) {
             // its own ends, keeping both the live and hidden strips together.
             const int origin = x - left * 16;
             const int span = width * 16;
+            // (a plane shown past its width goes round its map, and has no ends)
+            const bool round = left + 20 > width;
             int shift = 0;
-            if (span >= NeoVideo::kWideWidth && origin <= 0 && origin + span >= NeoVideo::kWidth) {
+            if (!round && span >= NeoVideo::kWideWidth && origin <= 0 && origin + span >= NeoVideo::kWidth) {
                 shift = std::clamp(origin, video.viewLeft + NeoVideo::kWideWidth - span, video.viewLeft) - origin;
                 if (shift) {
                     std::fill_n(video.sceneOffset + first, count, shift);
@@ -91,14 +100,26 @@ template<uint32_t Left, bool early = false> void KofStage(Board &b) {
             }
             for (int dx = -6; dx <= 26; ++dx) {
                 const int px = x + dx * 16;
-                if ((px >= 0 && px + 16 <= NeoVideo::kWidth) || left + dx < 0 || left + dx >= width) {
+                if (px >= 0 && px + 16 <= NeoVideo::kWidth) {
                     continue;
                 }
-                const int source = first + (i + dx + count) % count;
+                // (a sky no wider than the screen, which never moves, goes on as in a mirror)
+                int from = left + dx;
+                const bool mirrored = !round && (from < 0 || from >= width) && span == NeoVideo::kWidth && origin == 0;
+                if (mirrored) {
+                    from = from < 0 ? -1 - from : 2 * width - 1 - from;
+                }
+                if (!round && (from < 0 || from >= width)) {
+                    continue;
+                }
+                const int source = first + (i + from - left + 2 * count) % count;
                 auto &column = video.extra.emplace_back();
                 column.anchor = n;
                 column.x = px + shift;
                 std::copy_n(&v[source * 64], 64, column.words);
+                for (int row = 0; mirrored && row < 32; ++row) {
+                    column.words[2 * row + 1] ^= 1;
+                }
             }
             break;
         }
