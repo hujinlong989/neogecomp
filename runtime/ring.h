@@ -92,6 +92,34 @@ template <typename Words> void Add(Board &b, int first, int moved, uint16_t blan
     }
 }
 
+// A plane that is not a ring: `count` sprites from `first` have all its columns, and only those in the board's picture have a
+// height. The others are added
+inline void AddLoaded(Board &b, int first, int count) {
+    auto &video = b.video;
+    const uint16_t *vram = video.s.vram;
+    int shown = 0;
+    while (shown < count && !(vram[0x8200 + first + shown] & 63)) {
+        shown++;
+    }
+    if (shown == count || (vram[0x8200 + first + shown] & 64)) {
+        return;
+    }
+    const int at = vram[0x8400 + first + shown] >> 7, moved = (at >= NeoVideo::kWidth ? at - 512 : at) - shown * 16;
+    for (int column = 0; column < count; column++) {
+        const int x = moved + column * 16;
+        if (x <= -112 || x >= 416 || (vram[0x8200 + first + column] & 127)) {
+            continue;
+        }
+        NeoVideo::StageColumn made{};
+        made.sprite = first + column;
+        made.x = x;
+        made.y = (0x200 - (vram[0x8200 + first + shown] >> 7)) & 511;
+        made.rows = std::min(vram[0x8200 + first + shown] & 63, 32);
+        std::copy_n(&vram[made.sprite * 64], 64, made.words);
+        video.columns.push_back(made);
+    }
+}
+
 // Once every plane is added: the renderer takes the columns in the order of their sprites
 inline void Sort(Board &b) {
     std::stable_sort(b.video.columns.begin(), b.video.columns.end(), [](const auto &a, const auto &c) { return a.sprite < c.sprite; });
