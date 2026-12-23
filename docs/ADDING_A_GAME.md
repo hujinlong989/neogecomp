@@ -12,7 +12,7 @@ the repository (no ROM data, keys, dumps, translated code, recordings), no emula
 
 ## What a finished game has
 
-Every game here but two is a fighting game (Neo Turf Masters and Neo Drift Out have no mode of their own yet). What a game needs is in two parts: what every game has whatever its genre,
+What a game needs is in two parts: what every game has whatever its genre,
 and the feature set every fighting game has in common. A game is done when all that applies to it works, as it does in
 the games here. Each is checked, not assumed (the checks are in step 8).
 

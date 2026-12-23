@@ -28,6 +28,11 @@
   (`froman2b`) and **Shougi no Tatsujin** (`moshougi`), with a start further in and no hurry to play
 - **V-Liner** (`vliner`) and **Jockey Grand Prix** (`jockeygp`), a fruit machine and a horse-racing medal game, with endless
   credits
+- **Training mode in Neo Turf Masters and Neo Drift Out**: a start at any hole, holes that never run out and no wind, and a start
+  at any stage with a clock that stands still
+- **The Ultimate 11** (`ssideki4`) has a custom soundtrack
+- **Ninja Combat** and **Ninja Commando** run at the board's speed: their cartridges make the 68000 wait on every read, which they
+  did not here
 - Custom soundtracks in Blazing Star, Ganryu, KOF 2001, King of the Monsters 2 and Spin Master: a sound effect no longer
   counts as a song
 - **Custom soundtracks where the cartridge has no music**: Final Romance 2 and Zintrick play your files where their programs
@@ -47,7 +52,9 @@
   custom soundtrack and online play
 - **Magician Lord** (`maglord`), with a training mode that begins at any stage, hit boxes, invincibility, infinite health and
   lives, score attack, a custom soundtrack and online play
-- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a custom soundtrack, replays, rewind and online play, and no training mode yet
+- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a training
+  mode that begins at any course or hole, a clock that stands still or holes that never run out, a custom soundtrack, replays,
+  rewind and online play
 - **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
   a clock that stands still, score attack, a custom soundtrack and online play
 - **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
