@@ -219,6 +219,8 @@ namespace {
             k.places = 0x001CC4;
             k.movements = 0x0029E0;
             k.numbers = 0x730;
+            k.blank = 0x7800;
+            k.shared = 0xB800;
             k.stand = 0x049E86;
             k.shadow = 0x02C808;
             k.step = 0x01AC06;
