@@ -10,6 +10,7 @@
 #include "../../../runtime/breakers_wide.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "model_facts.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -214,6 +215,7 @@ namespace {
                 AddHook(0x028112, "projectile boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &breakrev::Model();
         return f;
     }
 } // namespace
