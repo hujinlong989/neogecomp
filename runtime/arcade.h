@@ -84,6 +84,7 @@ inline void Widescreen(Board &b, bool on, bool (*scenery)(Board &b)) {
     video.extra.clear();
     video.layers.clear();
     video.placed.clear();
+    video.columns.clear();
     video.beforeScene = nullptr;
     video.ringCount = 0;
     video.fixEdges = false;
