@@ -7,7 +7,6 @@ released = "2001"
 developer = ["Sun Amusement", "BrezzaSoft"]
 board = "neogeo"
 genre = "misc"
-subgenre = ["gambling"]
 players = { max = 2, simultaneous = true, coop = false, versus = false }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 4 }

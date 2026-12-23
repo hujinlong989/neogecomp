@@ -7,7 +7,6 @@ released = "1995"
 developer = ["ADK"]
 board = "neogeo"
 genre = "misc"
-subgenre = ["board"]
 players = { max = 2, simultaneous = true, coop = false, versus = true }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 4 }

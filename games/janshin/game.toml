@@ -7,7 +7,6 @@ released = "1994"
 developer = ["Yubis", "Aicom"]
 board = "neogeo"
 genre = "misc"
-subgenre = ["mahjong"]
 players = { max = 2, simultaneous = true, coop = false, versus = true }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 4 }
