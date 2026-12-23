@@ -38,7 +38,7 @@ namespace {
     constexpr uint32_t kFirstPc = 0x000D04, kGoOnPc = 0x000D16, kShowPc = 0x0027E8; // a game's first room, and what comes next
     constexpr uint32_t kTouchPc = 0x00DF16;                                         // do these two touch?
     constexpr uint32_t kTouchEnemyPc = 0x00DFD2;                                    // ... for the enemies
-    constexpr uint32_t kTurnPcs[] = {0x004C80, 0x004C8A, 0x004C8E};                 // a player's turn: has it been hurt?
+    constexpr uint32_t kTurn1Pc = 0x004C80, kTurn2Pc = 0x004C8A, kTurn3Pc = 0x004C8E;                 // a player's turn: has it been hurt?
     constexpr uint64_t kBooted = 300;
     constexpr int kStages = 39;
     constexpr uint32_t kRope = 0xFFFC, kItem = 0xFFFD; // (what the first of a pair says of those that do no harm)
@@ -242,9 +242,9 @@ namespace {
                 AddHook(kFirstPc, "first room", First);
                 AddHook(kTouchPc, "touch asked", Touch);
                 AddHook(kTouchEnemyPc, "enemy's touch asked", TouchEnemy);
-                AddHook(kTurnPcs[0], "player's turn", Turn);
-                AddHook(kTurnPcs[1], "player's turn", Turn);
-                AddHook(kTurnPcs[2], "player's turn", Turn);
+                AddHook(kTurn1Pc, "player's turn", Turn);
+                AddHook(kTurn2Pc, "player's turn", Turn);
+                AddHook(kTurn3Pc, "player's turn", Turn);
             }
         };
         f.stage = CurrentStage;

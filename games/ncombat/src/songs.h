@@ -36,7 +36,6 @@ inline std::vector<Song> GameSongs() {
         {0x1A, "untitled_1a", "Untitled (loops every 46 seconds, 1A)"},
         {0x1B, "second_4_5", "Stages 4 and 5, second scene"},
         {0x1C, "second_1_3", "Stages 1 and 3, second scene"},
-        {0x3E, "untitled_3e", "Untitled (21 seconds, 3E)"},
     };
 }
 

@@ -46,7 +46,7 @@ namespace {
     constexpr uint32_t kSetUpPc = 0x011734;                     // the game's variables are set, once
     constexpr uint32_t kMapPc = 0x01ECAA;                       // the map: is the stage shown chosen?
     constexpr uint32_t kHitPc = 0x002378, kNotHitPc = 0x0023C4; // the object in a3 is hit, and that routine's end
-    constexpr uint32_t kTurnPc[2] = {0x00997A, 0x009AC2};       // a player's turn: is it touched?
+    constexpr uint32_t kTurn1Pc = 0x00997A, kTurn2Pc = 0x009AC2;       // a player's turn: is it touched?
 
     bool Playing(const Board &b) {
         return b.l.cartVectors && b.frame >= kBooted && Byte(b, kUserMode) == 2 && Word(b, kScene) == kPlayScene;
@@ -197,8 +197,8 @@ namespace {
                 AddHook(kSetUpPc, "set up", SetUp);
                 AddHook(kMapPc, "map", Map);
                 AddHook(kHitPc, "ship hit", Hit);
-                AddHook(kTurnPc[0], "player 1's turn", Turn);
-                AddHook(kTurnPc[1], "player 2's turn", Turn);
+                AddHook(kTurn1Pc, "player 1's turn", Turn);
+                AddHook(kTurn2Pc, "player 2's turn", Turn);
             }
         };
         f.stage = Stage;

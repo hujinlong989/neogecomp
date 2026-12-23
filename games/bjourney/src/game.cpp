@@ -215,7 +215,8 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = runngun::MakeGame(Facts());
         // (FE does nothing, FF ends everything)
-        g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x40, 0xFF, 0};
+        g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x24, 0xFF, 0}; // (24 to 3F: effects)
+        g.soundtrack.effects = 1u << (0x18 - 0x04); // (one more)
         g.soundtrack.noopCmd = 0xFE;
         g.soundtrack.fadeOutCmd = 0xF8;
         g.songs = GameSongs();

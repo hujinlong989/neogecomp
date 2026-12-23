@@ -11,21 +11,21 @@ namespace neogecomp {
 
 inline std::vector<Song> GameSongs() {
     return {
-        {0x20, "chapters_2_8", "Chapters 2 and 8"},
+        {0x20, "chapters_2_8", "Chapters 2 and 8", true},
         {0x21, "untitled_21", "Untitled (7 seconds, 21)", true},
-        {0x22, "chapters_1_9", "Chapters 1 and 9"},
+        {0x22, "chapters_1_9", "Chapters 1 and 9", true},
         {0x23, "untitled_23", "Untitled (7 seconds, 23)", true},
         {0x24, "untitled_24", "Untitled (7 seconds, 24)", true},
         {0x25, "untitled_25", "Untitled (7 seconds, 25)", true},
         {0x26, "untitled_26", "Untitled (7 seconds, 26)", true},
         {0x27, "untitled_27", "Untitled (7 seconds, 27)", true},
         {0x28, "untitled_28", "Untitled (7 seconds, 28)", true},
-        {0x29, "chapters_4_10", "Chapters 4 and 10"},
-        {0x30, "chapters_3_7", "Chapters 3 and 7"},
+        {0x29, "chapters_4_10", "Chapters 4 and 10", true},
+        {0x30, "chapters_3_7", "Chapters 3 and 7", true},
         {0x31, "untitled_31", "Untitled (7 seconds, 31)", true},
-        {0x32, "opening", "Opening"},
-        {0x33, "chapter_5", "Chapter 5"},
-        {0x34, "chapter_6", "Chapter 6"},
+        {0x32, "opening", "Opening", true},
+        {0x33, "chapter_5", "Chapter 5", true},
+        {0x34, "chapter_6", "Chapter 6", true},
         {0x35, "untitled_35", "Untitled (7 seconds, 35)", true},
         {0x5F, "untitled_5f", "Untitled (7 seconds, 5F)", true},
     };

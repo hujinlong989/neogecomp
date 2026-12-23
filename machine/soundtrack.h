@@ -144,6 +144,7 @@ private:
     std::vector<bool> m_music, m_replaced;
     std::vector<uint16_t> m_songs;
     bool m_onlyStarted = false;
+    uint64_t m_onlyFrame = 0;
     bool m_track = false; // (within Track: the code is a track, not a command for the Z80)
     uint8_t m_nothing = 0xFF; // (the command --only-song sends after the song: one the driver does nothing for)
     uint64_t m_lastStart = 0; // (the frame a replaced song was last asked for: Request)

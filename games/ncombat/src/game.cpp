@@ -120,7 +120,7 @@ namespace {
 const Game &ThisGame() {
     static const Game game = [] {
         Game g = beat::MakeGame(Facts());
-        g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x40, 0xFF, 0};
+        g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x1E, 0xFF, 0}; // (1E to 3F: effects)
         g.soundtrack.noopCmd = 0xFE;
         g.soundtrack.fadeOutCmd = 0xF8;
         g.songs = GameSongs();

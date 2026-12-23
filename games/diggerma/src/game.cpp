@@ -29,7 +29,7 @@ namespace {
     constexpr uint32_t kPlayers[] = {0x102088, 0x1020A4};
     constexpr uint32_t kEnergy = 0x08, kLives = 0x0A, kDoing = 0x0C;
     constexpr uint32_t kFirstPc = 0x040D6C, kFirstAlsoPc = 0x040E92; // a new game's level is about to be loaded, player 1's and 2's
-    constexpr uint32_t kLostPcs[] = {0x041BD4, 0x041BFC};            // each player, lost
+    constexpr uint32_t kLost1Pc = 0x041BD4, kLost2Pc = 0x041BFC;            // each player, lost
     constexpr uint32_t kCoinsPc = 0x0403E0;                          // are there any coins?
     constexpr uint32_t kCoins = 0x101FF2, kBiosStarts = 0x10FDAC;
     constexpr uint8_t kFreePlayDip = 0x40, kStarts = 0x05;
@@ -160,8 +160,8 @@ namespace {
                 AddHook(kFirstPc, "first level", First);
                 AddHook(kFirstAlsoPc, "first level", First);
                 AddHook(kCoinsPc, "coins", Coins);
-                AddHook(kLostPcs[0], "player 1 lost", Lost);
-                AddHook(kLostPcs[1], "player 2 lost", Lost);
+                AddHook(kLost1Pc, "player 1 lost", Lost);
+                AddHook(kLost2Pc, "player 2 lost", Lost);
             }
         };
         f.stage = CurrentStage;
