@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Model viewer** in the fighting games: any character by itself, at any size, on a stage or a plain colour, through
+  every one of its animations a frame at a time, from a panel on the picture; and saved as pictures, a sheet, an animated PNG
+  and a GIF
+- A loading screen in place of the game racing by, wherever it is run on to where something begins: Start training, a mode or a
+  stage to start at, straight to the title, a jump in a recorded input replay, and the model viewer's characters and stages
 - **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
   frame, as bars against the board's own frame time: green with time to spare, yellow, then red at the line where frames
   begin to drop, so how close a game is to that shows while it still runs at full speed.

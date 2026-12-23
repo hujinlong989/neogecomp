@@ -7,6 +7,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_model.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -118,8 +119,50 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury_model.h). The two sides' characters are at 107BA4 and 107BA6; the match's stage at
+    // 107BB0 and which part of it at 107BB6 (from the character's own at F2D8), the names as the game's own test menu has
+    // them (EEBA)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::FuryModel k;
+            k.rows = 0x11C0E;
+            k.times = 0x11C7A;
+            k.records = 0x1159E;
+            k.recordSpace = 16;
+            k.banks = 0x1174E;
+            k.bankSpace = 4;
+            k.stand = 0x26172;
+            k.step = 0x2233A;
+            k.nothing = 0x1104;
+            k.follows = 0x107B9C;
+            model::Description m = fight::FuryDescription(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Mai Shiranui", "Geese Howard", "Sokaku Mochizuki", "Bob Wilson",
+                            "Hon-Fu", "Blue Mary", "Franco Bash", "Ryuji Yamazaki", "Jin Chonshu", "Jin Chonrei", "Duck King",
+                            "Kim Kaphwan", "Billy Kane", "Cheng Sinzan", "Tung Fu Rue", "Laurence Blood", "Wolfgang Krauser",
+                            "Rick Strowd", "Li Xiangfei", "Alfred"};
+            // (each stage and the parts it has: 1 to 10, 0 to 2)
+            static constexpr uint8_t kStages[][2] = {{1, 0}, {1, 1}, {1, 2}, {2, 0}, {2, 1}, {3, 0}, {3, 1}, {4, 0}, {4, 1}, {5, 0}, {5, 1}, {6, 0},
+                                                     {6, 1}, {7, 0}, {7, 1}, {7, 2}, {8, 0}, {8, 1}, {8, 2}, {9, 0}, {9, 1}, {10, 0}, {10, 1}};
+            m.stages = {"Japan, day", "Japan, night", "Japan, dusk", "Hong Kong, red neon", "Hong Kong, blue neon", "Korea, day",
+                        "Korea, evening", "South Town, red", "South Town, green", "Germany, night", "Germany, sunset", "USA, street at night",
+                        "USA, street at dawn", "USA, truck stop", "USA, truck stop at sunset", "USA, crashed plane", "Thailand, day",
+                        "Thailand, sunset", "Thailand, night", "Hong Kong, gold dragon", "Hong Kong, blue dragon", "Chinatown, day",
+                        "Chinatown, evening"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x107BA4, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x107BA6, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x107BB0, kStages[stage][0]);
+                SetWord(b, 0x107BB6, kStages[stage][1]);
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, kPhase) == 0x44; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1260;
         f.chosen = [](const Board &b, int p) { return (Byte(b, kSelect) & (1 << p)) != 0; };
         f.fighting = FightingNow;

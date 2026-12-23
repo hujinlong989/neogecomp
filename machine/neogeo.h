@@ -226,6 +226,8 @@ public:
     // Run-ahead and online play's rollback: the board kept and put back (`which`: one of two moments kept at once)
     void KeepNow(bool exact = false, int which = 0);
     void PutBack(int which = 0);
+    static constexpr int kViewerSlot = 5; // (the model viewer's: the select screen it chooses a character from)
+    bool HasKept(int which) const { return !m_kept[which].empty(); }
     struct Aside {
         std::vector<uint8_t> state;
         std::vector<uint32_t> picture, widePicture;
@@ -301,7 +303,7 @@ public:
 
 private:
     std::vector<uint32_t> m_picture;
-    std::vector<uint8_t> m_kept[5], m_traded;
+    std::vector<uint8_t> m_kept[6], m_traded;
     // The 68000's own cycle origin for the current frame and line (equals l.frameStart / l.lineStart at cpuSpeed == 1;
     // advances by cpuSpeed * board cycles when overclocked so sound, video, raster timer and RTC stay at 12 MHz)
     uint64_t m_cpuFrameStart = 0, m_cpuLineStart = 0;

@@ -8,6 +8,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 #include "ngcd.h"
 
 namespace neogecomp {
@@ -122,6 +123,49 @@ namespace {
         }
     }
 
+    // The model viewer (runtime/kof_model.h): the step routine is 3C78, as KOF '97's but for where the lists are, which is
+    // in the program, by a table of bytes for each character (3E6A). The teams are at 10A843 and 10A853, the match's
+    // stage at 10A7E8
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x07C948;
+            k.byteLists = true;
+            k.numbers = 0x057D0A;
+            k.records = 0x080000;
+            k.pieces = {0x080080}; // (3EAC)
+            k.listsFrom = 0x080000;
+            k.actions = 0x200;
+            k.stand = 0x00FE0E;
+            k.step = 0x04E250;
+            k.nothing = 0x04E24E;
+            k.shadows = {0x036E2A, 0x036ECC, 0x037012}; // (set up at 36DD2: the stage says which)
+            k.others = {0x036862, 0x00CF58, 0x00CE08}; // (the faces by the life bars, the team beside the fight)
+            k.screenLeft = kScreenLeft;
+            // (sixteen palettes to each of player 1's team, then of player 2's; a face's is the last but one)
+            k.own = {{0x10, 0x3F}, {0x80, 0x9F}}; // (its team's, and the effects')
+            k.neither = {0x1E, 0x2E, 0x3E};
+            for (int n = 0x40; n < 0x70; n++) {
+                k.neither.push_back(static_cast<uint8_t>(n));
+            }
+            k.teams[0] = 0x10A843;
+            k.teams[1] = 0x10A853;
+            k.stage = 0x10A7E8;
+            model::Description m = fight::KofDescription(k);
+            // (the round itself: 39C04, what its state is from the end of its call to its KO)
+            m.ready = [](const Board &b) { return Long(b, kState) == 0x039C04; };
+            m.characters = {"Heidern", "Ralf", "Clark", "Athena Asamiya", "Sie Kensou", "Chin Gentsai", "Kyo Kusanagi",
+                            "Benimaru Nikaido", "Goro Daimon", "Iori Yagami", "Eiji Kisaragi", "Billy Kane", "Kim Kaphwan",
+                            "Chang Koehan", "Choi Bounge", "Terry Bogard", "Andy Bogard", "Joe Higashi", "Ryo Sakazaki",
+                            "Robert Garcia", "Takuma Sakazaki", "Yuri Sakazaki", "Mai Shiranui", "King", "Saisyu Kusanagi",
+                            "Omega Rugal"};
+            m.stages = {"Plane wreck", "Waterfall", "Neo-Geo Land", "Factory", "Garden in the rain", "Pier", "Dojo", "Pub",
+                            "Rugal's"};
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // Secret characters: Saisyu Kusanagi and Omega Rugal (its code at the select screen sets bit 0)
@@ -228,8 +272,10 @@ namespace {
                 AddHook(0x03B512, "wide walls", fight::KofWalls);
                 AddHook(0x03B704, "wide camera", fight::KofCamera);
                 AddHook(0x0022CE, "boxes tested", fight::BoxesTested);
+                AddHook(0x04E250, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

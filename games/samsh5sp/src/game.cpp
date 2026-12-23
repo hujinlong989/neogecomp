@@ -26,6 +26,7 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at end of 0301BE)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
@@ -210,6 +211,39 @@ namespace {
         }
     }
 
+    // --- The model viewer (runtime/samsho_model.h) ---
+    // (02DB0 finds an animation by 2F76, 040E2 goes past a frame's movement by 4142)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::SamshoModel k;
+            k.places = 0x002F76;
+            k.movements = 0x004142;
+            k.blank = 0xD000;
+            k.stages = {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 18, 19}; // (the others have no picture, or part of one)
+            k.stand = 0x04A07A;
+            k.shadow = 0x02D594;
+            k.step = 0x015E84;
+            k.nothing = 0x01235C;
+            k.shadowPalette = 0x30;
+            k.blocks = kBlocks;
+            k.characters = kCharacters;
+            k.stage = 0x108B4C;
+            k.cameraLeft = kCameraLeft;
+            k.cameraY = kCameraY;
+            k.cameraMiddle = 0x109998;
+            k.clock = kClock;
+            return fight::SamshoDescription(k, {"Haohmaru", "Nakoruru", "Rimururu", "Hanzo Hattori", "Galford", "Kyoshiro Senryo", "Ukyo Tachibana",
+                                                "Genjuro Kibagami", "Basara", "Shizumaru Hisame", "Gaira Kafuin", "Shiro Tokisada Amakusa", "Jubei Yagyu",
+                                                "Zankuro Minazuki", "Charlotte", "Tam Tam", "Kazuki Kazama", "Sogetsu Kazama", "Rasetsumaru", "Rera", "Enja",
+                                                "Suija", "Yoshitora Tokugawa", "Liu Yunfei", "Mina Majikina", "Kusaregedo", "Gaoh Kyogoku Hinowanokami",
+                                                "Mizuki Rashojin"},
+                                            {"Shrine gates on the sea", "Shrine gates at night", "Bridge below the castle", "Bridge at sunset", "Dojo by day",
+                                                "Dojo at night", "Rocks", "Hall of statues", "Castle ruins", "Castle room in winter", "Stone arch",
+                                                "Red palace in the evening", "Swamp under a red sky", "Battlefield after the battle", "Golden shrine"});
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 2436 frames after both players joined, nothing pressed)
@@ -327,6 +361,7 @@ namespace {
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

@@ -28,7 +28,12 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/adk_wide.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/script_model.h"
 #include "songs.h"
+
+#include <algorithm>
+#include <map>
+#include <vector>
 
 namespace neogecomp {
 
@@ -112,8 +117,224 @@ namespace {
         }
     }
 
+    // The model viewer (runtime/model.h). What a fighter does is a script (the table at 03551A, 20 bytes a character: by the
+    // high byte of +80 a list, by the low byte the script; 03616A begins one, 03E342 goes through it): words, each a command's
+    // number (the routines at 03E39C) with its own bytes after it, to a 0, where the fighter waits as long as the script said
+    constexpr uint32_t kActions = 0x03551A, kSidePick = 0x09, kScene = 0x10B008;
+    constexpr uint32_t kFreeze = 0xCD, kPicture = 0x94, kPictureNow = 0xA0, kHeld = 0x5600, kShadow = 0x4800, kShadowPicture = 0xA2C0, kDoingNow = 0x82;
+    constexpr int kLists = 8, kPerList = 256, kStand = 0x02;
+    constexpr size_t kMostSteps = 0x100;
+    // How many bytes follow each command (W: a word a character; sixteen commands a row)
+    constexpr const char *kFollow =
+        "0200000000020000"
+        "6666666666000000"
+        "0666666660060000"
+        "0662222000200000"
+        "2220222022202220"
+        "2222002222220022"
+        "2222000000022222"
+        "0000040000002222"
+        "2020220000000000"
+        "2020220200000000"
+        "W0W0WW0W00000000"
+        "W0W0WW0W00W0WW00"
+        "WWWW00WW00000000"
+        "0022220200002200"
+        "00000000000022WW"
+        "0000000000000000";
+    // (the character of each place at the select screen, 021EDC: 0 and 9 are nobody's. And the stages with a picture, 01358E)
+    constexpr uint8_t kPicks[] = {7, 2, 1, 9, 8, 3, 5, 4};
+    constexpr uint8_t kStages[] = {0x0B, 0x0C, 0x0D, 0x0E, 0x10, 0x12, 0x13, 0x14};
+
+    struct Step {
+        uint16_t body = 0, held = 0; // (the fighter's picture, and one drawn with it)
+        bool turned = false;
+        int time = 0;
+        bool Same(const Step &o) const { return body == o.body && held == o.held; }
+    };
+    using Shown = model::Shown<Step>;
+    uint32_t ScriptOf(const Board &b, int character, int list, int index) {
+        return model::ScriptIn(b, model::RomLong(b, kActions + 0x20u * kPicks[character] + 4u * static_cast<uint32_t>(list)), index, kPerList);
+    }
+    // (some pictures have nothing in them: no size, in the record the table at 250000 names, 00BE24)
+    uint16_t Drawn(const Board &b, uint32_t picture) {
+        const uint32_t record = model::RomLong(b, 0x150000 + (picture & 0xFFFF));
+        return record >= 0x200000 && model::RomWord(b, record - 0x100000) ? static_cast<uint16_t>(picture) : 0;
+    }
+    Shown Expand(const Board &b, int character, uint32_t at) {
+        Shown s;
+        Step now;
+        std::map<uint32_t, int> been; // (where in the script a step began)
+        std::map<uint32_t, int> times;
+        uint32_t back = 0, next = 0;
+        bool last = false;
+        int time = 0;
+        for (int n = 0; n < 0x1000 && s.steps.size() < kMostSteps; n++) {
+            been.emplace(at, static_cast<int>(s.steps.size()));
+            const uint32_t command = model::RomWord(b, at), here = at;
+            if (command > 0xFF) {
+                return {};
+            }
+            const uint16_t word = static_cast<uint16_t>(model::RomWord(b, at + 2));
+            const uint32_t to = model::RomLong(b, at + 4);
+            const auto mine = static_cast<uint16_t>(model::RomWord(b, at + 2 + 2u * kPicks[character]));
+            at += 2 + (kFollow[command] == 'W' ? 0x20u : static_cast<uint32_t>(kFollow[command] - '0'));
+            if (!command) {
+                if (now.body || now.held) {
+                    now.time = std::clamp(time ? time : 30, 1, 250);
+                    s.steps.push_back(now);
+                }
+                if (last || !time) {
+                    break;
+                }
+                time = 0;
+                if (next) {
+                    const auto found = been.find(next);
+                    if (found != been.end() && !times.count(next)) {
+                        s.round = found->second;
+                        break;
+                    }
+                    if (found != been.end()) {
+                        been.erase(found);
+                    }
+                    at = next;
+                    next = 0;
+                }
+            } else if (command == 0x01 || command == 0x53) {
+                time = word;
+            } else if (command == 0x74) {
+                time = 1; // (as long as the other fighter's)
+            } else if (command == 0x02) {
+                last = true;
+            } else if (command == 0x80 || command == 0x82 || command == 0x84 || command == 0x85) {
+                now.body = Drawn(b, word);
+            } else if (command == 0x81) {
+                now.body = 0;
+            } else if (command == 0x90 || command == 0x92 || command == 0x94 || command == 0x95 || command == 0x97) {
+                now.held = Drawn(b, word);
+            } else if (command == 0x91) {
+                now.held = 0;
+            } else if (command >= 0xA0 && command <= 0xA7 && kFollow[command] == 'W') {
+                now.body = Drawn(b, mine);
+            } else if (command >= 0xB0 && command <= 0xBD && kFollow[command] == 'W') {
+                now.held = Drawn(b, mine);
+            } else if (command == 0x43) {
+                now.turned = !now.turned;
+            } else if (command == 0x10 || command == 0x18 || command == 0x19 || command == 0x1E || command == 0x1F) {
+                // (always, or while neither fighter is down)
+                const auto found = been.find(to);
+                if (found != been.end()) {
+                    s.round = found->second;
+                    break;
+                }
+                at = to;
+            } else if (command == 0x12) {
+                next = to;
+            } else if (command == 0x13) {
+                // (back as many times as it says)
+                int &left = times.emplace(here, word).first->second;
+                if (left > 0) {
+                    left--;
+                    next = to;
+                    times.emplace(to, 0);
+                }
+            } else if (command == 0x28) {
+                back = at;
+                at = to;
+            } else if (command == 0x29) {
+                if (!back) {
+                    break;
+                }
+                at = back;
+            }
+        }
+        model::EndIfHeld(s);
+        return s;
+    }
+    using Actions = model::Scripts<Step, ScriptOf, Expand, kLists, kPerList>;
+
+    void ShowFrame(Board &b, int character, uint32_t frame) {
+        const uint32_t at = At(0);
+        fight::SetWord(b, at + kY, 0);
+        if (!frame) {
+            // (standing, begun as the game begins what a fighter does)
+            fight::SetByte(b, at + kFreeze, 0);
+            fight::SetByte(b, at + kFacing, 0);
+            fight::SetWord(b, at + kDoing, kStand);
+            fight::SetWord(b, at + kDoingNow, 0);
+            fight::SetWord(b, At(0) + kHeld + kPictureNow, 0);
+            return;
+        }
+        // (held as by a hit: 035B80)
+        const Step step = Actions::StepOf(b, character, frame);
+        fight::SetByte(b, at + kFreeze, 0x7F);
+        fight::SetByte(b, at + kFacing, step.turned);
+        fight::SetWord(b, at + kPicture, step.body);
+        fight::SetWord(b, at + kPictureNow, step.body);
+        fight::SetWord(b, at + kHeld + kPictureNow, step.held);
+    }
+    // The second fighter with no picture, no boxes and nothing to do, where the first is
+    void Keep(Board &b, bool shadow) {
+        const uint32_t two = At(1);
+        fight::SetByte(b, two + kFreeze, 0x7F);
+        fight::SetWord(b, two + kPicture, 0);
+        fight::SetWord(b, two + kPictureNow, 0);
+        fight::SetWord(b, two + kHeld + kPictureNow, 0);
+        for (uint32_t n = 0; n < 4; n++) {
+            fight::SetWord(b, two + kHurt + 2 * n, 0); // (its boxes: the one that pushes is the last)
+        }
+        fight::SetWord(b, two + kX, static_cast<uint16_t>(fight::Word(b, At(0) + kX)));
+        fight::SetWord(b, two + kY, 0);
+        for (int p = 0; p < 2; p++) {
+            fight::SetWord(b, At(p) + kShadow + kPicture, shadow && !p ? kShadowPicture : 0);
+            fight::SetWord(b, At(p) + kShadow + kPictureNow, shadow && !p ? kShadowPicture : 0);
+        }
+        // (the two who walk by and throw weapons in: the time to their next, 0A15D0)
+        for (uint32_t at : {kFighters + 0x400, kFighters + 0x500}) {
+            if (fight::Word(b, at + kDoing) == 1 && fight::Word(b, at + 0x40)) {
+                fight::SetWord(b, at + 0x40, 0x100);
+            }
+        }
+        auto &v = b.video.s.vram;
+        for (int n = 350; n < 381; ++n) {
+            v[0x8200 + n] &= ~0x3F; // (the life bars: no lines high)
+        }
+    }
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            model::Description m;
+            m.characters = {"Kisarah", "Fuuma", "Goh", "Leonhalt", "Sheen", "Joe", "Lee", "Bobby"};
+            m.stages = {"Forest", "London street", "Basketball court", "Desert ruins", "Waterfall hall", "Car park at night", "Wrestling ring", "Train yard"};
+            m.choose = [](Board &b, int character, int stage) {
+                if (fight::Byte(b, kSides + kSideChosen) && fight::Byte(b, kSides + kSideSpace + kSideChosen)) {
+                    fight::SetByte(b, kSides + kSidePick, static_cast<uint8_t>(character + 1));
+                    const int scene = fight::Byte(b, kScene);
+                    if (scene >= 0x0B && scene <= 0x14) {
+                        fight::SetByte(b, kScene, kStages[stage]);
+                    }
+                }
+            };
+            m.ready = Fighting;
+            m.begin = [](Board &b) {
+                fight::SetWord(b, At(0) + kX, 0);
+                fight::SetByte(b, At(0) + kFacing, 0);
+            };
+            m.keep = Keep;
+            Actions::Fill(m);
+            m.showFrame = ShowFrame;
+            m.kind = [](uint8_t palette) { return palette >= 0x10 && palette < 0x20 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage; };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = static_cast<int>(ScreenX(b, At(0)));
+                y = static_cast<int>(ScreenY(b, At(0)));
+            };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         f.fighting = Fighting;
         // (player 1's How to play runs first; player 2 is let in at the character select after it)
         f.selectAfterJoin = 60;

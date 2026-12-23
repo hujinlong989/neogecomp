@@ -7,6 +7,7 @@
 // else.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/kof94_wide.h"
+#include "../../../runtime/kof_model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "ngcd.h"
@@ -49,6 +50,47 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h): the step routine is 48E6, the first of its engine. A fighter's team is in its
+    // own block, three characters from +132; the match's stage is at 1087DE
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.oldest = true;
+            k.lists = 0x07BF48; // (4962)
+            k.byteLists = true;
+            k.records = 0x080000;
+            k.pieces = {0x080080}; // (4030)
+            k.listsFrom = 0x080000;
+            k.actions = 0x100;
+            k.stand = 0x00F24A;
+            k.step = 0x036EAC;
+            k.nothing = 0x036EA8;
+            k.shadows = {0x02FB20};
+            k.others = {0x02F1B4, 0x00C562, 0x00C430}; // (the faces by the life bars, the team beside the fight and its faces)
+            k.neither.clear();
+            k.own = {{0x10, 0x39}}; // (fourteen palettes to each of player 1's team, then of player 2's)
+            for (int n = 0x3A; n < 0x64; n++) {
+                k.neither.push_back(static_cast<uint8_t>(n));
+            }
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = Block(0) + 0x132;
+            k.teams[1] = Block(1) + 0x132;
+            k.stage = 0x1087DE;
+            model::Description m = fight::KofDescription(k);
+            // (the round itself: 33FEC, what its state is from the end of its call to its KO)
+            // (and both done with how they come on, bit 7 of 108831, cleared at 922A: each waits there for the other)
+            m.ready = [](const Board &b) { return Long(b, kState) == 0x033FEC && !(fight::Byte(b, 0x108831) & 0x80); };
+            m.characters = {"Heidern", "Ralf", "Clark", "Athena Asamiya", "Sie Kensou", "Chin Gentsai", "Kyo Kusanagi",
+                            "Benimaru Nikaido", "Goro Daimon", "Heavy D!", "Lucky Glauber", "Brian Battler", "Kim Kaphwan",
+                            "Chang Koehan", "Choi Bounge", "Terry Bogard", "Andy Bogard", "Joe Higashi", "Ryo Sakazaki",
+                            "Robert Garcia", "Takuma Sakazaki", "Yuri Sakazaki", "Mai Shiranui", "King", "Rugal Bernstein",
+                            "Rugal (second form)"};
+            m.stages = {"Brazil", "China", "Japan", "USA", "Korea", "Italy", "Mexico", "England", "Rugal's"};
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -150,8 +192,10 @@ namespace {
                 AddHook(0x00292E, "wide push range", fight::Kof94Range);
                 AddHook(0x002940, "wide push limit", fight::Kof94Limit);
                 AddHook(0x0029D6, "boxes tested", fight::BoxesTested);
+                AddHook(0x036EAC, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

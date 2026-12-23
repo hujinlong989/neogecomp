@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/noise_wide.h"
+#include "model_facts.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -175,6 +176,7 @@ namespace {
                 AddHook(0x069712, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &rotd::Model();
         return f;
     }
 } // namespace

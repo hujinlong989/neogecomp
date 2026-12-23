@@ -13,6 +13,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -46,6 +47,40 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The match's stage is at 10A7AE
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0D735C; // (55E6)
+            k.records = 0x200002;
+            k.pictures = {0x200002, 0, 0xE141}; // (54D0)
+            k.pieces = {0x238000, 0, 0xF147}; // (55FE)
+            k.offsets = true;
+            k.smaBank = 0x4154;
+            k.stand = 0x01455A;
+            k.step = 0x0372C2;
+            k.nothing = 0x005420;
+            k.shadows = {0x037366, 0x037462, 0x0374D4}; // (and on the wet floor of one stage, the reflections)
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = Team(0) + 4;
+            k.teams[1] = Team(1) + 4;
+            k.team = 4;
+            k.stage = 0x10A7AE;
+            k.neither = {0x1F, 0x3F, 0x30, 0x31, 0x32, 0x33}; // (the faces by the life bars, and the second player's)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"K'", "Maxima", "Benimaru Nikaido", "Shingo Yabuki", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Mai Shiranui", "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Takuma Sakazaki", "Leona",
+                            "Ralf", "Clark", "Whip", "Athena Asamiya", "Sie Kensou", "Chin Gentsai", "Bao", "King",
+                            "Blue Mary", "Kasumi Todoh", "Hinako Shijou", "Kim Kaphwan", "Chang Koehan", "Choi Bounge",
+                            "Jhun Hoon", "Kyo Kusanagi", "Ramon", "Iori Yagami", "Vanessa", "Lin", "Seth", "Kula Diamond",
+                            "Zero"};
+            m.stages = {"Factory", "Shipyard", "Ruins", "Desert", "Korea", "Aquarium", "Castle hall", "Factory (snow)", "Shipyard (snow)"};
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -166,8 +201,10 @@ namespace {
                 AddHook(0x08A664, "wide walls", fight::KofWalls);
                 AddHook(0x08A838, "wide camera", fight::KofCamera);
                 AddHook(0x0025C8, "boxes tested", fight::BoxesTested);
+                AddHook(0x0372C2, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

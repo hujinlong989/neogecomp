@@ -95,7 +95,7 @@ file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/all_games.inc CONTENT "${ALL
 
 # (runtime/fight.cpp: fighting games; runtime/beat.cpp: beat-'em-ups; runtime/shmup.cpp: shoot-'em-ups; runtime/runngun.cpp: run-and-guns; runtime/sports.cpp: arcade sports)
 add_library(neogecomp_common_objects OBJECT runtime/features.cpp runtime/board_settings.cpp runtime/fight.cpp
-    runtime/beat.cpp runtime/shmup.cpp runtime/runngun.cpp runtime/sports.cpp
+    runtime/beat.cpp runtime/shmup.cpp runtime/runngun.cpp runtime/sports.cpp runtime/model.cpp
             recomp-common/settings.cpp recomp-common/menu.cpp)
 target_link_libraries(neogecomp_common_objects PRIVATE neogecomp_machine_objects)
 

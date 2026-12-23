@@ -475,6 +475,23 @@ void SetSavesDir(const std::string &dir) {
     g_savesDir = dir;
 }
 
+namespace {
+    std::vector<std::pair<size_t, int>> g_changes;
+}
+void SetFeatureValue(const std::string &name, int value) {
+    if (const size_t at = FeatureIndex(name); at < AllFeatures().size()) {
+        g_changes.push_back({at, value});
+    }
+}
+bool TakeFeatureValue(size_t &at, int &value) {
+    if (g_changes.empty()) {
+        return false;
+    }
+    at = g_changes.front().first;
+    value = g_changes.front().second;
+    g_changes.erase(g_changes.begin());
+    return true;
+}
 const std::string &SavesDir() {
     return g_savesDir;
 }

@@ -10,6 +10,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -37,6 +38,47 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The teams are at 10A84E and 10A85F, three characters each (FF: none yet), the
+    // match's stage at 10A7EA
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0B9536;
+            k.records = 0x200002;
+            k.pictures = {0x200002, 0x200000}; // (5C74)
+            k.pieces = {0x240000, 0x200000}; // (5DD0)
+            k.bank = 0x300000;
+            k.stand = 0x013AA2;
+            k.step = 0x08D330;
+            k.nothing = 0x005BAE;
+            k.shadows = {0x0361C2};
+            k.others = {0x035B5A, 0x035726}; // (the team beside the fight; the faces by the life bars)
+            k.screenLeft = 0x10B0CC;
+            k.teams[0] = 0x10A84E;
+            k.teams[1] = 0x10A85F;
+            k.stage = 0x10A7EA;
+            for (int n = 0; n < 38; n++) {
+                k.characters.push_back(n);
+            }
+            k.otherBits = 0x0D; // (02F47E)
+            for (int n : {21, 22, 23}) {
+                k.characters.push_back(n | fight::KofModel::kOther);
+            }
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Leona", "Ralf", "Clark", "Athena Asamiya",
+                            "Sie Kensou", "Chin Gentsai", "Chizuru Kagura", "Mai Shiranui", "King", "Kim Kaphwan", "Chang Koehan",
+                            "Choi Bounge", "Yashiro Nanakase", "Shermie", "Chris", "Ryuji Yamazaki", "Blue Mary", "Billy Kane",
+                            "Iori Yagami", "Mature", "Vice", "Heidern", "Takuma Sakazaki", "Saisyu Kusanagi", "Heavy D!",
+                            "Lucky Glauber", "Brian Battler", "Rugal Bernstein", "Shingo Yabuki", "Orochi Yashiro",
+                            "Orochi Shermie", "Orochi Chris"};
+            m.stages = {"City street", "Lakeside", "Harbour", "Bazaar", "Palace", "Rail yard", "Old temple", "Slums", "Rugal's"};
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -131,8 +173,10 @@ namespace {
                     return true;
                 });
                 AddHook(0x003A1A, "boxes tested", fight::BoxesTested);
+                AddHook(0x08D330, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

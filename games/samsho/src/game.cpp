@@ -26,6 +26,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/samsho_wide.h"
+#include "model_facts.h"
 #include "songs.h"
 
 #include <cmath>
@@ -76,7 +77,7 @@ namespace {
         }
         for (int p = 0; p < 2; p++) {
             const uint32_t at = Block(b, p);
-            if (!InRam(at) || !fight::GameRunning(b, at) || Long(b, at) != kFighterRoutine) {
+            if (!InRam(at) || !fight::GameRunning(b, at) || (Long(b, at) != kFighterRoutine && !samsho::ViewerRoutine(Long(b, at)))) {
                 return false;
             }
         }
@@ -238,6 +239,7 @@ namespace {
                 AddHook(0x0066DA, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &samsho::Model();
         return f;
     }
 } // namespace

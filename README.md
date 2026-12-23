@@ -22,11 +22,12 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 - **Custom soundtracks** in every game: play your own `.ogg`, `.flac`, `.mp3` or `.wav` music in place of the board's
   music, as a playlist or song by song, while keeping the board's sound effects and voices ([how](docs/SOUNDTRACK.md)).
   Fourteen games can also play their **Neo Geo CD version's arranged soundtrack**, made from your own disc by the launcher.
+- **A model viewer** in the fighting games: any character alone, any animation a frame at a time, on any stage or a plain
+  colour, saved as pictures, a sprite sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
 
 More of the advanced features of its sister project, [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp), will come
-to these games: stage select, alternative modes, the colour editor and model viewer, and
-more.
+to these games: stage select, alternative modes, the colour editor and more.
 
 **[Get started →](#getting-started)**
 
