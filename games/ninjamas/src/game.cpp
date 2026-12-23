@@ -18,8 +18,8 @@
 // Each side at 10C040 and 10C080: +03 its character chosen, +07 the computer's.
 //   10C009           the rounds decided; 10C00A a bit a side, a person's; 10C021 the clock (BCD); 10C028 bit 0 a round is fought
 #include "../../../runtime/fight.h"
-#include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/script_model.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -138,23 +138,11 @@ namespace {
     struct Step {
         uint16_t body = 0, weapon = 0, thrown = 0; // (three pictures: the fighter's, its weapon's, and one more)
         int time = 0;
+        bool Same(const Step &o) const { return body == o.body; }
     };
-    struct Shown {
-        std::vector<Step> steps;
-        int round = -1; // (the step it goes round to after the last, -1: it ends)
-    };
+    using Shown = model::Shown<Step>;
     uint32_t ScriptOf(const Board &b, int character, int list, int index) {
-        const uint32_t at = RomLong(b, kActions + 0x20u * static_cast<uint32_t>(character) + 4u * static_cast<uint32_t>(list));
-        // (a list goes on to the first of its scripts)
-        uint32_t end = at + 4 * kPerList;
-        for (uint32_t n = at; n < end && n <= at + 4u * static_cast<uint32_t>(index); n += 4) {
-            const uint32_t script = RomLong(b, n);
-            if (script > at) {
-                end = std::min(end, script);
-            }
-        }
-        const uint32_t mine = at + 4u * static_cast<uint32_t>(index), script = mine + 4 <= end ? RomLong(b, mine) : 0;
-        return script > 0x1000 && script < 0x100000 && !(script & 1) ? script : 0;
+        return model::ScriptIn(b, RomLong(b, kActions + 0x20u * static_cast<uint32_t>(character) + 4u * static_cast<uint32_t>(list)), index, kPerList);
     }
     Shown Expand(const Board &b, int character, uint32_t at) {
         Shown s;
@@ -237,55 +225,10 @@ namespace {
                 }
             }
         }
-        // (one picture held to the end: over, for the viewer to begin it again)
-        if (s.round >= static_cast<int>(s.steps.size())) {
-            s.round = -1;
-        }
-        bool moves = false;
-        for (size_t n = static_cast<size_t>(std::max(s.round, 0)); n < s.steps.size(); n++) {
-            moves = moves || s.steps[n].body != s.steps.back().body;
-        }
-        if (!moves && s.round > 0) {
-            s.round = -1;
-        }
+        model::EndIfHeld(s);
         return s;
     }
-    const Shown &ShownOf(const Board &b, int character, int action) {
-        static Shown shown;
-        static int of = -1;
-        if (const int whole = character << 16 | action; of != whole) {
-            of = whole;
-            const uint32_t script = ScriptOf(b, character, action / kPerList, action % kPerList);
-            shown = script ? Expand(b, character, script) : Shown{};
-        }
-        return shown;
-    }
-    uint32_t FrameOf(int action, int step) {
-        return 0x1000000u | static_cast<uint32_t>(action) << 12 | static_cast<uint32_t>(step);
-    }
-    uint32_t AnimationAt(const Board &b, int character, int list, int index) {
-        const uint32_t script = index < kPerList ? ScriptOf(b, character, list, index) : 0;
-        if (!script) {
-            return 0;
-        }
-        const int action = list * kPerList + index;
-        for (int before = 0; before < action; before++) {
-            if (ScriptOf(b, character, before / kPerList, before % kPerList) == script) {
-                return 0; // (the same script under another number)
-            }
-        }
-        return ShownOf(b, character, action).steps.empty() ? 0 : FrameOf(action, 0);
-    }
-    int FrameTime(const Board &b, int character, uint32_t frame) {
-        const Shown &s = ShownOf(b, character, static_cast<int>(frame >> 12 & 0xFFF));
-        const size_t step = frame & 0xFFF;
-        return step < s.steps.size() ? s.steps[step].time : 1;
-    }
-    uint32_t NextFrame(const Board &b, int character, uint32_t frame) {
-        const int action = static_cast<int>(frame >> 12 & 0xFFF), next = static_cast<int>(frame & 0xFFF) + 1;
-        const Shown &s = ShownOf(b, character, action);
-        return next < static_cast<int>(s.steps.size()) ? FrameOf(action, next) : s.round >= 0 ? FrameOf(action, s.round) : 0;
-    }
+    using Actions = model::Scripts<Step, ScriptOf, Expand, kLists, kPerList>;
     void ShowFrame(Board &b, int character, uint32_t frame) {
         constexpr uint32_t at = kRows[0];
         fight::SetWord(b, at + kHeight, 0);
@@ -301,8 +244,7 @@ namespace {
             fight::SetWord(b, at + kStarted, kStand);
             return;
         }
-        const Shown &s = ShownOf(b, character, static_cast<int>(frame >> 12 & 0xFFF));
-        const Step step = (frame & 0xFFF) < s.steps.size() ? s.steps[frame & 0xFFF] : Step{};
+        const Step step = Actions::StepOf(b, character, frame);
         // (held as by a hit: its script waits)
         fight::SetByte(b, at + kFreeze, 2);
         fight::SetWord(b, at + kDoing, 0);
@@ -351,11 +293,7 @@ namespace {
                 fight::SetWord(b, kView, 0); // (it moves only for a fighter near its edge, 017F5E)
             };
             m.keep = Keep;
-            m.lists = kLists;
-            m.perList = kPerList;
-            m.animationAt = AnimationAt;
-            m.frameTime = FrameTime;
-            m.nextFrame = NextFrame;
+            Actions::Fill(m);
             m.showFrame = ShowFrame;
             m.kind = [](uint8_t palette) { return palette >= 0x40 && palette < 0x50 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage; };
             m.anchor = [](const Board &b, int &x, int &y) {
