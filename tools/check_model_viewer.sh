@@ -11,6 +11,7 @@
 cd "$(dirname "$0")/.." || exit 1
 ROMS=${1:?usage: tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]}
 RUN=${2:?usage: tools/check_model_viewer.sh ROMS HEADLESS [CHARACTERS [FRAMES]]}
+[ -x "$RUN" ] || { echo "check_model_viewer.sh: no program at $RUN"; exit 2; }
 COUNT=${3:-14}
 FRAMES=${4:-60000}
 FIRST=${FIRST:-0}
