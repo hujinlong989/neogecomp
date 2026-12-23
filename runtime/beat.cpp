@@ -30,6 +30,7 @@ namespace {
         kTargetStagePlus, // (Start at stage) chosen stage + 1, or 0 for Off / Score attack
         kUnseenActive,    // 1 while running unseen for Begin at the stage or Score attack
         kUnseenTarget,    // target stage for unseen (0-based, or 0xFFFFFFFF for Score attack)
+        kViewer,          // the model viewer is on, or on its way there: kViewerOn, and above it model::Key()
         kWords
     };
     static_assert(kWords <= 64, "Board::featureWords holds 64");
@@ -91,9 +92,98 @@ namespace {
     // Standard MVS backup RAM credit counter for slot 1 (0xD00034 -> sram[0x34])
     constexpr size_t kMvsCreditOffset = 0x34;
 
+    // The model viewer (model.h), as the fighting games have it (fight.cpp): a session of its own, kept with the board
+    constexpr uint32_t kViewerOn = 1; // (the low byte)
+    constexpr uint32_t kViewerRunMost = 60 * 180;
+    struct ViewerRun {
+        bool pending = false; // the next board made is the viewer's
+        bool on = false;      // the run to its match is under way
+        bool begin = false;   // its choices are still to be taken
+        uint32_t frames = 0, joined = 0;
+    } g_view;
+    bool Viewing(const Board &b) {
+        return g_facts.model && b.featureWords[kViewer] == (kViewerOn | model::Key() << 8);
+    }
+    bool Choosing(const Board &b) {
+        return g_view.on && Viewing(b) && g_view.joined > static_cast<uint32_t>(g_facts.chooseAfterJoin);
+    }
+    // Each player's Start until the BIOS has both playing (BIOS_PLAYER_MOD1 and 2), then A now and again
+    int ViewerUnseen(Board &b) {
+        if (!b.featureWords[kViewer] || ++g_view.frames > kViewerRunMost) {
+            g_view.on = false; // (a Reset on the way, or given up: the game left where it is, seen)
+            return -1;
+        }
+        if (!b.l.cartVectors) {
+            return 0;
+        }
+        const bool one = b.ram[0xFDB6] == 1, two = b.ram[0xFDB7] == 1;
+        if (g_view.joined || (one && two)) {
+            return ++g_view.joined > static_cast<uint32_t>(g_facts.chooseAfterJoin) && g_view.frames % 40 < 4 ? static_cast<int>(kInButton1) : 0;
+        }
+        return g_view.frames % 10 >= 4 ? 0 : kUnseenStart | kUnseenStart2;
+    }
+    // Before each frame of the viewer, or of the way to it; false: it is not on
+    bool ViewerFrame(Board &b, const std::vector<int> &values) {
+        uint32_t &session = b.featureWords[kViewer];
+        if (session == kViewerOn && g_view.begin) {
+            g_view.begin = false;
+            model::Begin(values, false);
+            session |= model::Key() << 8;
+        } else if (session && !Viewing(b)) {
+            session = 0; // (a state saved in another viewer: its match is played on as any)
+        }
+        if (Viewing(b) && !g_view.on && model::Changed(values) && b.HasKept(Board::kViewerSlot)) {
+            // (another character or stage: back to where the choices begin, as kept on the way)
+            b.PutBack(Board::kViewerSlot);
+            model::Off(b);
+            model::Begin(values, true);
+            session = kViewerOn | model::Key() << 8;
+            g_view = ViewerRun{};
+            g_view.on = true;
+            g_view.joined = static_cast<uint32_t>(g_facts.chooseAfterJoin) + 1;
+        }
+        if (Choosing(b)) {
+            if (!b.HasKept(Board::kViewerSlot)) {
+                b.KeepNow(true, Board::kViewerSlot);
+            }
+            model::Choose(b);
+            g_view.on = !model::Arrived(b);
+        }
+        if (!Viewing(b)) {
+            model::Off(b);
+            return false;
+        }
+        b.dips &= ~0x40u; // (free play, whatever the switch says)
+        b.featureWords[kTargetStagePlus] = 0;
+        if (g_view.on || !g_facts.model->ready(b)) {
+            model::Off(b);
+            return true;
+        }
+        if (g_facts.infiniteHealth) {
+            g_facts.infiniteHealth(b);
+        }
+        if (g_facts.infiniteTime) {
+            g_facts.infiniteTime(b);
+        }
+        model::BeforeFrame(b, values);
+        return true;
+    }
+    void ViewerInputs(Board &b) {
+        if (Choosing(b)) {
+            b.inputs[1] = b.inputs[0]; // (one press chooses for both)
+        } else if (Viewing(b) && !g_view.on) {
+            model::TakeControls(b);
+        }
+    }
+
     void OnStart(Board &b) {
         if (g_facts.start) {
             g_facts.start(b);
+        }
+        if (g_facts.model) {
+            b.afterInputRead = ViewerInputs;
+            b.featureWords[kViewer] = g_view.pending ? kViewerOn : 0u; // (any other board made, a Reset's too, is not its)
+            g_view.pending = false;
         }
         if (g_pending == Pending::ScoreAttack) {
             LoadBest();
@@ -117,6 +207,9 @@ namespace {
     }
 
     int OnUnseen(Board &b, const std::vector<int> &values) {
+        if (g_view.on) {
+            return ViewerUnseen(b);
+        }
         if (!b.featureWords[kUnseenActive] || !g_facts.unseenTo) {
             return -1;
         }
@@ -136,7 +229,10 @@ namespace {
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
         if (g_facts.scenery) {
-            arcade::Widescreen(b, Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
+            arcade::Widescreen(b, Value(values, kWide) > 0 && !Viewing(b) && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
+        }
+        if (g_facts.model && ViewerFrame(b, values)) {
+            return;
         }
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
         if (scoreAttack) {
@@ -179,7 +275,13 @@ namespace {
         }
     }
 
-    void OnAfterFrame(Board &b, const std::vector<int> &) {
+    void OnAfterFrame(Board &b, const std::vector<int> &values) {
+        if (Viewing(b)) {
+            if (!g_view.on) {
+                model::AfterFrame(b, values);
+            }
+            return;
+        }
         if (!b.featureWords[kScoreAttack]) {
             return;
         }
@@ -219,10 +321,13 @@ namespace {
     }
 
     void OnBeginNow() {
+        g_view = ViewerRun{};
         g_pending = Pending::BeginStage;
     }
 
     void OnCommand(int which) {
+        g_view = ViewerRun{};
+        g_view.pending = g_view.on = g_view.begin = g_facts.model && model::IsStart(which);
         if (which == 0) {
             g_pending = Pending::ScoreAttack;
         } else {
@@ -291,13 +396,24 @@ Game MakeGame(const Facts &facts) {
         game.readout = OnReadout;
     }
 
+    if (facts.model) {
+        game.command = OnCommand;
+        game.commandOnMvs = [](int which) { return model::IsStart(which); };
+        game.commandNow = model::Command;
+        game.commandFolder = model::CommandFolder;
+        game.panel = []() -> const model::Panel & { return model::ShownPanel(); };
+        game.slowedBy = [](const Board &b, const std::vector<int> &values) { return Viewing(b) && !g_view.on ? model::SlowedBy(values) : 1; };
+        game.noAhead = Viewing;
+        model::Register(*facts.model, game);
+    }
+
     game.noCheats = InScoreAttack;
     game.start = OnStart;
     game.beforeFrame = OnBeforeFrame;
     game.afterFrame = OnAfterFrame;
-    if (facts.unseenTo) {
+    if (facts.unseenTo || facts.model) {
         game.unseen = OnUnseen;
-        if (!facts.stages.empty()) {
+        if (facts.unseenTo && !facts.stages.empty()) {
             game.beginNow = OnBeginNow;
         }
     }

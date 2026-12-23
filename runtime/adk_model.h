@@ -46,6 +46,10 @@ struct AdkModel {
     int across = 0, down = 0; // (from a fighter's place to between its feet, in pixels)
     // Each fighter's shadow, an object, and its routine (in World Heroes 2 and Jet one is the two's by turns, +29 whose)
     uint32_t shadows[2] = {}, shadow = 0;
+    // The pictures' records, a long each at the picture's number, and where in one its rows, columns, kind and palette are
+    uint32_t pictures = 0, record = 4;
+    int fighters = 0;        // (how many characters there are)
+    int turns = -1;          // the character that turns into the others, if there is one
     int marks = 0xFF00;      // (a word from here on is no picture, in a cycle or a fall)
     std::vector<int> faces;  // the faces by the life bars, in the fighters' own palettes: their sprites
     uint8_t firstPalette = 0x10, lastPalette = 0xBF; // (the characters', and what flashes them)
@@ -161,7 +165,19 @@ namespace adk_model {
     };
     constexpr int kFallTime = 6; // (frames a picture of a fall is shown for here: in the game, for as long as its speed lasts)
 
-    inline Shown Expand(const Board &b, uint32_t action) {
+    // The palette a picture is drawn in: a word's high byte for the whole of it, or, in a record of kind 2 or 3, after a word more
+    inline uint8_t PaletteOf(const Board &b, const Shown::Step &s) {
+        const AdkModel &k = TheAdkModel();
+        const uint32_t at = LongAt(b, k.pictures + s.picture) + k.record;
+        return s.drawn ? s.drawn : ByteAt(b, at + (ByteAt(b, at + 2) & 2 ? 4 : 3));
+    }
+
+    inline bool OfCharacters(uint8_t palette) {
+        const AdkModel &k = TheAdkModel();
+        return (palette >= k.firstPalette && palette <= k.lastPalette) || (palette >= k.firstFlash && palette <= k.lastFlash);
+    }
+
+    inline Shown Whole(const Board &b, uint32_t action) {
         const AdkModel &k = TheAdkModel();
         Shown s;
         std::vector<int> firsts; // (each record's first step, -1: none)
@@ -231,13 +247,52 @@ namespace adk_model {
         }
         return s;
     }
+    // Each character's own palette: the one it stands in
+    inline const std::vector<uint8_t> &Palettes(const Board &b) {
+        static std::vector<uint8_t> own;
+        const AdkModel &k = TheAdkModel();
+        for (int n = static_cast<int>(own.size()); n < k.fighters; n++) {
+            const Shown s = Whole(b, First(b, n) + static_cast<uint32_t>(k.standing));
+            own.push_back(s.steps.empty() ? 0 : PaletteOf(b, s.steps.back()));
+        }
+        return own;
+    }
+    // An action without the pictures of the other characters. Where a character has no action of its own for something, the
+    // table has another's there (most often Kim Dragon's or Hanzou's), and past its last it has the next character's first
+    inline Shown Expand(const Board &b, int character, uint32_t action) {
+        const Shown whole = Whole(b, action);
+        const AdkModel &k = TheAdkModel();
+        const std::vector<uint8_t> &palettes = Palettes(b);
+        const uint8_t own = palettes[static_cast<size_t>(character)];
+        Shown s;
+        for (int n = 0; n < static_cast<int>(whole.steps.size()); n++) {
+            if (n == whole.round) {
+                s.round = static_cast<int>(s.steps.size());
+            }
+            const Shown::Step &step = whole.steps[static_cast<size_t>(n)];
+            const uint8_t palette = PaletteOf(b, step);
+            // (nor in the colours of a stage: Geegus has them half way to each of the others, and the viewer can't tell him by them)
+            const bool others = character != k.turns && palette != own && std::find(palettes.begin(), palettes.end(), palette) != palettes.end();
+            if (!others && (!palette || OfCharacters(palette))) {
+                s.steps.push_back(step);
+            }
+        }
+        if (s.round >= static_cast<int>(s.steps.size())) {
+            s.round = -1;
+        }
+        // (palette 0 is the empty picture's: nothing to show, if there is no other)
+        if (std::all_of(s.steps.begin(), s.steps.end(), [&](const Shown::Step &step) { return !PaletteOf(b, step); })) {
+            s.steps.clear();
+        }
+        return s;
+    }
     inline const Shown &ShownOf(const Board &b, int character, int action) {
         static Shown shown;
         static uint32_t of = ~0u;
         const uint32_t whole = First(b, character) + static_cast<uint32_t>(action);
         if (of != whole) {
             of = whole;
-            shown = Expand(b, whole);
+            shown = Expand(b, character, whole);
         }
         return shown;
     }
@@ -367,10 +422,7 @@ inline model::Description AdkDescription(const AdkModel &k) {
     m.showFrame = adk_model::ShowFrame;
     // (each character has palettes of its own, whichever side it is on)
     m.kind = [](uint8_t palette) {
-        const AdkModel &own = TheAdkModel();
-        return (palette >= own.firstPalette && palette <= own.lastPalette) || (palette >= own.firstFlash && palette <= own.lastFlash)
-                   ? NeoVideo::Parts::Model
-                   : NeoVideo::Parts::Stage;
+        return adk_model::OfCharacters(palette) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
     };
     m.anchor = adk_model::Anchor;
     return m;
