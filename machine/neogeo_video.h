@@ -127,8 +127,8 @@ public:
     };
     std::vector<StageColumn> columns;
     // Where the view goes when the scenery may end past either of the board's edges: the middle, or as far from it as keeps
-    // what is empty out of sight, a few pixels a frame. Told from the last frame drawn wide
-    int SettledView();
+    // what is empty out of sight, a few pixels a frame. Told from the last frame drawn wide: `least` empty lines are no end yet
+    int SettledView(int least = 60);
     // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
     // itself, where the board's X goes round
     int ringFirst = 0, ringCount = 0;

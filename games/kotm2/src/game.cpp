@@ -15,6 +15,7 @@
 //                          +3C (u16) strength (04CE06: how much is full at each size)
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -84,6 +85,45 @@ namespace {
         }
     }
 
+    // Widescreen: the ground is sprites 33-96, a column of tiles each, all there from the stage's beginning, and what is
+    // behind it sprites 1-32
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        ring::AddLoaded(b, 1, 32);
+        ring::AddLoaded(b, 33, 64);
+    }
+    bool Scenery(Board &b) {
+        // (the ways down between two places are drawn for one screen only: the columns beside it have what an earlier screen
+        // left there, if anything)
+        const uint16_t *vram = b.video.s.vram;
+        const auto shown = [&](int sprite) { return (vram[0x8200 + sprite] & 63) != 0; };
+        const auto tiles = [&](int sprite) {
+            int count = 0;
+            for (int row = 0; row < 32; row++) {
+                count += vram[sprite * 64 + row * 2] != 0;
+            }
+            return count;
+        };
+        int first = 33, last = 96;
+        while (first <= last && !shown(first)) {
+            first++;
+        }
+        while (last >= first && !shown(last)) {
+            last--;
+        }
+        if (first > last) {
+            return false;
+        }
+        const int beside = std::max(first > 33 ? tiles(first - 1) : 0, last < 96 ? tiles(last + 1) : 0);
+        if (beside * 4 < tiles((first + last) / 2) * 3) {
+            return false;
+        }
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through the choice of game and of monster; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -117,6 +157,7 @@ namespace {
         f.infiniteLives = InfiniteLives;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

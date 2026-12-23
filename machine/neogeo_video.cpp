@@ -542,9 +542,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     }
 }
 
-int NeoVideo::SettledView() {
+int NeoVideo::SettledView(int least) {
     // (as empty as the emptiest of the board's own columns is no end of the scenery: a sky may be the backdrop's colour)
-    int most = 60;
+    int most = least;
     for (int x = 16; x < kWidth - 16; x++) {
         most = std::max<int>(most, emptyLines[x]);
     }

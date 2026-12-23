@@ -14,6 +14,7 @@
 //   0x1099E0 (16 bytes)  : who the opponents of these six matches are (005D26 fills it at the first match and the seventh)
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -82,6 +83,18 @@ namespace {
         }
     }
 
+    // Widescreen: the city is sprites 1-54, a column of tiles each, all there from the match's beginning
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        ring::AddLoaded(b, 1, 54);
+    }
+    bool Scenery(Board &b) {
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through How to play and the choice of monster
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -115,6 +128,7 @@ namespace {
         f.infiniteHealth = InfiniteHealth;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

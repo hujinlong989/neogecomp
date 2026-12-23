@@ -11,6 +11,7 @@
 //   0x102C6C, 0x102D6C   : the two players: +86 (u16) health, 6 when full
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -67,6 +68,52 @@ namespace {
         }
     }
 
+    // Widescreen: the planes' columns past the board's edges, from the maps as 0047D6-0048AA and 0049C0 read them. A plane's
+    // block: +50, +54 (u16) where the picture is in it, +70 (u16) where its first sprite's tiles are in video memory, +73
+    // (u8) bit 7 = its columns come from the map at +74 (u32), +78 (u8) how many blocks across, gone round, +79 (u8) how many
+    // down, +7E (u16) the row of tiles above the first in video memory. A block is 20 tiles by 16
+    constexpr uint32_t kPlanes[2] = {0x10AE6C, 0x10AF6C};
+    constexpr uint32_t kBlocks = 0x56A30, kPalettes = 0x40582;
+    constexpr int kBlockColumns = 20;
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        for (const uint32_t plane : kPlanes) {
+            const int first = Word(b, plane + 0x70) >> 6, across = Byte(b, plane + 0x78), down = Byte(b, plane + 0x79);
+            const uint32_t map = Long(b, plane + 0x74);
+            if (!(Byte(b, plane + 0x73) & 0x80) || across == 0 || first == 0 || first > 349) {
+                continue;
+            }
+            const int top = static_cast<int16_t>(Word(b, plane + 0x7E)) + 16;
+            ring::Add(b, first, ring::Moved(b, first, Word(b, plane + 0x50)), 0, [&](int column, uint16_t *words) {
+                if (column < 0) {
+                    return false;
+                }
+                for (int y = top; y < top + 256; y += 16) {
+                    const uint32_t at = map + static_cast<uint32_t>((column / kBlockColumns) % across * down + ((y >> 8) & 0xFF));
+                    const uint32_t block = at < b.program.size() ? b.program[at] : 0;
+                    const uint16_t word = ring::RomWord(b, kBlocks + block * 640 + static_cast<uint32_t>(column % kBlockColumns * 32 + ((y >> 4) & 15) * 2));
+                    const int row = (y >> 4) & 31;
+                    if (word & 0x3FFF) {
+                        words[row * 2] = static_cast<uint16_t>((word & 0x3FFF) + 0x8000);
+                        words[row * 2 + 1] = static_cast<uint16_t>(b.program[kPalettes + (word & 0x3FFF)] << 8 | word >> 14);
+                    }
+                }
+                return true;
+            });
+        }
+        ring::Sort(b);
+    }
+    bool Scenery(Board &b) {
+        // (the bosses' places, and those between, are one block, as wide as the board's picture)
+        if (Byte(b, kPlanes[0] + 0x78) == 1) {
+            return false;
+        }
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through how to play and the story; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -99,6 +146,7 @@ namespace {
         f.infiniteHealth = InfiniteHealth;
         f.infiniteLives = InfiniteLives;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kScore)) : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace
