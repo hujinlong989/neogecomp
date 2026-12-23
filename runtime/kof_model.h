@@ -180,17 +180,32 @@ namespace kof_model {
         const KofModel &k = TheKofModel();
         const auto byte = [&](uint32_t n) { return ByteIn(b, k.pieces.bank, k.pieces.smaBank, at + n); };
         uint32_t size = 0, masks = 6;
+        uint8_t way = 0xFF;
         bool words = false;
         const bool old = !k.pictures.at;
         if (!old) {
             static constexpr uint8_t kMasks[] = {8, 8, 0, 0, 8, 4, 4, 6, 6, 6, 6};
-            const uint8_t way = byte(1);
+            way = byte(1);
             size = 2;
             masks = way < sizeof kMasks ? kMasks[way] : 0;
             words = way == 0 || way == 4 || way == 5 || way == 7 || way == 9;
         }
         const uint32_t columns = byte(size), rows = byte(size + 1);
         if (!columns || !rows) {
+            return true;
+        }
+        if (way == 2) {
+            // (each tile by itself: its number's word and a byte with the number's bits 16 to 19 at its top, in turns before
+            // and after. None, if none of them has a pixel: KOF 2001's Choi, A190)
+            for (uint32_t n = 0; n < columns * rows; n++) {
+                const uint32_t from = 4 + 3 * n, word = from + (n & 1), high = n & 1 ? from : from + 2;
+                const size_t tile = (static_cast<uint32_t>(byte(high) & 0xF0) << 12 | static_cast<uint32_t>(byte(word)) << 8 | byte(word + 1)) * size_t{128};
+                if (tile + 128 > b.sprites.size() ||
+                    std::any_of(b.sprites.begin() + static_cast<ptrdiff_t>(tile), b.sprites.begin() + static_cast<ptrdiff_t>(tile + 128),
+                                [](uint8_t pixels) { return pixels != 0; })) {
+                    return false;
+                }
+            }
             return true;
         }
         if (!masks) {

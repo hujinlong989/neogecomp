@@ -18,9 +18,10 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 one() {
     # (the command 1 is the viewer's Start; the save is asked for by the viewer itself, in an animation with something
-    # drawn, once the list has come round: runtime/model.cpp's Report)
+    # drawn, once the list has come round: runtime/model.cpp's Report. What it says of the save goes to a file of its own:
+    # in one with the rest it cut a line of it in two)
     NEOGECOMP_REPORT_MODEL=1 "$RUN" --roms "$ROMS" --command 0:1 --saves "$out/$1" --frames "$FRAMES" \
-        --feature model_character="$1" --feature model_background="$1" --feature model_all=1 > "$out/$1.log" 2>&1
+        --feature model_character="$1" --feature model_background="$1" --feature model_all=1 > "$out/$1.log" 2> "$out/$1.err"
 }
 bad=0
 # What a character's run said, once it is over
@@ -40,7 +41,7 @@ say() {
     fi
     [ "$count" -ge 10 ] || why="$why; few animations"
     [ "$empty" -le 1 ] || why="$why; nothing drawn in:${rest#"$empty"}"
-    { grep -q 'viewer: SAVED' "$log" && [ "$saved" = 1 ]; } || why="$why; not saved"
+    { grep -q 'viewer: SAVED' "$out/$1.err" && [ "$saved" = 1 ]; } || why="$why; not saved"
     if [ -z "$why" ]; then
         echo "character $1: ok ($count animations)"
     else
