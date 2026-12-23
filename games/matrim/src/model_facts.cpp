@@ -20,11 +20,13 @@ namespace {
         const uint32_t number = engine::RomWord(b, kNumbers + 8 * static_cast<uint32_t>(character));
         return engine::RomPlace(b, engine::RomPlace(b, kTables + 4 * number));
     }
-    // (not drawn, 0047E2; not pushing, 07AE54, and not hit, 079DBC, by the marks these are copied from as the fight looks
-    // at them, 0796B0)
+    // (not drawn, 0047E2; not pushing, 07AE54, and not hit, 079DBC and 07A166, by the marks these are copied from as the
+    // fight looks at them, 0796B0)
     void Hide(Board &b, uint32_t at) {
         SetByte(b, at + 0x157, Byte(b, at + 0x157) | 0x08);
         SetByte(b, at + 0x14C, Byte(b, at + 0x14C) | 0x10);
+        SetByte(b, at + 0x14D, Byte(b, at + 0x14D) & ~0x01);
+        SetByte(b, at + 0x14E, Byte(b, at + 0x14E) & ~0x80);
         SetByte(b, at + 0x150, Byte(b, at + 0x150) | 0x04);
     }
 } // namespace
@@ -49,6 +51,7 @@ const model::Description &Model() {
         p.withOther = 26;
         p.another = 48;
         p.table = Table;
+        p.speed = 0x24;
         p.hide = Hide;
         model::Description m = Describe(p);
         m.characters = {"Reiji", "Keith", "Chinnen", "Saizo", "White", "Anny", "Clara", "Kanji", "Poochy", "Tane",

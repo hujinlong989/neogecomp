@@ -19,7 +19,7 @@ namespace {
     using fight::SetWord;
     using fight::Word;
 
-    constexpr int kAnimations = 96, kPicturesMost = 64, kMiddle = 640, kAbove = 0x100;
+    constexpr int kAnimations = 96, kPicturesMost = 64, kMiddle = 640, kBelow = -0x100;
     constexpr uint32_t kTable = 0x05A000;
     // The fighters' blocks. In one: its character, which way it faces (bit 0: left), its picture, whether it has chosen (02),
     // its place and its height
@@ -30,6 +30,8 @@ namespace {
     constexpr uint32_t kHeld = 0x14C, kHeldBy = 0x145, kHeldMarks = 0x146;
     constexpr uint8_t kOtherGoesOn = 0x04;
     constexpr uint32_t kCameraX = 0x103424, kCameraY = 0x103428;
+    // How far down the fighters and the floor are drawn as the picture goes up after a jump, and shaken (00CCCA)
+    constexpr uint32_t kDown = 0x106928;
     // What the game is at (1: the select screen), and what the round is at (0: its fight, 009430)
     constexpr uint32_t kPhase = 0x106908, kRound = 0x103A72;
     // The last match's stage: for two players the next match is on the one after it (0095E2)
@@ -78,8 +80,9 @@ namespace {
         }
     }
 
-    // The second fighter held above the screen, over the first, which goes on (held, neither pushes the other: 00C786). Its
-    // shadow is shown on the floor in turns with the first's (009C06): of the same picture, the same
+    // The second fighter held below the screen (above it, the picture would go up after it: 00CC58), under the first, which
+    // goes on (held, neither pushes the other: 00C786). Its shadow is shown on the floor in turns with the first's (009C06):
+    // of the same picture, the same
     void Keep(Board &b, bool) {
         SetByte(b, kPlayer2 + kHeldBy, 3);
         SetByte(b, kPlayer2 + kHeld, 3);
@@ -88,7 +91,7 @@ namespace {
         SetByte(b, kPlayer2 + kHeldMarks, static_cast<uint8_t>(marks | (Byte(b, kPlayer1 + kHeld) ? 0 : kOtherGoesOn)));
         SetWord(b, kPlayer2 + kPicture, static_cast<uint16_t>(Word(b, kPlayer1 + kPicture)));
         SetWord(b, kPlayer2 + kX, static_cast<uint16_t>(Word(b, kPlayer1 + kX)));
-        SetWord(b, kPlayer2 + kHeight, kAbove);
+        SetWord(b, kPlayer2 + kHeight, static_cast<uint16_t>(kBelow));
     }
 } // namespace
 
@@ -123,7 +126,7 @@ const model::Description &Model() {
         };
         m.anchor = [](const Board &b, int &x, int &y) {
             x = Word(b, kPlayer1 + kX) - Word(b, kCameraX);
-            y = 208 - Word(b, kPlayer1 + kHeight) + Word(b, kCameraY);
+            y = 206 - Word(b, kPlayer1 + kHeight) + Word(b, kCameraY) + Word(b, kDown);
         };
         return m;
     }();
