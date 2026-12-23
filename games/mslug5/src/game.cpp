@@ -5,6 +5,7 @@
 // bytes each), a5 at 108000, missions played in parts. Each address was found from the game's own code and RAM as it runs.
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "../../mslug2/src/planes.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -13,6 +14,19 @@
 namespace neogecomp {
 
 namespace {
+    // The planes' blocks (../../mslug2/src/planes.h), a mission's ground first
+    constexpr uint32_t kPlanes[] = {0x109156, 0x10B1D6, 0x10D256, 0x10D2D6};
+    // Where a plane's map is: by its number in the list 200004 points at, in the bank 018428 sets (300000 in the program)
+    constexpr mslug2::Layout kPlaneLayout = [] {
+        mslug2::Layout l = mslug2::kLater;
+        l.wide = 4, l.high = 6;
+        l.map = [](const Board &b, uint32_t about) {
+            const auto there = [&](uint32_t at) { return 0x300000 + (mslug2::RomLong(b, 0x300000 + (at & 0xFFFFF)) & 0xFFFFF); };
+            return 0x300000 + ((mslug2::RomLong(b, there(0x200004) + static_cast<uint32_t>(mslug2::RomWord(b, about)) * 4) + 4) & 0xFFFFF);
+        };
+        return l;
+    }();
+
     using runngun::Byte;
     using runngun::Long;
     using runngun::SetByte;
@@ -456,6 +470,14 @@ namespace {
             }
         };
         f.stage = CurrentStage;
+        f.scenery = [](Board &b) {
+            if (!mslug2::FillsPicture(b, kPlanes[0], kPlaneLayout)) {
+                return false;
+            }
+            b.video.beforeScene = [](void *board) { mslug2::PlaceColumns(*static_cast<Board *>(board), kPlanes, kPlaneLayout); };
+            b.video.beforeSceneOf = &b;
+            return true;
+        };
         f.inStage = InStage;
         f.inGame = InGame;
         f.points = {"Checkpoint 1", "Checkpoint 2", "Boss"};
