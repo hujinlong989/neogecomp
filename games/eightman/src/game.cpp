@@ -84,7 +84,7 @@ namespace {
     constexpr uint32_t kBlocks = 0x22000, kPalettes = 0x18000, kFlips = 0x2A12;
     void PlaceColumns(Board &b) {
         b.video.columns.clear();
-        b.video.viewLeft = b.video.SettledView();
+        b.video.viewLeft = b.video.SettledView(120); // (its night sky is the backdrop, black)
         for (const uint32_t plane : kPlanes) {
             const uint32_t y = Word(b, plane + 6), maps = Long(b, plane) + (y >> 8) * 4;
             const int first = Word(b, plane + 0x0C) + 1;
