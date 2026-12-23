@@ -12,6 +12,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "model_facts.h"
 
 namespace neogecomp {
 
@@ -323,8 +324,10 @@ namespace {
                     return false;
                 });
                 AddHook(0x0159F0, "boxes tested", fight::BoxesTested);
+                AddHook(0x026FA4, "the model viewer's frame", kof2003::ModelStep);
             }
         };
+        f.model = &kof2003::Model(Fighter); // (model_facts.h)
         return f;
     }
 } // namespace
