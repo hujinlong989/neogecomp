@@ -15,13 +15,16 @@
 #include "fight.h"
 #include "model.h"
 
+#include <map>
+#include <set>
 #include <vector>
 
 namespace neogecomp::fight {
 
 struct AofModel {
     // In a piece
-    uint32_t number = 0, time = 0, speed = 0, frame = 0, flags = 0, facing = 0, request = 0, moves = 0;
+    uint32_t number = 0, time = 0, speed = 0, frame = 0, flags = 0, facing = 0;
+    uint32_t request = 0, moves = 0; // (Art of Fighting 2's: an animation asked for, and what a frame does beside its picture)
     uint32_t x = 0, height = 0, speeds = 0;
     // (a frame's time and speed: 256 to a frame of the game, or 1)
     bool fine = false;
@@ -29,18 +32,20 @@ struct AofModel {
     uint32_t state = 0, over = 0;
     // The state that does nothing, and the one that waits for an animation to be over to stand
     uint8_t still = 0, waits = 0;
-    // The pieces that are a fighter's shadow and the box that pushes the other (its last), the routine's number of a shadow
-    // and that of nothing; and a piece's box: whether it is on, and its top, the bottom after it
-    uint32_t shadow = 0, push = 0x800, boxOn = 0, boxTop = 0;
+    // The pieces that are a fighter's shadow and its last, the routine's number of a shadow and that of nothing; and a piece's box: whether it is on, and its top, the bottom after it
+    uint32_t shadow = 0, last = 0x800, boxOn = 0, boxTop = 0;
     uint16_t shadowDrawn = 0, nothing = 0;
+    uint32_t portrait = 0; // the piece that is a fighter's face beside its life (0: none)
+    bool leftSet = false;  // bit 0 of `facing` is that it faces left (not: right)
+    bool carries = false;   // a frame can move its fighter by itself, in the same frame of the game (Art of Fighting's do)
     uint32_t cameraX = 0;
+    uint32_t zoom = 0, zooming = 0; // the zoom (100: full size), and whether it is out or changing (0: neither)
     // The other pieces, and the routines' numbers of those that an animation throws (a shot, a cloth taken off): each ends as
     // the game ends it, its number 0, when another animation is shown
     uint32_t others = 0x10B000, otherCount = 64;
     std::vector<uint16_t> thrown;
-    // The numbers of a character's animations: the first, and how many
-    uint32_t (*first)(int character) = nullptr;
-    int (*count)(int character) = nullptr;
+    // The numbers of a character's animations
+    std::vector<uint32_t> (*numbers)(const Board &b, int character) = nullptr;
 };
 
 namespace aof_model {
@@ -56,6 +61,9 @@ namespace aof_model {
                                                 static_cast<uint32_t>(b.program[at + 2]) << 8 | b.program[at + 3]
                                           : 0;
     }
+    inline uint32_t Long(const Board &b, uint32_t address) {
+        return static_cast<uint32_t>(Word(b, address) & 0xFFFF) << 16 | (static_cast<uint32_t>(Word(b, address + 2)) & 0xFFFF);
+    }
     inline void SetLong(Board &b, uint32_t address, uint32_t value) {
         SetWord(b, address, static_cast<uint16_t>(value >> 16));
         SetWord(b, address + 2, static_cast<uint16_t>(value));
@@ -67,23 +75,26 @@ namespace aof_model {
     inline uint32_t FramesOf(const Board &b, uint32_t number) {
         return ProgramLong(b, ProgramLong(b, 0xFC) + 4 * number);
     }
-    inline uint32_t AnimationOf(const Board &b, int character, int, int index) {
-        const AofModel &m = TheAofModel();
-        if (index >= m.count(character)) {
-            return 0;
+    // (kept for each character: they are the program's, which stays as it is)
+    inline const std::vector<uint32_t> &NumbersOf(const Board &b, int character) {
+        static std::map<int, std::vector<uint32_t>> all;
+        const auto known = all.find(character);
+        if (known != all.end()) {
+            return known->second;
         }
-        const uint32_t number = m.first(character) + static_cast<uint32_t>(index), frames = FramesOf(b, number);
-        const uint32_t count = frames >> 24, at = frames & 0xFFFFFF;
-        if (!count || count > static_cast<uint32_t>(kFrames) || at + 4 * count > b.program.size()) {
-            return 0;
-        }
-        // (several numbers are the same one: shown once)
-        for (uint32_t before = m.first(character); before < number; before++) {
-            if (FramesOf(b, before) == frames) {
-                return 0;
+        std::vector<uint32_t> &list = all[character];
+        std::set<uint32_t> seen; // (several numbers are the same one: shown once)
+        for (const uint32_t number : TheAofModel().numbers(b, character)) {
+            const uint32_t frames = FramesOf(b, number), count = frames >> 24, at = frames & 0xFFFFFF;
+            if (count && count <= static_cast<uint32_t>(kFrames) && at + 4 * count <= b.program.size() && seen.insert(frames).second) {
+                list.push_back(number);
             }
         }
-        return 0x1000000 | number << 8;
+        return list;
+    }
+    inline uint32_t AnimationOf(const Board &b, int character, int, int index) {
+        const std::vector<uint32_t> &list = NumbersOf(b, character);
+        return index < static_cast<int>(list.size()) ? 0x1000000 | list[static_cast<size_t>(index)] << 8 : 0;
     }
     inline uint32_t RecordOf(const Board &b, uint32_t frame) {
         return ProgramLong(b, (FramesOf(b, NumberOf(frame)) & 0xFFFFFF) + 4 * (frame & 0xFF));
@@ -103,7 +114,7 @@ namespace aof_model {
     // What a frame does beside its picture (moving the fighter, throwing something) not done
     inline void Quiet(Board &b, uint32_t pieces) {
         const AofModel &m = TheAofModel();
-        for (uint32_t n = 0; n < 8; n++) {
+        for (uint32_t n = 0; m.moves && n < 8; n++) {
             SetByte(b, pieces + kSide * n + m.moves, 0);
         }
     }
@@ -121,6 +132,11 @@ namespace aof_model {
         Quiet(b, body);
     }
 
+    inline void FaceRight(Board &b) {
+        const AofModel &m = TheAofModel();
+        const uint8_t now = Byte(b, kPieces + m.facing);
+        SetByte(b, kPieces + m.facing, static_cast<uint8_t>(m.leftSet ? now & 0xFE : now | 1));
+    }
     inline void EndThrown(Board &b) {
         const AofModel &m = TheAofModel();
         for (uint32_t n = 0; n < m.otherCount; n++) {
@@ -137,10 +153,14 @@ namespace aof_model {
     // once it has, held
     inline void Show(Board &b, int, uint32_t frame) {
         const AofModel &m = TheAofModel();
+        if (const uint32_t moved = m.carries && frame ? Long(b, kPieces + m.speeds) : 0) {
+            SetLong(b, kFighter + m.x, Long(b, kFighter + m.x) - moved);
+            SetLong(b, kPieces + m.x, Long(b, kFighter + m.x));
+        }
         Still(b, kFighter, kPieces);
         if (!frame) {
             EndThrown(b);
-            SetByte(b, kPieces + m.facing, Byte(b, kPieces + m.facing) | 1);
+            FaceRight(b);
             SetByte(b, kFighter + m.state, m.waits);
             SetByte(b, m.over ? kFighter + m.over : kPieces + m.flags, 0x80);
             return;
@@ -148,7 +168,9 @@ namespace aof_model {
         const uint32_t number = NumberOf(frame), n = frame & 0xFF;
         const bool same = static_cast<uint32_t>(Word(b, kPieces + m.number) & 0xFFFF) == number;
         const int shown = same ? Byte(b, kPieces + m.frame) : -1;
-        SetByte(b, kPieces + m.request, 0);
+        if (m.request) {
+            SetByte(b, kPieces + m.request, 0);
+        }
         if (!same) {
             EndThrown(b);
         }
@@ -158,7 +180,7 @@ namespace aof_model {
         }
         // (a frame may turn the fighter round for those after it)
         if (shown < 0 || shown + 1 != static_cast<int>(n)) {
-            SetByte(b, kPieces + m.facing, Byte(b, kPieces + m.facing) | 1);
+            FaceRight(b);
         }
         SetWord(b, kPieces + m.number, static_cast<uint16_t>(number));
         SetByte(b, kPieces + m.frame, static_cast<uint8_t>(n - 1));
@@ -172,7 +194,7 @@ namespace aof_model {
     }
 
     // Player 2 doing nothing and not drawn, near enough for the picture not to be zoomed out, and
-    // with nothing to be hit or pushed away by (the box that pushes is far up)
+    // with nothing to be hit or pushed away by (its boxes are far up)
     inline void KeepBoth(Board &b, bool shadow) {
         const AofModel &m = TheAofModel();
         const uint32_t two = kFighter + kSide, pieces = kPieces + kPlayer2;
@@ -180,21 +202,25 @@ namespace aof_model {
         const uint32_t x = static_cast<uint32_t>(Word(b, kFighter + m.x) & 0xFFFF) + 0x20;
         SetLong(b, two + m.x, x << 16);
         SetLong(b, pieces + m.x, x << 16);
-        for (uint32_t at = pieces; at <= pieces + m.push; at += kSide) {
+        for (uint32_t at = pieces; at <= pieces + m.last; at += kSide) {
             SetWord(b, at, m.nothing);
             SetByte(b, at + m.boxOn, 0);
+            SetWord(b, at + m.boxTop, 0x7000);
+            SetWord(b, at + m.boxTop + 2, 0x7000);
         }
-        SetWord(b, pieces + m.push + m.boxTop, 0x7000);
-        SetWord(b, pieces + m.push + m.boxTop + 2, 0x7000);
+        if (m.portrait) {
+            SetWord(b, kPieces + m.portrait, m.nothing);
+        }
         SetWord(b, kPieces + m.shadow, shadow ? m.shadowDrawn : m.nothing);
     }
     inline void BeginBoth(Board &b) {
         const AofModel &m = TheAofModel();
-        const uint32_t x = static_cast<uint32_t>(Word(b, m.cameraX) + NeoVideo::kWidth / 2);
+        const uint32_t x = static_cast<uint32_t>(Word(b, m.cameraX + 2)); // (its middle, whatever the zoom)
         SetLong(b, kFighter + m.x, x << 16);
         SetLong(b, kPieces + m.x, x << 16);
-        SetByte(b, kFighter + m.facing, Byte(b, kFighter + m.facing) | 1);
-        SetByte(b, kPieces + m.facing, Byte(b, kPieces + m.facing) | 1);
+        SetByte(b, m.zooming, 0);
+        SetWord(b, m.zoom, 0x100); // (it was out while the two stood apart, and would take half a second to come in)
+        FaceRight(b);
     }
 } // namespace aof_model
 
