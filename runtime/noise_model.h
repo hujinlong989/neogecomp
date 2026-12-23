@@ -35,6 +35,8 @@ struct Places {
     int another = -1;              // the one that goes on with another animation
     // A character's table of animations, in the program
     uint32_t (*table)(const Board &b, int character) = nullptr;
+    // (its speed, where it would turn if it went past the second fighter as it walks or runs)
+    uint32_t speed = 0;
     // The second fighter kept out of the way
     void (*hide)(Board &b, uint32_t block) = nullptr;
 };
@@ -153,7 +155,8 @@ namespace engine {
 
     inline void Keep(Board &b, bool) {
         const Places &p = At();
-        SetWord(b, p.player2 + p.x, static_cast<uint16_t>(Word(b, p.player1 + p.x) + 1));
+        const int ahead = p.speed ? std::max(static_cast<int>(Word(b, p.player1 + p.speed)), 0) : 0;
+        SetWord(b, p.player2 + p.x, static_cast<uint16_t>(Word(b, p.player1 + p.x) + ahead + (ahead ? 2 : 1)));
         SetWord(b, p.player2 + p.height, 0);
         p.hide(b, p.player2);
     }
