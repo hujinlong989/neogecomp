@@ -20,6 +20,7 @@
 #pragma once
 
 #include "game.h"
+#include "model.h"
 
 #include <cstdint>
 #include <vector>
@@ -102,6 +103,9 @@ struct Facts {
     bool joinTogether = false;
     // A side the game's computer plays made a person's (Game::givenToPerson): the game's own flag of who plays the side
     void (*givenToPerson)(Board &b, int side) = nullptr;
+    // The model viewer (model.h): what it needs of the game, or none. Its match is reached as Start training's select
+    // screen is, then player 1's first button pressed for both sides while Description::choose says what is chosen
+    const model::Description *model = nullptr;
     // Secret characters (the Game page's switch, every fighting game's that has some: one row on the launcher's page for
     // every game): the byte of work RAM where the game keeps which of its hidden characters its select-screen code has
     // let in, and the bits that code sets there. Kept set while the switch is on; switched off, the bits it set are

@@ -23,6 +23,9 @@
 //   --card FILE                        its memory card: read from the file if it is there, and written to it at the end
 //   --training                         as Start in Training: the game's first command begun (a training session) and
 //                                      the board run to its select screen with the controls the game gives (--features)
+//   --command FRAME:WHICH              the menu's command WHICH of the game's (Game::commands), before that frame; at frame
+//                                      0 one that begins a mode, in place of --training's (--training)
+//   --saves DIR                        the folder the game's own files go under (the model viewer's exports)
 //   --give-person FRAME:SIDE           before that frame, a side the computer plays (0 or 1) made a person's as Coin does
 //                                      in a match replay (Game::givenToPerson): that side's --press must then move it
 //   --box-log FILE F1-F2               after each frame F1..F2: the frame, the hit boxes as the overlay draws them on
@@ -41,11 +44,13 @@
 #include "../machine/neogeo.h"
 #include "../machine/read_file.h"
 #include "../runtime/game.h"
+#include "../runtime/model.h"
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
 #include "png_write.h"
 #include "state_file.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -64,6 +69,7 @@ int main(int argc, char **argv) {
     std::map<uint64_t, std::string> z80Dumps;
     uint64_t frames = 600, lateCount = 0;
     int cpuSpeed = 1;
+    std::vector<std::pair<uint64_t, int>> commands;
     bool features = false, noOverlay = false, aesMode = false;
     std::string programPath, biosPath, setFolder, ramLogPath, boxLogPath, z80LogPath;
     uint64_t ramFrom = 0, ramTo = 0, boxFrom = 0, boxTo = 0, z80From = 0, z80To = 0;
@@ -77,6 +83,12 @@ int main(int argc, char **argv) {
         uint32_t p1, p2, system;
     };
     std::vector<Press> presses;
+    struct Poke {
+        uint64_t from, count;
+        uint32_t address;
+        std::string bytes;
+    };
+    std::vector<Poke> pokes;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         auto next = [&]() -> std::string {
@@ -111,6 +123,13 @@ int main(int argc, char **argv) {
         } else if (a == "--training") {
             training = true;
             features = true;
+        } else if (a == "--saves") {
+            SetSavesDir(next());
+        } else if (a == "--command") {
+            // (FRAME:WHICH; at frame 0: before the board's start, the board run to it as --training's is)
+            const std::string v = next();
+            commands.push_back({strtoull(v.c_str(), nullptr, 10), atoi(v.substr(v.find(':') + 1).c_str())});
+            training = features = true;
         } else if (a == "--dump-set") {
             setFolder = next();
         } else if (a == "--dump-program") {
@@ -166,6 +185,19 @@ int main(int argc, char **argv) {
             features = true;
             const std::string v = next();
             setFeatures.push_back({v.substr(0, v.find('=')), atoi(v.substr(v.find('=') + 1).c_str())});
+        } else if (a == "--poke") {
+            // (FRAME:COUNT:ADDRESS:BYTES, hex: written to work RAM before each of those frames, to find what an address does)
+            Poke p{};
+            unsigned long long from = 0, count = 0;
+            char bytes[65] = {};
+            if (sscanf(next().c_str(), "%llu:%llu:%x:%64[0-9A-Fa-f]", &from, &count, &p.address, bytes) != 4) {
+                fprintf(stderr, "--poke FRAME:COUNT:ADDRESS:BYTES\n");
+                return 2;
+            }
+            p.from = from;
+            p.count = count;
+            p.bytes = bytes;
+            pokes.push_back(p);
         } else if (a == "--press") {
             Press p{};
             unsigned long long from = 0, count = 0;
@@ -298,7 +330,8 @@ int main(int argc, char **argv) {
         }
         // (Start in Training: the command begun before the board's start, which makes it a session's)
         if (training && ThisGame().command) {
-            ThisGame().command(0);
+            const auto first = std::find_if(commands.begin(), commands.end(), [](const auto &c) { return c.first == 0; });
+            ThisGame().command(first == commands.end() ? 0 : first->second);
         }
         if (ThisGame().start) {
             ThisGame().start(*board);
@@ -394,6 +427,14 @@ int main(int argc, char **argv) {
         if (const auto it = given.find(f); it != given.end() && ThisGame().givenToPerson) {
             ThisGame().givenToPerson(*board, atoi(it->second.c_str()));
         }
+        for (const auto &[at, which] : commands) {
+            if (at && at == f && ThisGame().commandNow) {
+                ThisGame().commandNow(*board, which);
+            }
+        }
+        for (auto [at, value] = std::pair<size_t, int>{0, 0}; TakeFeatureValue(at, value);) {
+            values[at] = value;
+        }
         if (features && ThisGame().beforeFrame) {
             ThisGame().beforeFrame(*board, values);
         }
@@ -405,12 +446,20 @@ int main(int argc, char **argv) {
                 board->system = (bits & kUnseenStart ? kSysStart1 : 0u) | (bits & kUnseenStart2 ? kSysStart2 : 0u) | (bits & kUnseenCoin ? kSysCoin1 : 0u);
             }
         }
+        for (const Poke &p : pokes) {
+            for (size_t n = 0; f >= p.from && f < p.from + p.count && n + 1 < p.bytes.size(); n += 2) {
+                board->ram[(p.address + n / 2) & 0xFFFF] = static_cast<uint8_t>(strtoul(p.bytes.substr(n, 2).c_str(), nullptr, 16));
+            }
+        }
         board->RunFrame();
         if (board->frameLate) {
             lateCount++;
         }
         if (features && ThisGame().afterFrame) {
             ThisGame().afterFrame(*board, values);
+            if (model::Reported()) {
+                break;
+            }
         }
         if (features && getenv("NEOGECOMP_OVERLAY") && ThisGame().overlay) {
             std::vector<OverlayText> words;

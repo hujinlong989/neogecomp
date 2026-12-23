@@ -30,6 +30,7 @@
 // (+04) is 042B6A or 042C4C while its side still chooses
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/adk_model.h"
 #include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
@@ -38,15 +39,15 @@
 namespace neogecomp {
 
 namespace {
-    constexpr uint32_t kFighters = 0x100000, kFighterSpace = 0x100, kFighterRoutine = 0x01F0D6;
+    constexpr uint32_t kFighters = 0x100000, kFighterSpace = 0x100, kFighterRoutine = 0x01F0D6, kNothing = 0x01EF2C;
     constexpr uint32_t kProjectiles = 0x100900, kProjectileSpace = 0x80, kProjectileCount = 12;
     constexpr uint32_t kChosen = 0x10C542, kGround = 0x10C102, kClock = 0x10C109, kNoRound = 0x10C120, kRound = 0x10C121;
     constexpr uint32_t kCursors = 0x100380, kCursorSpace = 0x80, kCursorRoutine[] = {0x042B6A, 0x042C4C};
-    constexpr uint32_t kUserMode = 0x10FDAF;
+    constexpr uint32_t kStage = 0x10B005, kUserMode = 0x10FDAF;
     // In a fighter
     constexpr uint32_t kY = 0x00, kX = 0x02, kRoutine = 0x04, kPicture = 0x08, kFacing = 0x21, kScaleDown = 0x26, kScaleAcross = 0x27, kThere = 0x28,
                        kStep = 0x64;
-    constexpr uint32_t kPerson = 0x600A, kComputer = 0x600B, kLife = 0x600C, kLifeShown = 0x600D, kUntested = 0x605D, kDoing = 0x60D4,
+    constexpr uint32_t kCharacter = 0x6004, kPerson = 0x600A, kComputer = 0x600B, kLife = 0x600C, kLifeShown = 0x600D, kUntested = 0x605D, kDoing = 0x60D4,
                        kPushed = 0x60D5, kFlags = 0x60D6, kMovement = 0x60DA, kAttack = 0x60F8;
     // In a projectile
     constexpr uint32_t kShotKind = 0x2E, kShotBox = 0x4C, kShotSide = 0x52;
@@ -75,11 +76,15 @@ namespace {
         return static_cast<uint32_t>(fight::Word(b, address) & 0xFFFF) << 16 | static_cast<uint32_t>(fight::Word(b, address + 2) & 0xFFFF);
     }
 
+    // (or the model viewer's, which does nothing)
+    bool InRound(const Board &b, int player) {
+        const uint32_t routine = Long(b, At(player) + kRoutine);
+        return (routine == kFighterRoutine && fight::Byte(b, At(player) + kThere)) || routine == kNothing;
+    }
     // (between matches a person fights a bull alone, with the clock running: both must be there)
     bool Fighting(const Board &b) {
-        return fight::Byte(b, kUserMode) == 2 && fight::Byte(b, At(0) + kThere) && fight::Byte(b, At(1) + kThere) &&
-               fight::Byte(b, kRound) != 0 && fight::Byte(b, kNoRound) == 0 && Long(b, At(0) + kRoutine) == kFighterRoutine &&
-               Long(b, At(1) + kRoutine) == kFighterRoutine && fight::GameRunning(b, At(0));
+        return fight::Byte(b, kUserMode) == 2 && InRound(b, 0) && InRound(b, 1) &&
+               fight::Byte(b, kRound) != 0 && fight::Byte(b, kNoRound) == 0 && fight::GameRunning(b, At(0));
     }
 
     // One of the game's boxes (2041FE): its top down from the object's y, its height, its near edge ahead of the object's x and
@@ -143,6 +148,56 @@ namespace {
         }
     }
 
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::AdkModel k;
+            k.actions = 0x080000;
+            k.pictures = 0x295000;
+            k.fighters = 16;
+            k.firsts = 0x01F1D8;
+            k.perCharacter = 0x100;
+            k.extra = 0x00F36E;
+            k.cycles = 0x085EF0;
+            k.falls = 0x085000;
+            k.marks = 0x8000;
+            k.controls = 0x05227C;
+            k.step = 0x00F46C;
+            k.fighter = kFighterRoutine;
+            k.nothing = kNothing;
+            k.shadows[0] = 0x100600;
+            k.shadows[1] = 0x100680;
+            k.shadow = 0x00BD62;
+            k.faces = {300, 301, 330, 331};
+            k.lastPalette = 0x36;
+            // (the flashes of a move; no stage has these)
+            k.firstFlash = 0x38;
+            k.lastFlash = 0x7F;
+            model::Description m = fight::AdkDescription(k);
+            m.characters = {"Kim Dragon", "Hanzou", "Muscle Power", "J. Carn", "Janne", "Rasputin", "Fuuma", "Brocken",
+                            "Shura", "Ryoko", "Captain Kidd", "Mudman", "Erick", "Johnny Maximum", "Dio", "Neo Geegus"};
+            // (by the places they show; the numbers left out are of no stage, or the same place again)
+            static constexpr uint8_t kStages[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21, 28};
+            m.stages = {"Bus stop in Seoul", "Bamboo grove", "Building site", "Chinese palace", "French castle", "Red Square",
+                        "Temple gate", "Tank yard", "Thai temple", "Castle in blossom", "Pirates' cave", "Jungle village",
+                        "Viking ship", "Back alley", "Ruined colosseum", "Colosseum", "Ring", "Exploding spike ring",
+                        "Metal mesh ring"};
+            // (each side's fighter, once both have chosen theirs; the stage, once the game has: 3F while there is none)
+            m.choose = [](Board &b, int character, int stage) {
+                if (!fight::Byte(b, kChosen) || !fight::Byte(b, kChosen + 1)) {
+                    return;
+                }
+                fight::SetByte(b, At(0) + kCharacter, static_cast<uint8_t>(character + 1));
+                fight::SetByte(b, At(1) + kCharacter, character == 1 ? 7 : 2);
+                if (fight::Byte(b, kStage) < 0x3E) {
+                    fight::SetByte(b, kStage, kStages[stage]);
+                }
+            };
+            m.ready = Fighting;
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.fighting = Fighting;
@@ -185,6 +240,7 @@ namespace {
             fight::SetByte(b, At(p) + kComputer, 0);
             fight::SetByte(b, At(p) + kPerson, 0xFF);
         };
+        f.model = &Model();
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests them: projectiles, then the fighters' attacks)

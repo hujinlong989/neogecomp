@@ -11,6 +11,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -124,6 +125,44 @@ namespace {
         const bool done = fight::BoxesTested(c);
         g_throws = 0;
         return done;
+    }
+
+    // The model viewer (runtime/kof_model.h): the same engine, each side with one fighter, its number at kPick as it is
+    // picked; the match's stage is at 10ABDC
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0A17E4; // (7464)
+            k.records = 0x0A24D2;
+            k.pictures = {0x200002, 0x500000}; // (7252)
+            k.pieces = {0x0A172C, 0x300000}; // (7480, 7868)
+            k.bank = 0x400000;
+            k.stand = 0x028C94;
+            k.step = 0x012276;
+            k.nothing = 0x012274;
+            k.shadows = {0x012322};
+            k.player1 = kPlayer1;
+            k.playerSpace = kSpace;
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = kPick;
+            k.teams[1] = kPick + kPickSpace;
+            k.team = 1;
+            k.order = 8; // (17E68)
+            k.own = {{0x10, 0x2F}}; // (20: the second player's too, which is not drawn; its effects' are from there on)
+            k.neither.clear();
+            k.stage = 0x10ABDC; // (from the table at E469)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Iori Yagami", "Ryo Sakazaki", "Terry Bogard", "Mai Shiranui", "Kasumi Todoh",
+                            "Kim Kaphwan", "Mr. Karate", "Choi Bounge", "Earthquake", "Genjuro Kibagami", "Shiki",
+                            "Geese Howard", "Mars People", "Goenitz", "Athena", "Ryu", "Ken", "Chun-Li", "Guile", "Dhalsim",
+                            "Balrog", "Vega", "Sagat", "M. Bison", "Akuma", "Hugo", "Tessa", "Zero", "Demitri", "Dan",
+                            "Red Arremer", "Orochi Iori", "Serious Mr. Karate", "Violent Ken", "Shin Akuma"};
+            m.stages = {"Factory", "Railway", "Cathedral", "Forest", "Ruins", "Future city", "Shrine", "Heaven", "Hell",
+                            "Fenced cage"};
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -260,9 +299,11 @@ namespace {
                     return false;
                 });
                 AddHook(0x0022E2, "boxes tested", BoxesTested);
+                AddHook(0x012276, "the model viewer's frame", fight::KofModelStep);
                 AddHook(0x00293C, "a throw tested", ThrowTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

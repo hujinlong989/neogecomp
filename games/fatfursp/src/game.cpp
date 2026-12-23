@@ -4,6 +4,7 @@
 // program's tests. Leads: Dammit's Garou hitbox viewer and peon2's training mode.
 // 018028 reads the count and pointer together. The push body is record type zero.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/fury2_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
@@ -118,8 +119,47 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury2_model.h). The two sides' characters are at 10419A and 10419C, their colours at 1041A2
+    // and 1041A3, the match's stage at 10B2EC: a character's own, by the same numbers
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::Fury2Model k;
+            k.rows = 0x6994;
+            k.times = 0x69E4;
+            k.places = 0x81800;
+            k.list = 0x84BD4;
+            k.laterPlaces = 0x80000;
+            k.laterList = 0x807BC;
+            k.later = 0x12;
+            k.stand = 0x24898;
+            k.step = 0x246A4;
+            k.nothing = 0x18584;
+            k.shadow = 0x1032C;
+            k.shadow1 = k.shadow2 = 0x5100;
+            k.shadowPalette = 0x22;
+            model::Description m = fight::Fury2Description(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Big Bear", "Jubei Yamada", "Cheng Sinzan", "Kim Kaphwan",
+                            "Mai Shiranui", "Duck King", "Tung Fu Rue", "Billy Kane", "Axel Hawk", "Laurence Blood", "Geese Howard",
+                            "Wolfgang Krauser", "Ryo Sakazaki"};
+            m.stages = {"The railway, America", "The canal, Italy", "The river, Thailand", "The truck, Australia", "The hall, Japan",
+                        "Sea Palace, Hong Kong", "The palace gate, Korea", "The rafts, Japan", "The show, America", "The gorge, China",
+                        "Tower Bridge, England", "The ring, America", "The bullring, Spain", "The shrine on the water, Japan",
+                        "The castle, Germany", "The garden, Japan"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x10419A, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x10419C, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x1041A2, 0x0040);
+                SetWord(b, 0x10B2EC, static_cast<uint16_t>(stage + 1));
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, 0x1041A7) == 0x45; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kStageId) == 0; };
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x100037) & (1 << p)) != 0; };

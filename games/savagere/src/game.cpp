@@ -28,6 +28,7 @@
 //   94  life (F0 full); 9A what is left of its being dazed; A6 not negative: nothing hits it yet
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
+#include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -174,8 +175,234 @@ namespace {
         }
     }
 
+    // --- the model viewer (runtime/model.h) ---
+    // An animation is begun by its number (+3C, and bit 5 of +0B) and stepped at 01E500, as the block is drawn by the routine
+    // after it (01EB5A, both). The character's table of words (05F9CE, by +38) gives a number in the list at 200000, or from
+    // 1000 on in the one at 280000: where the frames are. A word with its top bit set is a place in the words at 061E0E:
+    // there the number is, and those of one or two things more drawn with it, a block each ("PILE ACT", whose +B0 is the
+    // fighter's). A frame (01E7D8): its flags (20 the last, 40 gone round from), its time (0 for good), the picture, two
+    // bytes for its place, how many boxes and these, 6 bytes each. +41 is which frame it is, +44 where the next one is
+    constexpr uint32_t kActions = 0x05F9CE, kComposites = 0x061E0E;
+    constexpr uint32_t kStand = 0x03C29C, kDraw = 0x01EB5A, kNothing = 0x01EB2A, kShadow = 0x02FA78; // (routines: standing begun; stepped and drawn, no more; an `rts`; a fighter's shadow)
+    constexpr int kModelFrames = 0x80, kActionCount = 0x160;
+    constexpr int kEffects = 312; // (from here to 351 every character's table has the same: flames, dust, sparks, nobody in them)
+    constexpr uint32_t kAction = 0x3C, kFrameTime = 0x40, kFrameNumber = 0x41, kFrameSpent = 0x42, kNextRecord = 0x44, kFrameFlags = 0x4A, kOwner = 0xB0;
+
+    void SetLong(Board &b, uint32_t address, uint32_t value) {
+        fight::SetWord(b, address, static_cast<uint16_t>(value >> 16));
+        fight::SetWord(b, address + 2, static_cast<uint16_t>(value));
+    }
+    // (the program as the 68000 sees it: its first MB at 000000, its second at 200000)
+    uint8_t ProgramByte(const Board &b, uint32_t address) {
+        if (address >= 0x200000) {
+            address -= 0x100000;
+        }
+        return address < b.program.size() ? b.program[address] : 0;
+    }
+    uint32_t ProgramWord(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(ProgramByte(b, at)) << 8 | ProgramByte(b, at + 1);
+    }
+    uint32_t ProgramLong(const Board &b, uint32_t at) {
+        return ProgramWord(b, at) << 16 | ProgramWord(b, at + 2);
+    }
+    uint32_t ActionWord(const Board &b, int character, int action) {
+        return ProgramWord(b, ProgramLong(b, kActions + 4u * static_cast<uint32_t>(character)) + 2u * static_cast<uint32_t>(action));
+    }
+    // The frames numbered so; 0 if there are none
+    uint32_t FramesOf(const Board &b, uint32_t number) {
+        const bool second = number >= 0x1000;
+        const uint32_t from = ProgramLong(b, (second ? 0x280000 : 0x200000) + 4 * (number & 0xFFF));
+        if (from & 0x80000001) {
+            return 0;
+        }
+        const uint32_t at = from + (second ? 0x281D7C : 0x202E24);
+        return at < (second ? 0x2A0EAFu : 0x22B3C3u) ? at : 0;
+    }
+    uint32_t RecordAt(const Board &b, uint32_t frames, uint32_t number) {
+        for (; number && frames; number--) {
+            frames += 8 + 6 * ProgramByte(b, frames + 7);
+        }
+        return frames;
+    }
+    uint32_t RecordOf(const Board &b, int character, uint32_t frame) {
+        uint32_t word = ActionWord(b, character, static_cast<int>(frame >> 8 & 0xFFFF));
+        if (word & 0x8000) {
+            word = ProgramWord(b, kComposites + 2 * (word & 0x3FFF));
+        }
+        return RecordAt(b, FramesOf(b, word), frame & 0xFF);
+    }
+    // Whose a picture is, by its number: each fighter's are 200 numbers or more together, those of two built alike in one (by
+    // the first of them). -1: an effect, anybody's
+    int OwnerOf(uint32_t picture) {
+        constexpr int8_t kOwners[] = {0, 1, 2, 2, 4, 5, 6, 8, 7, 7, 9};
+        if ((picture >= 0x0DC0 && picture < 0x0E00) || (picture >= 0x1600 && picture < 0x17E0) || picture >= 0x1800) {
+            return -1;
+        }
+        return picture >= 0x1400 ? 9 : kOwners[picture >> 9];
+    }
+    // (another fighter's pictures would be in the wrong colours: a number not used has a 0, Hayate's first, and the tables of
+    // Joker, Chung, Gordon and the grown Chung have others' from 206 to 221)
+    bool AnothersPictures(const Board &b, int character, uint32_t frame) {
+        constexpr int8_t kLike[] = {0, 1, 2, 2, 4, 5, 6, 7, 8, 9, 9, 7};
+        const int owner = OwnerOf(ProgramWord(b, RecordOf(b, character, frame) + 2));
+        return owner >= 0 && owner != kLike[character];
+    }
+    // (a frame: never 0, a later one of the same action larger)
+    uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
+        const int action = list * 256 + index;
+        if (action >= kActionCount) {
+            return 0;
+        }
+        const uint32_t frame = 0x1000000u | static_cast<uint32_t>(action) << 8;
+        for (int before = 0; before < action; before++) {
+            if (ActionWord(b, character, before) == ActionWord(b, character, action)) {
+                return 0;
+            }
+        }
+        return RecordOf(b, character, frame) && (action >= kEffects || !AnothersPictures(b, character, frame)) ? frame : 0;
+    }
+    int ModelTime(const Board &b, int character, uint32_t frame) {
+        const int time = ProgramByte(b, RecordOf(b, character, frame) + 1);
+        return time ? time : 8;
+    }
+    uint32_t ModelNext(const Board &b, int character, uint32_t frame) {
+        const uint32_t at = RecordOf(b, character, frame);
+        const uint8_t flags = ProgramByte(b, at);
+        if (!ProgramByte(b, at + 1) || (flags & 0x20) || static_cast<int>(frame & 0xFF) + 1 >= kModelFrames) {
+            return 0;
+        }
+        return (flags & 0x40) ? frame & ~0xFFu : frame + 1;
+    }
+    // A block's frame `number` of those at `frames` given as the one to come, its time up; once it is in, held (+0B bit 6)
+    void HoldFrame(Board &b, uint32_t at, uint32_t frames, uint32_t number) {
+        const uint32_t record = RecordAt(b, frames, number);
+        const uint8_t flags = fight::Byte(b, at + kFlips);
+        if (Long(b, at) == kDraw && Long(b, at + kNextRecord) == RecordAt(b, record, 1) && fight::Byte(b, at + kFrameNumber) == number) {
+            fight::SetByte(b, at + kFlips, (flags & ~0x20) | 0x40);
+            return;
+        }
+        SetLong(b, at, kDraw);
+        fight::SetByte(b, at + kFlips, flags & ~0x60);
+        fight::SetByte(b, at + kFrameTime, 0);
+        fight::SetByte(b, at + kFrameNumber, static_cast<uint8_t>(number - 1));
+        fight::SetWord(b, at + kFrameSpent, 0);
+        fight::SetByte(b, at + kFrameFlags, 0);
+        SetLong(b, at + kNextRecord, record);
+    }
+    // (every block of a name that is one fighter's)
+    template <class Do> void EachPiece(const Board &b, const char *name, uint32_t fighter, Do &&act) {
+        for (uint32_t at = 0x100000; at < 0x108000; at += 0x100) {
+            if (Named(b, at + kName, name) && (fight::Word(b, at + kOwner) & 0xFFFF) == static_cast<int>(fighter & 0xFFFF)) {
+                act(at);
+            }
+        }
+    }
+    // Whether what is shown is one of those effects. A fighter's shadow is in palette 21, which some of them are in too: they
+    // are shown without one
+    bool g_effectShown = false;
+    void ModelShow(Board &b, int character, uint32_t frame) {
+        const int action = static_cast<int>(frame >> 8 & 0xFFFF);
+        g_effectShown = frame && action >= kEffects;
+        if (g_effectShown) {
+            EachPiece(b, "SHADOW ", Block(b, 0), [&](uint32_t at) { SetLong(b, at, kNothing); });
+        }
+        const uint32_t at = Block(b, 0);
+        const bool same = frame && Long(b, at) == kDraw && fight::Word(b, at + kAction) == action;
+        if (!same) {
+            EachPiece(b, "PILE ACT", at, [&](uint32_t piece) { SetLong(b, piece, kEndObject); });
+        }
+        if (!frame) {
+            SetLong(b, at, kStand);
+            return;
+        }
+        fight::SetWord(b, at + kHeight, 0);
+        if (!same) {
+            // (begun by the game, which makes the blocks of what is drawn with it)
+            SetLong(b, at, kDraw);
+            fight::SetWord(b, at + kAction, static_cast<uint16_t>(action));
+            fight::SetByte(b, at + kFlips, (fight::Byte(b, at + kFlips) & ~0x40) | 0x20);
+            return;
+        }
+        HoldFrame(b, at, RecordOf(b, character, frame & ~0xFFu), frame & 0xFF);
+        EachPiece(b, "PILE ACT", at, [&](uint32_t piece) {
+            // (the piece may have fewer frames, or go round sooner)
+            const uint32_t frames = FramesOf(b, static_cast<uint32_t>(fight::Word(b, piece + 0x3E) & 0xFFFF));
+            uint32_t number = 0;
+            for (uint32_t n = 0; n < (frame & 0xFF); n++) {
+                const uint32_t record = RecordAt(b, frames, number);
+                const uint8_t flags = ProgramByte(b, record);
+                number = (flags & 0x20) || !ProgramByte(b, record + 1) ? number : (flags & 0x40) ? 0 : number + 1;
+            }
+            HoldFrame(b, piece, frames, number);
+            fight::SetByte(b, piece + kFlips, (fight::Byte(b, piece + kFlips) & ~4) | (fight::Byte(b, at + kFlips) & 4));
+            for (uint32_t n = kX; n < kSizeY + 2; n += 2) {
+                fight::SetWord(b, piece + n, static_cast<uint16_t>(fight::Word(b, at + n)));
+            }
+        });
+    }
+    // Player 2 and what is drawn with him doing nothing, undrawn, near enough for the picture not to be zoomed out
+    void ModelKeep(Board &b, bool shadow) {
+        const uint32_t one = Block(b, 0), two = Block(b, 1);
+        SetLong(b, two, kNothing);
+        SetLong(b, two + kX, Long(b, one + kX) + (0x10u << 16));
+        SetLong(b, two + kHeight, 0);
+        fight::SetByte(b, two + kBoxCount, 0);
+        EachPiece(b, "PILE ACT", two, [&](uint32_t at) { SetLong(b, at, kNothing); });
+        EachPiece(b, "SHADOW ", two, [&](uint32_t at) { SetLong(b, at, kNothing); });
+        EachPiece(b, "SHADOW ", one, [&](uint32_t at) { SetLong(b, at, shadow ? kShadow : kNothing); });
+        // (the lake's fish, who come after a while to bite whoever stands there, stay under: 0557E0 has them come)
+        for (uint32_t at = 0x100000; at < 0x108000; at += 0x100) {
+            if (Long(b, at) == 0x0557E0) {
+                SetLong(b, at, kNothing);
+            }
+        }
+    }
+    const model::Description &Model() {
+        static const model::Description description = [] {
+            model::Description m;
+            m.characters = {"Hayate", "Eagle", "Gozu", "Mezu", "Carol", "Nicola", "Joker", "Chung", "Gordon", "King Lion", "King Lion, the boss",
+                            "Chung, grown"};
+// (11 to 13 are the first again with what is to be broken in it, seen smaller)
+            m.stages = {"Temple", "Wrestling ring", "Lava cave", "Icy lake", "Amusement park", "Submarine dock", "Slums", "Market street", "Police chase",
+                        "King Lion's hall", "King Lion's hall, in ruins"};
+            // (what the select screens leave with their own block, which the match is made from as they end: 006A0C)
+            m.choose = [](Board &b, int character, int stage) {
+                for (uint32_t at = 0x100000; at < 0x108000; at += 0x100) {
+                    if (Named(b, at + kName, "SEL DIR ") && Named(b, kTask, "SELECT")) {
+                        fight::SetByte(b, at + 0xD5, static_cast<uint8_t>(stage));
+                        fight::SetByte(b, at + 0xD6, static_cast<uint8_t>(character));
+                    }
+                }
+            };
+            m.ready = [](const Board &b) { return Fighting(b) && fight::Word(b, kClock) != 0x603C; };
+            m.begin = [](Board &b) {
+                const uint32_t at = Block(b, 0);
+                fight::SetWord(b, at + kX, static_cast<uint16_t>(fight::Word(b, kCameraX) + NeoVideo::kWidth / 2));
+                fight::SetByte(b, at + kFlips, fight::Byte(b, at + kFlips) & ~4);
+            };
+            m.keep = ModelKeep;
+            m.lists = 2;
+            m.animationAt = ModelAnimation;
+            m.frameTime = ModelTime;
+            m.nextFrame = ModelNext;
+            m.showFrame = ModelShow;
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x10 && palette < 0x40 && (palette != 0x21 || g_effectShown) ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                const uint32_t at = Block(b, 0);
+                x = fight::Word(b, at + kX) - fight::Word(b, kCameraX);
+                y = kBottom + fight::Word(b, kCameraY) - fight::Word(b, at + kHeight) - (fight::Word(b, at + kDepth) >> 1);
+            };
+            return m;
+        }();
+        return description;
+    }
+
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 2480;
         f.selecting = Selecting;
         f.chosen = Chosen;

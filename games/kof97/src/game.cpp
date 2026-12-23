@@ -10,6 +10,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -35,6 +36,46 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The teams are at 10A84B and 10A85C, three characters each (FF: none yet), the
+    // match's stage at 10A7EA
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0AFBCA; // (5A46)
+            k.records = 0x200002;
+            k.pictures = {0x200002, 0x200000}; // (5910)
+            k.pieces = {0x250000, 0x200000}; // (5A6C)
+            k.bank = 0x300000;
+            k.stand = 0x00F43E;
+            k.step = 0x02A8E8;
+            k.nothing = 0x02A9C4;
+            k.shadows = {0x02A942};
+            k.others = {0x02A34E, 0x029DF8}; // (the team beside the fight; the faces by the life bars)
+            k.screenLeft = 0x10B0CA;
+            k.teams[0] = 0x10A84B;
+            k.teams[1] = 0x10A85C;
+            k.stage = 0x10A7EA;
+            for (int n = 0; n < 32; n++) {
+                k.characters.push_back(n);
+            }
+            for (int n : {21, 22, 23}) {
+                k.characters.push_back(n | fight::KofModel::kOther);
+            }
+            k.own = {{0x10, 0x2F}, {0xFA, 0xFA, 30}}; // (Orochi's own)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Leona", "Ralf", "Clark", "Athena Asamiya",
+                            "Sie Kensou", "Chin Gentsai", "Chizuru Kagura", "Mai Shiranui", "King", "Kim Kaphwan",
+                            "Chang Koehan", "Choi Bounge", "Yashiro Nanakase", "Shermie", "Chris", "Ryuji Yamazaki",
+                            "Blue Mary", "Billy Kane", "Iori Yagami", "Orochi Iori", "Orochi Leona", "Orochi",
+                            "Shingo Yabuki", "Orochi Yashiro", "Orochi Shermie", "Orochi Chris"};
+            m.stages = {"Stadium", "Amusement park", "Bali", "Chinatown", "Korea", "Monaco", "Orochi's, red", "Orochi's, blue"};
+            return m;
+        }();
+        return d;
     }
 
     // How many fighters a side picks: three, or one in a home console's Single play and Single VS (bit 0 of the byte at
@@ -117,8 +158,10 @@ namespace {
                 AddHook(0x066D6A, "wide walls", fight::KofWalls);
                 AddHook(0x066F48, "wide camera", fight::KofCamera);
                 AddHook(0x003698, "boxes tested", fight::BoxesTested);
+                AddHook(0x02A8E8, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

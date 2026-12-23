@@ -301,6 +301,11 @@ const std::vector<GadgetFeature> &GadgetFeatures() {
                        "This machine's frame rate over the last half minute: the longest time between two frames shown in "
                        "each eight, against the board's frame, red where a frame came late, and the rate as a number. The "
                        "game's own slowdown is the Speed graph's, not this one's." + std::string(kAbout)});
+        out.push_back({"gadget_frame_time", "Frame time graph",
+                       "How long this machine works on each frame, in milliseconds, as bars against the time the board's "
+                       "screen gives one (the line): green with time to spare, yellow, then red where frames begin to drop. "
+                       "The FPS graph shows a frame once it is late; this shows how near it is. It is the processor's time: "
+                       "where the graphics chip is what falls behind, the late frame is marked red over the line." + std::string(kAbout)});
         out.push_back({"gadget_controls", "Controls", "Player 1's stick and buttons held." + std::string(kAbout)});
         return out;
     }();
@@ -470,6 +475,23 @@ void SetSavesDir(const std::string &dir) {
     g_savesDir = dir;
 }
 
+namespace {
+    std::vector<std::pair<size_t, int>> g_changes;
+}
+void SetFeatureValue(const std::string &name, int value) {
+    if (const size_t at = FeatureIndex(name); at < AllFeatures().size()) {
+        g_changes.push_back({at, value});
+    }
+}
+bool TakeFeatureValue(size_t &at, int &value) {
+    if (g_changes.empty()) {
+        return false;
+    }
+    at = g_changes.front().first;
+    value = g_changes.front().second;
+    g_changes.erase(g_changes.begin());
+    return true;
+}
 const std::string &SavesDir() {
     return g_savesDir;
 }

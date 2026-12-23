@@ -25,6 +25,7 @@
 //   109198, 10919A   active collidable objects list (count word, then 16-bit offsets into 100000: 02F21C)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
@@ -208,6 +209,37 @@ namespace {
         }
     }
 
+    // --- The model viewer (runtime/samsho_model.h) ---
+    // (01AA0 finds an animation by 1C14 and 1CC4, 0297E goes past a frame's movement by 29E0; the fighter's routine as it
+    // stands is the first of its states', 05E83C)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::SamshoModel k;
+            k.words = 0x001C14;
+            k.places = 0x001CC4;
+            k.movements = 0x0029E0;
+            k.numbers = 0x730;
+            k.blank = 0x7800;
+            k.stand = 0x049E86;
+            k.shadow = 0x02C808;
+            k.step = 0x01AC06;
+            k.nothing = 0x00E6D6;
+            k.blocks = kBlocks;
+            k.characters = kCharacters;
+            k.stage = 0x108B2A;
+            k.cameraLeft = kCameraLeft;
+            k.cameraY = kCameraY;
+            k.cameraMiddle = 0x1097B8;
+            k.clock = kClock;
+            return fight::SamshoDescription(k, {"Haohmaru", "Nakoruru", "Rimururu", "Hanzo Hattori", "Galford", "Kyoshiro Senryo", "Ukyo Tachibana",
+                                                "Genjuro Kibagami", "Basara", "Shizumaru Hisame", "Gaira Kafuin", "Shiro Tokisada Amakusa", "Jubei Yagyu",
+                                                "Zankuro Minazuki", "Charlotte", "Tam Tam", "Kazuki Kazama", "Sogetsu Kazama"},
+                                            {"Cherry trees at night", "Rocks below the castle", "Village at night", "Old temple", "Bamboo wood", "Hall of statues",
+                                                "Seashore", "Burning village", "Castle ruins", "Amakusa's castle, the spirit", "Amakusa's castle"});
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 820 frames after both players joined, nothing pressed)
@@ -330,6 +362,7 @@ namespace {
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

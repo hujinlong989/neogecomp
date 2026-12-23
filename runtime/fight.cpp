@@ -50,7 +50,8 @@ namespace {
     // What the tools keep (Board::featureWords)
     enum Kept {
         kSession,       // 1 in a training session (Start training, or Start in: Training; Reset and any other start end it),
-                        // 2 in one online for two players (Game::trainingTogether)
+                        // 2 in one online for two players (Game::trainingTogether); kViewer and what it shows, in the
+                        // model viewer
         kWay,           // what the dummy is doing (Way: the Dummy page's row, or what Coin made of it)
         kMenuWay,       //   and the page's row as it was last seen (a change made there is the dummy's way from then on)
         kWayBefore,     //   what Coin's taps go back to
@@ -127,8 +128,13 @@ namespace {
     }
     // A training session is on (Start training, Start in: Training; kept with the board: a Reset or any other start ends it).
     // The tools that change the game, and the dummy, work only in one
+    constexpr uint32_t kViewer = 3; // (the low byte; above it, model::Key: whose viewer it is)
     bool Training(const Board &b) {
-        return b.featureWords[kSession] != 0;
+        return b.featureWords[kSession] != 0 && (b.featureWords[kSession] & 0xFF) != kViewer;
+    }
+    // The model viewer is on, or on its way there
+    bool Viewing(const Board &b) {
+        return b.featureWords[kSession] == (kViewer | model::Key() << 8);
     }
     // (online, for two: each player their own side, no dummy)
     bool Together(const Board &b) {
@@ -287,7 +293,13 @@ namespace {
         bool on = false;      // (the run to the first choice is under way)
         uint32_t pending = 0; // (the next board made is a session's: its kSession)
         uint32_t frames = 0, joined = 0;
+        bool begin = false; // (the model viewer's: its choices still to be taken)
+        bool view = false; // (the model viewer's: on past the select screen, to its round)
     } g_run;
+    // (the model viewer's way from the select screen to its round)
+    bool Choosing(const Board &b) {
+        return g_run.on && g_run.view && Viewing(b) && g_run.joined > static_cast<uint32_t>(g_facts.selectAfterJoin);
+    }
     constexpr uint32_t kRunMost = 60 * 180;
     int Unseen(Board &b, const std::vector<int> &) {
         if (!g_run.on) {
@@ -310,6 +322,9 @@ namespace {
         const uint8_t one = b.ram[0xFDB6], two = b.ram[0xFDB7];
         if (g_run.joined || (one == 1 && two == 1)) {
             if (++g_run.joined > static_cast<uint32_t>(g_facts.selectAfterJoin)) {
+                if (g_run.view) {
+                    return g_run.frames % 40 < 4 ? static_cast<int>(kInButton1) : 0;
+                }
                 g_run.on = false;
                 return -1;
             }
@@ -393,10 +408,50 @@ namespace {
         }
     }
 
+    // The model viewer's frame: on its way (what is chosen written over the players' choices), or there
+    void BeforeViewer(Board &b, const std::vector<int> &values) {
+        uint32_t &session = b.featureWords[kSession];
+        if (session == kViewer && g_run.begin) {
+            g_run.begin = false;
+            model::Begin(values, false); // (the board just made for it: with the choices as they are now)
+            session |= model::Key() << 8;
+        } else if ((session & 0xFF) == kViewer && !Viewing(b)) {
+            session = 0; // (a state saved in another viewer: its match is played on as any)
+        }
+        if (Viewing(b) && !g_run.on && model::Changed(values) && b.HasKept(Board::kViewerSlot)) {
+            // (another character or stage: back to the select screen as it was kept on the way, not the board from its start)
+            b.PutBack(Board::kViewerSlot);
+            model::Off(b);
+            model::Begin(values, true);
+            b.featureWords[kSession] = kViewer | model::Key() << 8;
+            g_run = Run{};
+            g_run.on = g_run.view = true;
+            g_run.joined = static_cast<uint32_t>(g_facts.selectAfterJoin) + 1;
+        }
+        if (Choosing(b)) {
+            if (!b.HasKept(Board::kViewerSlot)) {
+                b.KeepNow(true, Board::kViewerSlot);
+            }
+            model::Choose(b);
+            g_run.on = !model::Arrived(b);
+        }
+        if (!Viewing(b) || g_run.on || !Fighting(b)) {
+            model::Off(b);
+            return;
+        }
+        for (int p = 0; p < 2 && g_facts.setLife; p++) {
+            g_facts.setLife(b, p, g_facts.lifeFull);
+        }
+        if (g_facts.holdClock) {
+            g_facts.holdClock(b);
+        }
+        model::BeforeFrame(b, values);
+    }
+
     void BeforeFrame(Board &b, const std::vector<int> &values) {
         if (g_facts.strip.first || g_facts.stageColumns) {
             b.video.strip = g_facts.strip;
-            b.video.Wide(Value(values, kWide) > 0 && Fighting(b));
+            b.video.Wide(Value(values, kWide) > 0 && Fighting(b) && !Viewing(b));
             b.video.beforeScene = nullptr;
             if (!b.video.widePicture.empty() && g_facts.stageAtPicture) {
                 b.video.beforeScene = [](void *board) { Scenery(*static_cast<Board *>(board)); };
@@ -429,6 +484,9 @@ namespace {
                 set = 0;
             }
         }
+        if (g_facts.model) {
+            BeforeViewer(b, values);
+        }
     }
 
     // The tools' controls put in over the players': worked out the first time the game reads the controls in a frame
@@ -439,7 +497,12 @@ namespace {
     void Step(Board &b, const std::vector<int> &values);
     void AfterInputRead(Board &b) {
         // (none of the tools while Start training runs the game to its match: its How to play is a fight of the game's own)
-        if (!g_values || g_run.on) {
+        if (!g_values || g_run.on || Viewing(b)) {
+            if (Choosing(b)) {
+                b.inputs[1] = b.inputs[0]; // (one press chooses for both)
+            } else if (Viewing(b) && !g_run.on) {
+                model::TakeControls(b);
+            }
             return;
         }
         uint32_t *w = b.featureWords;
@@ -827,6 +890,12 @@ namespace {
     }
 
     void AfterFrame(Board &b, const std::vector<int> &values) {
+        if (Viewing(b)) {
+            if (!g_run.on) {
+                model::AfterFrame(b, values);
+            }
+            return;
+        }
         uint32_t *w = b.featureWords;
         const bool fighting = Fighting(b), session = Training(b);
         // Each fighter's life: a fall is a hit taken; the combo's damage counted until the fighter is left alone
@@ -949,6 +1018,9 @@ namespace {
     uint64_t g_historyFrame = 0;
 
     void Overlay(const Board &b, const std::vector<int> &values, std::vector<OverlayText> &out) {
+        if (Viewing(b)) {
+            return; // (its own panel)
+        }
         const uint32_t *w = b.featureWords;
         const bool fighting = Fighting(b);
         // The input history: a line a change, newest at the top, with how many frames it was held
@@ -1395,12 +1467,13 @@ Game MakeGame(const Facts &facts) {
     game.command = [](int which) {
         // (the board made anew is a training session: its kSession is set as it is made, game.start)
         g_run = Run{};
-        g_run.on = which == 0;
-        g_run.pending = which == 0 ? 1 : 0;
+        g_run.view = g_run.begin = model::IsStart(which);
+        g_run.on = which == 0 || g_run.view;
+        g_run.pending = which == 0 ? 1 : g_run.view ? kViewer : 0;
     };
     // (a training session's run presses Start for both players, as an MVS takes them: an AES's game goes to its own mode
     // select instead, so the session's board is an MVS; a Reset makes the System mode's again)
-    game.commandOnMvs = [](int which) { return which == 0; };
+    game.commandOnMvs = [](int which) { return which == 0 || model::IsStart(which); };
     game.trainingTogether = []() {
         g_run = Run{};
         g_run.on = true;
@@ -1422,10 +1495,10 @@ Game MakeGame(const Facts &facts) {
     game.overlay = Overlay;
     game.marks = Marks;
     game.keepPoint = KeepPoint;
-    game.pointKeys = [](const Board &b, const std::vector<int> &) { return Training(b); };
+    game.pointKeys = [](const Board &b, const std::vector<int> &) { return Training(b) || Viewing(b); };
     game.inTraining = [](const Board &b) { return Training(b); };
     game.menuOpened = [](Board &b) { b.featureWords[kTaps] = 0; }; // (a Coin tap waiting to be one or two: dropped)
-    game.playing = [](Board &b) { return Fighting(b); };
+    game.playing = [](Board &b) { return Fighting(b) && !Viewing(b); };
     if (facts.strip.first || facts.stageColumns) {
         add(kWide, {"widescreen", "Display", "Widescreen",
                     facts.boardsWalls ? "Show fights in 16:9. The fighters keep to the original fighting area. Experimental. Off online."
@@ -1434,6 +1507,14 @@ Game MakeGame(const Facts &facts) {
             add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
                          "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
         }
+    }
+    if (facts.model) {
+        game.commandNow = model::Command;
+        game.commandFolder = model::CommandFolder;
+        game.panel = []() -> const model::Panel & { return model::ShownPanel(); };
+        game.slowedBy = [](const Board &b, const std::vector<int> &values) { return Viewing(b) && !g_run.on ? model::SlowedBy(values) : 1; };
+        game.noAhead = [](const Board &b) { return Viewing(b); };
+        model::Register(*facts.model, game);
     }
     game.round = facts.round;
     game.roundIsMatch = facts.roundIsMatch;

@@ -736,10 +736,16 @@ void NeoGeo::Redraw() {
     static NeoVideo copy;
     copy = video;
     copy.beforeScene = nullptr; // (its scenery is made already)
+    copy.parts.made = nullptr;
     for (int line = 0; line < NeoVideo::kLines; line++) {
         copy.s.line = line;
         copy.LineBegin();
         copy.LineEnd(line, m_picture.data(), true);
+    }
+    if (video.parts.on && video.parts.made) {
+        video.parts.stage.swap(copy.parts.stage);
+        video.parts.model.swap(copy.parts.model);
+        video.parts.made(video.parts.of, m_picture.data());
     }
     video.widePicture.swap(copy.widePicture);
     video.sceneSprites.swap(copy.sceneSprites);

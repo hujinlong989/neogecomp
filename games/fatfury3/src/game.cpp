@@ -4,6 +4,7 @@
 // program's tests. Leads: Dammit's Garou hitbox viewer and peon2's training mode.
 // EFFE compares five-byte records in the first bank, from each object's list.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/fury_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
@@ -122,8 +123,44 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury_model.h). The two sides' characters are at 10561C and 10561E, the stage at 105626
+    // (the one being shown at 105628), 1 to 15 (15 is 5 again)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::FuryModel k;
+            k.rows = 0xEB30;
+            k.times = 0xEB7C;
+            k.places = 0xECD2;
+            k.stand = 0x31D1A;
+            k.step = 0x3077C;
+            k.nothing = 0x107A;
+            k.stage = kStage;
+            k.ownPalettes = 0x70;
+            k.fire = 0xFA; // (Mai's)
+            k.shadow = 0;
+            k.shadowObject = 0x121FE;
+            k.apart = 0x50; // (the camera, at 10276, keeps both between 50 and F0 of the picture)
+            model::Description m = fight::FuryDescription(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Mai Shiranui", "Geese Howard", "Sokaku Mochizuki", "Bob Wilson",
+                            "Hon-Fu", "Blue Mary", "Franco Bash", "Ryuji Yamazaki", "Jin Chonshu", "Jin Chonrei"};
+            m.stages = {"The harbour", "The temple on the water", "The swamp", "The aquarium", "The red ground", "The old town", "The stone face",
+                        "The rooftops", "The cathedral", "The hangar", "The railway", "The dragon in the forest", "The waterfall", "The fire"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x10561C, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x10561E, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x105624, 0x0001); // (their colours, a byte each: player 1 the first)
+                SetWord(b, 0x105626, static_cast<uint16_t>(stage + 1));
+                SetWord(b, 0x105628, static_cast<uint16_t>(stage + 1));
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, kPhase) == 0x44; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1190;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 01F330 attaches the roster to a dynamically allocated select object.

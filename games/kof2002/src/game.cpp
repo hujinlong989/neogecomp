@@ -13,6 +13,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -49,6 +50,42 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The match's stage is at 10A79A
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0C4D6C; // (65F4)
+            k.records = 0x200002;
+            k.pictures = {0x200002, 0x400000}; // (64B6)
+            k.pieces = {0x007330, 0x200000}; // (6614)
+            k.piecesTables = true;
+            k.bank = 0x300000;
+            k.twoSets = 20; // (May Lee)
+            k.stand = 0x02DE48;
+            k.step = 0x014FCE;
+            k.nothing = 0x0063FC;
+            k.shadows = {0x01501C};
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = Team(0) + 4;
+            k.teams[1] = Team(1) + 4;
+            k.stage = 0x10A79A;
+            k.own = {{0x10, 0x2F}, {0xE0, 0xEF}}; // (its own, and the effects'; the stages' are from 30 on)
+            k.neither = {0x20, 0xF4, 0xF5}; // (the second player's, and the faces by the life bars)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Kim Kaphwan", "Chang Koehan", "Choi Bounge", "Athena Asamiya", "Sie Kensou", "Chin Gentsai",
+                            "Leona", "Ralf", "Clark", "Ryo Sakazaki", "Robert Garcia", "Takuma Sakazaki", "Mai Shiranui",
+                            "Yuri Sakazaki", "May Lee", "Iori Yagami", "Mature", "Vice", "Ryuji Yamazaki", "Blue Mary",
+                            "Billy Kane", "Yashiro Nanakase", "Shermie", "Chris", "K'", "Maxima", "Whip", "Vanessa", "Seth",
+                            "Ramon", "Kula Diamond", "K9999", "Angel", "Omega Rugal", "Kusanagi"};
+            m.stages = {"Japanese garden", "Korea", "China", "The Netherlands", "Ruined temples", "Mexico", "Italy",
+                            "Rugal's", "Italy, dark"};
+            return m;
+        }();
+        return d;
     }
 
     // (the most stocks a side can hold now: three, and one more for each of its team already beaten, five at most, as
@@ -148,8 +185,10 @@ namespace {
                 AddHook(0x0A9126, "wide walls", fight::KofWalls);
                 AddHook(0x0A9306, "wide camera", fight::KofCamera);
                 AddHook(0x0024CE, "boxes tested", fight::BoxesTested);
+                AddHook(0x014FCE, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

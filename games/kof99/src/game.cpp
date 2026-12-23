@@ -14,6 +14,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -45,6 +46,38 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The match's stage is at 10A7AE
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0C1BCC; // (4680)
+            k.records = 0x200002;
+            k.pictures = {0x200002, 0, 0xE810}; // (4526)
+            k.pieces = {0x240000, 0, 0x629A}; // (469C)
+            k.smaBank = 0x0AD2;
+            k.stand = 0x00E210;
+            k.step = 0x0326FC;
+            k.nothing = 0x004472;
+            k.shadows = {0x0327BC, 0x03285C}; // (and the reflection in the water of one stage)
+            k.screenLeft = kScreenLeft;
+            k.teams[0] = Team(0) + 4;
+            k.teams[1] = Team(1) + 4;
+            k.team = 4;
+            k.stage = 0x10A7AE;
+            k.neither = {0x1E, 0x3E, 0x30, 0x31, 0x32, 0x33}; // (the faces by the life bars, and the second player's)
+            k.phase = kPhase;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"K'", "Maxima", "Benimaru Nikaido", "Shingo Yabuki", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Mai Shiranui", "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Takuma Sakazaki", "Leona",
+                            "Ralf", "Clark", "Whip", "Athena Asamiya", "Sie Kensou", "Chin Gentsai", "Bao", "King",
+                            "Blue Mary", "Kasumi Todoh", "Li Xiangfei", "Kim Kaphwan", "Chang Koehan", "Choi Bounge",
+                            "Jhun Hoon", "Kyo Kusanagi", "Kyo-1", "Iori Yagami", "Krizalid", "Krizalid (second form)", "Kyo-2"};
+            m.stages = {"Park", "Chinatown", "Airport", "Museum", "Waterway", "Elevator", "Hidden laboratory"};
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -146,8 +179,10 @@ namespace {
                 AddHook(0x0A1656, "wide walls", fight::KofWalls);
                 AddHook(0x0A1832, "wide camera", fight::KofCamera);
                 AddHook(0x0023FC, "boxes tested", fight::BoxesTested);
+                AddHook(0x0326FC, "the model viewer's frame", fight::KofModelStep);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

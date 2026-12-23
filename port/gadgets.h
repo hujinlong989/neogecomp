@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 // The feature "Gadgets": framed panels in the space the picture leaves at its sides in a wide window: the game's
-// speed (slowdown) graph, this machine's FPS graph, the controls held, and (when a game has them) its hidden counters.
+// speed (slowdown) graph, this machine's FPS and frame time graphs, the controls held, and (when a game has them) its hidden counters.
 // Drawn on a picture of its own a whole fraction of the window's size (about 360 lines, so a dot is a few of the
 // window's pixels and sharp, as the board's own picture is), laid over the whole window by whichever draws it, in the
 // place of the touch controls' layer (port/touch.h: those and the gadgets want the same sides; the touch controls,
@@ -9,6 +9,7 @@
 // (runtime/game.h's GadgetFeatures), on or off by itself.
 #pragma once
 
+#include "../recomp-common/frame_time.h"
 #include "../recomp-common/text.h"
 #include "../runtime/game.h"
 #include "hud.h"
@@ -35,8 +36,11 @@ public:
     // gadget's: the worst frame of each few shown is the graph's point, and a frame later than half again its time a
     // drop. It is the host's, wall-clock between presents: the game's own slowdown (the Speed gadget's) paces the
     // same and shows nothing here.
-    void HostFrame(double ms, double targetMs, double fps) {
+    // `workMs`: this machine's work on the frame, without its waits (port/host_time.h): the Frame time gadget's
+    // (recomp-common/frame_time.h)
+    void HostFrame(double ms, double targetMs, double fps, double workMs) {
         m_hostFps = fps;
+        m_frameTime.Frame(workMs, targetMs, ms);
         if (ms <= 0 || ms >= 1000 || targetMs <= 0) {
             m_hostCount = 0;
             m_hostWorst = 0;
@@ -133,6 +137,15 @@ public:
                 m_items.push_back(std::move(item));
             }
         }
+        if (on("gadget_frame_time")) {
+            // (the time this machine takes on each frame, against the board's: how near it is to dropping frames)
+            Item item;
+            item.title = "FRAME TIME";
+            item.kind = Kind::FrameTime;
+            item.words = std::to_string(m_frameTime.Made()); // (another bar: drawn again)
+            item.right = true;
+            m_items.push_back(std::move(item));
+        }
         if (on("gadget_controls")) {
             Item item;
             item.title = "CONTROLS";
@@ -199,6 +212,7 @@ public:
         m_speedHistory.clear();
         m_fpsHistory.clear();
         m_fpsDrops.clear();
+        m_frameTime.Clear();
         m_hostCount = 0;
         m_hostWorst = 0;
         const bool had = !pixels.empty();
@@ -209,7 +223,7 @@ public:
     }
 
 private:
-    enum class Kind : uint8_t { Words, Meter, Graph, Controls };
+    enum class Kind : uint8_t { Words, Meter, Graph, Controls, FrameTime };
     static constexpr int kMargin = 4, kGap = 4, kMostWidth = 156, kLeastWidth = 56;
     static constexpr int kHeader = 11, kPad = 3;
     static constexpr size_t kGraphSamples = 240; // (one every kGraphEvery frames shown: the last 32 seconds)
@@ -228,6 +242,7 @@ private:
     std::vector<Item> m_items;
     std::vector<float> m_speedHistory, m_fpsHistory;
     std::vector<uint8_t> m_fpsDrops;
+    recomp::FrameTimeGraph m_frameTime;
     double m_hostFps = 0, m_hostWorst = 0;
     uint64_t m_hostCount = 0;
     std::string m_words, m_wordsBefore;
@@ -281,6 +296,7 @@ private:
         case Kind::Meter: body = recomp::text::kLineHeight + 9; break;
         case Kind::Graph: body = kGraphHeight + 2 + recomp::text::kLineHeight; break;
         case Kind::Controls: body = 3 * 8 + 2; break;
+        case Kind::FrameTime: body = kGraphHeight + 2 + recomp::text::kLineHeight; break;
         }
         const int h = kHeader + 2 * kPad + body;
         if (y + h > most) {
@@ -333,6 +349,11 @@ private:
                 pct[0] = 0; // (the FPS graph's words are its number)
             }
             Words(bx, by + kGraphHeight + 2, fit(item.words.find('%') == std::string::npos ? item.words + pct : item.words), 0xFFFFFFFFu);
+            break;
+        }
+        case Kind::FrameTime: {
+            m_frameTime.Draw(pixels.data(), width, height, bx, by, bw, kGraphHeight);
+            Words(bx, by + kGraphHeight + 2, m_frameTime.Words(bw / recomp::text::kCharWidth, bw), 0xFFFFFFFFu);
             break;
         }
         case Kind::Controls: {

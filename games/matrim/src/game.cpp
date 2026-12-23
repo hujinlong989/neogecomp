@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/noise_wide.h"
+#include "model_facts.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -226,6 +227,7 @@ namespace {
                 AddHook(0x079DA2, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &matrim::Model();
         return f;
     }
 } // namespace

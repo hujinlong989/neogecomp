@@ -9,6 +9,8 @@
 // step that sets a fighter's boxes, the bank each fighter's box data is in) is read from the game's own program.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "model_facts.h"
+#include "program.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -16,6 +18,8 @@
 namespace neogecomp {
 
 namespace {
+    using garou::BankBase;
+    using garou::ProgramByte;
     // (a fighter's block, 100 bytes apart; the stage's block with the camera; the objects a fighter throws, three each)
     constexpr uint32_t kPlayer1 = 0x100400, kSpace = 0x100, kStage = 0x100E00;
     constexpr uint32_t kShots[2][3] = {{0x100600, 0x100800, 0x100A00}, {0x100700, 0x100900, 0x100B00}};
@@ -32,28 +36,6 @@ namespace {
         return fight::Word(b, kStage + 0x20);
     }
 
-    // ---- The program's banks ----
-    // The cartridge's program above 200000 is one of its banks, chosen by a word written to 2FFFC0; each character's
-    // boxes are in the bank its table (at 11A44, a long for each character) names. As the board's own SMA chip chooses it.
-    uint32_t BankBase(uint16_t select) {
-        static constexpr uint32_t kOffsets[54] = {
-            0x000000, 0x100000, 0x200000, 0x300000, 0x280000, 0x380000, 0x2d0000, 0x3d0000, 0x2f0000, 0x3f0000, 0x400000,
-            0x500000, 0x420000, 0x520000, 0x440000, 0x540000, 0x498000, 0x598000, 0x4a0000, 0x5a0000, 0x4a8000, 0x5a8000,
-            0x4b0000, 0x5b0000, 0x4b8000, 0x5b8000, 0x4c0000, 0x5c0000, 0x4c8000, 0x5c8000, 0x4d0000, 0x5d0000, 0x458000,
-            0x558000, 0x460000, 0x560000, 0x468000, 0x568000, 0x470000, 0x570000, 0x478000, 0x578000, 0x480000, 0x580000,
-            0x488000, 0x588000, 0x490000, 0x590000, 0x5d0000, 0x5d8000, 0x5e0000, 0x5e8000, 0x5f0000, 0x5f8000};
-        static constexpr int kBits[6] = {12, 14, 6, 7, 9, 5};
-        uint32_t index = 0;
-        for (int bit : kBits) {
-            index = index << 1 | ((select >> bit) & 1u);
-        }
-        return 0x100000 + (index < 54 ? kOffsets[index] : 0);
-    }
-    uint8_t ProgramByte(const Board &b, uint32_t address, uint32_t bank) {
-        address &= 0xFFFFFF;
-        const size_t at = address < 0x100000 ? address : address < 0x200000 ? address : bank + (address & 0xFFFFF);
-        return at < b.program.size() ? b.program[at] : 0;
-    }
     // (a character's bank: the word at 11A44 + 4 * character)
     uint32_t BankOf(const Board &b, int character) {
         const size_t at = 0x11A44 + 4 * static_cast<size_t>(character & 0x3F);
@@ -273,6 +255,7 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2740;
+        f.model = &garou::Model(); // (model_facts.cpp)
         // (the player select: the byte at 100026 has a bit for each side that has chosen, 1 for player 1 and 2 for player 2)
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, 0x100026) >> p & 1) != 0; };
         // (then the T.O.P. set, both sides at once once both have their character: the byte at 10AB8E has a bit for each

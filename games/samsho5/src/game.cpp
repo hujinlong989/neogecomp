@@ -24,6 +24,7 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at the end of 043A42)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
@@ -208,6 +209,40 @@ namespace {
         }
     }
 
+    // --- The model viewer (runtime/samsho_model.h) ---
+    // (02DD8 finds an animation by 2F9E, 0410A goes past a frame's movement by 416A)
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::SamshoModel k;
+            k.places = 0x002F9E;
+            k.movements = 0x00416A;
+            k.blank = 0xD000;
+            k.stand = 0x05DB58;
+            k.shadow = 0x040EA4;
+            k.step = 0x015D9A;
+            k.nothing = 0x0121BE;
+            k.shadowPalette = 0x30;
+            k.blocks = kBlocks;
+            k.characters = kCharacters;
+            k.stage = 0x108B4C;
+            k.cameraLeft = kCameraLeft;
+            k.cameraY = kCameraY;
+            k.cameraMiddle = 0x109998;
+            k.clock = kClock;
+            return fight::SamshoDescription(k, {"Haohmaru", "Nakoruru", "Rimururu", "Hanzo Hattori", "Galford", "Kyoshiro Senryo", "Ukyo Tachibana",
+                                                "Genjuro Kibagami", "Basara", "Shizumaru Hisame", "Gaira Kafuin", "Yumeji Kurokouchi", "Jubei Yagyu",
+                                                "Sankuro Yorozu", "Charlotte", "Tam Tam", "Kazuki Kazama", "Sogetsu Kazama", "Rasetsumaru", "Rera", "Enja",
+                                                "Suija", "Yoshitora Tokugawa", "Liu Yunfei", "Mina Majikina", "Kusaregedo", "Gaoh Kyogoku Hinowanokami"},
+                                            {"Cherry trees", "Cherry trees at night", "Snowed-in hut at dawn", "Snowed-in hut by day", "Snowed-in hut in the evening",
+                                                "Bamboo wood", "Bamboo wood at sunset", "River in autumn", "River in summer", "Burning village",
+                                                "Burning village, the near fires out", "Old temple at night", "Old temple at sunset", "Bridge by the waterfall",
+                                                "Theatre", "Stone steps", "Village", "Seashore", "Castle room", "Buddha at the waterfall", "Red palace",
+                                                "Swamp under the moon", "Ship by day", "Ship at night", "Battlefield before the battle",
+                                                "Battlefield after the battle", "Battlefield in green flames"});
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 2436 frames after both players joined, nothing pressed)
@@ -325,6 +360,7 @@ namespace {
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace
