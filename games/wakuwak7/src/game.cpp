@@ -8,9 +8,12 @@
 // boxes are as its own test reads them (the routines at 0C1412 to 0C1A04, 0B7CBE and 002416).
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/script_model.h"
 #include "songs.h"
 
+#include <algorithm>
 #include <iterator>
+#include <vector>
 
 namespace neogecomp {
 
@@ -242,8 +245,200 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/model.h). Each state of a fighter (+1A) is a script (the tables of each character's at 0B48C0,
+    // and of the states from 100 at 0B4B52): words, how long and the frame (+1E) held for it, until a 0 (round again), E000
+    // and a state (on to that one) or F000 (the last frame stays), as 0BDCBA goes through it
+    constexpr uint32_t kStates = 0x0B48C0, kHighStates = 0x0B4B52;
+    // Each side's character at the character select (the second player's: 1069A0), and the stage
+    constexpr uint32_t kPicked = 0x106996, kStage = 0x10697C;
+    constexpr int kPerList = 256, kHighCount = 44, kDandy = 3;
+    constexpr size_t kMostSteps = 0x100;
+    constexpr uint16_t kShadowSize = 0x100;
+
+    struct Step {
+        uint16_t frame = 0;
+        int time = 0;
+        bool Same(const Step &o) const { return frame == o.frame; }
+    };
+    using Shown = model::Shown<Step>;
+    uint32_t ScriptOf(const Board &b, int character, int list, int index) {
+        const uint32_t table = model::RomLong(b, (list ? kHighStates : kStates) + 4u * static_cast<uint32_t>(character));
+        return model::ScriptIn(b, table, index, list ? kHighCount : kPerList);
+    }
+    // (a frame with nothing in it is a picture of one sprite one tile high: its size begins its record, in the second
+    // program ROM, its bank in the list's first byte: 03CA72)
+    bool Drawn(const Board &b, int character, uint32_t frame) {
+        const uint32_t list = model::RomLong(b, 0x1B098 + 4u * static_cast<uint32_t>(character)), bank = 0x100000 * (list >> 24 & 7);
+        const uint32_t record = bank + (model::RomLong(b, bank - 0x100000 + (list & 0xFFFFFF) + frame) & 0xFFFFFF) - 0x100000;
+        return (model::RomWord(b, record) & 0xFF) != 0 || model::RomWord(b, record + 2) > 1;
+    }
+    Shown Expand(const Board &b, int character, uint32_t at) {
+        Shown s;
+        while (s.steps.size() < kMostSteps) {
+            const uint32_t time = model::RomWord(b, at);
+            if (!time) {
+                s.round = 0;
+                break;
+            }
+            if (time >= 0xE000) {
+                break;
+            }
+            s.steps.push_back({static_cast<uint16_t>(model::RomWord(b, at + 2)), std::clamp(static_cast<int>(time), 1, 250)});
+            at += 4;
+        }
+        model::EndIfHeld(s);
+        // (left out: the states with nothing to see but for a moment)
+        int all = 0, drawn = 0;
+        for (const Step &step : s.steps) {
+            all += step.time;
+            drawn += Drawn(b, character, step.frame) ? step.time : 0;
+        }
+        return drawn * 8 > all ? s : Shown{};
+    }
+    using States = model::Scripts<Step, ScriptOf, Expand, 2, kPerList>;
+
+    void SetLong(Board &b, uint32_t address, uint32_t value) {
+        fight::SetWord(b, address, static_cast<uint16_t>(value >> 16));
+        fight::SetWord(b, address + 2, static_cast<uint16_t>(value));
+    }
+    // What a frame brings with it that stays on the fighter (Mugi on Mauru's back, a flame round a fist): each frame of a
+    // state is described (the tables at 0B4B90, and at 0B4BEE from state 100) by a record whose bytes 10 and 11 name what it
+    // makes, in a list a character (0B8FE6 on, from the tenth): its kind, 30 for one that stays, its place from the
+    // fighter's and its own state (0B8F9E, 0BCB80). Here the last one or two that the state has made by this frame
+    void ShowKept(Board &b, int character, int list, int index, int step) {
+        const uint32_t frames = model::RomLong(b, (list ? 0x0B4BEE : 0x0B4B90) + 4u * static_cast<uint32_t>(character));
+        const uint32_t described = model::RomLong(b, frames + 4u * static_cast<uint32_t>(index));
+        const uint32_t made = model::RomLong(b, 0x0B8FE6 + 4u * static_cast<uint32_t>(character + 9));
+        uint32_t kept[2] = {};
+        for (int n = 0; n <= step && described; n++) {
+            const uint32_t frame = model::RomLong(b, described + 4u * static_cast<uint32_t>(n));
+            for (uint32_t byte : {0x10u, 0x11u}) {
+                const uint32_t which = frame && frame + 0x12 < 0x100000 ? model::RomWord(b, frame + 0x10) >> (byte == 0x10 ? 8 : 0) & 0xFF : 0;
+                const uint32_t record = which ? model::RomLong(b, made + 4 * which) : 0;
+                if (record && model::RomWord(b, record) == 0x30 && record != kept[0]) {
+                    kept[1] = kept[0];
+                    kept[0] = record;
+                }
+            }
+        }
+        for (uint32_t n = 0; n < kShotCount; n++) {
+            const uint32_t shot = kShots[0] + n * kShotSpace, record = n == 1 || n == 2 ? kept[n - 1] : 0;
+            if (character == kDandy && !n) {
+                SetLong(b, shot + 0x04, 0); // (his companion, who stands by him: out of the picture)
+                continue;
+            }
+            if (!record) {
+                fight::SetWord(b, shot, 0);
+                continue;
+            }
+            const uint32_t across = model::RomLong(b, record + 0x10), up = model::RomLong(b, record + 0x14);
+            const auto state = static_cast<uint16_t>(model::RomWord(b, record + 0x18));
+            if (fight::Word(b, shot) != 0x30 || (fight::Word(b, shot + 0x1A) & 0xFFFF) != state) {
+                for (uint32_t at = 0; at < kShotSpace; at += 2) {
+                    fight::SetWord(b, shot + at, 0);
+                }
+                fight::SetWord(b, shot, 0x30);
+                fight::SetWord(b, shot + 0x02, static_cast<uint16_t>(4 * (character + 9)));
+                fight::SetWord(b, shot + 0x1A, state);
+                fight::SetWord(b, shot + 0x30, 0xFF); // (its state's script to begin)
+                fight::SetWord(b, shot + 0x5A, 2);
+                SetLong(b, shot + 0x5C, kPlayer1);
+            }
+            SetLong(b, shot + 0x60, across);
+            SetLong(b, shot + 0x64, up);
+        }
+    }
+    void ShowFrame(Board &b, int character, uint32_t frame) {
+        constexpr uint32_t at = kPlayer1;
+        SetLong(b, at + 0x08, 0);
+        // (standing: its state's script goes on, begun again after a frame was held)
+        fight::SetWord(b, at + 0x1A, 0);
+        if (!frame) {
+            fight::SetWord(b, at + 0x30, 0xFFFF);
+            fight::SetWord(b, at + 0x4E, 0);
+            return;
+        }
+        // (held as by a hit: 0BDCA4)
+        fight::SetWord(b, at + 0x30, 0);
+        fight::SetWord(b, at + 0x20, 0);
+        fight::SetWord(b, at + 0x4E, 0x7F);
+        fight::SetWord(b, at + 0x1E, States::StepOf(b, character, frame).frame);
+        const int state = static_cast<int>(frame >> 12 & 0xFFF);
+        ShowKept(b, character, state / kPerList, state % kPerList, static_cast<int>(frame & 0xFFF));
+    }
+    // A frame of the second fighter's with no boxes, not even the one that pushes (-1: none)
+    int Boxless(const Board &b) {
+        static uint32_t of = 0;
+        static int found = -1;
+        const uint32_t set = ProgramLong(b, 0x1B144 + (static_cast<uint32_t>(fight::Word(b, 0x1017AC + 4)) & 0xFFFF));
+        if (set && set != of) {
+            of = set;
+            found = -1;
+            for (uint32_t frame = 0; frame < 0x2000 && found < 0; frame += 4) {
+                const uint32_t list = ProgramLong(b, set + frame);
+                if (list <= set || list >= 0x100000) {
+                    break;
+                }
+                bool none = true;
+                for (uint32_t slot = 0; slot < 6; slot++) {
+                    none = none && !ProgramWord(b, list + 2 * slot);
+                }
+                found = none ? static_cast<int>(frame) : -1;
+            }
+        }
+        return found;
+    }
+    // The second fighter a step ahead of the first (one at the same place keeps it from walking), undrawn
+    void Keep(Board &b, bool shadow) {
+        const uint32_t two = Block(1);
+        SetLong(b, two + 0x04, Long(b, kPlayer1 + 0x04) + 0x800);
+        SetLong(b, two + 0x08, 0);
+        fight::SetWord(b, two + 0x1A, 0);
+        fight::SetWord(b, two + 0x30, 0);
+        fight::SetWord(b, two + 0x4E, 0x7F);
+        if (const int frame = Boxless(b); frame >= 0) {
+            fight::SetWord(b, two + 0x1E, static_cast<uint16_t>(frame));
+        }
+        // (his size, his shadow's and the character's shadow's, 256 at full size: 049CAA, 049E9A, 049DBA)
+        fight::SetWord(b, 0x1069A6, 0);
+        fight::SetWord(b, 0x1069A8, 0);
+        fight::SetWord(b, 0x10699E, shadow ? kShadowSize : 0);
+    }
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            model::Description m;
+            m.characters = {"Rai", "Arina", "Slash", "Dandy-J", "Tesse", "Mauru", "Politank-Z", "Fernandez", "Bonus-kun"};
+            m.stages = {"Rai's", "Arina's", "Slash's", "Dandy-J's", "Tesse's", "Mauru's", "Politank-Z's", "Fernandez's"};
+            m.choose = [](Board &b, int character, int stage) {
+                if (fight::Byte(b, 0x100BDA) == 1 && fight::Byte(b, 0x100BDB) == 1) {
+                    fight::SetWord(b, kPicked, static_cast<uint16_t>(character));
+                    fight::SetWord(b, kStage, static_cast<uint16_t>(stage));
+                }
+            };
+            m.ready = Fighting;
+            m.begin = [](Board &b) {
+                SetLong(b, kPlayer1 + 0x04, 0x14000); // (the middle)
+                fight::SetWord(b, kPlayer1 + 0x18, 0);
+            };
+            m.keep = Keep;
+            States::Fill(m);
+            m.showFrame = ShowFrame;
+            // (78 and 79: the two faces over the stage)
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x10 && palette < 0x30 ? NeoVideo::Parts::Model : palette == 0x78 || palette == 0x79 ? NeoVideo::Parts::Neither : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = Long256(b, kPlayer1 + 4) - fight::Word(b, kScreenLeft);
+                y = kGround - Long256(b, kPlayer1 + 8);
+            };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2620;
         // (the character select: each side's word at 100BDA and 100BDB is 7 while it chooses and 1 once it has chosen)
