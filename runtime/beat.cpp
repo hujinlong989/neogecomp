@@ -328,7 +328,7 @@ namespace {
     void OnCommand(int which) {
         g_view = ViewerRun{};
         g_view.pending = g_view.on = g_view.begin = g_facts.model && model::IsStart(which);
-        if (which == 0) {
+        if (which == 0 && !g_view.pending) { // (the viewer's is the first in a game with no Score attack)
             g_pending = Pending::ScoreAttack;
         } else {
             g_pending = Pending::None;
