@@ -28,6 +28,7 @@
 // chooses. The mode after it (Normal or Death match) is player 1's to choose
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/adk_model.h"
 #include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
@@ -36,14 +37,14 @@
 namespace neogecomp {
 
 namespace {
-    constexpr uint32_t kFighters = 0x100000, kFighterSpace = 0x100, kFighterRoutine = 0x0194C0;
+    constexpr uint32_t kFighters = 0x100000, kFighterSpace = 0x100, kFighterRoutine = 0x0194C0, kNothing = 0x079406;
     constexpr uint32_t kProjectiles = 0x100480, kProjectileSpace = 0x80, kProjectileCount = 11, kShotMoves = 0x01FE66;
     constexpr uint32_t kGround = 0x10C102, kClock = 0x10B008, kNoRound = 0x10C128, kRound = 0x10C129;
     constexpr uint32_t kCursors[] = {0x100C80, 0x100C00}, kCursorRoutine = 0x0142B2;
-    constexpr uint32_t kUserMode = 0x10FDAF;
+    constexpr uint32_t kStage = 0x10B005, kChoosing = 0x10C200, kUserMode = 0x10FDAF; // (a chooser's bit 7: chosen)
     // In a fighter
     constexpr uint32_t kY = 0x00, kX = 0x02, kRoutine = 0x04, kPicture = 0x08, kFacing = 0x21, kMiddle = 0x22, kMiddleDown = 0x24, kScaleDown = 0x26, kScaleAcross = 0x27, kThere = 0x28;
-    constexpr uint32_t kLife = 0x600A, kLifeShown = 0x602E, kComputer = 0x602A, kDoing = 0x60D4,
+    constexpr uint32_t kCharacter = 0x600C, kLife = 0x600A, kLifeShown = 0x602E, kComputer = 0x602A, kDoing = 0x60D4,
                        kSafe = 0x60D5, kFlags = 0x60D6, kAttack = 0x60F8;
     // In a projectile
     constexpr uint32_t kShotKind = 0x2E, kShotSide = 0x52;
@@ -68,11 +69,15 @@ namespace {
         return static_cast<uint32_t>(fight::Word(b, address) & 0xFFFF) << 16 | static_cast<uint32_t>(fight::Word(b, address + 2) & 0xFFFF);
     }
 
+    // (or the model viewer's, which does nothing)
+    bool InRound(const Board &b, int player) {
+        const uint32_t routine = Long(b, At(player) + kRoutine);
+        return (routine == kFighterRoutine && fight::Byte(b, At(player) + kThere)) || routine == kNothing;
+    }
     // (between matches a person fights a bull alone, with the clock running: both must be there)
     bool Fighting(const Board &b) {
-        return fight::Byte(b, kUserMode) == 2 && fight::Byte(b, At(0) + kThere) && fight::Byte(b, At(1) + kThere) &&
-               fight::Byte(b, kRound) != 0 && fight::Byte(b, kNoRound) == 0 && Long(b, At(0) + kRoutine) == kFighterRoutine &&
-               Long(b, At(1) + kRoutine) == kFighterRoutine && fight::GameRunning(b, At(0));
+        return fight::Byte(b, kUserMode) == 2 && InRound(b, 0) && InRound(b, 1) && fight::Byte(b, kRound) != 0 &&
+               fight::Byte(b, kNoRound) == 0 && fight::GameRunning(b, At(0));
     }
 
     // One of the game's boxes (0F409E): its top down from the object's y, its height, its near edge ahead of the object's x and
@@ -134,11 +139,69 @@ namespace {
         }
     }
 
+    // The model viewer (runtime/adk_model.h: the action begun at 0795C2, stepped at 07949C). The two shadows are one object's,
+    // by turns (01E322: +52 whose is next)
+    constexpr uint32_t kObjects = 0x100480, kObjectsEnd = 0x104000, kShadowRoutine = 0x01E322, kShadowWhose = 0x52;
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::AdkModel k;
+            k.actions = 0x096800;
+            k.firsts = 0x0195B4;
+            k.perCharacter = 0x100;
+            k.extra = 0x079690;
+            k.cycles = 0x07C79E;
+            k.falls = 0x07BF6C;
+            k.marks = 0x8000;
+            k.controls = 0x079B6C;
+            k.step = 0x07949C;
+            k.fighter = kFighterRoutine;
+            k.nothing = kNothing;
+            k.standing = 3;
+            // (its place is the picture's corner, 128 pixels up; the shadow is put by it, 01E3CC)
+            k.above = 0x4000;
+            k.beside = 0; // (the view keeps to the middle of the two, 00CC36)
+            k.across = 48;
+            k.down = 128;
+            k.lastPalette = 0x33;
+            k.firstFlash = 0x60;
+            k.lastFlash = 0x7F;
+            model::Description m = fight::AdkDescription(k);
+            m.characters = {"Kim Dragon", "Hanzou", "Muscle Power", "J. Carn", "Janne", "Rasputin", "Fuuma", "Brocken", "Geegus"};
+            m.stages = {"Circus", "Lantern gate", "Chinese temple", "Cage over the city", "Horsemen's camp", "Clock tower",
+                        "Tank factory", "Mount Fuji", "Space station", "Death match: ring", "Death match: electric ropes",
+                        "Death match: slippery floor", "Death match: mines", "Death match: fire",
+                        "Death match: electric ropes and slippery floor", "Death match: spikes",
+                        "Death match: spikes and slippery floor", "Death match: electric ropes and mines"};
+            m.choose = [](Board &b, int character, int stage) {
+                if (!(fight::Byte(b, kChoosing) & fight::Byte(b, kChoosing + 1) & 0x80)) {
+                    return;
+                }
+                fight::SetByte(b, At(0) + kCharacter, static_cast<uint8_t>(character + 1));
+                fight::SetByte(b, At(1) + kCharacter, character == 1 ? 7 : 2);
+                fight::SetByte(b, kStage, static_cast<uint8_t>(stage));
+            };
+            m.ready = Fighting;
+            m.keep = [](Board &b, bool shadow) {
+                fight::adk_model::Keep(b, shadow);
+                // (in the air: the other is not pushed away from it, 063734)
+                fight::SetByte(b, At(1) + kSafe, fight::Byte(b, At(1) + kSafe) | 1);
+                for (uint32_t at = kObjects; at < kObjectsEnd; at += kProjectileSpace) {
+                    if (Long(b, at + kRoutine) == kShadowRoutine) {
+                        fight::SetByte(b, at + kShadowWhose, shadow ? 0 : 0xFF);
+                    }
+                }
+            };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.fighting = Fighting;
         // (its How to play, then the character select, shown 2345 frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2420;
+        f.model = &Model();
         f.chosen = [](const Board &b, int p) { return Long(b, kCursors[p] + kRoutine) != kCursorRoutine; };
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, kRound)); };
         f.screenX = [](const Board &b, int p) { 
