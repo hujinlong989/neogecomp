@@ -9,6 +9,7 @@
 //   0x10FDAF (u8)   : the BIOS's mode (2 a game), 0x10FDB6, 0x10FDB7 (u8) a person plays each side
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "songs.h"
 
 namespace neogecomp {
 
@@ -117,7 +118,16 @@ namespace {
 } // namespace
 
 const Game &ThisGame() {
-    static const Game game = [] { return sports::MakeGame(Facts()); }();
+    static const Game game = [] {
+        Game g = sports::MakeGame(Facts());
+        g.soundtrack = {Soundtrack::Driver::SnkTable, 0x2FB0, 0x20, 0, 0, 0x20, 0x0A};
+        // The commands a byte follows, which asks for no music (0E and 18 to 1E one byte, 14 and 15 two)
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
+        g.soundtrack.twoParamCmds = 1u << 0x14 | 1u << 0x15;
+        g.soundtrack.noopCmd = 0x0B;
+        g.songs = GameSongs();
+        return g;
+    }();
     return game;
 }
 
