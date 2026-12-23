@@ -136,6 +136,7 @@ namespace {
             k.nothing = 0x18584;
             k.shadow = 0x1032C;
             k.shadow1 = k.shadow2 = 0x5100;
+            k.shadowPalette = 0x22;
             model::Description m = fight::Fury2Description(k);
             m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Big Bear", "Jubei Yamada", "Cheng Sinzan", "Kim Kaphwan",
                             "Mai Shiranui", "Duck King", "Tung Fu Rue", "Billy Kane", "Axel Hawk", "Laurence Blood", "Geese Howard",
