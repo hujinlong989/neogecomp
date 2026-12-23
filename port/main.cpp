@@ -2894,7 +2894,7 @@ int main(int argc, char **argv) {
         mc.pages.push_back({recomp::shaders::kParametersPage, recomp::layout::kDisplay, recomp::shaders::kParametersPageDescription, false});
         mc.pages.push_back({kGadgetsPage, recomp::layout::kDisplay,
                             "Framed panels in the space a wide window leaves at the picture's sides: the game's speed "
-                            "(slowdown) graph, this machine's FPS graph, and the controls held."});
+                            "(slowdown) graph, this machine's FPS and frame time graphs, and the controls held."});
 #ifndef __ANDROID__
         // (the Side art page under Display: what fills the space beside the picture, port/side_art.h)
         mc.pages.push_back({kSideArtPage, recomp::layout::kDisplay,
@@ -7336,7 +7336,8 @@ int main(int argc, char **argv) {
             const bool atPace = frameCounted && !fast && speed == recomp::layout::kFull && slowedBy == 1 && !unseen &&
                                 !(stopAfter && !realTime) && !rewinding && !replayRun.skipTo;
             const double targetMs = std::chrono::duration<double, std::milli>(frameTime).count();
-            gadgets.HostFrame(atPace && lastShownAt ? static_cast<double>(shownAt - lastShownAt) / 1e6 : 0.0, targetMs, fpsRate);
+            gadgets.HostFrame(atPace && lastShownAt ? static_cast<double>(shownAt - lastShownAt) / 1e6 : 0.0, targetMs, fpsRate,
+                              atPace ? static_cast<double>(frameWorkNs) / 1e6 : 0.0);
             lastShownAt = atPace ? shownAt : 0;
         }
         fpsFrames++;

@@ -7,6 +7,9 @@
   and a GIF
 - A loading screen in place of the game racing by, wherever it is run on to where something begins: Start training, a mode or a
   stage to start at, straight to the title, a jump in a recorded input replay, and the model viewer's characters and stages
+- **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
+  frame, as bars against the board's own frame time: green with time to spare, yellow, then red at the line where frames
+  begin to drop, so how close a game is to that shows while it still runs at full speed.
 - **A red close button in the launcher**, always at its top right: with a gamepad, Right along the tabs gets to it. It was
   there only in full screen, and not in Steam's game mode, so a gamepad alone could not close the launcher.
 - **49 more games: 156 in all.** Every one has a custom soundtrack, rewind, save states, online play and
