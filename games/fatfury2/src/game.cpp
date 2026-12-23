@@ -4,6 +4,7 @@
 // program's tests. Leads: Dammit's Garou hitbox viewer and peon2's training mode.
 // The packed word at +88 holds the count and first index in a list of six-byte records.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/fury2_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
@@ -117,8 +118,51 @@ namespace {
         return false;
     }
 
+    // The model viewer (runtime/fury2_model.h). The two sides' characters are at 10419A and 10419C, their colours at 1041A2
+    // and 1041A3, the match's stage at 10AAD4: a character's own, by the same numbers
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::Fury2Model k;
+            k.rows = 0x8A00;
+            k.times = 0x8A40;
+            k.places = 0xE2000;
+            k.list = 0xD8000;
+            k.laterPlaces = 0xE7C00;
+            k.laterList = 0xE6000;
+            k.later = 0xE;
+            k.perPlace = 16;
+            k.stand = 0x16A3A;
+            k.step = 0x16A22;
+            k.nothing = 0x2A6A;
+            k.earlier = 2;
+            k.over = 0;
+            k.moved = 0x96;
+            k.player1 = 0x100300;
+            k.player2 = 0x100400;
+            k.shadow = 0x1A24C;
+            k.shadow1 = 0x1040;
+            k.shadow2 = 0x1050;
+            model::Description m = fight::Fury2Description(k);
+            m.characters = {"Terry Bogard", "Andy Bogard", "Joe Higashi", "Big Bear", "Jubei Yamada", "Cheng Sinzan", "Kim Kaphwan",
+                            "Mai Shiranui", "Billy Kane", "Axel Hawk", "Laurence Blood", "Wolfgang Krauser"};
+            m.stages = {"The railway, America", "The canal, Italy", "The river, Thailand", "The truck, Australia", "The hall, Japan",
+                        "Sea Palace, Hong Kong", "The palace gate, Korea", "The rafts, Japan", "Tower Bridge, England",
+                        "The ring, America", "The bullring, Spain", "The castle, Germany"};
+            m.choose = [](Board &b, int character, int stage) {
+                SetWord(b, 0x10419A, static_cast<uint16_t>(character + 1));
+                SetWord(b, 0x10419C, static_cast<uint16_t>(character ? 1 : 2));
+                SetWord(b, 0x1041A2, 0x0040);
+                SetWord(b, 0x10AAD4, static_cast<uint16_t>(stage + 1));
+            };
+            m.ready = [](const Board &b) { return FightingNow(b) && Byte(b, 0x1041A7) == 0x45; };
+            return m;
+        }();
+        return d;
+    }
+
     fight::Facts GameFacts() {
         fight::Facts f;
+        f.model = &Model();
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x100037) & (1 << p)) != 0; };
