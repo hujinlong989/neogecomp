@@ -43,11 +43,15 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
             m_songs.push_back(static_cast<uint16_t>(0x100 + sample));
         }
         break;
+    case Driver::Tracks:
     case Driver::Range:
         if (config.noopCmd || config.noopZero) {
             m_nothing = config.noopCmd;
         }
         for (uint32_t cmd = config.musicFrom; cmd < config.musicBelow && cmd < 0x100; cmd++) {
+            if (cmd - config.musicFrom < 32 && (config.effects >> (cmd - config.musicFrom) & 1) != 0) {
+                continue;
+            }
             m_music[cmd] = true;
             m_songs.push_back(static_cast<uint16_t>(cmd));
         }
@@ -109,7 +113,12 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
     }
     static const bool log = getenv("NEOGECOMP_SOUNDTRACK_LOG") != nullptr;
     if (onlySong >= 0 && m_onlyStarted) {
-        return m_nothing; // (--only-song: nothing after the song, so it is heard alone)
+        // (--only-song: nothing after the song, so it is heard alone; but a program that resets the sound program straight
+        // after its first song asks for that song again: Legend of Success Joe)
+        if (!(m_config.driver == Driver::SnkTable && code == 0x03 && frame - m_onlyFrame < 60)) {
+            return m_nothing;
+        }
+        m_onlyStarted = false;
     }
 
     auto startSong = [&](uint16_t song, uint8_t replacement) -> uint8_t {
@@ -120,6 +129,7 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             song = static_cast<uint16_t>(onlySong);
             code = static_cast<uint8_t>(onlySong);
             m_onlyStarted = true;
+            m_onlyFrame = frame;
         }
         // (Samurai Shodown V Special asks for its win song on every frame for 3 seconds: a song already playing that is
         // asked for again on the next frame or two plays on, where starting it again would hold its file at its start)
@@ -255,6 +265,11 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             state.prefix = code;
             return code;
         }
+        if (code < 0x20 && (m_config.paramCmds >> code & 1u)) {
+            state.pending = 1;
+            state.prefix = code;
+            return code;
+        }
         if (m_config.prefixFrom && (code == 0x02 || code == 0xFF)) {
             stopMusic();
             return code;
@@ -278,6 +293,16 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             }
             return sent;
         }
+
+    case Driver::Tracks:
+        if (!m_track) {
+            return code; // (a sound of the board's)
+        }
+        if (!IsMusic(code)) {
+            stopMusic();
+            return code;
+        }
+        return startSong(code, code);
 
     case Driver::Nazca:
         if (code < 0x20) {

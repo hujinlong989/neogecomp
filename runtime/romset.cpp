@@ -221,7 +221,8 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
             }
             return true;
         };
-        if (!boardRom(kBios, board.mvsBios) || !boardRom(kBoardFix, board.boardFix) || !boardRom(kBoardSound, board.boardM1)) {
+        // (a cabinet with a BIOS of its own, for its controls: game.cfg's `bios`)
+        if (!(value("bios").empty() ? boardRom(kBios, board.mvsBios) : one("bios", board.mvsBios)) || !boardRom(kBoardFix, board.boardFix) || !boardRom(kBoardSound, board.boardM1)) {
             continue;
         }
         SwapWords(board.mvsBios.data(), board.mvsBios.size());
@@ -250,6 +251,7 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         }
         board.portWait = static_cast<uint8_t>(std::atoi(value("port_wait").c_str()));
         board.romWait = static_cast<uint8_t>(std::atoi(value("rom_wait").c_str()));
+        board.trackball = value("trackball") == "1";
         board.setName = set;
         board.Reset();
         return true;

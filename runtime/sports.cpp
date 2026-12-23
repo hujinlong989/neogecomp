@@ -26,6 +26,7 @@ namespace {
     enum Kept {
         kTargetStagePlus, // Start at court choice (stage + 1), or 0 for Off
         kUnseenActive,    // 1 while running unseen for Begin at the stage
+        kAidsOn,          // a bit for each of Facts::aids that is on
         kWords
     };
     static_assert(kWords <= 64, "Board::featureWords holds 64");
@@ -58,7 +59,13 @@ namespace {
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
         // MVS BIOS free play (DIP 7 clear when On)
         const int fp = Value(values, kFreePlay);
-        if (fp <= 0) {
+        if (g_facts.freePlay) {
+            b.dips |= 0x40u;
+            b.systemHeld = 0;
+            if (fp <= 0) {
+                g_facts.freePlay(b);
+            }
+        } else if (fp <= 0) {
             b.dips &= ~0x40u;
         } else {
             b.dips |= 0x40u;
@@ -75,9 +82,13 @@ namespace {
         if (g_facts.endlessSet && Value(values, kEndlessSet) > 0) {
             g_facts.endlessSet(b);
         }
+        b.featureWords[kAidsOn] = 0;
         for (size_t i = 0; i < g_facts.aids.size(); i++) {
             if (g_aidsAt + i < values.size() && values[g_aidsAt + i] > 0) {
-                g_facts.aids[i].hold(b);
+                b.featureWords[kAidsOn] |= 1u << i;
+                if (g_facts.aids[i].hold) {
+                    g_facts.aids[i].hold(b);
+                }
             }
         }
     }
@@ -89,6 +100,10 @@ namespace {
 
 int TargetStage(const Board &b) {
     return b.featureWords[kTargetStagePlus] == 0 ? -1 : static_cast<int>(b.featureWords[kTargetStagePlus]) - 1;
+}
+
+bool AidOn(const Board &b, unsigned aid) {
+    return (b.featureWords[kAidsOn] >> aid & 1) != 0;
 }
 
 Game MakeGame(const Facts &facts) {
@@ -104,8 +119,9 @@ Game MakeGame(const Facts &facts) {
 
     add(kFreePlay,
         {"free_play", "Game", "Free play",
-         "No coins: Start begins a game, and a second player joins with their own Start. The board's own free play, its "
-         "BIOS's: the game is as an arcade set to free play.",
+         facts.freePlayHelp ? facts.freePlayHelp
+                            : "No coins: Start begins a game, and a second player joins with their own Start. The board's own free "
+                              "play, its BIOS's: the game is as an arcade set to free play.",
          0, {"On", "Off"}});
 
     if (!facts.stages.empty()) {

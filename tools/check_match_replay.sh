@@ -20,6 +20,18 @@ START="--system 4100:5:0x10 --system 4120:5:0x20 --press 4300:5:0x10 --press 440
 # (The puzzle games whose one player's game is levels, not a match: 1P starts, then 2P comes in)
 puzzle() { case $1 in puzzledp|popbounc|flipshot|miexchng|bangbead|pbobbl2n) true ;; *) false ;; esac; }
 PUZZLE_START="--system 4100:5:0x10 --press 4200:5:0x10 --press 4280:5:0x10 --system 4420:5:0x20 --press 4500:5:0x10 --press 4600:5:0x10:2 --system 4700:5:0x20 --press 4800:5:0x10 --press 4860:5:0x10:2 --press 4920:5:0x10 --press 4980:5:0x10:2 --press 5040:5:0x10 --press 5100:5:0x10:2"
+# (Games whose first choice is one player's game: the one against an opponent, or a second player, is below it, or two to the right)
+versus() { case $1 in
+    magdrop2) echo "--system 4100:5:0x10 --press 4180:5:0x10 --press 4230:4:0x02 --press 4260:5:0x10" ;;
+    gururin) echo "--system 4100:5:0x10 --press 4220:4:0x02 --press 4260:5:0x10" ;;
+    zintrckb) echo "--system 4100:5:0x10 --press 4200:4:0x08 --press 4260:5:0x10" ;;
+    pnyaa) echo "--system 4100:5:0x10 --press 4210:4:0x08 --press 4260:5:0x10 --press 4600:5:0x10:2" ;;
+    totc) echo "--system 4100:5:0x10 --press 4350:4:0x08 --press 4400:4:0x08 --press 4450:5:0x10 --press 4600:5:0x10 --press 4660:5:0x10:2" ;;
+    esac; }
+# (sports games: NEOGECOMP_TEST_KO does nothing there, so nobody is sure to win)
+sports() { case $1 in sdodgeb|goalx3|bstars2|ssideki*|neocup98|pgoal|fbfrenzy|socbrawl|pspikes2) return 0 ;; *) return 1 ;; esac; }
+# (More puzzle games NEOGECOMP_TEST_KO does nothing in: CUT's matches are between two players there too)
+pair() { case $1 in magdrop2|gururin|panicbom|ghostlop|zintrckb|totc|pnyaa) true ;; *) puzzle $1 ;; esac; }
 fail=0
 for g in $GAMES; do
     [ -z "$ONLINE_ONLY$CUT_ONLY" ] || break
@@ -36,6 +48,7 @@ for g in $GAMES; do
     { [ $g != bangbead ] && [ $g != pbobbl2n ]; } || start=$(awk 'BEGIN { srand(7)
         for (p = 1; p <= 2; p++) { f = 4200 + 100 * p; while (f < 5200) { k = 2 + int(rand() * 8); printf " --press %d:%d:%d:%d", f, k, 2 ^ int(rand() * 8), p; f += k + 1 + int(rand() * 3) } }
         for (f = 4100; f < 9000; f += 300) printf " --system %d:5:0x10 --system %d:5:0x20", f, f + 20 }')
+    [ -z "$(versus $g)" ] || start="$(versus $g) --press 4500:5:0x10 --press 4700:5:0x10 --press 4900:5:0x10"
     rm -rf $out
     mkdir -p $out
     NEOGECOMP_HIDDEN_WINDOW=1 NEOGECOMP_REPORT_STATE=1 $BUILDS/$g/$g --roms "$ROMS" --saves $out --mute --frames $FRAMES $start $MOVES > $out/record.log 2>&1 || true
@@ -62,30 +75,39 @@ if [ -n "$CUT" ]; then
     CUT_FRAMES=${CUT_FRAMES:-30000}
     for g in $GAMES; do
         PLAYERS=1
-        ! puzzle $g || PLAYERS=2
+        ! pair $g || PLAYERS=2
         [ -x $BUILDS/$g/$g ] || { echo "$g cut: not built"; continue; }
         # (the rounds a file lists are the times Game::playing began: Matrimelee's goes off and on in some moves)
         case $g in kof*|wakuwak7|kizuna|goalx3) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac
         # (the side that loses each round in turn, counted from the attract mode's fights too: in the team battles of KOF
         # '99, 2000 and 2001 (teams of three and a striker; 2001's may be one fighter and three strikers) and 2002 player 1
         # loses fewer, or wins too few to cut)
-        case $g in kof99|kof2000|kof2001|kof2002) ko=1,2,2,2,2 ;; *) ko=1,2,2 ;; esac
+        # (3 Count Bout is won by a pin or on time, which made-up play only does with the other side always the weaker one;
+        # its matches last up to three minutes: FRAMES=19000 PLAY_FRAMES=16000 CUT_FRAMES=45000 CUT_PLAY_FRAMES=20000)
+        case $g in kof99|kof2000|kof2001|kof2002) ko=1,2,2,2,2 ;; 3countb) ko=2 ;; *) ko=1,2,2 ;; esac
+        # (how many player 1 wins at least: made-up play seldom pins anybody in 3 Count Bout)
+        case $g in 3countb) least=1 ;; *) least=2 ;; esac
         out=work/$g/match-cut
         rm -rf $out
         mkdir -p $out
         first=4100
         [ $g != sdodgeb ] || first=1900 # (its first title screen: see above)
-        play=$(awk -v n=$CUT_FRAMES -v pl=$PLAYERS -v first=$first 'BEGIN { srand(7)
+        # (Zintrick, a prototype, stops for good when the other player's Start comes while a match says READY)
+        lone=0; [ $g != zintrckb ] || lone=1
+        # (Start opens a menu in Treasure of the Caribbean that made-up play then leaves the match by)
+        every=300; [ $g != totc ] || every=4000
+        play=$(awk -v n=$CUT_FRAMES -v pl=$PLAYERS -v first=$first -v lone=$lone -v every=$every 'BEGIN { srand(7)
             for (p = 1; p <= pl; p++) { f = 4200 + 100 * p; while (f < n) { k = 2 + int(rand() * 8); printf " --press %d:%d:%d:%d", f, k, 2 ^ int(rand() * 8), p; f += k + 1 + int(rand() * 3) } }
-            for (f = first; f < n; f += 300) { printf " --system %d:5:0x10", f; if (pl == 2) printf " --system %d:5:0x20", f + 20 } }')
+            for (f = first; f < n; f += every) { printf " --system %d:5:0x10", f; if (pl == 2 && !lone) printf " --system %d:5:0x20", f + 20 } }')
+        play="$(versus $g) $play"
         NEOGECOMP_TEST_KO=$ko NEOGECOMP_HIDDEN_WINDOW=1 $BUILDS/$g/$g --roms "$ROMS" --saves $out --mute --frames $CUT_FRAMES $play > $out/record.log 2>&1 || true
         kept=$(grep -c '^replay: kept' $out/record.log || true)
         rounds=$(grep '^replay: kept' $out/record.log | sed 's/.*, \([0-9]*\) rounds,.*/\1/' | tr '\n' ' ')
         over=$(for r in $rounds; do [ $r -le $most ] || echo $r; done)
-        # (Super Dodge Ball is a sports game: NEOGECOMP_TEST_KO does nothing there, whoever wins is made-up play's doing)
+        # (a sports game: NEOGECOMP_TEST_KO does nothing there, whoever wins is made-up play's doing)
         # (1P: matches player 1 won, each followed by the next opponent's: the cut that waits on no continue)
         won=$(grep '^replay: kept' $out/record.log | grep -c 'P1 won' || true)
-        if [ $kept -lt 3 ] || [ -n "$over" ] || { [ $PLAYERS = 1 ] && [ $won -lt 2 ] && [ $g != sdodgeb ] && [ $g != goalx3 ] && [ $g != bstars2 ] && [ "${g#ssideki}" = "$g" ]; }; then
+        if [ $kept -lt 3 ] || [ -n "$over" ] || { [ $PLAYERS = 1 ] && [ $won -lt $least ] && ! sports $g; }; then
             echo "$g cut: FAIL: $kept kept, $won won by player 1, rounds: $rounds(at most $most each) ($out/record.log)"; fail=1; continue
         fi
         file=$(ls $out/replays/*.ngr | sed -n 2p)

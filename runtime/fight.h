@@ -96,6 +96,8 @@ struct Facts {
     // Start training: how many frames after both players have joined the first choice of a two-player match is shown
     // (the MVS How to play run through), nothing pressed
     int selectAfterJoin = 3000;
+    // Start pressed for both at once: a game that takes a second player in at its title only as the first joins
+    bool joinTogether = false;
     // A side the game's computer plays made a person's (Game::givenToPerson): the game's own flag of who plays the side
     void (*givenToPerson)(Board &b, int side) = nullptr;
     // Secret characters (the Game page's switch, every fighting game's that has some: one row on the launcher's page for

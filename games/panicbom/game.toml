@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "panicbom"
+title = "Panic Bomber"
+series = ["Bomberman"]
+released = "1994"
+developer = ["Eighting"]
+board = "neogeo"
+genre = "puzzle"
+subgenre = ["falling-block"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "crt", "save-states"]

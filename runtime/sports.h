@@ -15,6 +15,7 @@
 namespace neogecomp::sports {
 
 // A practice aid of a game's own (a switch on the Training mode page): `hold` is called before each frame while it is on
+// (null: the game's own hooks do it, asking AidOn)
 struct Aid {
     const char *key, *title, *help;
     void (*hold)(Board &b);
@@ -44,6 +45,10 @@ struct Facts {
     int (*round)(const Board &b) = nullptr;
     int (*match)(const Board &b) = nullptr;
     void (*givenToPerson)(Board &b, int side) = nullptr;
+    // Free play where the game takes no notice of the board's (a medal game): its own, called before each frame while
+    // it is on, and what the option says
+    void (*freePlay)(Board &b) = nullptr;
+    const char *freePlayHelp = nullptr;
     // Practice aids (called before each frame when enabled):
     //   infiniteTime(b) : keeps the match/set clock frozen
     //   endlessSet(b)   : keeps scores/sets from ending the match for endless rally practice
@@ -67,6 +72,8 @@ Game MakeGame(const Facts &facts);
 // Queryable from a game's CPU hooks (games/<id>/src):
 //   TargetStage(b): 0-based court/stage chosen by Start at court (or Begin at the stage), or -1 when Off
 int TargetStage(const Board &b);
+//   AidOn(b, i): whether Facts::aids[i] is on
+bool AidOn(const Board &b, unsigned aid);
 
 // Work RAM helpers (big-endian, as the 68000 keeps it)
 inline uint8_t Byte(const Board &b, uint32_t address) {
