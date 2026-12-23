@@ -332,6 +332,10 @@ GAME=<id> tools/translatez80.sh ../neogeo-roms     # the Z80 sound programs
 make GAME=<id>
 ```
 
+The game's custom soundtrack (`g.soundtrack`, machine/soundtrack.h) needs every command of its sound program that takes
+another byte in `paramCmds` (two: `twoParamCmds`), or that byte is taken for a song. Play with
+`NEOGECOMP_SOUNDTRACK_LOG=1`: a song asked for with every shot or hit is an effect's parameter, not a song.
+
 The translated code goes to `work/<id>/gen` and never into git. Then every check for the game (each script's first
 lines say its options; long ones can go to the fleet worker):
 

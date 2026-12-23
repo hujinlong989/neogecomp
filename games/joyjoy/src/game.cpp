@@ -90,6 +90,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = sports::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0xC1EC, 0x00, 0, 0, 0x20, 0x0A};
+        g.soundtrack.paramCmds = 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         g.songs = GameSongs();
         return g;
     }();

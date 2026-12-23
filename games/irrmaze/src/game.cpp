@@ -115,7 +115,7 @@ const Game &ThisGame() {
         Game g = sports::MakeGame(Facts());
         // (MAKOTO's driver: the music's own numbers, and the sounds' after a command for each kind of them)
         g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x21, 0x35, 0x20, 0x0A};
-        g.soundtrack.paramCmds = 1u << 0x0A | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x1A;
+        g.soundtrack.paramCmds = 1u << 0x0A | 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C;
         g.soundtrack.effects = 1u << (0x32 - 0x21) | 1u << (0x33 - 0x21); // (sounds, after 0F, which without a number stops the music)
         g.soundtrack.prefixFadeCmd = 0x0A;
         g.songs = GameSongs();

@@ -28,6 +28,8 @@
   (`froman2b`) and **Shougi no Tatsujin** (`moshougi`), with a start further in and no hurry to play
 - **V-Liner** (`vliner`) and **Jockey Grand Prix** (`jockeygp`), a fruit machine and a horse-racing medal game, with endless
   credits
+- Custom soundtracks in Blazing Star, Ganryu, KOF 2001, King of the Monsters 2 and Spin Master: a sound effect no longer
+  counts as a song
 - **Custom soundtracks where the cartridge has no music**: Final Romance 2 and Zintrick play your files where their programs
   ask for songs the cartridge never had
 - **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to

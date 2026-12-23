@@ -125,6 +125,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = beat::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x6836, 0x00, 0, 0, 0x20, 0x0A};
+        g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B;
         g.songs = GameSongs();
         return g;
     }();
