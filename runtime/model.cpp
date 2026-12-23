@@ -686,6 +686,9 @@ namespace {
         if (g_reporting == Reporting::Not) {
             g_reporting = Reporting::Shown;
         }
+        // (the picture just made is of the frame before: the animation then shown has it still)
+        frames++;
+        empty += !g.seen;
         if (g.choice != shown) {
             if (shown) {
                 printf("model: %s %d %d\n", AnimationName(shown).c_str(), frames, empty);
@@ -698,8 +701,6 @@ namespace {
             shown = g.choice;
             frames = empty = 0;
         }
-        frames++;
-        empty += !g.seen;
         if (g_reporting == Reporting::Round && g.seen && frames > kSettleFrames) { // (its own by now, not the last one's)
             Command(b, g_firstCommand + kSaveAnimation);
             g_reporting = Reporting::Saving;
