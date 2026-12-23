@@ -126,16 +126,18 @@ namespace {
     // The model viewer (runtime/model.h). What an object does names a record of 14 at 01CA7C (01CA5E): where the animation's
     // number is by the character (+A2 of its block), then its boxes'. An animation (001AE4) is 8 longs at 050000, and on into the
     // next's: a frame's flags (8000 the last, and round again; 4000 the last, held) and time (5 bits, by the table at 001CCE, and
-    // more for the whole of it, 04E000), and its picture
+    // more for the whole of it, 04E000), and its picture; at 070000 two bytes a frame, how far from the block it is drawn, across
+    // and up (twice as far with 20 in the flags)
     constexpr uint32_t kActions = 0x01CA7C, kActionsEnd = 0x01F3BC, kActionSpace = 20;
-    constexpr uint32_t kFrames = 0x050000, kPictures = 0x090000, kTimes = 0x001CCE, kSlower = 0x04E000, kAnimate = 0x001AE4, kNextFrame = 0x001B20;
+    constexpr uint32_t kFrames = 0x050000, kPictures = 0x090000, kTimes = 0x001CCE, kSlower = 0x04E000, kPlaces = 0x070000, kAnimate = 0x001AE4;
+    constexpr uint32_t kNextFrame = 0x001B20;
     constexpr uint32_t kDraw = 0x003E8C, kDrawn = 0x104548; // (what is to be drawn: blocks, FFFF at the end)
     constexpr uint32_t kStage = 0x10A1D6, kNothing = 0x001CCC; // (an rts)
     // In a block
     constexpr uint32_t kOwner = 0x14, kMoves = 0x17, kKind = 0xA2, kTurned = 0x3A, kNumber = 0x40, kFrame = 0x42, kSlow = 0x44;
-    constexpr uint32_t kFlags = 0x46, kAcross = 0x52, kUp = 0x54, kItsBoxes = 0x5C;
+    constexpr uint32_t kFlags = 0x46, kTop = 0x4E, kRows = 0x51, kAcross = 0x52, kUp = 0x54, kItsBoxes = 0x5C;
     constexpr int kMask = 0x1D, kShadow = 0x1E;
-    constexpr int kPerList = 176, kMiddle = 0x354; // (the ring's middle)
+    constexpr int kPerList = 176, kMiddle = 0x354, kFar = 40; // (the ring's middle; and a move's most, across or up)
     // (the characters' numbers in the tables, by their places at the select screen: 3 to 5 are nobody's)
     constexpr uint8_t kNumbers[] = {0, 1, 2, 6, 7, 8, 9, 10, 11, 12};
 
@@ -145,6 +147,7 @@ namespace {
     struct Step {
         uint32_t picture = 0, frame = 0;
         int time = 0;
+        bool carried = false;
         bool Same(const Step &o) const { return picture == o.picture; }
     };
     using Shown = model::Shown<Step>;
@@ -191,6 +194,7 @@ namespace {
         constexpr uint8_t kPalettes[] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x15, 0x16, 0x16, 0x17};
         Shown s;
         const uint32_t number = script - 1;
+        bool carried = false;
         for (uint32_t n = 0; n < 64; n++) {
             const uint32_t at = kFrames + 32 * number + 4 * n, flags = model::RomWord(b, at);
             const int time = static_cast<int8_t>(b.program[kTimes + (flags & 0x1F)]) + b.program[kSlower + number];
@@ -199,10 +203,16 @@ namespace {
             if (DrawnIn(b, model::RomWord(b, at + 2), kPalettes[character])) {
                 s.steps.push_back({model::RomWord(b, at + 2) + 1, n, (time & 0xFF) + 1});
             }
+            // (held and thrown, it goes from where the other one takes it to where it lands, up to 224 across and 166 up: far
+            // from its own place, which no move of its own is)
+            carried |= std::abs(static_cast<int8_t>(b.program[kPlaces + 16 * number + 2 * n]) * (flags & 0x20 ? 2 : 1)) > kFar;
             if (flags & 0xC000) {
                 s.round = flags & 0x8000 ? 0 : -1;
                 break;
             }
+        }
+        for (Step &step : s.steps) {
+            step.carried = carried;
         }
         return s;
     }
@@ -246,6 +256,10 @@ namespace {
             return false;
         }
         const auto low = [&](int player) { return static_cast<int>(Block(b, player) & 0xFFFF); };
+        const bool carried = g_wanted.frame && States::StepOf(b, g_wanted.character, g_wanted.frame).carried;
+        // (a picture's top is over its place, its tiles down from there: up as far as has them on the floor)
+        const uint32_t one = Block(b, 0);
+        const int floor = std::max(0, 16 * fight::Byte(b, one + kRows) - fight::Word(b, one + kTop));
         uint32_t to = kDrawn;
         for (uint32_t from = kDrawn; from < kDrawn + 0x100; from += 2) {
             const int at = fight::Word(b, from) & 0xFFFF;
@@ -257,13 +271,12 @@ namespace {
             if (at != low(1) && owner != low(1) && (owner != low(0) || kind == kMask || (g_wanted.shadow && kind == kShadow))) {
                 fight::SetWord(b, to, static_cast<uint16_t>(at));
                 to += 2;
-                // (one who is thrown is drawn as far from the block as whoever throws him takes him, to 224 across and 166 up:
-                // near it here, and the mask with him)
+                // (one who is held or thrown stays in his place, on the floor, and the mask with him)
                 const uint32_t block = 0x100000u + static_cast<uint32_t>(at);
                 if (g_wanted.frame && (at == low(0) || owner == low(0))) {
-                    fight::SetWord(b, block + kAcross, static_cast<uint16_t>(std::clamp<int>(fight::Word(b, block + kAcross), -48, 48)));
+                    fight::SetWord(b, block + kAcross, static_cast<uint16_t>(carried ? 0 : fight::Word(b, block + kAcross)));
                     // (a mask upside down goes down by it: the game has none of this in a throw, where it moves the block instead)
-                    const int up = std::min<int>(fight::Word(b, block + kUp), 64);
+                    const int up = std::min<int>(fight::Word(b, block + kUp), carried ? floor : kFar);
                     fight::SetWord(b, block + kUp, static_cast<uint16_t>(kind == kMask && (fight::Byte(b, block + kTurned) & 2) ? -up : up));
                 }
             }
@@ -320,6 +333,7 @@ namespace {
                 fight::SetWord(b, Block(b, 0) + kX, kMiddle);
             };
             m.keep = Keep;
+            m.largeLift = 64;
             States::Fill(m);
             m.showFrame = ShowFrame;
             m.kind = [](uint8_t palette) { return palette >= 0x10 && palette < 0x20 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage; };
