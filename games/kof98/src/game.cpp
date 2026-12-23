@@ -10,6 +10,7 @@
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
+#include "../../../runtime/kof_model.h"
 
 namespace neogecomp {
 
@@ -37,6 +38,47 @@ namespace {
     const fight::KofBoxes &TheBoxes() {
         static const fight::KofBoxes k = Boxes();
         return k;
+    }
+
+    // The model viewer (runtime/kof_model.h). The teams are at 10A84E and 10A85F, three characters each (FF: none yet), the
+    // match's stage at 10A7EA
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            fight::KofModel k;
+            k.lists = 0x0B9536;
+            k.records = 0x200002;
+            k.bank = 0x300000;
+            k.stand = 0x013AA2;
+            k.step = 0x08D330;
+            k.nothing = 0x005BAE;
+            k.shadow = 0x0361C2;
+            k.others = {0x035B5A, 0x035726}; // (the team beside the fight; the faces by the life bars)
+            k.screenLeft = 0x10B0CC;
+            model::Description m = fight::KofDescription(k);
+            m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
+                            "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Leona", "Ralf", "Clark", "Athena Asamiya",
+                            "Sie Kensou", "Chin Gentsai", "Chizuru Kagura", "Mai Shiranui", "King", "Kim Kaphwan", "Chang Koehan",
+                            "Choi Bounge", "Yashiro Nanakase", "Shermie", "Chris", "Ryuji Yamazaki", "Blue Mary", "Billy Kane",
+                            "Iori Yagami", "Mature", "Vice", "Heidern", "Takuma Sakazaki", "Saisyu Kusanagi", "Heavy D!",
+                            "Lucky Glauber", "Brian Battler", "Rugal Bernstein", "Shingo Yabuki"};
+            m.stages = {"City street", "Lakeside", "Harbour", "Bazaar", "Palace", "Rail yard", "Old temple", "Slums", "Rugal's"};
+            m.choose = [](Board &b, int character, int stage) {
+                for (uint32_t team : {0x10A84Eu, 0x10A85Fu}) {
+                    const bool first = team == 0x10A84Eu;
+                    if (fight::Byte(b, team + 2) == 0xFF) {
+                        continue;
+                    }
+                    for (uint32_t n = 0; n < 3; n++) {
+                        fight::SetByte(b, team + n, static_cast<uint8_t>(first ? character : character ? 0 : 1));
+                    }
+                }
+                fight::SetByte(b, 0x10A7EA, static_cast<uint8_t>(stage));
+            };
+            // (the round's phase set, and player 1 free to act)
+            m.ready = [](const Board &b) { return fight::Byte(b, kPhase) != 0 && (fight::Byte(b, kPlayer1 + 0xF4) & 1) != 0; };
+            return m;
+        }();
+        return d;
     }
 
     fight::Facts Facts() {
@@ -133,6 +175,7 @@ namespace {
                 AddHook(0x003A1A, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &Model();
         return f;
     }
 } // namespace

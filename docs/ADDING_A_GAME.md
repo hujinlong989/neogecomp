@@ -416,3 +416,29 @@ by hand:
 - After merging, the Mac app, the Steam Machine and the Windows PC are updated with the game's ROM set placed and the
   launcher pointed at it (the maintainer's setup: their own notes say where). Release builds are
   [RELEASING.md](RELEASING.md)'s.
+
+## The model viewer's facts
+
+A fighting game gets the viewer from a `model::Description` (`runtime/model.h`), given to the training mode's facts as
+`f.model`. Games on one engine share the part that reads its animations (`runtime/kof_model.h`, KOF '97's engine: a
+game gives its addresses, `games/kof98/src/game.cpp`); a game alone on its engine has it in its own folder
+(`games/garou/src/model_facts.cpp`). What to find, in this order, and how it was found in those two:
+
+1. **The match.** Start training to its select screen, player 1's first button pressed every 40 frames, and work RAM
+   written out from there to the round (`--command 0:0`, `--press`, `--ramlog`): the bytes that change as each side
+   chooses are the characters', one that changes once just before the round is the stage's. Written with `--poke` until the
+   round, they must give any character on any stage; each number is tried, with a picture, up to where the game breaks.
+2. **The step routine.** The fighter's block written out frame by frame while it stands: a count going down (the time left
+   of a frame) and a place going up (the frame). What writes them in the program's listing is the routine that steps an
+   animation: it says where an animation's list is, how a frame, an end and a going round are told, and where the bank of
+   the program is.
+3. **A routine that does nothing but step the animation and have the fighter drawn**, to put in the fighter's block in
+   place of what it does by the controls: a victory pose's or an effect's is often one. The game's own must begin
+   standing again (`showFrame` with 0).
+4. **The second fighter out of the way**: not drawn, not pushing, hitting nothing, and where the camera stays on the first.
+   What else is around them (shadows, a waiting team, the faces beside the life bars) is objects of the round.
+5. **The palettes** player 1's sprites are drawn in, and no other object's (`kind`), and the feet's place (`anchor`).
+
+`tools/check_model_viewer.sh ROMS HEADLESS COUNT` must then say ok for every character. It does not see everything: look
+at pictures of several characters at 1x and 2x, on more than one stage, of the character played (Start) and after C, and
+with a plain background, in which nothing but the character may be left.
