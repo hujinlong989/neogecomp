@@ -32,6 +32,11 @@ namespace {
         p.characters = 0x10E354;
         p.stage = 0x10E57C;
         p.actions = 0x076134;
+        p.pictures = 0x200008;
+        p.picturesOf = 0x00E5AC;
+        p.made = 0x00E40C;
+        p.another = 17;
+        p.further = 0x1D4; // (02BB38)
         p.x = 0x80;
         p.height = 0x88;
         p.character = 0x60;
@@ -51,9 +56,10 @@ const model::Description &Model() {
         model::Description m = lastblade::Describe(GamePlaces(), [](const Board &b) {
             return fight::Byte(b, kChosen) && fight::Byte(b, kChosen + 1) && fight::Byte(b, kStyleChosen) && fight::Byte(b, kStyleChosen + 1);
         });
-        // (19 is Shigen's number again; 17 is Kaede with the hair he has before his power wakes)
+        // (17 is Kaede with the hair he has before his power wakes; 18, the straw doll, only ever has another's shape, and 19
+        // is Shigen's number again)
         m.characters = {"Kaede", "Moriya", "Yuki", "Okina", "Akari", "Juzoh", "Washizuka", "Mukuro", "Amano", "Lee Rekka", "Zantetsu", "Shigen",
-                        "Kagami", "Kojiroh", "Hibiki", "Setsuna", "Kouryu", "Kaede, black hair", "Hagure Hitogata"};
+                        "Kagami", "Kojiroh", "Hibiki", "Setsuna", "Kouryu", "Kaede, black hair"};
         m.stages = {"Forest by the sea", "Battlefield", "Elephant parade", "Fields at sunset", "Graveyard under the moon", "Waterfall",
                     "Town at night", "Shrine in the rain", "Burnt land", "Burning house"};
         return m;
