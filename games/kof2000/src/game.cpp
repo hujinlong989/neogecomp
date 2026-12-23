@@ -12,6 +12,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -126,10 +127,44 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = [](Board &b) {
+            fight::KofStage<0x10B080>(b);
+            // Two columns per portrait in 2000. Their slots follow the actors.
+            const auto &v = b.video.s.vram;
+            for (int n = 1; n + 3 < 381; ++n) {
+                if (v[0x8400 + n] >> 7 == 280 && v[0x8402 + n] >> 7 == 8 &&
+                    v[0x8200 + n] == ((512 - 13) << 7 | 3) && v[0x8202 + n] == v[0x8200 + n]) {
+                    b.video.sceneOffset[n] = b.video.sceneOffset[n + 2] = b.video.viewLeft + NeoVideo::kMargin;
+                    break;
+                }
+            }
+        };
+        f.secretHooks = true;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Secret characters: Kula's place in the select screen's grid is open while bit 4 of 10EB9D is set. The select
+                // screen's start sets it only where the BIOS says it is a home console (10FD82), and an arcade's waits for a
+                // code (0290E0). Set here as on the home console, her picture put up with the others' (27A44's test of it)
+                AddHook(0x02778A, "Kula in the grid", [](M68K &c) {
+                    if (!fight::SecretOn()) {
+                        return false;
+                    }
+                    c.bus.Write8(0x10EB9D, c.bus.Read8(0x10EB9D) | 0x10);
+                    c.pc = 0x02779E;
+                    return true;
+                });
+                AddHook(0x027A38, "Kula's picture", [](M68K &c) {
+                    if (!fight::SecretOn() || c.bus.Read8(0x10A7F5) == 6) {
+                        return false;
+                    }
+                    c.bus.Write8(c.a[4] + 0x174, 0);
+                    c.pc = 0x027A4C;
+                    return true;
+                });
+                AddHook(0x08A664, "wide walls", fight::KofWalls);
+                AddHook(0x08A838, "wide camera", fight::KofCamera);
                 AddHook(0x0025C8, "boxes tested", fight::BoxesTested);
             }
         };

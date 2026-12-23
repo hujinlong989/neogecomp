@@ -19,8 +19,9 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-# (no android by default: neogecomp has no Android app yet, no android/ folder for tools/release/android.sh to build)
-TARGETS="${TARGETS:-macos linux-x86_64 linux-arm64 windows}"
+# (android needs the release key, ~/.config/neogecomp/android-signing.env: tools/release/android.sh refuses a release
+# without it)
+TARGETS="${TARGETS:-macos linux-x86_64 linux-arm64 windows android}"
 HOST_ARCH="$(uname -m)"
 ALL_START="$(date +%s)"
 
@@ -46,11 +47,12 @@ step() {
 
 [ "${NO_AUDIT:-}" = 1 ] || [ ! -x tools/audit.sh ] || step "audit" tools/audit.sh
 
-# (CCACHE_BASE, if set: the folder each container keeps its per-target caches in, mounted at /ccache)
-if [ -n "${CCACHE_BASE:-}" ]; then
-    mkdir -p "$CCACHE_BASE"
-    CCACHE_BASE="$(cd "$CCACHE_BASE" && pwd)"
-fi
+# (CCACHE_BASE: the folder of the per-target caches, ~/.cache/neogecomp/ccache unless said, kept across releases and
+# worktrees, beside `make`'s own (dev); mounted at /ccache in the containers)
+CCACHE_BASE="${CCACHE_BASE:-$HOME/.cache/neogecomp/ccache}"
+mkdir -p "$CCACHE_BASE"
+CCACHE_BASE="$(cd "$CCACHE_BASE" && pwd)"
+export CCACHE_BASE
 # (the folders work/<id>/gen links reach, to mount in the containers at the same paths)
 LINKED=""
 for gen in work/*/gen; do

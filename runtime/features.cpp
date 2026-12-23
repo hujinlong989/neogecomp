@@ -124,6 +124,10 @@ namespace {
              "shader, a slow processor). The game's own slowdown is not counted here (the board's screen goes on at its "
              "rate): Speed readout shows that.",
              0, {}},
+            // (as cps2recomp's display_vsync: port/main.cpp's setVsync; off, a frame is shown the moment it is done)
+            {"display_vsync", "Display", "VSync",
+             "Shows each frame on the screen's refresh, so the picture never tears. Off: each frame shown as soon as it's ready.",
+             0, {}},
             // (as cps2recomp's: port/hud.h's kOverlayOpacity, the boxes behind the words and the words' own)
             {"overlay_opacity", "Display", "Overlay opacity",
              "How solid everything the port draws over the game's picture is: the training tools' readouts and notes, the "
@@ -133,15 +137,16 @@ namespace {
 #ifdef __ANDROID__
             // (port/touch.h)
             {"touch_controls", "Controls", "Touch controls",
-             "The game's buttons on the screen (and a stick, if Touch movement says), with Coin, Start and the menu: beside the picture with the phone "
+             "A stick and the game's buttons on the screen, with Coin, Start and the menu. A thumb between two buttons side by side "
+             "presses both (A+B, C+D). They are beside the picture with the phone "
              "held sideways, under it held upright. They go when a gamepad or a key is used, and come back at a touch; with "
              "nothing touched for a few seconds they are no longer drawn. Off: never shown.",
              0, {"On (until a gamepad is used)", "Off"}},
             {"touch_movement", "Controls", "Touch movement",
-             "Follow the finger: no stick; put a finger down anywhere away from the buttons and your character moves as it "
+             "Stick: the stick on the screen, pushed where it is drawn. Follow the finger, for shooting games: no stick; put a finger down anywhere away from the buttons and your character moves as it "
              "moves, the same distance on the screen, from where the character is (not to under the finger, so it stays in "
-             "sight). Stick: the stick on the screen, pushed where it is drawn.",
-             0, {"Follow the finger", "Stick"}},
+             "sight).",
+             0, {"Stick", "Follow the finger"}},
 #endif
             {"practice_point", kTrainingPage, "Practice point",
              "Any moment of a match kept to come back to. Set the point (the \\ key, a gamepad's right shoulder) and the game "
@@ -234,6 +239,10 @@ namespace {
              "those songs; a folder of any other music plays as a playlist, one file after another. The "
              "folder is chosen on the launcher's game page. Shuffled: the playlist in a random order.",
              recomp::kFeatureEnhanced, {"Off", "On", "On, shuffled"}},
+            {"custom_soundtrack_volume", "Sound", "Custom music volume",
+             "How loud your own music plays beside the game's sound effects and voices, on top of any volume in "
+             "soundtrack.ini.",
+             recomp::kFeatureSlider, {"100%", "90%", "80%", "70%", "60%", "50%", "40%", "30%", "20%", "10%", "Off"}},
             // (sound_filter: port/sound_filter.h, in the frontend; only what is heard, so it is each player's own online)
             {"sound_filter", "Sound", "Sound filter",
              "Softens the board's sound: what the sound chips hand over can be harsh in the treble, a hiss and grit that "

@@ -113,11 +113,17 @@ public:
     // translated code of a game with the wait). Operands read there as data go through accessWait, those read relative
     // to the PC through BusWait
     unsigned romWait = 0;
+    // The same for each word of an instruction in 200000-2FFFFF, where the cartridge's second program ROM is (its PWAIT,
+    // NeoGeo::portWait: the board holds the 68000 for every word it reads there, code as data)
+    unsigned portFetchWait = 0;
+    unsigned FetchWait(uint32_t address) const {
+        address &= 0xFFFFFF;
+        return (address >> 20) == 2 ? portFetchWait : address - 0x80 < 0x100000 - 0x80 ? romWait : 0;
+    }
     void RomWait(unsigned words, uint32_t address) {
-        if (romWait && (address & 0xFFFFFF) - 0x80 < 0x100000 - 0x80) {
-            cycles += words * romWait;
-            waitsCounted += words * romWait;
-        }
+        const unsigned wait = FetchWait(address);
+        cycles += words * wait;
+        waitsCounted += words * wait;
     }
     void BusWait(uint32_t address) {
         RomWait(1, address);
@@ -183,7 +189,7 @@ public:
         const uint16_t op = Fetch();
         Execute(op);
         m_lastTail = InstructionTail(op);
-        if (romWait) [[unlikely]] {
+        if (romWait | portFetchWait) [[unlikely]] {
             PrefetchWaits(op, at);
         }
         if (noteWrites) [[unlikely]] {
@@ -441,7 +447,7 @@ private:
     void PrefetchWaits(uint16_t op, uint32_t at);
     // (the waits of the words fetched before the instruction's last prefetch: where in it a bus cycle comes)
     uint32_t WaitsInto(unsigned words) const {
-        return romWait && instruction - 0x80 < 0x100000 - 0x80 ? words * romWait : 0;
+        return words * FetchWait(instruction);
     }
 
     struct Operand {

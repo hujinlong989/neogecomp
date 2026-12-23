@@ -78,6 +78,8 @@ struct Hw {
     void CarryOver(NeoGeo &fresh) {
         fresh.backup = board->backup;
         fresh.backupChanged = board->backupChanged;
+        fresh.card = board->card;
+        fresh.cardChanged = board->cardChanged;
     }
     static constexpr const char *kFlashFile = nullptr;
     std::vector<uint8_t> Flash() const {

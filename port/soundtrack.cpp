@@ -4,16 +4,19 @@
 
 #include "../machine/neogeo.h"
 #include "../runtime/game.h"
+#include "content.h"
 #include "decoders.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <random>
+#include <sstream>
 
 namespace port {
 
@@ -61,6 +64,7 @@ namespace {
         names.push_back(hex);
         names.push_back("0" + hex);
         names.push_back("0x" + hex);
+        names.push_back("untitled_" + hex); // (what a song was listed as before its title was known: files so named still play)
         return names;
     }
 
@@ -82,9 +86,8 @@ namespace {
 
     // soundtrack.ini: [section] lines and key = value lines. A line that starts with ';' or '#' is a remark, and so is
     // the rest of a line from one, but for a file's name (which may have them)
-    std::map<std::string, std::map<std::string, std::string>> ReadIni(const std::filesystem::path &path) {
+    std::map<std::string, std::map<std::string, std::string>> ParseIni(std::istream &file) {
         std::map<std::string, std::map<std::string, std::string>> sections;
-        std::ifstream file(path);
         std::string section, line;
         while (std::getline(file, line)) {
             line = Trim(line);
@@ -110,6 +113,11 @@ namespace {
             sections[section][key] = Trim(value);
         }
         return sections;
+    }
+
+    std::map<std::string, std::map<std::string, std::string>> ReadIni(const std::filesystem::path &path) {
+        std::ifstream file(path);
+        return ParseIni(file);
     }
 
     constexpr size_t kChunk = 1024;
@@ -151,9 +159,12 @@ namespace {
 } // namespace
 
 SoundtrackPlayer::SoundtrackPlayer() = default;
-SoundtrackPlayer::~SoundtrackPlayer() = default;
+SoundtrackPlayer::~SoundtrackPlayer() {
+    StopPreparing();
+}
 
 int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuffle) {
+    StopPreparing();
     m_files.clear();
     m_decoder.reset();
     m_song = -1;
@@ -162,18 +173,55 @@ int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuf
     m_shuffle = shuffle;
     volume = 100;
     std::error_code error;
-    const std::filesystem::path dir = TextPath(folder);
+    // (on Android a folder the player chose with the system's picker is a tree of documents, read through the system:
+    // content.h. Its files are their document URIs, in the order of their names)
+    const bool tree = content::IsUri(folder);
+    const std::filesystem::path dir = tree ? std::filesystem::path() : TextPath(folder);
     // The folder's sound files by their names without the ending, in small letters
     std::map<std::string, std::string> stems;
     std::vector<std::string> all;
-    for (std::filesystem::directory_iterator each(dir, error); !error && each != std::filesystem::directory_iterator(); each.increment(error)) {
-        const std::string ending = Lower(PathText(each->path().extension()));
-        if (ending == ".ogg" || ending == ".oga" || ending == ".flac" || ending == ".mp3" || ending == ".wav") {
-            stems.emplace(Lower(PathText(each->path().stem())), PathText(each->path()));
-            all.push_back(PathText(each->path()));
+    std::map<std::string, std::string> documents; // (a tree's files' URIs by their names in small letters)
+    std::map<std::string, std::map<std::string, std::string>> ini;
+    auto sound = [](const std::string &ending) {
+        return ending == ".ogg" || ending == ".oga" || ending == ".flac" || ending == ".mp3" || ending == ".wav";
+    };
+    if (tree) {
+        std::vector<content::Entry> entries = content::List(folder, 0);
+        std::sort(entries.begin(), entries.end(), [](const content::Entry &a, const content::Entry &b) { return NaturalLess(a.name, b.name); });
+        for (const content::Entry &entry : entries) {
+            if (entry.directory) {
+                continue;
+            }
+            const std::filesystem::path name = TextPath(entry.name);
+            documents.emplace(Lower(entry.name), entry.uri);
+            if (sound(Lower(PathText(name.extension())))) {
+                stems.emplace(Lower(PathText(name.stem())), entry.uri);
+                all.push_back(entry.uri);
+            }
         }
+        if (const auto at = documents.find("soundtrack.ini"); at != documents.end()) {
+            const std::vector<uint8_t> bytes = content::Read(at->second);
+            std::istringstream text(std::string(bytes.begin(), bytes.end()));
+            ini = ParseIni(text);
+        }
+    } else {
+        for (std::filesystem::directory_iterator each(dir, error); !error && each != std::filesystem::directory_iterator(); each.increment(error)) {
+            if (sound(Lower(PathText(each->path().extension())))) {
+                stems.emplace(Lower(PathText(each->path().stem())), PathText(each->path()));
+                all.push_back(PathText(each->path()));
+            }
+        }
+        ini = ReadIni(dir / "soundtrack.ini");
     }
-    auto ini = ReadIni(dir / "soundtrack.ini");
+    // (a file soundtrack.ini names: in the folder unless its path is whole; in a tree, by its name there)
+    auto inFolder = [&](const std::string &text) {
+        if (tree) {
+            const auto at = documents.find(Lower(text));
+            return at != documents.end() ? at->second : std::string();
+        }
+        const std::filesystem::path named = TextPath(text);
+        return PathText(named.is_absolute() ? named : dir / named);
+    };
     if (ini[""].count("volume")) {
         volume = std::clamp(atoi(ini[""]["volume"].c_str()), 0, 400);
     }
@@ -194,8 +242,7 @@ int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuf
         }
         if (own) {
             if (own->count("file")) {
-                const std::filesystem::path named = TextPath(own->at("file"));
-                file.path = PathText(named.is_absolute() ? named : dir / named);
+                file.path = inFolder(own->at("file"));
             }
             if (own->count("volume")) {
                 file.volume = std::clamp(atoi(own->at("volume").c_str()), 0, 400);
@@ -217,7 +264,7 @@ int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuf
                 }
             }
         }
-        if (file.path.empty() || !std::filesystem::is_regular_file(TextPath(file.path), error)) {
+        if (file.path.empty() || (!tree && !std::filesystem::is_regular_file(TextPath(file.path), error))) {
             continue;
         }
         if (m_files.size() <= number) {
@@ -235,7 +282,9 @@ int SoundtrackPlayer::Open(const std::string &folder, Soundtrack &tap, bool shuf
         // No file is named for a song: the folder is a playlist, played through in its files' order in place of all
         // of the game's music
         m_playlist = all;
-        std::sort(m_playlist.begin(), m_playlist.end(), NaturalLess);
+        if (!tree) { // (a tree's are in their names' order already)
+            std::sort(m_playlist.begin(), m_playlist.end(), NaturalLess);
+        }
         replaced.assign(tap.MusicSongs().empty() ? 0 : tap.MusicSongs().back() + 1u, false);
         for (uint16_t number : tap.MusicSongs()) {
             replaced[number] = true;
@@ -252,7 +301,93 @@ std::string SoundtrackPlayer::FileFor(uint16_t song) const {
     return song < m_files.size() ? m_files[song].path : std::string();
 }
 
+void SoundtrackPlayer::StopPreparing() {
+    m_workerStop = true;
+    if (m_worker.joinable()) {
+        m_worker.join();
+    }
+    m_workerStop = m_workerDone = false;
+    m_spare.reset();
+    m_spareReady = false;
+}
+
+void SoundtrackPlayer::Prepare(const std::string &path, bool measure) {
+    m_measuring = measure;
+    m_measuredFrom = m_measuredTo = 0;
+    m_worker = std::thread([this, path, measure, loopStart = m_loopStart] {
+        constexpr float kSilent = 0.001f; // (-60 dB)
+        constexpr double kGap = 0.5;      // seconds: a shorter one may be a rest in the music, and stays
+        if (!m_spare) {
+            m_spare = OpenDecoder(path);
+        }
+        if (measure && m_spare && m_spare->channels <= 8) {
+            const int channels = m_spare->channels;
+            std::vector<float> buffer(kChunk * 8);
+            uint64_t at = 0, from = UINT64_MAX, to = 0;
+            while (!m_workerStop) {
+                const size_t got = m_spare->Read(buffer.data(), kChunk);
+                for (size_t n = 0; n < got; n++) {
+                    for (int c = 0; c < channels; c++) {
+                        if (std::fabs(buffer[n * channels + c]) > kSilent) {
+                            from = std::min(from, at + n);
+                            to = at + n + 1;
+                        }
+                    }
+                }
+                at += got;
+                if (got < kChunk) {
+                    break;
+                }
+            }
+            if (!m_workerStop && to > from && static_cast<double>(from + (at - to)) >= kGap * m_spare->rate) {
+                m_measuredFrom = from;
+                m_measuredTo = to;
+            }
+        }
+        // The second decoder to its place, a second of the song at a time so that it can be stopped
+        const uint64_t place = m_measuredTo ? m_measuredFrom : loopStart;
+        bool there = m_spare && m_spare->slowSeek && place > 0 && m_spare->Seek(0);
+        for (uint64_t at = 0; there && at < place && !m_workerStop;) {
+            at = std::min<uint64_t>(place, at + static_cast<uint64_t>(m_spare->rate));
+            there = m_spare->Seek(at);
+        }
+        if (!there) {
+            m_spare.reset();
+        }
+        m_workerDone = true;
+    });
+}
+
+// The thread is done: what it measured, for the song playing and for the next time it plays
+void SoundtrackPlayer::Prepared() {
+    m_worker.join();
+    m_workerDone = false;
+    m_spareReady = m_spare != nullptr;
+    if (m_measuring) {
+        File &file = m_files[m_song];
+        file.measured = true;
+        file.soundFrom = m_measuredFrom;
+        file.soundTo = m_measuredTo;
+        if (file.soundTo) {
+            m_loopStart = file.soundFrom;
+            m_loopEnd = file.soundTo;
+        }
+    }
+}
+
+void SoundtrackPlayer::Repeat() {
+    m_at = m_loopStart;
+    if (m_spareReady) {
+        std::swap(m_decoder, m_spare);
+        m_spareReady = false;
+        Prepare(m_files[m_song].path, false); // (the other goes there for the next time)
+    } else {
+        m_ended = !m_decoder->Seek(m_at);
+    }
+}
+
 void SoundtrackPlayer::Start(int32_t song) {
+    StopPreparing();
     m_song = song;
     m_decoder.reset();
     m_made = m_at = 0;
@@ -271,18 +406,28 @@ void SoundtrackPlayer::Start(int32_t song) {
     m_once = file.once;
     m_loopStart = 0;
     m_loopEnd = 0;
+    bool whole = false;
     if (file.loopStart >= 0 && file.loopEnd > file.loopStart) {
         m_loopStart = static_cast<uint64_t>(file.loopStart * m_rate);
         m_loopEnd = static_cast<uint64_t>(file.loopEnd * m_rate);
     } else if (m_decoder->loopStart >= 0) {
         m_loopStart = static_cast<uint64_t>(m_decoder->loopStart);
         m_loopEnd = m_decoder->loopEnd > m_decoder->loopStart ? static_cast<uint64_t>(m_decoder->loopEnd) : 0;
+    } else if (file.soundTo && !m_once) {
+        m_loopStart = file.soundFrom;
+        m_loopEnd = file.soundTo;
+    } else {
+        whole = true;
     }
     if (m_decoder->length && (m_loopEnd == 0 || m_loopEnd > m_decoder->length)) {
         m_loopEnd = m_decoder->length;
     }
     if (m_loopEnd && m_loopStart >= m_loopEnd) {
         m_loopStart = 0;
+    }
+    const bool measure = whole && !file.measured;
+    if (!m_once && (measure || (m_decoder->slowSeek && m_loopStart > 0))) {
+        Prepare(file.path, measure);
     }
 }
 
@@ -312,6 +457,9 @@ void SoundtrackPlayer::Make(const Soundtrack::State &state, bool heard, std::vec
     if (!m_decoder) {
         return;
     }
+    if (m_workerDone) {
+        Prepared();
+    }
     // Where the game is in the song: its frames since the start, in samples
     const uint64_t due = static_cast<uint64_t>(state.frames * (static_cast<double>(m_rate) / neogecomp::NeoGeo::kFramesPerSecond));
     if (!heard) {
@@ -326,7 +474,7 @@ void SoundtrackPlayer::Make(const Soundtrack::State &state, bool heard, std::vec
     }
     size_t wanted = static_cast<size_t>(due - m_made);
     m_made = due;
-    const float target = static_cast<float>(volume / 100.0 * m_files[m_song].volume / 100.0 * (state.level / double(Soundtrack::kFull)) *
+    const float target = static_cast<float>(percent / 100.0 * volume / 100.0 * m_files[m_song].volume / 100.0 * (state.level / double(Soundtrack::kFull)) *
                                             (state.allLevel / double(Soundtrack::kFull)));
     const size_t total = wanted;
     const float from = m_gain;
@@ -356,11 +504,9 @@ void SoundtrackPlayer::Make(const Soundtrack::State &state, bool heard, std::vec
                 m_ended = true;
                 break;
             }
-            m_at = m_loopStart;
-            m_ended = !m_decoder->Seek(m_at);
+            Repeat();
         } else if (!m_once && m_loopEnd && m_at >= m_loopEnd) {
-            m_at = m_loopStart;
-            m_ended = !m_decoder->Seek(m_at);
+            Repeat();
         }
     }
     m_gain = target;
@@ -404,13 +550,17 @@ void SoundtrackPlayer::Playlist(const Soundtrack::State &state, bool heard, std:
     m_carry += m_rate / neogecomp::NeoGeo::kFramesPerSecond;
     size_t wanted = static_cast<size_t>(m_carry);
     m_carry -= static_cast<double>(wanted);
-    const float gain = static_cast<float>(volume / 100.0 * (state.allLevel / double(Soundtrack::kFull)));
+    // (gone to over the frame: no click as the volume is changed)
+    const float target = static_cast<float>(percent / 100.0 * volume / 100.0 * (state.allLevel / double(Soundtrack::kFull)));
+    const float from = m_gain;
+    const size_t total = wanted;
     float buffer[kChunk * 8];
     const int channels = m_decoder->channels;
     out.reserve(wanted * 2);
     while (wanted) {
         const size_t got = channels <= 8 ? m_decoder->Read(buffer, std::min(wanted, kChunk)) : 0;
         for (size_t n = 0; n < got; n++) {
+            const float gain = from + (target - from) * static_cast<float>(out.size() / 2 + 1) / static_cast<float>(total);
             const float left = buffer[n * channels];
             out.push_back(left * gain);
             out.push_back((channels > 1 ? buffer[n * channels + 1] : left) * gain);
@@ -422,6 +572,7 @@ void SoundtrackPlayer::Playlist(const Soundtrack::State &state, bool heard, std:
             break;
         }
     }
+    m_gain = target;
 }
 
 std::string NamedSongs() {

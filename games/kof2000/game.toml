@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "kof2000"
+title = "The King of Fighters 2000"
+series = ["The King of Fighters"]
+released = "2000-07-26"
+developer = ["SNK"]
+board = "neogeo"
+genre = "fighting"
+subgenre = ["2d-versus", "team"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "replays", "hit-boxes", "crt", "save-states"]

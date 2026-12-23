@@ -13,7 +13,7 @@ License, at commit `fdb0fa7`:
 - `third_party/neogeo-launcher/cart_prot_tables.inc`: its copy of MAME's CMC42/CMC50 tables (MAME's
   src/devices/bus/neogeo/prot_cmc.cpp), kept as published.
 - `third_party/neogeo-launcher/LICENSE`: its licence, the text below.
-- `machine/neogeo_cart.cpp`: Garou's, Matrimelee's, KOF '99's, KOF 2000's, KOF 2001's, KOF 2002's, KOF 2003's, SVC Chaos's, Rage of the Dragons' and Samurai Shodown V Special's decryption (CMC42/CMC50, the CMC50's Z80 program,
+- `machine/neogeo_cart.cpp`: Garou's, Matrimelee's, KOF '99's, KOF 2000's, KOF 2001's, KOF 2002's, KOF 2003's, SVC Chaos's, Rage of the Dragons', Samurai Shodown V's and its Special's decryption (CMC42/CMC50, the CMC50's Z80 program,
   NEO-PCM2, the program order) and the SMA's banking ported from its `src/cart_prot.c` (itself a port of MAME's,
   below); about 7% of the file's lines are the same as that file's (the permutation and XOR tables).
 - `machine/neogeo_video.cpp`, `machine/neogeo_video.h`, `machine/neogeo.cpp` and `machine/neogeo.h`: the Neo Geo board
@@ -42,7 +42,7 @@ What comes from [MAME](https://github.com/mamedev/mame) (each file `license:BSD-
 - The cartridge protection's algorithms in `machine/neogeo_cart.cpp` (through the Neo Geo Launcher above, and KOF
   '98's directly): src/devices/bus/neogeo/prot_cmc.cpp and prot_cmc.h (the CMC42/CMC50 tables and rules; the games'
   sprite keys are not taken from them but found at load from the player's set), prot_sma.cpp (Garou's, and Metal Slug 3's program order and bank switch), prot_pcm2.cpp
-  (the two entries of its table KOF 2002 and Matrimelee use; Samurai Shodown V Special's, KOF 2003's, SVC Chaos's and Metal Slug 5's values are found at load; and the
+  (the two entries of its table KOF 2002 and Matrimelee use; Samurai Shodown V's, its Special's, KOF 2003's, SVC Chaos's and Metal Slug 5's values are found at load; and the
   earlier chip's rule, neo_pcm2_snk_1999, for Metal Slug 4 and Rage of the Dragons, its span found at load), prot_kof2k2.cpp,
   prot_pvc.cpp (KOF 2003's, SVC Chaos's and Metal Slug 5's program order and the NEO-PVC's rules; its XOR bytes are not taken from it but found at load
   from the player's set), prot_kof98.cpp and prot_mslugx.cpp (how Metal Slug X's protection chip answers: its
@@ -162,6 +162,22 @@ release's archive, checked against its SHA-256: `CMakeLists.txt`) and compiled i
 `libfaac/` sources (but for the SSE2 quantizer) with `port/faac_config.h`. A release carries its licence as
 `licenses/FAAC-LGPL-2.1.txt`.
 
+## A soundtrack from a Neo Geo CD: libchdr, libogg and libvorbis (BSD-3-Clause), NG+'s tables (no code)
+
+A custom soundtrack made from the player's own Neo Geo CD (`port/ngcd_soundtrack.cpp`) reads the disc's `.chd` with
+**[libchdr](https://github.com/rtissera/libchdr)** (commit `47d7941`; BSD-3-Clause, Copyright Romain Tisserand; with
+its bundled LZMA SDK decoder, public domain, Igor Pavlov, its Zstandard decoder, BSD-3-Clause, Meta Platforms, and
+dr_flac, public domain or MIT No Attribution, David Reid) and writes Ogg Vorbis with
+**[libogg](https://github.com/xiph/ogg) 1.3.5** and **[libvorbis](https://github.com/xiph/vorbis) 1.3.7**
+(BSD-3-Clause, Copyright Xiph.Org Foundation). All three are downloaded when a game's program is built (pinned and
+checked against their SHA-256: `port/libchdr.cmake`, `port/vorbis.cmake`) and compiled into every game's program; a
+release carries their licences in `licenses/`.
+
+Which track of each disc a game's music commands play, the tracks' loop points and how each loop is joined, and the
+discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`) are from the titles of strygo's
+**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the
+cartridge games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
+
 ## recomp-common (GPL-3.0-only, the same author)
 
 `recomp-common/` is a copy of [recomp-common](https://github.com/tmcleroy/recomp-common) (the in-game menu, the
@@ -174,6 +190,12 @@ settings, the launcher), kept by tools/sync-common.sh. Its own notices apply and
 - Downloaded when the launcher is built and inside the built launcher: **SDL 3.4.16** (zlib License, Copyright (C)
   1997-2026 Sam Lantinga), **Dear ImGui 1.92.9b** (MIT License, Copyright (c) 2014-2026 Omar Cornut), **Inter 4.1**
   (SIL Open Font License 1.1, Copyright (c) 2016 The Inter Project Authors).
+- [Gowun Dodum](https://github.com/yangheeryu/Gowun-Dodum), the launcher's Korean font, compiled in the same way
+  (SIL Open Font License 1.1, Copyright 2021 The Gowun Dodum Project Authors;
+  `recomp-common/launcher/GowunDodum-OFL.txt`).
+- [Galmuri7](https://github.com/quiple/galmuri), whose Hangul syllables the in-game menu draws from
+  `recomp-common/hangul.inc` (SIL Open Font License 1.1, Copyright 2019-2025 Lee Minseo;
+  `recomp-common/Galmuri-OFL.txt`).
 - `recomp-common/launcher/flags.png`: the flags of **flag-icons 7.2.3** (MIT License, Copyright (c) 2013 Panayiotis
   Lipiridis), its licence in `recomp-common/launcher/flags-LICENSE.txt`.
 - `recomp-common/lzma/`: the 7z decoder of Igor Pavlov's **LZMA SDK 26.06** (https://www.7-zip.org/sdk.html),

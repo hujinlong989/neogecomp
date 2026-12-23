@@ -38,6 +38,15 @@ def sway_aof3(m, block):
     return v if m[(block + 0x8C) & 0xFFFF] & 1 else -v
 
 
+# (as the game places it: +18, zoomed about 10615A by the camera of the frame before, taken back to full size)
+def place_samsho(m, block):
+    out = (word(m, 0x106158) & 0xFFFF) >> 4 & 0xFF
+    if not out:
+        return word(m, block + 0x14)
+    middle = word(m, 0x10615A)
+    return round((word(m, block + 0x18) - middle) * 256 / (256 - out) + middle) - word(m, block + 0x1C) + word(m, 0x106146)
+
+
 GAMES = {
     # (the fighters' blocks: a long each at 10E344; in one, +80 x, +88 height, +152 1 while free; the camera's x and rise
     # at 10E572 and 10E576; the zoom at 10E57A)
@@ -95,6 +104,40 @@ GAMES = {
         # ground's line (208: 004C6E) goes by the zoom's square, the line itself by the zoom)
         window=60, ground=208,
         zoom=lambda m: m[0x8B5C]),
+    # (Samurai Shodown IV, whose engine the one above grew out of: the blocks at 108330, the camera at 108B2E and 108B32,
+    # the zoom at 108B3A)
+    'samsho4': dict(
+        x=lambda m, p: word(m, long(m, 0x108330 + 4 * p) + 0x2E),
+        camera=lambda m: word(m, 0x108B2E),
+        standing=lambda m, p: word(m, long(m, 0x108330 + 4 * p) + 0x32) == 0 and m[(long(m, 0x108330 + 4 * p) + 0x20) & 0xFFFF] == 0,
+        rise=lambda m: -word(m, 0x108B32),
+        shadow_head=True,
+        # (player 1's shadow at full size is drawn in two with the floor's own sprites between, so player 2's, the same
+        # shadow, stands for both; and its top is not a measure of the height: it is shrunk by a rule of its own)
+        # A row of the floor's, 198 down, is no shadow
+        window=60, alike=True, across_only=True, highest=200,
+        zoom=lambda m: m[0x8B3A]),
+    # (Samurai Shodown: the blocks at 100A0A, +14 x, +16 y; the camera at 106146; the zoom out at 106158, the word over 16)
+    'samsho': dict(
+        x=lambda m, p: place_samsho(m, long(m, 0x100A0A + 4 * p)),
+        camera=lambda m: word(m, 0x106146),
+        standing=lambda m, p: word(m, long(m, 0x100A0A + 4 * p) + 0xBC) == 0,
+        rise=lambda m: 0,
+        shadow_head=True,
+        zoom=lambda m: 0xFF - ((word(m, 0x106158) >> 4) & 0xFF)),
+    # (Samurai Shodown III, the engine Samurai Shodown IV grew out of, its fields elsewhere: the blocks at 108474, +24 x,
+    # +28 the height, +20 the state; the camera at 10906A and 10906E, the zoom at 109080)
+    'samsho3': dict(
+        x=lambda m, p: word(m, long(m, 0x108474 + 4 * p) + 0x24),
+        camera=lambda m: word(m, 0x10906A),
+        standing=lambda m, p: word(m, long(m, 0x108474 + 4 * p) + 0x28) == 0 and word(m, long(m, 0x108474 + 4 * p) + 0x20) == 0,
+        rise=lambda m: word(m, 0x10906E),
+        shadow_head=True,
+        window=60, alike=True, across_only=True, highest=200,
+        # (its count of the frames it has worked out: where it gets two done before one picture and none before the next, as
+        # it does slowed down by the zoom, what it has in RAM is a frame ahead of its picture: no measure)
+        count=lambda m: word(m, 0x108410) & 0xFFFF,
+        zoom=lambda m: m[0x9080]),
     # (the fighters' blocks: a long each at 104E28; in one, +80 x, +88 the height off the ground, +CA what it is doing (0:
     # standing); the camera at 104A4E, the screen's left 80 from it, and its rise at 104A52; the zoom at 104A64. Its
     # shadow stays under its feet as it sways: +33 (a signed byte) is how far behind its place, +8C the way it faces)
@@ -121,6 +164,8 @@ GAMES = {
         window=30, at=lambda place, zoom: (place - 40) * (zoom + 1) / 256,
         zoom=lambda m: m[0x966A]),
 }
+# (Samurai Shodown V's engine keeps them where the Special's does)
+GAMES['samsho5'] = GAMES['samsh5sp']
 
 
 def records(path):
@@ -232,13 +277,25 @@ def main():
         raise SystemExit('usage: tools/check_zoom_boxes.py GAME LOG [--verbose]   (GAME: %s)' % ', '.join(GAMES))
     g = GAMES[args[0]]
     seen = []  # (frame, player, zoom, overlay's (scale, offset) across and down, the place at full size, the shadow's)
-    last = None
+    last = counted = before = None
+    ahead = 0
     places = defaultdict(list)  # (each fighter's place, frame by frame: still, or moving)
     for frame, shown, full, ram, vram, owners in records(args[1]):
         was, last = last, (full, ram, vram)
         if was is None or not shown:
             continue
         full_was, ram_was, vram_was = was
+        if 'count' in g:
+            count_was, counted = counted, g['count'](ram_was)
+            if count_was is not None and counted != (count_was + 1) & 0xFFFF:
+                # (nor the frame before a skipped count: its picture is the last one again, the game already past it)
+                if counted == (count_was + 2) & 0xFFFF and seen and seen[-1][0] == before:
+                    seen = [e for e in seen if e[0] != before]
+                    ahead += 1
+                ahead += 1
+                before = frame
+                continue
+            before = frame
         if len(full_was) != len(shown) or any(a[4] != b[4] or a[5] != b[5] for a, b in zip(full_was, shown)):
             continue  # (not the same boxes: a frame not kept)
         across = fit([(a[k], b[k]) for a, b in zip(full_was, shown) for k in (0, 2)])
@@ -255,7 +312,7 @@ def main():
             place = x[p] - g['camera'](ram_was)
             # (where the game has its shadow at full size, and at the most zoom (half again of what a zoom moves it by))
             at = g['at'](place, zoom) if 'at' in g else place * (zoom + 1) / 256 if 'window' in g else place
-            near = [r for r in rows if abs(r[0] - at) < g.get('window', 120) and camera_y + 170 <= r[1] <= camera_y + 215]
+            near = [r for r in rows if abs(r[0] - at) < g.get('window', 120) and camera_y + g.get('highest', 170) <= r[1] <= camera_y + 215]
             if len(near) == 1:
                 seen.append((frame, p, zoom, across, down, place, camera_y, near[0]))
     # (at full size: the shadow's left against the fighter's place, and its top against the ground's line)
@@ -264,6 +321,8 @@ def main():
         if zoom == 0xFF:
             full[p][0].append(left - place)
             full[p][1].append(top - camera_y)
+    if g.get('alike') and len(full) == 1:
+        full[1 - next(iter(full))] = next(iter(full.values()))
     if len(full) < 2 or min(len(v[0]) for v in full.values()) < 10:
         print('FAIL: too few frames at full size with a fighter standing over its shadow: nothing measured')
         return 1
@@ -282,6 +341,8 @@ def main():
         want_y = down[1] + down[0] * (base[p][1] + camera_y)
         if 'ground' in g:
             want_y = down[1] + down[0] * (g['ground'] + camera_y) + (base[p][1] - g['ground']) * ((zoom + 1) / 256) ** 2
+        if g.get('across_only'):
+            want_y = top
         groups[zoom & 0xF8].append((abs(left - want_x), abs(top - want_y), frame, p, zoom, left - want_x, top - want_y))
     if not groups:
         print('FAIL: no zoomed frames with a fighter standing over its shadow: nothing measured')
@@ -300,6 +361,8 @@ def main():
                 if max(e[0], e[1]) > LIMIT / 2:
                     print('        frame %d player %d zoom %02X: across %+.1f, down %+.1f' % (e[2], e[3] + 1, e[4], e[5], e[6]))
     count = sum(len(v) for v in groups.values())
+    if 'count' in g:
+        print('left out: %d frames where the game ran ahead of its picture' % ahead)
     if worst > LIMIT:
         print('FAIL: the boxes are off their fighters as the picture zooms (%.1f pixels at the most, %d frames)' % (worst, count))
         return 1

@@ -21,15 +21,17 @@
 // again after the last. It goes on through the game's screens, and stops only while the game is held.
 //
 // Without a loop, a file repeats from its LOOPSTART tag (and LOOPEND or LOOPLENGTH, in samples) where it has one,
-// or whole; a song the board plays once (a fanfare, a game over) is played once.
+// or whole, but for the silence between its end and its beginning; a song the board plays once (a fanfare, a game over) is played once.
 #pragma once
 
 #include "../machine/soundtrack.h"
 
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace port {
@@ -72,6 +74,11 @@ public:
         return m_rate;
     }
     int volume = 100; // (percent) every song
+    int percent = 100; // the Custom music volume feature's, on top of the folder's own volumes (the port sets it each frame)
+    // The song's file is still being read beside the game (Prepare)
+    bool Preparing() const {
+        return m_worker.joinable();
+    }
 
 private:
     struct File {
@@ -79,6 +86,8 @@ private:
         double loopStart = -1, loopEnd = -1; // seconds (-1: from the file's tags, or the whole of it)
         bool once = false;                   // played once, not repeated
         int volume = 100;
+        bool measured = false;                // (its silent ends were looked for)
+        uint64_t soundFrom = 0, soundTo = 0;  // in samples: what repeats when they are left out (to 0: the whole file)
     };
     std::vector<File> m_files; // by song number (path "": none)
     std::unique_ptr<Decoder> m_decoder;
@@ -91,6 +100,19 @@ private:
     float m_gain = 0;                        // (the last sample's: the next frame's starts there)
     int m_rate = 0;
     void Start(int32_t song);
+    // What a repeat needs, done by a thread of its own so that the game does not wait: a file repeated whole is read
+    // through once for the silence at its ends, which its repeats leave out; and where going back in a file is slow
+    // (an MP3), a second decoder waits at the place it repeats from
+    std::thread m_worker;
+    std::atomic<bool> m_workerStop{false}, m_workerDone{false};
+    bool m_measuring = false;
+    uint64_t m_measuredFrom = 0, m_measuredTo = 0; // (the thread's until it is done, as m_spare is)
+    std::unique_ptr<Decoder> m_spare;
+    bool m_spareReady = false;
+    void Prepare(const std::string &path, bool measure);
+    void StopPreparing();
+    void Prepared();
+    void Repeat(); // back to where the song repeats from
     // (a playlist)
     std::vector<std::string> m_playlist;
     std::vector<size_t> m_order;

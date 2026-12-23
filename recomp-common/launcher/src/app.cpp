@@ -71,6 +71,32 @@ float page_padding_top() {
 constexpr float kContentMaxWidth = 720.0f;
 constexpr size_t kAnyGame = static_cast<size_t>(-1);  // (a file or folder for whichever game takes it)
 
+struct UiScaleChoice {
+    const char* key;
+    const char* label;
+    float value;
+};
+
+constexpr UiScaleChoice kUiScales[] = {
+    {"75", "75%", 0.75f},
+    {"", "100%", 1.0f},
+    {"125", "125%", 1.25f},
+    {"150", "150%", 1.5f},
+    {"175", "175%", 1.75f},
+    {"200", "200%", 2.0f},
+    {"250", "250%", 2.5f},
+    {"300", "300%", 3.0f},
+};
+
+float parse_ui_scale(const std::string& value) {
+    for (const UiScaleChoice& one : kUiScales) {
+        if (value == one.key || (one.key[0] == '\0' && value == "100")) {
+            return one.value;
+        }
+    }
+    return 1.0f;
+}
+
 void wake();
 
 // The folder the launcher program is in (the game program is beside it).
@@ -145,7 +171,7 @@ std::filesystem::path system_folder(const char* game_name) {
     char* path = SDL_GetPrefPath("", name.c_str());
     std::filesystem::path folder = path ? std::filesystem::u8path(path) : base_path() / recomp::kPortableFolder / std::filesystem::u8path(name);
     SDL_free(path);
-    return folder;
+    return recomp::NoEndSlash(folder);
 }
 
 // The player's folder for a game (or a collection): named by it, in user/ beside the launcher in portable mode
@@ -246,21 +272,9 @@ struct Target {
     bool full_screen = false;  // (the game full screen, its Display switch as it is: the Start up card's game)
 };
 
-// A collection's game's folder: inside the collection's own (<collection>/Games/<name>), so the system's folder holds
-// one folder for the whole collection and not one for each of its games. Nothing makes it until the game is played or
-// set up. A game's folder beside the collection's, where the launchers before this kept it (and a game that had a
-// launcher of its own kept its things), is moved in, once; if it can't be, it is used where it is.
+// A collection's game's folder, inside the collection's own (folders.h; one from before it was is moved in, once)
 std::filesystem::path collection_game_folder(const std::string& name) {
-    const std::filesystem::path collection = player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV);
-    const std::filesystem::path leaf = std::filesystem::u8path(recomp::FolderName(name));
-    const std::filesystem::path folder = collection / "Games" / leaf, before = collection.parent_path() / leaf;
-    std::error_code error;
-    if (std::filesystem::exists(folder, error) || before == collection || !std::filesystem::is_directory(before, error)) {
-        return folder;
-    }
-    std::filesystem::create_directories(folder.parent_path(), error);
-    std::filesystem::rename(before, folder, error);
-    return error ? before : folder;
+    return recomp::CollectionGameFolder(player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV), name);
 }
 
 std::vector<Target> targets() {
@@ -891,6 +905,12 @@ void draw_loading_screen() {
     ImGui::End();
 }
 
+float saved_ui_scale() {
+    recomp::Ini prefs(player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV) / "launcher.ini");
+    prefs.load();
+    return parse_ui_scale(prefs.get("launcher", "ui_scale"));
+}
+
 App::App(SDL_Window* window, const std::function<void()>& waiting)
     : collection_(the_collection()),
       window_(window),
@@ -904,6 +924,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
         ui::apply_style(ui::scale());
     }
     prefs_.load();
+    ui_scale_ = parse_ui_scale(prefs_.get("launcher", "ui_scale"));
     use_language(prefs_);
     use_menu_buttons(prefs_);
     // (the player's own shader presets: the shared folder, made now so the player can put them in before a game ever
@@ -1064,6 +1085,9 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
     start_checks_ = static_cast<int>(std::clamp(std::thread::hardware_concurrency(), 2u, 8u));
     for (size_t which = 0; which < slots_.size(); which++) {
         Slot& one = *slots_[which];
+        // (files are asked after without throwing: on Android, those left by an app removed before belong to it, and a
+        // look at one is refused, which ended the launcher at every start)
+        std::error_code unreadable;
         one.settings.load();
         // A collection's game that had a launcher of its own: where its file was and its Display switches, from
         // that launcher's launcher.ini (in the game's folder, which the collection keeps using)
@@ -1091,7 +1115,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
                     one.settings.save();
                 }
             }
-            if (!collection_ || std::filesystem::exists(one.settings.path())) {
+            if (!collection_ || std::filesystem::exists(one.settings.path(), unreadable)) {
                 prefs_.set("launcher", chosen, "1");
                 prefs_.save();
             }
@@ -1111,7 +1135,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
         // (a file the port knows of near the program, or in the folder the download was unpacked to, is looked for
         // once the check of a remembered one is done: frame(), which knows whether it turned out usable)
         beside_wanted_ = beside_wanted_ || (one.about->game_page && one.about->find_beside) ||
-                         (one.about->game_page && one.about->candidates && std::filesystem::is_directory(roms_beside()));
+                         (one.about->game_page && one.about->candidates && std::filesystem::is_directory(roms_beside(), unreadable));
     }
     migrate_global_display();
     find_shared();
@@ -2092,6 +2116,103 @@ void App::set_folder_choice(size_t which, int choice, const std::string& path) {
     prefs_.save();
 }
 
+// A Sound card's folder made from a file of the player's (FolderChoice::make_button): the file asked for first
+void App::choose_make_file(size_t which, int choice) {
+    const launcher::FolderChoice& folder = slots_[which]->about->folders[static_cast<size_t>(choice)];
+    picked_for_ = which;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        picked_make_choice_ = choice;
+    }
+    SDL_ShowOpenFileDialog(
+        [](void* self, const char* const* files, int) {
+            if (files && files[0]) {
+                App* app = static_cast<App*>(self);
+                std::lock_guard<std::mutex> lock(app->mutex_);
+                app->picked_ = files[0];
+                app->picked_folder_ = false;
+                app->picked_make_ = app->picked_make_choice_;
+            }
+            wake();
+        },
+        this, window_, &folder.make_filter, 1, nullptr, false);
+}
+
+// ... then the game started unseen with the folder's make_argument, the file and the folder it is to make
+void App::folder_make_start(size_t which, int choice, const std::string& file) {
+    if (folder_make_.game && folder_make_.game->running()) {
+        return;
+    }
+    Slot& one = *slots_[which];
+    const launcher::FolderChoice& folder = one.about->folders[static_cast<size_t>(choice)];
+    folder_make_ = FolderMake{};
+    folder_make_.which = which;
+    folder_make_.choice = choice;
+    folder_make_.folder = one.folder / std::filesystem::u8path(folder.make_folder);
+    folder_make_.log = one.folder / "logs" / "make.log";
+    Target target;
+    target.about = one.about;
+    target.file_section = one.file_section;
+    target.video_section = one.video_section;
+    target.folder = one.folder;
+    std::error_code error;
+    std::filesystem::create_directories(one.folder / "logs", error);
+    std::filesystem::remove(folder_make_.log, error);
+    std::vector<std::string> arguments = arguments_for(prefs_, target);
+    const auto made = folder_make_.folder.u8string();
+    arguments.insert(arguments.end(), {folder.make_argument, file, std::string(made.begin(), made.end())});
+    auto game = std::make_unique<GameProcess>();
+    std::string message;
+    if (!one.has_program() || !game->start(one.program(), arguments, one.folder, message, folder_make_.log)) {
+        folder_make_.said = message.empty() ? Tr("The game's program isn't there.") : message;
+        folder_make_.failed = true;
+        return;
+    }
+    folder_make_.said = Tr("Reading it…");
+    folder_make_.game = std::move(game);
+}
+
+// Each frame while it runs: its log's last line, read a few times a second; at its end, the folder chosen (0) or why not
+void App::folder_make_step() {
+    FolderMake& make = folder_make_;
+    if (!make.game) {
+        return;
+    }
+    const bool ended = !make.game->running();
+    const uint64_t now = SDL_GetTicks();
+    if (!ended && now - make.looked < 250) {
+        return;
+    }
+    make.looked = now;
+    std::ifstream log(make.log, std::ios::binary);
+    std::string line, last;
+    while (std::getline(log, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (!line.empty()) {
+            last = line;
+        }
+    }
+    if (!last.empty()) {
+        make.said = last;
+    }
+    if (!ended) {
+        return;
+    }
+    const int code = make.game->exit_code();
+    make.game.reset();
+    if (code == 0) {
+        const auto folder = make.folder.u8string();
+        set_folder_choice(make.which, make.choice, std::string(folder.begin(), folder.end()));
+    } else {
+        make.failed = true;
+        if (last.empty()) {
+            make.said = TrFormat("It could not be made (the game ended with {}).", {std::to_string(code)});
+        }
+    }
+}
+
 void App::use_game_file(size_t which, const std::string& path, bool starting, const launcher::FileCheck* checked) {
     Slot& one = *slots_[which];
     if (one.checking) {
@@ -2872,11 +2993,13 @@ void App::frame() {
     rom_cache_step(false);
     saved_step();
     tool_step();  // (a Tool's job for every game, whichever page shows: tools_card)
+    folder_make_step();  // (a Sound card's folder being made: FolderChoice::make_button)
     covers_step();
     forget_filters();  // (a game set up or left, or launcher.ini changed, since the last frame)
     std::string picked;
     bool picked_folder = false;
     int picked_choice = -1;
+    int picked_make = -1;
     std::vector<FoundBeside> found;
     bool found_ready = false;
     std::vector<FoundBeside> beside;
@@ -2888,6 +3011,8 @@ void App::frame() {
         if (!picked.empty()) {
             picked_choice = picked_choice_;
             picked_choice_ = -1;
+            picked_make = picked_make_;
+            picked_make_ = -1;
         }
         found.swap(found_);
         found_ready = found_ready_;
@@ -2896,7 +3021,9 @@ void App::frame() {
         beside_ready = beside_ready_;
         beside_ready_ = false;
     }
-    if (!picked.empty() && picked_choice >= 0) {
+    if (!picked.empty() && picked_make >= 0) {
+        folder_make_start(picked_for_, picked_make, picked);
+    } else if (!picked.empty() && picked_choice >= 0) {
         set_folder_choice(picked_for_, picked_choice, picked);
     } else if (!picked.empty()) {
         if (picked_folder || picked_for_ == kAnyGame) {
@@ -3064,6 +3191,10 @@ void App::set_interactive() {
     launcher::refresh_starts_with_computer();
     launcher::take_power_request(folder_);  // (one left from before: not for now)
     start_game_pending_ = !prefs_.get("launcher", "start_game").empty();
+    if (cover_pictures() && collection_->covers_url && !covers_asked_) {
+        covers_asked_ = true;
+        start_covers(false);
+    }
 #ifdef LAUNCHER_UPDATE_REPO
     if (prefs_.get("update", "check") != "0" && updater_->status().state == launcher::Updater::State::Idle) {
         updater_->check();
@@ -3256,7 +3387,7 @@ void App::navigation() {
     }
     // Left with nothing to the left of the ring in the page: to the sidebar
     ImGuiID focused = ImGui::GetFocusID();
-    bool left_failed = left_from_ != 0 && left_from_ == focused && !in_sidebar_;
+    bool left_failed = left_from_ != 0 && left_from_ == focused && !in_sidebar_ && !ui::takes_arrows(focused);
     left_from_ = 0;
     // Right in the sidebar: into the page, at its top (ImGui's own search only looks level with the row)
     focus_page_ = right_from_sidebar_ && in_sidebar_;
@@ -3711,7 +3842,7 @@ void App::file_card(size_t which, float width) {
     ui::text(one.about->file_heading, Font::Semibold, ui::size::kDetail, p.secondary);
     ui::gap(10);
     Card card(width);
-    std::string shown = one.file_path.empty() ? std::string(one.about->file_empty) : one.file_path;
+    std::string shown = one.file_path.empty() ? one.about->fileEmpty() : one.file_path;
     shown = ui::fit_start(shown, Font::Regular, ui::size::kBody, width - px(200));
     std::string status;
     if (one.checking) {
@@ -3824,11 +3955,31 @@ void App::display_cards(size_t which, float width) {
 #else
             const std::string& shown = chosen;
 #endif
-            std::string detail = chosen.empty() ? std::string(folder.detail) : ui::fit_start(shown, Font::Regular, ui::size::kDetail, width - px(300));
+#ifdef __ANDROID__
+            const bool makes = false;  // (the game reads no file the system's picker gives)
+#else
+            const bool makes = folder.make_button != nullptr;
+#endif
+            const bool mine = folder_make_.which == which && folder_make_.choice == static_cast<int>(n);
+            const bool making = mine && folder_make_.game != nullptr;
+            std::string detail = chosen.empty() ? std::string(folder.detail) : ui::fit_start(shown, Font::Regular, ui::size::kDetail, width - px(makes ? 520 : 300));
+            if (makes && chosen.empty() && folder.make_detail) {
+                detail += std::string(" ") + Tr(folder.make_detail);
+            }
+            if (mine && !folder_make_.said.empty()) {
+                detail += "\n" + (folder_make_.failed ? TrFormat("Not made: {}", {folder_make_.said}) : folder_make_.said);
+            }
+            const float make_width = 220.0f;
             ImGui::PushID(static_cast<int>(n));
-            row(width, folder.title, detail.c_str(), chosen.empty() ? 130.0f : 230.0f, 36.0f, [&] {
+            row(width, folder.title, detail.c_str(), (chosen.empty() ? 130.0f : 230.0f) + (makes ? make_width + 10.0f : 0.0f), 36.0f, [&] {
+                if (makes) {
+                    if (ui::button(making ? Tr("Making it…") : Tr(folder.make_button), Kind::Secondary, make_width, !making)) {
+                        choose_make_file(which, static_cast<int>(n));
+                    }
+                    ImGui::SameLine(0.0f, px(10));
+                }
                 if (!chosen.empty()) {
-                    if (ui::button("Clear", Kind::Secondary, 90.0f)) {
+                    if (ui::button("Clear", Kind::Secondary, 90.0f, !making)) {
                         set_folder_choice(which, static_cast<int>(n), "");
                     }
                     ImGui::SameLine(0.0f, px(10));
@@ -5663,7 +5814,7 @@ void App::lobby_card(size_t which, float width, bool ready) {
 }
 
 void App::game_page(float width) {
-    layout::heading(LAUNCHER_GAME_NAME, about_.file_intro, width);
+    layout::heading(LAUNCHER_GAME_NAME, about_.fileIntro().c_str(), width);
     bool ready = play_button(0, width);
     ui::gap(28);
     if (!about_.online_page) {  // (with an Online page of its own, the link is at the top of that)
@@ -5681,6 +5832,34 @@ void App::game_page(float width) {
     language_card(width);
     startup_card(width);
     files_card(width);
+}
+
+// Text and UI scaling (launcher.ini [launcher] ui_scale): multiplies the display's own content scale so the
+// launcher is readable on a big TV or a high-resolution screen. Updates immediately as you choose an option.
+void App::ui_scale_card(float width) {
+    const ui::Palette& p = ui::palette();
+    ui::text("INTERFACE", Font::Semibold, ui::size::kDetail, p.secondary);
+    ui::gap(10);
+    Card card(width);
+    std::vector<std::string> labels;
+    int index = 1;  // 100%
+    const std::string chosen = prefs_.get("launcher", "ui_scale");
+    for (size_t i = 0; i < std::size(kUiScales); i++) {
+        labels.push_back(kUiScales[i].label);
+        if (chosen == kUiScales[i].key || (kUiScales[i].key[0] == '\0' && chosen == "100")) {
+            index = static_cast<int>(i);
+        }
+    }
+    row(width, "Text and UI scale", "Scales the launcher's text and controls. Updates immediately so you can preview it.", 220.0f,
+        36.0f, [&] {
+            if (ui::dropdown("##ui-scale", labels, index, 220.0f)) {
+                prefs_.set("launcher", "ui_scale", kUiScales[static_cast<size_t>(index)].key);
+                prefs_.save();
+                ui_scale_ = kUiScales[static_cast<size_t>(index)].value;
+                ui::request_frames(3);
+            }
+        });
+    card.end();
 }
 
 // The language of the launcher and the games' menus (i18n.h): the system's, or one chosen
@@ -6110,7 +6289,7 @@ void App::library_page(float width) {
             file = one.file;
         }
         bool usable = !one.checking && !one.file_path.empty() && file.usable();
-        std::string status = one.checking ? std::string("Checking…") : one.file_path.empty() ? std::string(one.about->file_empty) : file_message(one, file);
+        std::string status = one.checking ? std::string("Checking…") : one.file_path.empty() ? one.about->fileEmpty() : file_message(one, file);
         if (!one.program_note.empty()) {
             status += "  ·  " + one.program_note; // (what the program says of itself: its row shows it)
         }
@@ -6496,7 +6675,7 @@ void App::start_covers(bool again) {
 // the Library shows covers, those missing are downloaded by themselves.
 void App::covers_step() {
     // (Android too: its curl is the app's, Curl.java, which -o and -w as this asks for)
-    if (!covers_asked_ && cover_pictures() && collection_->covers_url) {
+    if (interactive_ && !covers_asked_ && cover_pictures() && collection_->covers_url) {
         covers_asked_ = true;
         start_covers(false);
     }
@@ -7550,7 +7729,7 @@ void App::title_page(size_t which, float width) {
         }
         ui::gap(12);
     }
-    layout::heading(one.name.c_str(), one.about->file_intro, width);
+    layout::heading(one.name.c_str(), one.about->fileIntro().c_str(), width);
     bool ready = play_button(which, width);
     ui::gap(28);
     file_card(which, width);
@@ -8217,14 +8396,18 @@ void App::features_page(float width) {
     // (the search first, at the top of the page: above the cards and the preset, not under them)
     feature_search_box(width);
     ui::gap(20);
+    ui_scale_card(width);
     if (tabbed() && collection_) {
 #ifdef LAUNCHER_UPDATE_REPO
-        update_card(width, true, true);  // (first, new version or not: below the features nobody saw it)
+        if (!update_news()) {
+            ui::gap(36);
+        }
+        update_card(width, true, true);  // (near the top, new version or not: below the features nobody saw it)
 #endif
         language_card(width);  // (every game's: at the top, not below the features)
         startup_card(width);
-        ui::gap(24);
     }
+    ui::gap(24);
 
     if (about_.presets) {
         std::vector<std::string> labels = {TrFormat("Pure: as {}", {Tr(about_.original)}), "Enhanced: recommended", "Custom"};
@@ -8413,7 +8596,17 @@ void App::feature_row(float width, const FeatureRow& feature, Set set, Offered o
     if (own_shader_feature(info)) {
         detail += std::string(" ") + Tr("Your own presets: see Shaders folder below.");  // (its path is there, once)
     }
-    if (info.choices.empty()) {
+    if (!info.choices.empty() && (info.flags & recomp::kFeatureSlider)) {
+        // A slider: the first choice at its right end (settings.h's kFeatureSlider)
+        const int last = static_cast<int>(info.choices.size()) - 1;
+        const int chosen = std::clamp(feature.value, 0, last);
+        int at = last - chosen;
+        row(width, info.title.c_str(), detail.c_str(), 240.0f, 24.0f, [&] {
+            if (ui::slider("##slider", at, 0, last, 1, 240.0f, info.choices[static_cast<size_t>(chosen)].c_str())) {
+                set(feature, last - at);
+            }
+        });
+    } else if (info.choices.empty()) {
         bool on = feature.value != 0;
         row(width, info.title.c_str(), detail.c_str(), 42.0f, 24.0f, [&] {
             if (ui::toggle("##on", on)) {
@@ -8529,7 +8722,7 @@ void App::feature_search_box(float width) {
         ImGui::SetKeyboardFocusHere();
         focus_search_ = false;
     }
-    ui::search_box("##search", feature_search_, sizeof(feature_search_), "Search features", width);
+    ui::search_box("##search", feature_search_, sizeof(feature_search_), "Search features", width / ui::scale());
 }
 
 template <typename Set, typename Offered, typename SetOffered>
@@ -9559,11 +9752,11 @@ void App::open_details(size_t which) {
     }
 }
 
-// The Pictures choice: launcher.ini's [games] pictures, or, with no such key, the collection's default (empty = Last
-// screen). A key set to empty is the player's choice of Last screen.
+// The Pictures choice: launcher.ini's [games] pictures, or, with no such key, the collection's default ("cover"
+// unless the collection overrides it). A key set to empty is the player's choice of Last screen.
 std::string App::pictures_choice() const {
-    if (!prefs_.has("games", "pictures") && collection_ && collection_->default_pictures) {
-        return collection_->default_pictures;
+    if (!prefs_.has("games", "pictures") && collection_) {
+        return collection_->default_pictures ? collection_->default_pictures : "cover";
     }
     return prefs_.get("games", "pictures");
 }
@@ -9870,12 +10063,12 @@ std::string App::short_name(size_t which) const {
 }
 
 // The Library's order (launcher.ini [games] library_sort): "" the collection's (each series together, as order_ has
-// it), "name", "played" (by its log's time; never played last) or "added" (when it was added to the collection, the
-// newest first; not known last); library_sort_down=1 the other way. A game's mods stay
-// right after it.
+// it), "name", "played" (by its log's time; never played last), "released" (when it came out; not known last) or
+// "added" (when it was added to the collection, the newest first; not known last); library_sort_down=1 the other way.
+// A game's mods stay right after it.
 std::string App::library_sort_by() const {
     const std::string by = prefs_.get("games", "library_sort");
-    return by == "name" || by == "played" || by == "added" ? by : std::string();
+    return by == "name" || by == "played" || by == "released" || by == "added" ? by : std::string();
 }
 
 bool App::library_sort_down() const {
@@ -9941,6 +10134,13 @@ void App::library_sort(std::vector<size_t>& games) {
             if (p != q) {
                 return down ? p > q : p < q;
             }
+        } else if (by == "released") {
+            if (x.released.empty() != y.released.empty()) {
+                return y.released.empty();
+            }
+            if (x.released != y.released) {
+                return down ? x.released > y.released : x.released < y.released;
+            }
         } else if (by == "added") {
             if (x.added.empty() != y.added.empty()) {
                 return y.added.empty();
@@ -9987,8 +10187,8 @@ void App::library_grid(float width) {
     {
         const ImVec2 start = ImGui::GetCursorScreenPos();
         float line_x = 0, line_y = 0;
-        // (`caret`: -1 none; 0 up, 1 down: a sort's direction, after its name)
-        const auto pill = [&](const char* id, const std::string& label, bool on, int caret = -1) {
+        // (`caret`: -1 none; 0 up, 1 down: a sort's direction, after its name; `notice`: pink attention highlight)
+        const auto pill = [&](const char* id, const std::string& label, bool on, int caret = -1, bool notice = false) {
             const float caret_room = caret >= 0 ? px(16) : 0;
             const ImVec2 size = ui::text_size(label.c_str(), Font::Semibold, ui::size::kDetail) + ImVec2(px(26) + caret_room, px(14));
             if (line_x > 0 && line_x + size.x > width) {
@@ -9999,17 +10199,20 @@ void App::library_grid(float width) {
             ImGui::SetCursorScreenPos(at);
             const bool pressed = ImGui::InvisibleButton(id, size, ImGuiButtonFlags_EnableNav);
             const bool hovered = ImGui::IsItemHovered();
-            list->AddRectFilled(at, at + size, on ? p.accent : hovered ? p.control_hover : p.control, size.y / 2);
+            const ImU32 fill = notice ? (hovered ? ui::mix(ui::notice_color(), IM_COL32(255, 255, 255, 255), 0.14f) : ui::notice_color())
+                                      : on ? p.accent : hovered ? p.control_hover : p.control;
+            const ImU32 ink = notice ? ui::notice_ink() : on ? p.primary_text : p.text;
+            list->AddRectFilled(at, at + size, fill, size.y / 2);
             if (ImGui::IsItemFocused() && ui::focus_shown()) {
-                list->AddRect(at - ImVec2(px(3), px(3)), at + size + ImVec2(px(3), px(3)), p.accent, size.y / 2 + px(3), px(2));
+                list->AddRect(at - ImVec2(px(3), px(3)), at + size + ImVec2(px(3), px(3)), notice ? ui::notice_color() : p.accent, size.y / 2 + px(3), px(2));
             }
             if (hovered) {
                 ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
             }
             ImGui::SetCursorScreenPos(at + ImVec2(px(13), px(7)));
-            ui::text(label.c_str(), Font::Semibold, ui::size::kDetail, on ? p.primary_text : p.text);
+            ui::text(label.c_str(), Font::Semibold, ui::size::kDetail, ink);
             if (caret >= 0) {
-                ui::chevron(at + ImVec2(size.x - px(13) - px(4), size.y / 2), px(8), on ? p.primary_text : p.text, caret == 1);
+                ui::chevron(at + ImVec2(size.x - px(13) - px(4), size.y / 2), px(8), ink, caret == 1);
             }
             line_x += size.x + px(8);
             return pressed;
@@ -10074,6 +10277,20 @@ void App::library_grid(float width) {
             ui::search_box("##search", library_search_, sizeof library_search_, "Search games", box / ui::scale());
             ImGui::PopID();
             line_x = box + px(12);
+            // (every filter off and the search emptied; the sort and Versions as tiles, which hide nothing, stay;
+            // placed first beside the search box and highlighted in the notice pink so it is easy to spot)
+            if (pill("##reset", Tr("Reset filters"), false, -1, true)) {
+                library_search_[0] = 0;
+                library_series_.clear();
+                library_mods_ = false;
+                library_favorites_ = false;
+                prefs_.set("games", "hardware", "");
+                prefs_.set("games", "orientation", "");
+                prefs_.set("games", "installed_only", "0");
+                forget_filters();
+                prefs_.save();
+                group_order();
+            }
             if (!titled().empty()) {
                 const bool only = installed_only();
                 if (pill("##mine", Tr("Only installed games"), only)) {
@@ -10109,19 +10326,6 @@ void App::library_grid(float width) {
                     prefs_.set("games", "versions_as_tiles", tiles ? "" : "1");
                     prefs_.save();
                 }
-            }
-            // (every filter off and the search emptied; the sort and Versions as tiles, which hide nothing, stay)
-            if (pill("##reset", Tr("Reset filters"), false)) {
-                library_search_[0] = 0;
-                library_series_.clear();
-                library_mods_ = false;
-                library_favorites_ = false;
-                prefs_.set("games", "hardware", "");
-                prefs_.set("games", "orientation", "");
-                prefs_.set("games", "installed_only", "0");
-                forget_filters();
-                prefs_.save();
-                group_order();
             }
             // Hardware: a pill for each arcade board, where the games name more than one
             if (const std::vector<std::string> boards = hardwares(); !boards.empty()) {
@@ -10202,7 +10406,7 @@ void App::library_grid(float width) {
             }
             // Sort: the collection's order (each series together), by name, by when last played;
             // the chosen one pressed again goes the other way (its caret: up ascending, down descending)
-            static const char* const kSorts[][2] = {{"", "Series"}, {"name", "Name"}, {"played", "Last played"}, {"added", "Date added"}};
+            static const char* const kSorts[][2] = {{"", "Series"}, {"name", "Name"}, {"played", "Last played"}, {"released", "Date released"}, {"added", "Date added"}};
             const std::string sort = library_sort_by();
             const bool down = library_sort_down();
             heading("SORT");
@@ -10740,7 +10944,7 @@ void App::library_pane(size_t which, float width, float height) {
     }
     ui::gap(12);
     {
-        const std::string status = one.checking ? std::string(Tr("Checking…")) : one.file_path.empty() ? std::string(one.about->file_empty) : file_message(one, file);
+        const std::string status = one.checking ? std::string(Tr("Checking…")) : one.file_path.empty() ? one.about->fileEmpty() : file_message(one, file);
         const ImVec2 dot = ImGui::GetCursorScreenPos() + ImVec2(px(4), px(8));
         list->AddCircleFilled(dot, px(4), usable ? p.success : one.file_path.empty() ? p.tertiary : p.danger);
         ImGui::SetCursorScreenPos(ImGui::GetCursorScreenPos() + ImVec2(px(16), 0));
@@ -10873,7 +11077,7 @@ void App::library_pane(size_t which, float width, float height) {
     if (split) {
         // (its page: ROM set, board and the rest of what is its own)
         ImGui::SetCursorScreenPos(ImVec2(box_at.x + pad, ImGui::GetCursorScreenPos().y + px(4)));
-        if (noted(ui::button("ROM set, board and more", Kind::Secondary, row_w / ui::scale()))) {
+        if (noted(ui::button("Game settings", Kind::Secondary, row_w / ui::scale()))) {
             open_details(which);
         }
         ui::gap(6);
@@ -10910,7 +11114,7 @@ void App::library_pane(size_t which, float width, float height) {
                  "button on a gamepad.",
                  Font::Regular, ui::size::kDetail, p.secondary, inner);
         ui::gap(16);
-        if (noted(ui::button("ROM set, board and more", Kind::Secondary, inner / ui::scale()))) {
+        if (noted(ui::button("Game settings", Kind::Secondary, inner / ui::scale()))) {
             open_details(which);
         }
     }

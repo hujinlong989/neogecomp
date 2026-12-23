@@ -219,6 +219,28 @@ namespace {
             z.y = static_cast<float>(fight::Word(b, kZoomAnchorY) - kZoomAnchorDown);
             return true;
         };
+        f.strip = {2, 51};
+        // The layer builder at A678 clips each plane independently. Its
+        // uncropped origin and complete SCB1 range survive that clipping.
+        f.stageColumns = [](Board &b) {
+            const int enabled = fight::Word(b, 0x108560);
+            for (int i = 2; i < 16; ++i) {
+                if (!(enabled & (1 << i)) || fight::Byte(b, 0x108566 + i) != 2) {
+                    continue;
+                }
+                const int first = fight::Word(b, 0x108576 + 2 * i);
+                const int count = fight::Word(b, 0x108F24 + 2 * i);
+                const int rows = fight::Word(b, 0x1090C4 + 2 * i);
+                if (first < 1 || count < 1 || count > 64 || first + count > 381 || rows < 1 || rows > 32) {
+                    continue;
+                }
+                const int x = fight::Word(b, 0x1090E4 + 4 * i);
+                const int y = -fight::Word(b, 0x109086 + 4 * i);
+                const int sx = fight::Byte(b, 0x108F4C + 16 * i) + 1;
+                const int sy = fight::Byte(b, 0x108F4D + 16 * i);
+                b.video.layers.push_back({first, count, x, y, rows, sx, sy});
+            }
+        };
         f.fighting = Fighting;
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, 0x10E57F)) + 1; };
         f.screenX = [](const Board &b, int p) { return fight::Word(b, Block(b, p) + 0x80) - fight::Word(b, kCameraX); };
@@ -261,6 +283,25 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
+                // Each frame the camera calculates the walls in world space.
+                // D6 is its horizontal scale in 256ths. Keep the stage's
+                // physical ends (32 pixels in from either end of its 800).
+                AddHook(0x0580BC, "wide left wall", [](M68K &c) {
+                    const int zoom = c.d[6] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int left = static_cast<int16_t>(c.d[0]) - NeoVideo::kMargin * 256 / zoom;
+                        c.d[0] = (c.d[0] & 0xffff0000) | static_cast<uint16_t>(left < 32 ? 32 : left);
+                    }
+                    return false;
+                });
+                AddHook(0x0580D0, "wide right wall", [](M68K &c) {
+                    const int zoom = c.d[6] & 0xffff;
+                    if (zoom && fight::WideArena(static_cast<Board &>(c.bus))) {
+                        const int right = static_cast<int16_t>(c.d[1]) + NeoVideo::kMargin * 256 / zoom;
+                        c.d[1] = (c.d[1] & 0xffff0000) | static_cast<uint16_t>(right > 768 ? 768 : right);
+                    }
+                    return false;
+                });
                 AddHook(0x037762, "boxes tested", fight::BoxesTested);
             }
         };

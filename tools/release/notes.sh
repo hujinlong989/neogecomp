@@ -43,6 +43,7 @@ split, merged and non-merged sets work and why files may be missing.
 | Windows 10 or 11, 64-bit | **Neogecomp-windows-x64.zip** |
 | Linux x86_64, Steam Deck, Steam Machine | **Neogecomp-linux-x86_64.tar.gz** |
 | Linux ARM64 (aarch64) | **Neogecomp-linux-arm64.tar.gz** |
+| Android 9 or later, 64-bit ARM, with Vulkan | **Neogecomp-android.apk** |
 
 \`SHA256SUMS.txt\` has the downloads' checksums. The \`update-*.txt\` files are what the launcher reads to update
 itself; you don't need them.
@@ -81,11 +82,18 @@ itself; you don't need them.
 5. On each game's page, press **Add to Steam**. Go back with **Return to Gaming Mode**: the games are in your
    Library under **Non-Steam**.
 
+### Android
+1. Download **Neogecomp-android.apk** on the phone or tablet and open it. Android asks to allow installs from the
+   browser or file manager you opened it with, the first time.
+2. Copy your ROM sets to the device. In the app, press **Add ROM sets…** on the **Games** page and choose them, with
+   \`neogeo.zip\`, the board's BIOS, among them: the app keeps its own copies. Press **Play** beside a game.
+
 ## Update
 
 From this release on, the launcher updates itself to the next ones. It checks for a new version when it opens (the
 **Check when the launcher opens** switch on its update card turns that off) and offers it on the update card at the
-top of the **Games** page: **Update** downloads it, checks it and starts the new version.
+top of the **Games** page: **Update** downloads it, checks it and starts the new version. On Android, **Update**
+downloads the new APK, checks it and opens Android's installer, which asks you to confirm.
 
 The manual way still works: download the new release and put it in place of the old app or folder. Your settings and saves are kept either way: they are in your own user folder.
 

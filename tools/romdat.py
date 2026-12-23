@@ -4,7 +4,7 @@
 #
 # Writes dat/neogecomp.dat: a ROM manager's list (Logiqx XML, as clrmamepro and ROMVault read it) of every ROM set the
 # games play and of each file in it the port reads, with its size, CRC32 and SHA-1. games/*/game.cfg gives the sets
-# (rom_set, fix, sound_program, patch_set, patch), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
+# (rom_set, rom_base, rom_changed, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
 # program, sprite and sample ROMs, and runtime/romset.cpp gives the board ROMs read from MAME's neogeo BIOS set. The
 # sizes and SHA-1s come from the list as it is (a file it has already), else from MAME's own list (`mame -listxml`),
 # else from the files themselves in a folder of ROM sets. A clone names its parent (cloneof, romof), and a file it
@@ -123,22 +123,21 @@ def sets():
         rom_set = cfg.get("rom_set", "")
         if not rom_set:
             continue
-        if rom_set not in layouts:
-            sys.exit("romdat.py: %s names rom_set %s, which is not in cart_layouts.inc" % (path, rom_set))
-        listed = list(layouts[rom_set])
+        # (a hack's set: the files of the game it is made from, rom_base, but for those it has its own of, rom_changed)
+        base = cfg.get("rom_base", rom_set)
+        if base not in layouts:
+            sys.exit("romdat.py: %s names %s, which is not in cart_layouts.inc" % (path, base))
+        changed = {}
+        for word in cfg.get("rom_changed", "").split():
+            ours, _, theirs = word.partition("=")
+            changed[name_crc(ours)[0][1]] = name_crc(theirs)[0]
+        listed = [changed.get(crc.lower().zfill(8), (file_, crc)) for file_, crc in layouts[base]]
         for key in ("fix", "sound_program"):
             if cfg.get(key):
                 listed += name_crc(cfg[key])
         parent = cfg.get("rom_parent", "neogeo")
-        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, released=cfg.get("released", ""))
-        if cfg.get("patch_set") and cfg.get("patch"):
-            patches = []
-            for word in cfg["patch"].split():
-                if "=" in word:
-                    _, _, rhs = word.partition("=")
-                    patches += name_crc(rhs)
-            add(cfg["patch_set"], cfg.get("name", cfg["patch_set"]), "", patches,
-                author=cfg.get("mod_author", ""), released=cfg.get("released", ""))
+        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, author=cfg.get("mod_author", ""),
+            released=cfg.get("released", ""))
     return found
 
 
@@ -231,9 +230,13 @@ def build(check, roms, version):
     hashes = {}
     parents = {}
     for name, one in found.items():
-        if one["bios"] or one["author"]:
+        if one["bios"]:
             one["cloneof"] = ""
             one["romof"] = ""
+            continue
+        # (a hack, which MAME does not list: a clone of the game it is made from, its set's first parent)
+        if one["author"]:
+            one["cloneof"] = one["romof"] = one["parent"].split()[0]
             continue
         machine = listed.get(name, {})
         cloneof = machine.get("cloneof", "")

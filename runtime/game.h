@@ -44,6 +44,10 @@ struct HitBox {
     float x0, y0, x1, y1; // (from its top left x0, y0 up to x1, y1: those not in it)
     Kind kind;
     uint8_t owner = 2; // (the fighter whose box it is: 0 or 1; 2 not known, a projectile's)
+    // A box on the ground of a game seen from above at an angle (Viewpoint): the four-sided shape inside x0, y0 to x1, y1
+    // whose top corner is this far across it (0 to 1), its bottom corner as far from the other side, its right corner as far
+    // up from the bottom and its left one as far down from the top. 0: the whole rectangle
+    float slant = 0;
 };
 // The menu's page of modes (every game's: the training tools' page is under it, and a game's other modes' pages), and
 // the training tools' page (the features' category)
@@ -95,6 +99,40 @@ struct Song {
     const char *name;
     const char *title;
     bool once = false;
+};
+
+// The game's Neo Geo CD version's soundtrack, for a custom soundtrack made from the player's disc
+// (port/ngcd_soundtrack.h): the disc's audio tracks (each one's length in samples and CRC32, to know the disc by),
+// which track each music command plays, and how each looping track loops. games/<id>/src/ngcd.h, written by
+// tools/ngcd_tables.py.
+struct CdSoundtrack {
+    struct Track {
+        uint8_t number;
+        uint32_t samples; // (stereo samples, from its index 01 to the next track's pause)
+        uint32_t crc;     // (of its 16-bit little-endian samples)
+    };
+    struct Song {
+        uint16_t number; // the music command
+        uint8_t track;
+        bool once;       // played once (a fanfare); otherwise looped
+    };
+    // How a looping track goes from its loop's end back to its start: Cut, straight back (the loop's two ends are the
+    // same music); otherwise over `blend` seconds, in which what comes after the end is faded into what comes after
+    // the start: Blend as it is, Copy with the end's side taken `shift` samples later (a near copy of the start, lined
+    // up) and the two kept at one loudness, Match with the end's side brought to the start's loudness (other music).
+    enum class Join : uint8_t { Cut, Blend, Copy, Match };
+    struct Loop {
+        uint8_t track;
+        uint32_t start, end; // in samples from the track's start
+        Join join;
+        int16_t shift;
+    };
+    const char *disc = nullptr; // the disc's name, as Redump has it
+    std::vector<Track> tracks;
+    std::vector<Song> songs;
+    std::vector<Loop> loops;
+    int volume = 100;   // (percent) every song, against the board's sound effects
+    float blend = 1.0f; // (seconds)
 };
 
 struct Game {
@@ -187,6 +225,8 @@ struct Game {
     // music commands, and optional friendly names for the songs (empty: songs are listed by hex command number).
     Soundtrack::Config soundtrack;
     std::vector<Song> songs;
+    // A Neo Geo CD version's soundtrack, made from the player's disc (none: no disc)
+    CdSoundtrack cd;
 };
 // The game's own (games/<id>/src)
 const Game &ThisGame();

@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace port {
 
@@ -16,7 +17,9 @@ struct Decoder {
     virtual ~Decoder() = default;
     int rate = 0, channels = 0;
     uint64_t length = 0;                // samples a channel (0: not known until the end is read)
-    int64_t loopStart = -1, loopEnd = -1; // from the file's tags (LOOPSTART, LOOPEND or LOOPLENGTH), in samples
+    int64_t loopStart = -1, loopEnd = -1; // from the file's tags (LOOPSTART, LOOPEND or LOOPLENGTH; a WAV's sampler loop), in samples
+    std::vector<uint8_t> blob;          // (a file read into memory: a document of the system's, content.h; the decoder reads it)
+    bool slowSeek = false;              // going to a place takes reading the file from its start (an MP3)
     virtual bool Seek(uint64_t sample) = 0;
     // Up to `samples` a channel, `channels` to a sample, into `out`; fewer at the end of the file
     virtual size_t Read(float *out, size_t samples) = 0;

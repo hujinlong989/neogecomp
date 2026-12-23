@@ -29,6 +29,7 @@ namespace {
         kLastStagePlus,   // last stage seen + 1 (so Straight to the boss runs once per stage entry)
         kProtected,       // 1 while invincible (cheat on or running unseen to boss)
         kCharged,         // 1 while Full charge is on
+        kBossChosen, // Straight to the boss is on
         kWords
     };
     static_assert(kWords <= 64, "Board::featureWords holds 64");
@@ -125,6 +126,7 @@ namespace {
             g_facts.maxPower(b);
         }
         b.featureWords[kCharged] = Value(values, kFullCharge) > 0 ? 1u : 0u;
+        b.featureWords[kBossChosen] = g_facts.bossOn && Value(values, kToBoss) > 0 ? 1u : 0u;
     }
 
     void OnBeginNow() {
@@ -142,6 +144,9 @@ bool Protected(const Board &b) {
 
 bool FullCharge(const Board &b) {
     return b.featureWords[kCharged] != 0;
+}
+bool ToBoss(const Board &b) {
+    return b.featureWords[kBossChosen] != 0;
 }
 
 Game MakeGame(const Facts &facts) {
@@ -189,7 +194,8 @@ Game MakeGame(const Facts &facts) {
             {"infinite_ships", "Cheats", "Infinite ships", "A ship lost is not counted: the game never ends for want of one.", 0, {}});
     }
     if (facts.infiniteBombs) {
-        add(kInfBombs, {"infinite_bombs", "Cheats", "Infinite bombs", "Bombs are refilled as they are used.", 0, {}});
+        add(kInfBombs, {"infinite_bombs", "Cheats", facts.bombsLabel ? facts.bombsLabel : "Infinite bombs",
+                        facts.bombsHelp ? facts.bombsHelp : "Bombs are refilled as they are used.", 0, {}});
     }
     if (facts.maxPower) {
         add(kMaxPower, {"max_power", "Cheats", "Max power", "Shot power stays at maximum.", 0, {}});

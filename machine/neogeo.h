@@ -11,6 +11,7 @@
 //   340000  player 2                                380000  the starts and selects, the system's kind
 //   380001+ the outputs (the clock's lines at 380051, coin counters)  3A0000  the system latches
 //   3C0000  the video's registers                   400000  the palette
+//   800000  the memory card (AES, odd bytes)
 //   C00000  the BIOS (128 KB)                       D00000  battery RAM (64 KB)
 //
 // The map, the latches, the interrupts and the watchdog are as MAME's src/mame/snk/neogeo.cpp describes them
@@ -60,6 +61,11 @@ public:
     std::vector<uint8_t> ram;     // 64 KB
     std::vector<uint8_t> backup;  // 64 KB of battery RAM (kept in the saves folder)
     bool backupChanged = false;
+    // The home console's memory card (AES only; 2 KB, on the bus's low byte at 800000-BFFFFF, always in its slot and
+    // never write-protected): the games' own saves, kept in the saves folder. An MVS here has its slot empty
+    static constexpr size_t kCardSize = 0x800;
+    std::vector<uint8_t> card;
+    bool cardChanged = false;
 
     // A cartridge's protection or banking that is not the plain one (machine/neogeo_cart.cpp; none: plain)
     enum class Cart : uint8_t { Plain, Sma, Kof98, Pvc, Mslugx, Ct0 };
@@ -80,15 +86,19 @@ public:
         if ((address >> 20) == 0x2) {
             return b.portWait;
         }
+        if (b.aes && (address >> 22) == 0x2) {
+            return 1; // (the memory card's: NEO-C1 holds the 68000 for it as for a slow ROM)
+        }
         // (the vectors are the BIOS's, which has no wait, until the system swaps the cartridge's in)
         return (address >> 20) == 0 && (address >= 0x80 || b.l.cartVectors) ? b.romWait : 0u;
     }
     // The 68000 told of the cartridge's waits (none when overclocked)
     void SetWaits() {
         const bool waits = cpuSpeed == 1;
-        cpu.accessWait = waits && (portWait || romWait) ? &NeoGeo::CartWait : nullptr;
+        cpu.accessWait = waits && (portWait || romWait || aes) ? &NeoGeo::CartWait : nullptr;
         cpu.accessWaitBoard = this;
         cpu.romWait = waits ? romWait : 0;
+        cpu.portFetchWait = waits ? portWait : 0;
         // (translated code reads the program directly from romLow up: with a wait on it, through the board)
         cpu.romLow = cpu.romWait ? cpu.romSize : cpu.romSize > 0x80 ? 0x80 : 0;
     }
@@ -206,7 +216,7 @@ public:
     void PutBack(int which = 0);
     struct Aside {
         std::vector<uint8_t> state;
-        std::vector<uint32_t> picture;
+        std::vector<uint32_t> picture, widePicture;
     };
     void SetAside(Aside &to);
     void Trade(Aside &with, bool hold);
@@ -233,6 +243,9 @@ public:
         uint8_t irq3 = 1;             // the power-on interrupt (level 3), until acknowledged
         uint8_t vblankIrq = 0, timerIrq = 0;
         uint8_t cardBank = 0, outputs = 0, pad = 0;
+        // The memory card's lock (REG_CRDLOCK1, REG_CRDUNLOCK2): written only with 0 and 1 here. (Placed after the ones
+        // above, where the structure had two bytes unused: the save states made before them still read)
+        uint8_t cardLocked = 0, cardUnlocked = 0;
         uint64_t watchdogFed = 0;     // the 68000's time when the watchdog was last written
         uint64_t lineStart = 0;       // the 68000's time this line began
         uint64_t frameStart = 0;
@@ -330,7 +343,7 @@ private:
 
 public:
     // (machine/neogeo_cart.cpp: decrypts a cartridge's ROMs at load: "" plain, "cmc42", "cmc50", "garou", "kof99", "kof2000", "kof98", "matrim", "kof2002",
-    // "samsh5sp", "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read);
+    // "samsh5sp", "samsho5" (as samsh5sp, its program in another order), "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read);
     // spriteCheck: game.cfg's sprite_check, the CRC-32 of a slice of the decrypted sprites by which the sprite key is
     // found (CRC@place: the slice that far from the end, where 64 KB before it is blank); sampleCheck: its sample_check, two CRC-32s of the samples as heard, by which the NEO-PCM2's values are. False: not known, or no key found)
     bool Protect(const std::string &kind, const std::string &spriteCheck = "", const std::string &sampleCheck = "");

@@ -35,6 +35,10 @@ enum class Act : uint8_t {
 };
 
 struct Facts {
+    NeoVideo::StageStrip strip;
+    void (*stageColumns)(Board &) = nullptr;
+    // Made as the picture begins and not before the frame: for a game whose sprites are half changed as a frame begins
+    bool stageAtPicture = false;
     // Whether a round is being fought (its intro and KO too; not the select screens or the BIOS's). The other facts
     // are read only then
     bool (*fighting)(const Board &b) = nullptr;
@@ -94,11 +98,22 @@ struct Facts {
     int selectAfterJoin = 3000;
     // A side the game's computer plays made a person's (Game::givenToPerson): the game's own flag of who plays the side
     void (*givenToPerson)(Board &b, int side) = nullptr;
+    // Secret characters (the Game page's switch, every fighting game's that has some: one row on the launcher's page for
+    // every game): the byte of work RAM where the game keeps which of its hidden characters its select-screen code has
+    // let in, and the bits that code sets there. Kept set while the switch is on; switched off, the bits it set are
+    // cleared again. 0: the game has none it keeps so
+    uint32_t secretAt = 0;
+    uint8_t secretBits = 0;
+    // ... or a game whose own hooks let them in while the switch is on (SecretOn): it has the switch too
+    bool secretHooks = false;
 };
 
 Game MakeGame(const Facts &facts);
 // (the hook at the game's box test: Facts::start's)
 bool BoxesTested(M68K &c);
+// Whether the Secret characters switch is on (for a game's own hooks: Facts::secretHooks)
+bool SecretOn();
+bool WideArena(const Board &b);
 
 // Boxes as the KOF engine keeps them (5 bytes: id, x and y from the fighter's place, half width and half height, x as for
 // a fighter facing left), for the games built on it (games/kof97/src). After Dammit's KOF hit box viewer for MAME-rr

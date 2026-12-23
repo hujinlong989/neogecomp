@@ -28,6 +28,9 @@ ACCESS_TIMES = False
 # The cartridge's ROMWAIT (a game.cfg with `rom_wait`): the translated code counts each word the 68000 fetches from the
 # program's first MB, as M68K::PrefetchWaits does for the interpreter
 ROM_WAIT = False
+# The cartridge's PWAIT (`port_wait`): the same for words fetched in 200000-2FFFFF, which is never translated: here only
+# where the translated code goes there (the two words at the target), and the word more a MOVEM reads
+PORT_WAIT = False
 
 
 def in_rom(addr):
@@ -36,6 +39,8 @@ def in_rom(addr):
 
 def waits(words, addr):
     """C++ for the waits of `words` words fetched at addr, as a list of lines"""
+    if PORT_WAIT and words and addr >> 20 == 2:
+        return ["c.RomWait(%d, 0x%Xu);" % (words, addr)]
     return ["c.cycles += %d * c.romWait;" % words] if ROM_WAIT and words and in_rom(addr) else []
 
 
@@ -103,12 +108,12 @@ def find_tables(mem, insns, limit):
 
 
 def decode(mem, addr):
-    """The instruction at addr, as m68k.decode has it; but a word of 0000 (ori.b #0,d0, which does nothing) is taken
+    """The instruction at addr, as m68k.decode has it; but two words of 0000 (ori.b #0,d0, which does nothing) are taken
     for empty memory, never code, and left to the interpreter. Without that a guess (guess.py) in the PGM's empty
     space between its BIOS and the game (0x20000-0xFFFFF) was followed through the whole of it: one routine of
     ori.b #0,d0, 48 MB of C++ that GCC takes hours to compile; zero padding in the games' own programs gave smaller
-    ones in every game."""
-    if mem[addr:addr + 2] == b"\0\0":
+    ones in every game. (ori.b of anything else into d0 is code: Art of Fighting 2 has one, at 00C410.)"""
+    if mem[addr:addr + 4] == b"\0\0\0\0"[:len(mem) - addr]:
         insn = m68k.Insn(addr)
         insn.interp = True
         insn.flow = "stop"
@@ -357,7 +362,7 @@ def emit_routine(out, head, members, blocks, mem, hooks=(), watches=(), entered=
                 direct = directly(insn, mem, nxt)
                 if direct:
                     out.extend("    " + line for line in direct)
-                    if ROM_WAIT and op == 0x4E73:
+                    if (ROM_WAIT or PORT_WAIT) and op == 0x4E73:
                         out.append("    c.RomWait(2, c.pc);")
                     elif op == 0x46FC:  # (a trap's are the exception's)
                         out.extend("    " + line for line in waits(own_words(op, insn.length), insn.addr))
@@ -415,8 +420,8 @@ def emit_routine(out, head, members, blocks, mem, hooks=(), watches=(), entered=
                 if not last:
                     out.append("    TIME(0x%Xu, 4)" % nxt)
                 continue
-            if ROM_WAIT:
-                if in_rom(insn.addr):
+            if ROM_WAIT or PORT_WAIT:
+                if ROM_WAIT and in_rom(insn.addr):
                     lines = wait_into(lines, insn.length)
                 if insn.flow in ("branch", "call"):
                     lines = lines + waits(1 if insn.length == 6 else 0, insn.addr) + waits(2, insn.target)
@@ -495,13 +500,15 @@ def main():
             ACCESS_TIMES = True
 
     # (a cartridge with a ROMWAIT: the game.cfg beside the hook sources, or of the game whose work folder the entries are in)
-    global ROM_WAIT
+    # (its PWAIT the same way)
+    global ROM_WAIT, PORT_WAIT
     game = os.path.basename(os.path.dirname(os.path.abspath(args.entries))) if args.entries else ""
     for cfg in [os.path.join(os.path.dirname(os.path.normpath(f)), "game.cfg") for f in (args.hook_sources or "").split(os.pathsep) if f] + \
             [os.path.join("games", game, "game.cfg")]:
-        if os.path.exists(cfg) and any(line.split("=")[0].strip() == "rom_wait" and line.split("=", 1)[1].strip() not in ("", "0")
-                                       for line in open(cfg) if "=" in line):
-            ROM_WAIT = True
+        if os.path.exists(cfg):
+            on = {line.split("=")[0].strip() for line in open(cfg) if "=" in line and line.split("=", 1)[1].strip() not in ("", "0")}
+            ROM_WAIT = ROM_WAIT or "rom_wait" in on
+            PORT_WAIT = PORT_WAIT or "port_wait" in on
 
     image = open(args.program, "rb").read()
     base = int(args.base, 16)

@@ -2,6 +2,131 @@
 
 ## Unreleased
 
+- **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
+  off, changed as you play and kept for each game. It is on top of any `volume` in `soundtrack.ini`.
+- **Double Dragon** (`doubledr`), the fighting game of 1995, with the full training mode, hit boxes, the frame meter, match
+  replays, a custom soundtrack and online play with spectating
+- **Baseball Stars Professional** (`bstars`) and **2020 Super Baseball** (`2020bb`), with a choice of the team to start
+  against, a clock that stands still, an aid that keeps outs from counting, match replays, a custom soundtrack and online play
+- **King of the Monsters 2** (`kotm2`), with a start at any stage, endless health and lives, a clock that stands still, score
+  attack, a custom soundtrack and online co-op
+- **Ganryu** (`ganryu`) and **Spin Master** (`spinmast`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite health and lives, score attack, a custom soundtrack and online play
+- **Savage Reign** (`savagere`) with training mode, match replays, alternative modes, a custom soundtrack and online play
+- **Burning Fight** (`burningf`), with a start at any stage, endless health and lives, a clock that stands still, score attack, a
+  custom soundtrack and online play
+- **Magician Lord** (`maglord`), with a training mode that begins at any stage, hit boxes, invincibility, infinite health and
+  lives, score attack, a custom soundtrack and online play
+- **Over Top** (`overtop`) and **Top Player's Golf** (`tpgolf`), with a custom soundtrack, replays, rewind and online play, and no training mode yet
+- **Mutation Nation** (`mutnat`) and **King of the Monsters** (`kotm`), with a start at any stage or match, endless health,
+  a clock that stands still, score attack, a custom soundtrack and online play
+- **NAM-1975** (`nam1975`) and **Neo Bomberman** (`neobombe`), with a training mode that begins at any stage, hit boxes,
+  invincibility, infinite lives and bombs, score attack, a custom soundtrack and online play
+- **Sengoku** (`sengoku`) and **Robo Army** (`roboarmy`), with a start at any stage, endless health and lives, score attack,
+  a custom soundtrack and online co-op
+- **Alpha Mission II** (`alpham2`) and **Ghost Pilots** (`gpilots`), with a training mode that begins at any stage, hit
+  boxes, invincibility, endless ships, full power, a custom soundtrack and online co-op
+- **Puzzle Bobble 2** (`pbobbl2n`), with a start at any round or opponent, no hurry to shoot, a ceiling that stays up, match
+  replays, a custom soundtrack and online play with spectating
+- **Bang Bead** (`bangbead`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a custom
+  soundtrack and online play with spectating
+- **Neo Mr. Do!** (`neomrdo`), with a training mode that begins at any round, hit boxes, invincibility, infinite lives, a
+  score attack, a custom soundtrack and online co-op
+- **Aggressors of Dark Kombat** (`aodk`), **Art of Fighting** (`aof`), **Far East of Eden: Kabuki Klash** (`kabukikl`) and
+  **Galaxy Fight: Universal Warriors** (`galaxyfg`), with the full training mode, hit boxes (projectiles too), the frame
+  meter, match replays, a custom soundtrack and online play with spectating
+- **Puzzle De Pon!** (`puzzledp`), with a start at any of its 39 levels, no hurry to shoot, a clock that stands still, match
+  replays, a custom soundtrack and online play with spectating
+- **Pop 'n Bounce** (`popbounc`), with a start at any stage, balls to spare, match replays, a custom soundtrack and online
+  play with spectating
+- **Battle Flip Shot** (`flipshot`), with a start at any opponent, hit boxes, a clock that stands still, match replays, a
+  custom soundtrack and online play with spectating
+- **Money Puzzle Exchanger** (`miexchng`), with a start at any stage, match replays, a custom soundtrack and online play
+  with spectating
+- **World Heroes** (`wh1`), **World Heroes 2** (`wh2`), **Art of Fighting 2** (`aof2`) and **Ninja Master's** (`ninjamas`),
+  with the full training mode, hit boxes (projectiles too), the frame meter, match replays, a custom soundtrack and online
+  play with spectating
+- **Sengoku 2** (`sengoku2`), with a start at any stage, endless health and lives, score attack, a custom soundtrack and
+  online co-op
+- **Top Hunter: Roddy & Cathy** (`tophuntr`), with hit boxes, a start at any stage or straight at its boss, invincibility,
+  endless health, lives and time, score attack, a custom soundtrack and online co-op
+- **Shock Troopers: 2nd Squad** (`shocktr2`), with hit boxes, a start at any stage, invincibility, endless health, bombs
+  and time, score attack, a custom soundtrack and online co-op
+- **Prehistoric Isle 2** (`preisle2`) and **Zed Blade** (`zedblade`), with hit boxes, a start at any stage or straight at
+  its boss, invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
+- **Baseball Stars 2** (`bstars2`), with a choice of the team to start against, a clock that stands still, an aid that
+  keeps your side at bat, match replays, a custom soundtrack and online play with spectating
+- **Puzzle Bobble** (`pbobblen`), with a start at any round, no hurry to shoot, a ceiling that stays up, match replays,
+  a custom soundtrack and online play with spectating
+- **Viewpoint** (`viewpoin`), with the same, endless bombs too; its hit boxes lie on the slanted ground, as the game tests
+  them
+- **Last Resort** (`lresort`), with hit boxes, a start at any of its five stages or straight at the stage's boss,
+  invincibility, endless ships, full power (the unit too), a charge always full, a custom soundtrack and online co-op
+- **World Heroes 2 Jet** (`wh2j`), with the full training mode, hit boxes (projectiles too), the frame meter, match
+  replays, a custom soundtrack and online play with spectating
+- **World Heroes Perfect** (`whp`), with the full training mode (the HERO gauge kept full, if you like), hit boxes
+  (projectiles too), the frame meter, match replays, a custom soundtrack and online play with spectating
+- **Samurai Shodown** (`samsho`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
+  replays, a custom soundtrack (its songs by the character whose stage they play on) and online play with spectating
+- **Samurai Shodown III: Blades of Blood** (`samsho3`), with the same; in training you choose both characters, their
+  techniques and their levels
+- **Samurai Shodown V** (`samsho5`), with the full training mode, hit boxes that follow the zoom, the frame meter, match
+  replays, a custom soundtrack (its songs by where they play) and online play with spectating. Its CMC50 (sprites and
+  sound program) and NEO-PCM2 (samples) are undone at load from the player's set
+- **Samurai Shodown IV: Amakusa's Revenge** (`samsho4`), with the same; in training you choose both characters, their
+  techniques and their levels
+- **Karnov's Revenge** (`karnovr`), with the full training mode, hit boxes (projectiles and throws too), the frame meter,
+  match replays, a custom soundtrack (a stage's song and the faster one as life runs low) and online play with spectating
+- **Aero Fighters 2** (`sonicwi2`), with hit boxes, a start at any of its twenty stages or straight at the stage's boss,
+  invincibility, endless ships and bombs, full power, a custom soundtrack and online co-op
+- **Aero Fighters 3** (`sonicwi3`), with the same: a start at any of its 18 places, in either round
+- **Custom soundtracks:** in Andro Dunos, Goal! Goal! Goal!, Last Resort, Viewpoint, Zed Blade and Prehistoric Isle 2 a
+  sound effect could be taken for a song and start the wrong file
+- **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
+  began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
+  played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
+- **Windows: scores and settings are kept.** Only a game's first save was ever written; every later one failed, as did
+  saving a state over one already in its slot. Saves also work now in a user folder with an accent in its name.
+- **The home console's memory card** (System mode: AES): it is always in its slot, so the games that save to one do, and
+  offer the save the next time. Each game has its own (`memcard.bin` beside its saves); loading a save state leaves the
+  card as it is. What a game's own Option menu sets is still forgotten at power off, as on the console.
+- The King of Fighters '99's custom soundtrack: the songs listed as untitled have their titles or the screens they play
+  on (Standby, The Survivor, Collapse, Meet Again, Cross Fire and others). Files named `untitled_..` still work.
+- Custom soundtrack: a song's file starts again without the silence at its end and beginning, and loop points in MP3
+  (`LOOPSTART` tags) and WAV files (a sampler loop) are used, as those in Ogg Vorbis and FLAC files were.
+
+- **Android** (`Neogecomp-android.apk`, Android 9 or later): the launcher and every game in one app for
+  64-bit ARM phones and tablets, with a stick and the game's buttons on the screen until a gamepad is used (a thumb
+  between two buttons presses both: A+B, C+D). **Add ROM sets…** copies your sets into the
+  app: choose `neogeo.zip`, the board's BIOS, with them
+- Korean in the launcher and every game's menu; more of both is in Brazilian Portuguese and Spanish.
+
+- Side art has a Show side art folder row: it opens the folder your own left.png, right.png and split.png go in, and
+  a picture put there shows at once.
+
+- Frame advance is no longer a row in the menu: P stops the game and O goes on a frame at a time, as before.
+
+- Fatal Fury: King of Fighters with training mode and match replays.
+
+- Fatal Fury 2 with training mode and match replays.
+
+- Fatal Fury Special with training mode and match replays.
+
+- Fatal Fury 3: Road to the Final Victory with training mode and match replays.
+
+- Real Bout Fatal Fury with training mode and match replays.
+
+- Real Bout Fatal Fury Special with training mode and match replays.
+- Real Bout Fatal Fury 2: The Newcomers with training mode and match replays.
+- Goal! Goal! Goal! with opponent selection, infinite time, hit boxes and match replays.
+- **The King of Fighters '94: Team Edit Edition** is now the hack's version 1.4.2, played from FBNeo's `kof94te` set (KOF '95
+  style portraits) beside your `kof94` set: choose the `kof94te` zip, 7z or folder in the launcher. It took only the IPS
+  patches of version 1.2.4 before, so FBNeo's set was turned down; those patches are no longer used. Save states and
+  replays made with 1.2.4 do not load in it. It also runs with the cartridge's own wait states now, as KOF '94
+  does, which 1.2.4 could not
+- **Timing:** the waits of a cartridge's second program ROM (200000-2FFFFF) are counted for the code run from it, not only
+  for what is read there: KOF '94: Team Edit Edition, whose own code is there, keeps step with the MiSTer core
+
 ## 0.4.0-beta.1
 
 Fifteen more games, forty-seven in all: Breakers, Rage of the Dragons, SNK vs. Capcom: SVC Chaos and The King of

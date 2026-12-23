@@ -20,6 +20,9 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
     }
     switch (config.driver) {
     case Driver::SnkTable:
+        if (config.noopCmd) {
+            m_nothing = config.noopCmd;
+        }
         for (uint32_t cmd = 0x20; cmd < (config.musicBelow ? config.musicBelow : 0x100u); cmd++) {
             if (cmd < config.tableBase || cmd == config.stopCmd) {
                 continue;
@@ -41,7 +44,7 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
         }
         break;
     case Driver::Range:
-        if (config.noopCmd) {
+        if (config.noopCmd || config.noopZero) {
             m_nothing = config.noopCmd;
         }
         for (uint32_t cmd = config.musicFrom; cmd < config.musicBelow && cmd < 0x100; cmd++) {
@@ -83,6 +86,7 @@ void Soundtrack::FindMusic(const std::vector<uint8_t> &m1, const Config &config)
         break;
     case Driver::Adk:
         // config.table is the table of the commands after 0xFC, 4 bytes each: 0x40 first is music (below 4: the board's own)
+        m_nothing = 0xFE; // (undoes a 0xFC, and there is none: 0xFF would stop the song)
         for (uint32_t cmd = 0x04; cmd < 0xF0; cmd++) {
             const uint32_t at = config.table + cmd * 4;
             if (at + 4 > m1.size()) {
@@ -176,6 +180,9 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
             }
             return code;
         }
+        if (state.pending == 2 && state.prefix == m_config.endCmd && m_config.endCmd != 0 && code == m_config.sampleCmd) {
+            stopMusic();
+        }
         if (state.pending > 0) {
             state.pending--;
             if (state.prefix == m_config.fadeCmd && m_config.fadeCmd != 0 && state.song >= 0) {
@@ -234,18 +241,34 @@ uint8_t Soundtrack::Request(uint8_t code, uint64_t frame) {
     case Driver::Range:
         if (state.pending > 0) {
             state.pending--; // (a prefix's parameter: not a song)
+            if (state.song >= 0 && m_config.prefixFadeCmd && state.prefix == m_config.prefixFadeCmd) {
+                state.target = 0;
+                state.step = -static_cast<int32_t>(kFull / 120);
+            } else if (state.song == code && m_config.prefixEndCmd && state.prefix == m_config.prefixEndCmd) {
+                stopMusic();
+            }
+            state.prefix = 0;
             return code;
         }
         if (m_config.prefixFrom && code != 0xFF && code >= m_config.prefixFrom) {
             state.pending = 1;
+            state.prefix = code;
             return code;
         }
         if (m_config.prefixFrom && (code == 0x02 || code == 0xFF)) {
             stopMusic();
             return code;
         }
-        if (code == 0x01 || code == 0x03 || code == 0x04 || code == 0x05 || code == m_config.stopCmd) {
+        if (code == 0x01 || code == 0x03 || ((code == 0x04 || code == 0x05) && !m_music[code]) || code == m_config.stopCmd ||
+            (m_config.stopAllCmd && code == m_config.stopAllCmd)) {
             stopMusic();
+            return code;
+        }
+        if (m_config.fadeOutCmd && code == m_config.fadeOutCmd) {
+            if (state.song >= 0) {
+                state.target = 0;
+                state.step = -static_cast<int32_t>(kFull / 120);
+            }
             return code;
         }
         {

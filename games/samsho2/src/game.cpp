@@ -26,9 +26,13 @@
 //   100D0E, 100D1E   each side's character chosen at the select screen (1)
 //   106906, 106908   the camera: the middle of the screen across (in the stage, halved) and its height (120 on the ground)
 //   10690C           the zoom out (the word over 16: 0 full size, 50 at most)
+#include <algorithm>
+
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_wide.h"
 #include "songs.h"
+#include "ngcd.h"
 
 namespace neogecomp {
 
@@ -267,10 +271,35 @@ namespace {
         // (where the game tests every box (0BAE2, a task of its own run after the fighters'): projectiles against each
         // other (0C52C) and the fighters (0C5C4), each fighter's attack against the other (0BE1E), the swords' clash
         // (0C020). An attack that lands is marked there, so after the frame it is gone)
+        // Two strips, one at half scroll and one covering the 640-pixel
+        // arena. The game leaves every tile in SCB1 but enables only a
+        // window in each strip, with different zoom on the two planes.
+        f.stageColumns = [](Board &b) {
+            auto &video = b.video;
+            const auto &v = video.s.vram;
+            for (int first : {1, 41}) {
+                const int count = first == 1 ? 30 : 40;
+                for (int i = 0; i < count; ++i) {
+                    const int n = first + i, pos = v[0x8200 + n], rows = pos & 63;
+                    if (!rows || (pos & 64) || !(v[0x8201 + n] & 64)) {
+                        continue;
+                    }
+                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                    const int scale = (v[0x8000 + n] & 255) + 1;
+                    const int origin = x - i * scale / 16;
+                    video.layers.push_back({first, count, origin, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
+                    if (first == 41 && count * scale / 16 >= NeoVideo::kWideWidth) {
+                        video.viewLeft = std::clamp(-NeoVideo::kMargin, origin, origin + count * scale / 16 - NeoVideo::kWideWidth);
+                    }
+                    break;
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x025E6A, "wide walls", fight::SamshoPivotWall<kCameraX, kZoom>);
                 AddHook(0x00BAE2, "boxes tested", fight::BoxesTested);
             }
         };
@@ -282,6 +311,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x6C4A, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
         g.songs = GameSongs();

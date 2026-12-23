@@ -9,8 +9,9 @@
 #   make launcher      the collection's launcher, build/collection/build/neogecomp-launcher
 #   make audit         nothing from a game, no keys, no personal paths, the license lines (tools/audit.sh)
 #   make check-common  the copy of recomp-common is as recomp-common gave it (tools/sync-common.sh --check)
+#   make check-catalog every game has a catalog entry (games/<id>/game.toml) and it is right
 #   make smoke         the programs built start, with no game and no window (tools/ci_smoke.sh)
-#   make check         the three above (no game needed)
+#   make check         the four above (no game needed)
 #   make collection    every game and the launcher together in build/collection (tools/collection.sh)
 #   make app           the macOS app with every game (tools/make_app.sh --collection)
 # These two stop unless every game has its translated code (tools/check_gen.sh names those that have none and the
@@ -20,25 +21,34 @@
 GAME ?= kof97
 BUILD_TYPE ?= Release
 CMAKE_FLAGS ?=
+# ccache, where there is one (NO_CCACHE=1: not): one cache for every tree of this repository, on this machine and on
+# the fleet worker alike (~/.cache/neogecomp/ccache/dev; the releases' are beside it, one a system: tools/release/lib.sh),
+# so a build after a change compiles only what the change touched, even in a new worktree. (cps2recomp's layout)
+CCACHE_ARGS := $(if $(NO_CCACHE),,$(if $(shell command -v ccache 2>/dev/null),-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache))
+ifneq ($(CCACHE_ARGS),)
+export CCACHE_DIR ?= $(HOME)/.cache/neogecomp/ccache/dev
+export CCACHE_BASEDIR ?= $(CURDIR)
+export CCACHE_MAXSIZE ?= 4G
+else
+CCACHE_ARGS := -UCMAKE_C_COMPILER_LAUNCHER -UCMAKE_CXX_COMPILER_LAUNCHER
+endif
+export CCACHE_ARGS
 GAMES := $(notdir $(patsubst %/game.cfg,%,$(wildcard games/*/game.cfg)))
 
-.PHONY: all game games launcher audit check-common smoke check collection app android
+.PHONY: all game games launcher audit check-common check-catalog smoke check collection app android
 
 all: game
 
 game:
-	cmake -S . -B build/$(GAME) -G Ninja -DGAME=$(GAME) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CMAKE_FLAGS)
+	cmake -S . -B build/$(GAME) -G Ninja -DGAME=$(GAME) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CCACHE_ARGS) $(CMAKE_FLAGS)
 	ninja -C build/$(GAME) game
 
 games:
-	@# (the first asks the system what it has; the rest are told: tools/probes.sh)
-	@told=; for id in $(GAMES); do \
-	    $(MAKE) --no-print-directory game GAME=$$id CMAKE_FLAGS="$$told $(CMAKE_FLAGS)" || exit 1; \
-	    [ -n "$$told" ] || { tools/probes.sh build/$$id build/probes.cmake && told="-C build/probes.cmake"; } || exit 1; \
-	done
+	cmake -S . -B build/games -G Ninja -DGAME=$(GAME) -DGAMES="$(GAMES)" -DGAMES_OUT=$(CURDIR)/build -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CCACHE_ARGS) $(CMAKE_FLAGS)
+	ninja -C build/games $(GAMES)
 
 launcher:
-	cmake -S . -B build/collection/build -G Ninja -DGAME=$(GAME) -DCOLLECTION=ON -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CMAKE_FLAGS)
+	cmake -S . -B build/collection/build -G Ninja -DGAME=$(GAME) -DCOLLECTION=ON -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CCACHE_ARGS) $(CMAKE_FLAGS)
 	ninja -C build/collection/build launcher
 
 audit:
@@ -47,10 +57,13 @@ audit:
 check-common:
 	@tools/sync-common.sh --check
 
+check-catalog:
+	@python3 recomp-common/launcher/catalog/check_manifest.py --require .
+
 smoke:
 	@tools/ci_smoke.sh
 
-check: audit check-common smoke
+check: audit check-common check-catalog smoke
 
 collection:
 	tools/collection.sh

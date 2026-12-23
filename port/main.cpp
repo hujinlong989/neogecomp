@@ -58,6 +58,7 @@
 #include "sound_filter.h"
 #include "soundtrack.h"
 #include "state_file.h"
+#include "ngcd_soundtrack.h"
 #include "backdrop.h"
 #include "gadgets.h"
 #include "side_art.h"
@@ -138,7 +139,7 @@ constexpr const char *kInLauncher[] = {
 };
 // ... and those both have: the shader, chosen in the menu while playing and on the launcher's Settings page, where
 // Your own's preset is chosen from the shaders folder it opens (a tester, 2026-12-07: "impossible to find" there)
-constexpr const char *kInBoth[] = {"shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
+constexpr const char *kInBoth[] = {"widescreen", "widescreen_walls", "shader", "slowdown", "start_in", "online_stats", "system_mode", "online_side"};
 bool InGameMenu(const recomp::FeatureInfo &feature) {
     const std::string name = feature.name, category = feature.category;
     if (category == recomp::layout::kBoard || category == "Arcade monitor") {
@@ -154,8 +155,8 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "aspect", "overscan", "scaling", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
-        "custom_soundtrack", "sound_filter",                                                          // Sound
+        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
         "dummy_does", "dummy_coin_keys", "dummy_slot", "dummy_record_start", "dummy_replay_start", "dummy_guard", "dummy_reversal",
@@ -202,8 +203,8 @@ std::vector<recomp::FeatureInfo> ArcadeFeatures() {
 // The board's picture turned `degrees` clockwise and drawn `outW` x `outH` (each pixel the nearest board pixel's: the
 // Aspect feature's shape can make the two directions' scales unlike). `cropX` pixels are cropped off each horizontal
 // side (the Neo Geo's 8-pixel CRT overscan margins: 304 x 224 visible out of 320 x 224).
-void TurnTo(const uint32_t *in, int degrees, int outW, int outH, std::vector<uint32_t> &out, int cropX = 0) {
-    const int fullW = Hw::kWidth, w = fullW - 2 * cropX, h = Hw::kHeight;
+void TurnTo(const uint32_t *in, int degrees, int outW, int outH, std::vector<uint32_t> &out, int cropX = 0, int fullW = Hw::kWidth) {
+    const int w = fullW - 2 * cropX, h = Hw::kHeight;
     const int tw = degrees % 180 ? h : w, th = degrees % 180 ? w : h;
     out.resize(static_cast<size_t>(outW) * outH);
     for (int oy = 0; oy < outH; oy++) {
@@ -248,11 +249,50 @@ const std::vector<HitBox> &ShownHitBoxes(const Board &board) {
     return then.frame == board.frame - picLag ? then.boxes : now.boxes;
 }
 
+// A slanted hit box (HitBox::slant), its corners x and y in the tools' picture: drawn a row of it at a time
+void MarkSlanted(port::Hud &hud, const float (&x)[4], const float (&y)[4], uint32_t fill, uint32_t edge) {
+    const int top = std::max(0, static_cast<int>(std::floor(*std::min_element(y, y + 4))));
+    const int bottom = std::min(hud.height, static_cast<int>(std::ceil(*std::max_element(y, y + 4))));
+    const int line = std::max(1, hud.height / Hw::kHeight);
+    // (where the shape begins and ends on a row; false: not on it)
+    auto across = [&](float row, float &left, float &right) {
+        left = 1e9f, right = -1e9f;
+        for (int i = 0; i < 4; i++) {
+            const int j = (i + 1) % 4;
+            if ((y[i] <= row) != (y[j] <= row)) {
+                const float at = x[i] + (x[j] - x[i]) * (row - y[i]) / (y[j] - y[i]);
+                left = std::min(left, at), right = std::max(right, at);
+            }
+        }
+        return left <= right;
+    };
+    for (int row = top; row < bottom; row += line) {
+        float l = 0, r = 0, al = 0, ar = 0, bl = 0, br = 0;
+        if (!across(static_cast<float>(row) + static_cast<float>(line) / 2, l, r)) {
+            continue;
+        }
+        const int x0 = static_cast<int>(std::floor(l)), x1 = std::max(x0 + 1, static_cast<int>(std::ceil(r)));
+        const int y1 = std::min(row + line, hud.height);
+        // (the outline: as far in as the rows above and below begin and end, all of it at the shape's top and bottom)
+        const bool above = across(static_cast<float>(row) - static_cast<float>(line) / 2, al, ar);
+        const bool below = across(static_cast<float>(row) + static_cast<float>(line) * 1.5f, bl, br);
+        const int in0 = !above || !below ? x1 : std::clamp(std::max({x0 + line, static_cast<int>(std::ceil(al)), static_cast<int>(std::ceil(bl))}), x0, x1);
+        const int in1 = !above || !below ? x1 : std::clamp(std::min({x1 - line, static_cast<int>(std::floor(ar)), static_cast<int>(std::floor(br))}), in0, x1);
+        hud.Mark(x0, row, in0, y1, edge, 0);
+        if (in1 > in0) {
+            hud.Mark(in0, row, in1, y1, fill, 0);
+        }
+        if (x1 > in1) {
+            hud.Mark(in1, row, x1, y1, edge, 0);
+        }
+    }
+}
+
 // The game's hit boxes (Game::hitBoxes) drawn on the tools' picture: turned as the picture is, at its scale, each kind
 // in the colour the Hit boxes page gives it (runtime/hit_boxes.h)
 void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::vector<int> &features, int cropX = 0) {
     const std::vector<HitBox> &boxes = ShownHitBoxes(board);
-    const float w = Hw::kWidth - 2 * cropX, h = Hw::kHeight;
+    const float w = cropX < 0 ? NeoVideo::kWideWidth : Hw::kWidth - 2 * cropX, h = Hw::kHeight;
     // (the tools' picture is the picture's shape as shown: its scale across and down may differ, the Aspect feature)
     const float sx = hud.width / (degrees % 180 ? h : w), sy = hud.height / (degrees % 180 ? w : h);
     uint32_t fill[HitBox::kKinds], edge[HitBox::kKinds];
@@ -265,8 +305,23 @@ void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::ve
         if (b.kind >= HitBox::kKinds || !shown[b.kind]) {
             continue;
         }
+        if (b.slant > 0 && b.y1 - b.y0 >= 4) { // (a smaller one, a bullet's, is the dot it would be in any game)
+            const float across = (b.x1 - b.x0) * b.slant, down = (b.y1 - b.y0) * b.slant;
+            const float cx[4] = {b.x0 + across, b.x1, b.x1 - across, b.x0}, cy[4] = {b.y0, b.y1 - down, b.y1, b.y0 + down};
+            float x[4], y[4];
+            for (int i = 0; i < 4; i++) {
+                const float bx = cx[i] - static_cast<float>(cropX), by = cy[i];
+                x[i] = sx * (degrees == 90 ? h - by : degrees == 180 ? w - bx : degrees == 270 ? by : bx);
+                y[i] = sy * (degrees == 90 ? bx : degrees == 180 ? h - by : degrees == 270 ? w - bx : by);
+            }
+            uint32_t inside = fill[b.kind], outline = edge[b.kind];
+            hitboxes::StyleOf(b, inside, outline);
+            MarkSlanted(hud, x, y, inside, outline);
+            continue;
+        }
         // (the box's corners where Turn puts the board's pixels)
-        const float bx0 = b.x0 - cropX, bx1 = b.x1 - cropX;
+        const int origin = cropX < 0 ? board.video.viewLeft : cropX;
+        const float bx0 = b.x0 - origin, bx1 = b.x1 - origin;
         float x0 = bx0, y0 = b.y0, x1 = bx1, y1 = b.y1;
         switch (degrees) {
         case 90: x0 = h - b.y1; x1 = h - b.y0; y0 = bx0; y1 = bx1; break;
@@ -662,6 +717,7 @@ int main(int argc, char **argv) {
     // match made into a video with no window, as fast as the machine goes, then the program ends: the launcher's Export)
     std::string recordVideoFile, exportVideoFile;
     std::string soundtrackFolder; // (--soundtrack DIR: custom soundtrack folder; empty: soundtrack beside settings.ini)
+    std::string cdDisc, cdFolder; // (--soundtrack-from-disc DISC FOLDER)
     uint64_t saveReplayAt = 0; // (--save-replay FRAME: the Video page's Save replay chosen at that frame: checks)
     struct Held {
         uint64_t from, count;
@@ -703,17 +759,7 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "%s\n", BoardSettingsProblem().c_str()); // (game.cfg's board options: runtime/board_settings.h)
                 return 1;
             }
-            // (what the launcher shows, all else being the in-game menu's alone: what has to be set before the game starts,
-            // recomp-common settings.h's kFeatureLauncher. The board's own settings are a card on the game's page, and
-            // the autofire is the Controllers page's: launcher/src/description.cpp)
-            std::vector<recomp::FeatureInfo> list = AllFeatures();
-            for (recomp::FeatureInfo &f : list) {
-                if (std::any_of(std::begin(kInLauncher), std::end(kInLauncher), [&f](const char *name) { return f.name == name; }) ||
-                    std::any_of(std::begin(kInBoth), std::end(kInBoth), [&f](const char *name) { return f.name == name; })) {
-                    f.flags |= recomp::kFeatureLauncher;
-                }
-            }
-            fputs(port::FeatureListFor(list).c_str(), stdout); // (the launcher's Settings page, and its note)
+            fputs(port::LauncherFeatureList().c_str(), stdout); // (the launcher's Settings page, and its note)
             return 0;
         }
         if (a == "--list-songs") {
@@ -730,6 +776,9 @@ int main(int argc, char **argv) {
             savesFolder = argv[++i];
         } else if (a == "--soundtrack" && i + 1 < argc) {
             soundtrackFolder = argv[++i];
+        } else if (a == "--soundtrack-from-disc" && i + 2 < argc) {
+            cdDisc = argv[++i]; // (the launcher's From a Neo Geo CD: a custom soundtrack made in FOLDER from the disc, port/ngcd_soundtrack.h)
+            cdFolder = argv[++i];
         } else if (a == "--fullscreen") {
             fullscreen = true;
         } else if (a == "--mute") {
@@ -874,6 +923,23 @@ int main(int argc, char **argv) {
     if (ok && !BoardSettingsProblem().empty()) {
         error = BoardSettingsProblem(); // (a declaration in game.cfg that could not be read: runtime/board_settings.h)
         ok = false;
+    }
+    if (ok && !cdDisc.empty()) {
+        // (no set, no window: the folder made, a line for each step, and the game ends: 0 made, 2 no such soundtrack)
+        if (ThisGame().cd.songs.empty()) {
+            fprintf(stderr, "This game has no Neo Geo CD soundtrack.\n");
+            return 2;
+        }
+        const bool made = port::MakeCdSoundtrack(ThisGame().cd, cdDisc, cdFolder, [](const std::string &line) {
+            printf("%s\n", line.c_str());
+            fflush(stdout);
+        }, error);
+        if (!made) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return 1;
+        }
+        printf("Made the Neo Geo CD soundtrack in %s\n", cdFolder.c_str());
+        return 0;
     }
     if (!ok || !LoadSet(romFolder, config, *board, error)) {
         fprintf(stderr, "%s\n", error.c_str());
@@ -1189,13 +1255,22 @@ int main(int argc, char **argv) {
             }
         }
     }
+    // ... and the home console's memory card (System mode: AES), where its games save (memcard.bin: 2 KB, as the MiSTer
+    // core keeps it)
+    const std::string cardPath = savesFolder.empty() ? std::string() : savesFolder + "/memcard.bin";
+    if (!cardPath.empty()) {
+        std::vector<uint8_t> data;
+        if (ReadWholeFile(cardPath, data) && data.size() == board->card.size()) {
+            board->card = data;
+        }
+    }
     // ... and a board's flash memory, the blocks the game has written (Hw::kFlashFile: none on the Neo Geo)
     const std::string flashPath = savesFolder.empty() || !Hw::kFlashFile ? std::string() : savesFolder + "/" + Hw::kFlashFile;
     std::vector<uint8_t> flashOnDisk, flashSeen; // (as last read or written; as the last look found it)
     if (!flashPath.empty() && ReadWholeFile(flashPath, flashOnDisk) && !flashOnDisk.empty() && !hw.PutFlash(flashOnDisk)) {
         // (not whole, or not this board's: put aside, never written over, and the game begins with its flash as new)
         fprintf(stderr, "%s cannot be used: kept as %s.bad\n", flashPath.c_str(), Hw::kFlashFile);
-        std::rename(flashPath.c_str(), (flashPath + ".bad").c_str());
+        ReplaceFileWith(flashPath, flashPath + ".bad");
         flashOnDisk.clear();
     }
     // ... and the score table of a game whose board forgets it (scores.bin: runtime/score_table.h)
@@ -1209,7 +1284,7 @@ int main(int argc, char **argv) {
         std::vector<uint8_t> data;
         if (scores.Any() && ReadWholeFile(scoresPath, data) && !scores.Read(data)) {
             fprintf(stderr, "%s cannot be used: kept as scores.bin.bad\n", scoresPath.c_str());
-            std::rename(scoresPath.c_str(), (scoresPath + ".bad").c_str());
+            ReplaceFileWith(scoresPath, scoresPath + ".bad");
         }
     }
     bool scoresOff = false; // (in an online match)
@@ -1255,10 +1330,10 @@ int main(int argc, char **argv) {
         }
         const std::vector<uint8_t> data = scores.File();
         const std::string temp = scoresPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
             if (fclose(f) == 0 && wrote) {
-                std::rename(temp.c_str(), scoresPath.c_str());
+                ReplaceFileWith(temp, scoresPath);
             }
         }
     };
@@ -1328,26 +1403,39 @@ int main(int argc, char **argv) {
             return;
         }
         const std::string temp = flashPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             const bool wrote = fwrite(now.data(), 1, now.size(), f) == now.size();
-            if (fclose(f) == 0 && wrote && std::rename(temp.c_str(), flashPath.c_str()) == 0) {
+            if (fclose(f) == 0 && wrote && ReplaceFileWith(temp, flashPath)) {
                 flashOnDisk = std::move(now);
             }
         }
     };
+    auto saveCard = [&]() {
+        if (cardPath.empty() || !board->cardChanged || netGuest || replayShown) {
+            return;
+        }
+        const std::string temp = cardPath + ".new";
+        if (FILE *f = OpenFile(temp, "wb")) {
+            const bool wrote = fwrite(board->card.data(), 1, board->card.size(), f) == board->card.size();
+            if (fclose(f) == 0 && wrote && ReplaceFileWith(temp, cardPath)) {
+                board->cardChanged = false;
+            }
+        }
+    };
     auto saveKept = [&]() {
+        saveCard();
         if (eepromPath.empty() || !hw.SavedChanged() || netGuest || replayShown) {
             return;
         }
         const std::string temp = eepromPath + ".new";
-        if (FILE *f = fopen(temp.c_str(), "wb")) {
+        if (FILE *f = OpenFile(temp, "wb")) {
             size_t size = 0;
             hw.Saved(size);
             // (the board's own settings where the Board page's were put in)
             const std::vector<uint8_t> kept = boardSettings.Kept(hw.Store());
             const bool wrote = kept.size() == size && fwrite(kept.data(), 1, size, f) == size;
             fclose(f);
-            if (wrote && std::rename(temp.c_str(), eepromPath.c_str()) == 0) {
+            if (wrote && ReplaceFileWith(temp, eepromPath)) {
                 hw.SavedChanged() = false;
             }
         }
@@ -1504,8 +1592,19 @@ int main(int argc, char **argv) {
         }
         return overscanAt < features.size() && features[overscanAt] == 1 ? 0 : 8;
     };
+    const size_t wideAt = FeatureIndex("widescreen");
+    auto wideNow = [&]() {
+        return wideAt < features.size() && features[wideAt] && !board->video.widePicture.empty() &&
+               arcadeChoices().mode == recomp::sdl::ArcadeMode::Off;
+    };
     auto shapeNow = [&](float &sw, float &sh) {
         const bool sideways = turnNow() % 180 != 0;
+        if (wideNow()) {
+            // 400 x 225 is the nearest exact 16:9 shape to the board's 224 lines.
+            sw = sideways ? 225 : 400;
+            sh = sideways ? 400 : 225;
+            return;
+        }
         const float visW = static_cast<float>(Hw::kWidth - 2 * cropNow());
         const float pw = sideways ? Hw::kHeight : visW, ph = sideways ? visW : Hw::kHeight;
         if (aspectAt < features.size() && features[aspectAt] == 1) {
@@ -1544,7 +1643,7 @@ int main(int argc, char **argv) {
     // (side art on: the window wide, 16:9, as tall, or the most of the display it may take, for the room beside the
     // picture it is drawn in)
     auto featureOn = [&](const char *name) { return FeatureIndex(name) < features.size() && features[FeatureIndex(name)] != 0; };
-    if ((featureOn("side_art") || AnyGadget(features)) && startW * 9 < startH * 16) {
+    if ((featureOn("widescreen") || featureOn("side_art") || AnyGadget(features)) && startW * 9 < startH * 16) {
         SDL_Rect usable{0, 0, 1280, 800};
         SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable);
         const float scale = std::min({1.0f, usable.w * 0.9f / (startH * 16 / 9.0f), usable.h * 0.9f / startH});
@@ -1617,6 +1716,10 @@ int main(int argc, char **argv) {
     bool rendererBackdrop = false;
     int backdropStrength = 0; // (Side art blur's choice: port/backdrop.h)
     unsigned sideArtPolls = 0; // (side-art.txt looked at every 30th time while the pictures are made)
+    // (after Show side art folder: the player's own pictures looked at every 30th time, shown as soon as one is put there)
+    bool sideArtWatch = false;
+    unsigned sideArtWatchPolls = 0;
+    std::string sideArtOwnStamp;
     std::vector<SDL_Texture *> backdropTextures;
     bool overlayStale = false; // (the shader's overlay to be given the tools' writing again)
     bool rendererVsync = false; // (SDL's renderer waits for the screen's refresh: setVsync)
@@ -1871,7 +1974,7 @@ int main(int argc, char **argv) {
     };
     auto touchLayer = [&]() {
         touch.Allow(touchAt >= features.size() || features[touchAt] != 1);
-        touch.Follow(touchMovementAt >= features.size() || features[touchMovementAt] == 0);
+        touch.Follow(touchMovementAt < features.size() && features[touchMovementAt] == 1);
         int ow = 0, oh = 0;
         SDL_GetWindowSizeInPixels(window, &ow, &oh);
         touch.Layout(ow, oh, place());
@@ -2044,7 +2147,7 @@ int main(int argc, char **argv) {
     const size_t soundFilterAt = FeatureIndex("sound_filter");
     // The custom soundtrack (port/soundtrack.h): a stream of its own, at its files' rate, opened when it first plays
     port::SoundtrackPlayer soundtrack;
-    const size_t soundtrackAt = FeatureIndex("custom_soundtrack");
+    const size_t soundtrackAt = FeatureIndex("custom_soundtrack"), soundtrackVolumeAt = FeatureIndex("custom_soundtrack_volume");
     bool soundtrackOn = false;
     int soundtrackValue = -1;
     SDL_AudioStream *music = nullptr;
@@ -2062,6 +2165,7 @@ int main(int argc, char **argv) {
     };
     auto soundtrackFollow = [&](bool force = false) {
         const bool configured = ThisGame().soundtrack.driver != Soundtrack::Driver::None && board->soundtrack.Configured();
+        soundtrack.percent = soundtrackVolumeAt < features.size() ? 100 - 10 * std::clamp(features[soundtrackVolumeAt], 0, 10) : 100;
         const int value = configured && soundtrackAt < features.size() ? features[soundtrackAt] : 0;
         const bool on = value > 0;
         if (!force && value == soundtrackValue) {
@@ -2274,7 +2378,9 @@ int main(int argc, char **argv) {
     };
     // ---- Save states ----
     auto statePath = [&](int slot) { return (savesFolder.empty() ? std::string(".") : savesFolder) + "/state" + std::to_string(slot) + ".bin"; };
-    const std::string stateHeader = Hw::kStateHeader + gameId;
+    // (a game whose set changed for another version, a hack's: game.cfg's `set_version`, so the old one's states are not its)
+    const std::string setVersion = GameConfigValue("set_version");
+    const std::string stateHeader = Hw::kStateHeader + gameId + (setVersion.empty() ? "" : " " + setVersion);
     matches.identity = {gameId, RECOMP_VERSION, stateHeader};
     matches.folder = savesFolder.empty() ? std::string() : savesFolder + "/replays/";
     auto replayPath = [&](int slot) { return (savesFolder.empty() ? std::string(".") : savesFolder) + "/replay" + std::to_string(slot) + ".bin"; };
@@ -2307,7 +2413,7 @@ int main(int argc, char **argv) {
     // (the Replay slot's choices: what each slot holds, read again each time the menu opens)
     auto replaySlotLabel = [&](int slot) {
         std::vector<uint8_t> head(1024);
-        FILE *f = fopen(replayPath(slot).c_str(), "rb");
+        FILE *f = OpenFile(replayPath(slot), "rb");
         if (!f) {
             return std::to_string(slot) + "  (empty)";
         }
@@ -2354,13 +2460,13 @@ int main(int argc, char **argv) {
             return false;
         }
         const std::string path = statePath(slot), temp = path + ".new";
-        FILE *f = fopen(temp.c_str(), "wb");
+        FILE *f = OpenFile(temp, "wb");
         if (!f) {
             return false;
         }
         const bool wrote = fwrite(packed.data(), 1, packed.size(), f) == packed.size();
         fclose(f);
-        if (!wrote || std::rename(temp.c_str(), path.c_str()) != 0) {
+        if (!wrote || !ReplaceFileWith(temp, path)) {
             return false;
         }
         // (beside it, what the menu says of the slot: the stage, and the picture as the player sees it)
@@ -2399,12 +2505,14 @@ int main(int argc, char **argv) {
         Archive keep(before, true);
         hw.BeforeSave();
         board->Serialize(keep);
+        const std::vector<uint8_t> card = board->card;
         board->Serialize(ar);
         if (!ar.Ok()) {
             Archive back(before, false);
             board->Serialize(back);
             return false;
         }
+        board->card = card; // (the player's memory card is the one in the slot, not the one of when the state was kept)
         if (scores.Any()) {
             scores.PutOver(hw.ScoreRam(scoreBase), scoreBase);
         }
@@ -2445,12 +2553,6 @@ int main(int argc, char **argv) {
                                        "A new game now, at the stage chosen below (Start at stage; Off: the first), from wherever the "
                                        "game is: the board starts again and is run on unseen, through a coin and Start, to that stage's "
                                        "beginning."};
-    // (the Training mode page's Frame advance: after the game's own commands)
-    const recomp::MenuCommand stepRow{kTrainingPage, "Frame advance",
-                                      "Stops the game, for studying it a frame at a time: then O, Tab or a gamepad's right trigger "
-                                      "goes on by one frame (held: frame after frame), and the frame's number is at the bottom of "
-                                      "the picture. P, or this row again, starts it again. The game runs exactly the frames it "
-                                      "would; the Speed row above slows it instead."};
     // (the Replay slots page's: ReplayRun)
     const recomp::MenuCommand replayRecordRow{kReplaysPage, "Record replay",
                                               "Records your play from now into the Replay slot below, until this row again (or "
@@ -2487,6 +2589,11 @@ int main(int argc, char **argv) {
     const recomp::MenuCommand picturesFolderRow{kScenePage, "Show pictures folder",
                                                 "Opens exports/pictures beside your saves, where Export pictures writes, in your file "
                                                 "manager."};
+    // (the Side art page's: its folder, where the player's own left.png, right.png and split.png go; port/side_art.h)
+    const recomp::MenuCommand sideArtFolderRow{kSideArtPage, "Show side art folder",
+                                               "Opens side-art beside your saves in your file manager. Put your own left.png, "
+                                               "right.png or split.png there to show it in place of the cover or the game's "
+                                               "pictures: it shows as soon as it is there."};
     // (the Video page's, the Capture tab's first: Record video, Save replay, Show videos folder)
     const recomp::MenuCommand videoRow{recomp::layout::kVideo, "Record video",
                                        "Records the game as you play it, with its sound, as an MP4 video in videos beside your "
@@ -2519,7 +2626,7 @@ int main(int argc, char **argv) {
     const bool hasPictures = !sideArtPlan.moments.empty();
 #endif
     bool hostWanted = false, hostRowStop = false;
-    int firstGameCommand = 0, stepCommand = -1, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
+    int firstGameCommand = 0, replayCommand = -1, sceneCommand = -1, picturesCommand = -1, crtCommand = -1;
     int videoCommand = -1;
     int buttonSetupCommand = -1;
     bool buttonSetupAsked = false; // (the Game page's Set up buttons, opened at the loop's next turn)
@@ -2533,8 +2640,6 @@ int main(int argc, char **argv) {
         // (then the game's own: an alternative mode begun from its page)
         firstGameCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.insert(menuConfig.commands.end(), ThisGame().commands.begin(), ThisGame().commands.end());
-        stepCommand = static_cast<int>(menuConfig.commands.size());
-        menuConfig.commands.push_back(stepRow);
         replayCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(replayRecordRow);
         menuConfig.commands.push_back(replayPlayRow);
@@ -2604,6 +2709,7 @@ int main(int argc, char **argv) {
 #ifndef __ANDROID__
         crtCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(crtRow);
+        menuConfig.commands.push_back(sideArtFolderRow); // (a phone has no file manager to show it in, nor side art)
 #endif
         buttonSetupCommand = static_cast<int>(menuConfig.commands.size());
         menuConfig.commands.push_back(buttonSetupRow);
@@ -2674,7 +2780,7 @@ int main(int argc, char **argv) {
                 mc.features.push_back(recomp::MenuFeature{AllFeatures()[shaderAt].category, recomp::shaders::kTitle, "", {}});
             } else {
                 const recomp::FeatureInfo &f = AllFeatures()[i];
-                mc.features.push_back({f.category, f.title, f.description, f.choices});
+                mc.features.push_back({f.category, f.title, f.description, f.choices, false, (f.flags & recomp::kFeatureSlider) != 0});
             }
         }
         ownMenuRow();
@@ -2770,7 +2876,7 @@ int main(int argc, char **argv) {
         // (no Speed row here, as in cps2recomp: Start training is the page's first row; the speeds are on the Game page)
         mc.pages.push_back({kTrainingPage, "",
                             "The training tools: the dummy, recording and playback, the input display, hit boxes, frame data, a "
-                            "practice point, rewind and frame advance.",
+                            "practice point and rewind (P stops the game, O goes on a frame at a time).",
                             true});
         mc.pages.push_back({kDummyPage, kTrainingPage,
                             "What the training session's dummy does: stands, crouches, jumps, records (player 1's controls work it) or replays a recording (one choice); how it guards; "
@@ -3212,7 +3318,11 @@ int main(int argc, char **argv) {
             frozenH = Hw::kHeight;
         }
         menu.SetCompact(compactMenu());
-        TurnTo(picture.data(), turnNow(), frozenW, frozenH, frozen, cropNow());
+        if (wideNow()) {
+            TurnTo(board->video.widePicture.data(), turnNow(), frozenW, frozenH, frozen, 0, NeoVideo::kWideWidth);
+        } else {
+            TurnTo(picture.data(), turnNow(), frozenW, frozenH, frozen, cropNow());
+        }
         standMenu();
         ownMenuRow(); // (the presets there now)
         shaderSettingsRows(); // (the preset drawing now's settings)
@@ -3328,7 +3438,13 @@ int main(int argc, char **argv) {
     auto videoBoardPicture = [&](port::VideoRecorder &to, int frames) {
         int w = 0, h = 0;
         hw.ResolvePicture();
-        Turn(board->PictureData().data(), turnNow(), 1, videoUpright, w, h, cropNow());
+        if (wideNow()) {
+            w = turnNow() % 180 ? Hw::kHeight : NeoVideo::kWideWidth;
+            h = turnNow() % 180 ? NeoVideo::kWideWidth : Hw::kHeight;
+            TurnTo(board->video.widePicture.data(), turnNow(), w, h, videoUpright, 0, NeoVideo::kWideWidth);
+        } else {
+            Turn(board->PictureData().data(), turnNow(), 1, videoUpright, w, h, cropNow());
+        }
         float sw = 0, sh = 0;
         shapeNow(sw, sh);
         to.Picture(videoUpright.data(), w, h, sw / sh, frames);
@@ -3729,6 +3845,12 @@ int main(int argc, char **argv) {
             shading->SetBackdrop(sideArtChoice == 3, backdropStrength);
         }
         rendererBackdrop = sideArtChoice == 3;
+        if (sideArtWatch && ++sideArtWatchPolls % 30 == 0) {
+            if (std::string stamp = port::OwnSideArtStamp(sideArtFolder); stamp != sideArtOwnStamp) {
+                sideArtOwnStamp = std::move(stamp);
+                sideArt.Load(sideArtFolder);
+            }
+        }
         if (sideArtMaking) {
             int code = 0;
             // (the pictures made so far, shown while the rest are made: side-art.txt written again after each run)
@@ -3838,7 +3960,7 @@ int main(int argc, char **argv) {
     bool resetWanted = false, beginWanted = false, paused = false, matchRetryHeld = false;
     int gameCommandWanted = -1;
     bool commandOnMvs = false; // (the board made for the command begun is an MVS whatever the System mode: Game::commandOnMvs)
-    // Stopped (P, the Training mode page's Frame advance): `steps` frames still to go on by one at a time (O; Tab or a
+    // Stopped (P; never a menu row): `steps` frames still to go on by one at a time (O; Tab or a
     // gamepad's right trigger, fast forward's controls, held: frame after frame after a moment); the picture shown
     // again with the frame's number once stopped (pauseShown)
     int steps = 0, stepHeld = 0;
@@ -3875,12 +3997,10 @@ int main(int argc, char **argv) {
             break;
         case recomp::Menu::Chosen::Command:
             // (the first command: Host a match, or Stop hosting; the second: Begin at the stage; then the game's own,
-            // each of which begins a new game its own way: Game::command; then Frame advance)
+            // each of which begins a new game its own way: Game::command. Frame advance is never a row: P and O)
             if (buttonSetupCommand >= 0 && chosen.id == buttonSetupCommand) {
                 buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
                 return;
-            } else if (chosen.id == stepCommand) {
-                stop(!paused);
             } else if (chosen.id == videoCommand) {
                 recordVideo();
             } else if (chosen.id == videoCommand + 1) {
@@ -3895,6 +4015,10 @@ int main(int argc, char **argv) {
                 wantExport();
             } else if (picturesCommand >= 0 && chosen.id == picturesCommand + 1) {
                 showFolder(picturesFolder());
+            } else if (crtCommand >= 0 && chosen.id == crtCommand + 1) {
+                showFolder(sideArtFolder);
+                sideArtWatch = true;
+                sideArtOwnStamp = port::OwnSideArtStamp(sideArtFolder);
             } else if (crtCommand >= 0 && chosen.id == crtCommand) {
                 if (recomp::sdl::SwitchresActive()) {
                     crtPictureAsked = true;
@@ -4100,13 +4224,13 @@ int main(int argc, char **argv) {
                 std::filesystem::create_directories(folder, error);
             }
         }
-        FILE *f = fopen(temp.c_str(), "wb");
+        FILE *f = OpenFile(temp, "wb");
         if (!f) {
             return false;
         }
         const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
         fclose(f);
-        return wrote && std::rename(temp.c_str(), replayRun.path.c_str()) == 0;
+        return wrote && ReplaceFileWith(temp, replayRun.path);
     };
     // (a replay's board put on the game: the player's own EEPROM, flash and scores written as they are and the board kept
     // to be put back, the replay's state and the features it kept in place; false: its state does not read, and the game
@@ -4140,6 +4264,10 @@ int main(int argc, char **argv) {
         replaying = false;
         run.start = board->frame;
         run.own = features;
+        // Replays recorded before widescreen have the board's original walls.
+        if (wideAt < features.size()) {
+            features[wideAt] = 0;
+        }
         const std::string kept(text.begin(), text.end());
         for (size_t at = 0; at < kept.size();) {
             const size_t end = std::min(kept.find('\n', at), kept.size()), eq = kept.find('=', at);
@@ -5076,6 +5204,34 @@ int main(int argc, char **argv) {
         hw.ResolvePicture(); // (One frame less: the picture made only for a frame shown)
         // (a shader with a thread of its own: the picture only asked for here, once the one before is shown, and waited
         // for there)
+        if (wideNow()) {
+            if (shading) {
+                shading->Wait();
+            }
+            shadeReading = false;
+            if (wantPixels) {
+                board->Picture(picture.data());
+            }
+            if (shading && !wantPixels) {
+                return;
+            }
+            const bool sideways = turnNow() % 180 != 0;
+            turnedW = sideways ? Hw::kHeight : NeoVideo::kWideWidth;
+            turnedH = sideways ? NeoVideo::kWideWidth : Hw::kHeight;
+            if (hud.Any() && (!shading || wantPixels)) {
+                turnedW = hud.width;
+                turnedH = hud.height;
+            }
+            if (!turnNow() && !hud.Any()) {
+                turned = board->video.widePicture;
+            } else {
+                TurnTo(board->video.widePicture.data(), turnNow(), turnedW, turnedH, turned, 0, NeoVideo::kWideWidth);
+            }
+            if (hud.Any() && (!shading || wantPixels)) {
+                hud.Over(turned.data());
+            }
+            return;
+        }
         shadeReading = shading && shading->Threaded() && useGpu && !wantPixels;
         if (shading) {
             shading->Wait();
@@ -5098,6 +5254,20 @@ int main(int argc, char **argv) {
         }
     };
     auto presentPicture = [&]() {
+        if (wideNow()) {
+            if (shading) {
+                touchLayer();
+                shading->Wait();
+                shading->keepLast = !windowShotNow.empty();
+                shading->Show(board->video.widePicture.data(), NeoVideo::kWideWidth, Hw::kHeight, place(), true, turnNow() / 90, true);
+                if (!windowShotNow.empty()) {
+                    shadedShot();
+                }
+            } else {
+                show(turned, turnedW, turnedH);
+            }
+            return;
+        }
         const int crop = cropNow();
         if (shading) {
             // Through the shader: the board's picture as it sends it, the shader's drawing then stood up (the lines
@@ -5172,6 +5342,7 @@ int main(int argc, char **argv) {
     next = std::chrono::steady_clock::now();
     // The FPS counter (Display): frames handed to the screen, counted over the last half second (as Soulcalibur II's)
     const size_t fpsAt = FeatureIndex("fps_counter");
+    const size_t vsyncAt = FeatureIndex("display_vsync");
     uint64_t fpsFrom = SDL_GetTicksNS();
     unsigned fpsFrames = 0;
     double fpsRate = 0;
@@ -5239,7 +5410,9 @@ int main(int argc, char **argv) {
     const size_t earlyFrameAt = FeatureIndex(ToolkitFeature::EarlyFrame);
     auto earlyFrameOn = [&]() { return earlyFrameAt < features.size() && features[earlyFrameAt] != 0; };
     // The frames run-ahead can hide (lag.game - 1; -1 while not found yet)
-    auto hideable = [&]() { return lag.game > 0 ? lag.game - 1 : -1; };
+    // (NEOGECOMP_AHEAD_NO_CAP=1, a check's: as while not found, so when it was looked for changes no picture)
+    const bool aheadNoCap = getenv("NEOGECOMP_AHEAD_NO_CAP") != nullptr;
+    auto hideable = [&]() { return lag.game > 0 && !aheadNoCap ? lag.game - 1 : -1; };
     // (the frames ahead as set: the setting's, or Auto's level, capped at what can be hidden)
     auto aheadSet = [&]() {
         const int set = features[FeatureIndex(ToolkitFeature::RunAhead)];
@@ -6977,7 +7150,7 @@ int main(int argc, char **argv) {
                 hud.Text(0.985f, 0.015f, 1, words);
             }
             if (hitBoxesAt < features.size() && hooked()[hitBoxesAt] != 0 && boxesAllowed() && ThisGame().hitBoxes) {
-                MarkHitBoxes(hud, *board, turnNow(), hooked(), cropNow());
+                MarkHitBoxes(hud, *board, turnNow(), hooked(), wideNow() ? -NeoVideo::kMargin : cropNow());
             }
             // (the scoring readouts: the game's hidden counters, down the left side (1) or the right (2), under the
             // tools' notes and the FPS)
@@ -7090,7 +7263,11 @@ int main(int argc, char **argv) {
         if (useGpu && !shading && !windowShotNow.empty()) {
             int shotW = 0, shotH = 0;
             canvasSize(shotW, shotH);
-            hw.WindowShot(windowShotNow, turnNow(), shotW, shotH, cropNow());
+            if (wideNow()) {
+                hw.gpu.SetWindowShot(windowShotNow);
+            } else {
+                hw.WindowShot(windowShotNow, turnNow(), shotW, shotH, cropNow());
+            }
             windowShotNow.clear();
         }
         // Paced by the screen (full screen at an arcade monitor's mode, Keep the board's pace off, not online; at the
@@ -7098,7 +7275,8 @@ int main(int argc, char **argv) {
         // the next frame, its controls read where the game reads them, as late before its refresh as the work allows
         const bool paced = arcade.Paced(window, arcadeChoices(), net != nullptr) && !fast && speed == recomp::layout::kFull &&
                            !(stopAfter && !realTime);
-        setVsync(paced);
+        // (or the Display page's VSync, chosen: every picture waits for the screen's refresh, so it never tears)
+        setVsync(paced || (vsyncAt < features.size() && features[vsyncAt]));
         arcade.WorkDone();
         const bool frameCounted = !paused && !menu.IsOpen();
         uint64_t frameWorkNs = 0;
@@ -7696,4 +7874,19 @@ int main(int argc, char **argv) {
         fprintf(stderr, "input: %llu reads in %llu frames\n", static_cast<unsigned long long>(controls.reads), static_cast<unsigned long long>(frameCount));
     }
     return result;
+}
+
+// The features as the launcher has them (--list-features here, RecompListFeatures on Android: port/android.cpp), what it
+// shows marked, all else being the in-game menu's alone: what has to be set before the game starts (recomp-common
+// settings.h's kFeatureLauncher). The board's own settings are a card on the game's page, and the autofire is the
+// Controllers page's: launcher/src/description.cpp
+std::string port::LauncherFeatureList() {
+    std::vector<recomp::FeatureInfo> list = AllFeatures();
+    for (recomp::FeatureInfo &f : list) {
+        if (std::any_of(std::begin(kInLauncher), std::end(kInLauncher), [&f](const char *name) { return f.name == name; }) ||
+            std::any_of(std::begin(kInBoth), std::end(kInBoth), [&f](const char *name) { return f.name == name; })) {
+            f.flags |= recomp::kFeatureLauncher;
+        }
+    }
+    return FeatureListFor(list);
 }

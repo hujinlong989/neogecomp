@@ -11,6 +11,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -130,10 +131,27 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = [](Board &b) {
+            fight::KofStage<0x10B08E>(b);
+            // The clock (three frame columns and two digits) is followed
+            // by both portraits. The earlier sprites are actors and effects.
+            const auto &v = b.video.s.vram;
+            for (int n = 1; n + 10 < 381; ++n) {
+                if (v[0x8400 + n] >> 7 == 140 && v[0x8405 + n] == 0 && v[0x8408 + n] >> 7 == 272 &&
+                    v[0x8205 + n] == ((512 - 16) << 7 | 3) && v[0x8208 + n] == v[0x8205 + n]) {
+                    for (int i = 0; i < 11; ++i) {
+                        b.video.sceneOffset[n + i] = b.video.viewLeft + NeoVideo::kMargin;
+                    }
+                    break;
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x09F530, "wide walls", fight::KofWalls);
+                AddHook(0x09F710, "wide camera", fight::KofCamera);
                 AddHook(0x0024E6, "boxes tested", fight::BoxesTested);
             }
         };

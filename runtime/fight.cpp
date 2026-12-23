@@ -24,8 +24,8 @@ namespace {
         kFreePlay,
         kClock, kHealth, kPower, kCombo, kHistory, kFrameData, kFrameMeter,
         kDummyDoes, kCoinKeys, kDummySlot, kRecordStart,
-        kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn,
-        kFeatures
+        kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn, kSecret,
+        kWide, kWalls, kFeatures
     };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
@@ -63,7 +63,9 @@ namespace {
         kMode,          // 0, kRecording, kPlaying (again and again), kAnswering (once)
         kSlot,          // the recording kMode is about
         kAt,            // where recording or playback is
-        kSpare0, kSpare1, kSpare2, // (the recordings' lengths once; left, so that older save states still fit)
+        kSecretSet,     // the bits of Facts::secretAt the Secret characters switch set (the game had them clear; once a
+                        //   recording's length: read masked by secretBits)
+        kSpare1, kSpare2, // (the recordings' lengths once; left, so that older save states still fit)
         kGuardFor,      // frames the dummy still guards for (After a hit)
         kLifeBefore,    // each fighter's life last frame (16 bits each)
         kSinceHit1, kSinceHit2,          // frames since each fighter last took damage
@@ -378,7 +380,28 @@ namespace {
         }
     }
 
+    void Scenery(Board &b) {
+        b.video.extra.clear();
+        b.video.layers.clear();
+        b.video.ringCount = 0;
+        b.video.viewLeft = -NeoVideo::kMargin;
+        if (!b.video.widePicture.empty() && g_facts.stageColumns) {
+            g_facts.stageColumns(b);
+        }
+    }
+
     void BeforeFrame(Board &b, const std::vector<int> &values) {
+        if (g_facts.strip.first || g_facts.stageColumns) {
+            b.video.strip = g_facts.strip;
+            b.video.Wide(Value(values, kWide) > 0 && Fighting(b));
+            b.video.beforeScene = nullptr;
+            if (!b.video.widePicture.empty() && g_facts.stageAtPicture) {
+                b.video.beforeScene = [](void *board) { Scenery(*static_cast<Board *>(board)); };
+                b.video.beforeSceneOf = &b;
+            } else {
+                Scenery(b);
+            }
+        }
         g_values = &values;
         TestKnockOut(b, Fighting(b));
         // Free play: the MVS BIOS's own (its hardware setting: DIP switch 7); on while Start training runs the game
@@ -387,6 +410,21 @@ namespace {
             b.dips &= ~0x40u;
         } else {
             b.dips |= 0x40u;
+        }
+        // Secret characters: the game's own flag, as its code at the select screen sets it. Only once the game's own code
+        // runs (its vectors mapped): the BIOS's work RAM test before it reads the byte back and stops at an error
+        if (g_facts.secretAt && b.l.cartVectors && b.frame >= 600) {
+            const uint8_t had = Byte(b, g_facts.secretAt);
+            uint32_t &set = b.featureWords[kSecretSet];
+            if (Value(values, kSecret) > 0) {
+                if ((had & g_facts.secretBits) != g_facts.secretBits) {
+                    set |= g_facts.secretBits & ~had;
+                    SetByte(b, g_facts.secretAt, had | g_facts.secretBits);
+                }
+            } else if (set) {
+                SetByte(b, g_facts.secretAt, had & ~static_cast<uint8_t>(set & g_facts.secretBits));
+                set = 0;
+            }
         }
     }
 
@@ -1099,6 +1137,10 @@ bool GameRunning(const Board &b, uint32_t block) {
     return first != 0x5555 && first != 0xAAAA && first != static_cast<int>(block & 0xFFFF);
 }
 
+bool SecretOn() {
+    return g_values && Value(*g_values, kSecret) > 0;
+}
+
 bool BoxesTested(M68K &c) {
     Board &b = static_cast<Board &>(c.bus);
     if (!g_facts.boxes || !Fighting(b)) {
@@ -1227,6 +1269,10 @@ unsigned KofBoxKinds(const KofBoxes &k) {
     return kinds;
 }
 
+bool WideArena(const Board &b) {
+    return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
+}
+
 Game MakeGame(const Facts &facts) {
     g_facts = facts;
     std::fill(std::begin(g_at), std::end(g_at), -1);
@@ -1239,6 +1285,15 @@ Game MakeGame(const Facts &facts) {
                     "No coins: Start begins a game, and a second player joins with their own Start. The board's own free play, "
                     "its BIOS's: the game is as an arcade set to free play.",
                     0, {"On", "Off"}});
+    if (facts.secretAt || facts.secretHooks) {
+        // (the same row in every game that has one, so the launcher's page for every game has it once)
+        add(kSecret, {"secret_characters", "Game", "Secret characters",
+                      "The characters the game hides until a code is entered at the select screen are there to choose from "
+                      "the start, as if the code had been entered. Some have no picture. Garou: past the ends of the row. KOF '98: "
+                      "hold Start while choosing Rugal. KOF 2002: behind the timer, down from the third face of the third row. SVC "
+                      "Chaos: in the empty middle. Off: as the arcade has it. Online, the host's choice.",
+                      0, {}});
+    }
     add(kClock, {"training_clock", kTrainingPage, "Clock runs",
                  "In a training session the round's clock counts down as in a match. Off: it stays full.", 0, {}});
     if (facts.setLife) {
@@ -1368,6 +1423,12 @@ Game MakeGame(const Facts &facts) {
     game.inTraining = [](const Board &b) { return Training(b); };
     game.menuOpened = [](Board &b) { b.featureWords[kTaps] = 0; }; // (a Coin tap waiting to be one or two: dropped)
     game.playing = [](Board &b) { return Fighting(b); };
+    if (facts.strip.first || facts.stageColumns) {
+        add(kWide, {"widescreen", "Display", "Widescreen",
+                    "Show fights in 16:9 and let the fighters move farther apart. Experimental. Off online.", 0, {}});
+        add(kWalls, {"widescreen_walls", "Display", "Invisible walls",
+                     "With widescreen on, keep the original fighting area and camera limits inside the wider picture.", 0, {}});
+    }
     game.round = facts.round;
     game.roundIsMatch = facts.roundIsMatch;
     game.match = facts.match;

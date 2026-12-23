@@ -118,6 +118,19 @@ launcher::Description describe_game(const char *config) {
     const std::string set = get("rom_set"), name = get("rom_name"), parents = get("rom_parent");
     // (a split set: its parents' zips beside it, which the game reads too)
     std::string beside;
+#ifdef __ANDROID__
+    // (each chosen set is copied by itself: the board's BIOS set has to be chosen with it, a split set's parents too)
+    {
+        std::istringstream names(parents);
+        std::string one, list = "neogeo.zip (the board's BIOS)";
+        while (names >> one) {
+            if (one != "neogeo") {
+                list += " and " + one + ".zip";
+            }
+        }
+        beside = ", with " + list + " chosen at the same time unless the set has those files in it";
+    }
+#else
     {
         std::istringstream names(parents);
         std::string one, list;
@@ -128,6 +141,7 @@ launcher::Description describe_game(const char *config) {
             beside = ", with " + list + " beside it if it is a split set";
         }
     }
+#endif
     // (a set the player makes, as a hack's from its patcher: how, game.cfg's rom_how)
     const std::string how = get("rom_how").empty() ? std::string() : " " + get("rom_how");
     launcher::Description d;
@@ -161,6 +175,9 @@ launcher::Description describe_game(const char *config) {
     d.file_not_set_up = "The game isn't set up yet. Open the launcher (without --play) once to choose your ROM set.";
     d.file_filter = {"ROM set (zip, 7z)", "zip;7z"};
     d.file_key = "rom";
+#ifdef __ANDROID__
+    d.file_many = true; // (the picker takes neogeo.zip with the set: both are copied, and the one that checks good is the game's)
+#endif
     // The set's zip (or a folder holding its files). Only ever read.
     d.check = [config, set, name, beside](const std::string &path) {
         launcher::FileCheck check;
@@ -206,6 +223,18 @@ launcher::Description describe_game(const char *config) {
                   "files (.ogg, .flac, .mp3, .wav) plays as a playlist, or files named for the game's songs replace them. None: the "
                   "soundtrack folder in the game's own folder.",
                   "--soundtrack"}};
+    // (a game whose Neo Geo CD version has its music on the disc's audio tracks: a soundtrack made from the player's own
+    // disc, port/ngcd_soundtrack.h; game.cfg's cd_soundtrack names the disc)
+    if (!get("cd_soundtrack").empty()) {
+        launcher::FolderChoice &folder = d.folders.back();
+        folder.make_button = "From a Neo Geo CD…";
+        folder.make_argument = "--soundtrack-from-disc";
+        folder.make_folder = "Neo Geo CD soundtrack";
+        folder.make_filter = {"Neo Geo CD disc (cue, chd, zip)", "cue;chd;zip;7z"};
+        folder.make_detail = keep("Or make it the Neo Geo CD version's arranged music, from your own disc of it (" +
+                                  get("cd_soundtrack") + ": its .cue, .chd or a .zip of them). The disc is only read; after, "
+                                  "it isn't needed.");
+    }
     // (online play: port/netplay.h; the introduction service, its lobby and waiting room are neogecomp's own: online/)
     d.online = {"--host", "--join", port::Netplay::kDefaultPort, true,
                 "Two players, each on their own machine with the game, play its two-player game together: one hosts and gives "
@@ -240,8 +269,8 @@ launcher::Description describe_game(const char *config) {
     d.bindings = port::MakeBoundTable(2, get("buttons")).table;
     d.controls_heading = "WHILE PLAYING";
 #ifdef __ANDROID__
-    d.controls = {{"Touch", "The game's buttons on the screen, with Coin, Start and Menu (beside the picture held sideways, under it "
-                            "held upright); a finger anywhere else moves the ship as it moves (or an on-screen stick: Touch movement). "
+    d.controls = {{"Touch", "A stick and the game's buttons on the screen, with Coin, Start and Menu; a thumb between two buttons side by "
+                            "side presses both. "
                             "A gamepad's use hides them. Back, a gamepad's Guide, or Start and Select "
                             "together: the in-game menu (save states, speed, features, coin, reset, quit; Menu button, above: "
                             "which gamepad buttons). "
@@ -278,7 +307,7 @@ const launcher::Collection &launcher::describe_collection() {
                   "While playing, Back or the screen's Menu button, or Guide (or Start and Select together) on a gamepad, opens "
                   "the in-game menu.";
         c.find_title = "Add your sets";
-        c.find_detail = "Choose the ROM sets, as many as you like at once, by the set's name (kof97.zip or kof97.7z, say). Each goes to its game.";
+        c.find_detail = "Choose the ROM sets, as many as you like at once, by the set's name (kof97.zip or kof97.7z, say), and neogeo.zip, the board's BIOS, with them. Each goes to its game.";
 #else
         c.intro = "Each game needs your own copy of it: its arcade ROM set. Show the launcher the folder you keep them in, or "
                   "drop a set (or the folder) on this window. The sets stay where they are: the launcher only reads them.\n\n"

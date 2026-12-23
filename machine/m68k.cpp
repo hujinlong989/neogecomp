@@ -440,7 +440,7 @@ uint32_t M68K::InstructionTail(uint16_t op) const {
 // Takes the interrupt on the lines if the mask lets it, and the last instruction's last prefetch saw it
 bool M68K::TakeInterrupt() {
     // (the last prefetch is in the tail: longer by the cartridge's wait)
-    const unsigned tailWait = romWait && pc - 0x80 < 0x100000 - 0x80 ? romWait : 0;
+    const unsigned tailWait = FetchWait(pc);
     if ((m_interruptLevel == 7 || m_interruptLevel > interruptMask) && (stopped || cycles >= m_irqFrom + m_lastTail + tailWait)) {
         m_lastTail = 4; // (the exception ends with two prefetches)
         stopped = false;

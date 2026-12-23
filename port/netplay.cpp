@@ -136,6 +136,9 @@ namespace {
         if (name == "run_ahead" || name == "early_frame" || name == "one_frame_less" || name == "input_lag") {
             return Share::Own; // (each player's own picture/latency; never changes the match's game state)
         }
+        if (name == "widescreen") {
+            return Share::Off; // Widescreen changes movement limits. Keep online matches on the original rules.
+        }
         if (name == "system_mode") {
             return Share::Off; // (online matches always run in MVS arcade mode so both players stay in sync)
         }

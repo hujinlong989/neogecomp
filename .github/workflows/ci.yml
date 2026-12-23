@@ -40,8 +40,12 @@ jobs:
       - run: tools/audit.sh
       - run: tools/romdat.py --check # (dat/neogecomp.dat, for ROM managers, is as the games list their sets)
       - run: tools/sync-common.sh --check
+      - run: python3 recomp-common/launcher/catalog/check_manifest.py --require . # (every game's catalog entry, games/<id>/game.toml)
 
   build-unix:
+    # (the compiler's cache in the workspace, as on Windows: make's own is ~/.cache/neogecomp, a developer's)
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
       fail-fast: false
       matrix:
@@ -80,7 +84,7 @@ jobs:
       # (the compiler's objects, kept between runs: every game's build compiles the same boards)
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.os == 'macOS' && '~/Library/Caches/ccache' || '~/.cache/ccache' }}
+          path: .ccache
           key: ccache-${{ matrix.os }}-${{ github.run_id }}
           restore-keys: ccache-${{ matrix.os }}-
       - name: Build every game's program (no translated code) and the launcher
@@ -92,15 +96,15 @@ jobs:
       - name: Start them
         run: tools/ci_smoke.sh
       - name: The 68000 interpreter's self-test (no game data)
-        run: ninja -C build/kof97 m68k-test && build/kof97/m68k-test
+        run: ninja -C build/games m68k-test && build/games/m68k-test
       - name: Run-ahead's Auto on made-up frame times (no game data)
-        run: ninja -C build/kof97 auto-ahead-test && build/kof97/auto-ahead-test
+        run: ninja -C build/games auto-ahead-test && build/games/auto-ahead-test
       - name: The Run-ahead row's settings, kept by name (no game data)
-        run: ninja -C build/kof97 run-ahead-settings-test && build/kof97/run-ahead-settings-test
+        run: ninja -C build/games run-ahead-settings-test && build/games/run-ahead-settings-test
       - name: MAME's and FinalBurn Neo's cheat files, on made-up ones (no game data)
-        run: ninja -C build/kof97 user-cheats-test && build/kof97/user-cheats-test
+        run: ninja -C build/games user-cheats-test && build/games/user-cheats-test
       - name: Spectating, a host, a guest and viewers over loopback on a made-up game (no game data)
-        run: ninja -C build/kof97 netplay-watch-test && cd build/kof97 && ./netplay-watch-test 20 10 5
+        run: ninja -C build/games netplay-watch-test && cd build/games && ./netplay-watch-test 20 10 5
       - uses: actions/setup-node@v4
         if: runner.os == 'Linux'
         with:
@@ -136,10 +140,10 @@ jobs:
       - name: Start them
         run: tools/ci_smoke.sh
       - name: The 68000 interpreter's self-test (no game data)
-        run: ninja -C build/kof97 m68k-test && build/kof97/m68k-test.exe
+        run: ninja -C build/games m68k-test && build/games/m68k-test.exe
       - name: Run-ahead's Auto on made-up frame times (no game data)
-        run: ninja -C build/kof97 auto-ahead-test && build/kof97/auto-ahead-test.exe
+        run: ninja -C build/games auto-ahead-test && build/games/auto-ahead-test.exe
       - name: The Run-ahead row's settings, kept by name (no game data)
-        run: ninja -C build/kof97 run-ahead-settings-test && build/kof97/run-ahead-settings-test.exe
+        run: ninja -C build/games run-ahead-settings-test && build/games/run-ahead-settings-test.exe
       - name: MAME's and FinalBurn Neo's cheat files, on made-up ones (no game data)
-        run: ninja -C build/kof97 user-cheats-test && build/kof97/user-cheats-test.exe
+        run: ninja -C build/games user-cheats-test && build/games/user-cheats-test.exe

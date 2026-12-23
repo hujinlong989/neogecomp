@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "lresort"
+title = "Last Resort"
+released = "1992"
+developer = ["SNK"]
+publisher = ["SNK"]
+board = "neogeo"
+genre = "shmup"
+subgenre = ["horizontal"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 2 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "hit-boxes", "crt", "save-states", "stages"]

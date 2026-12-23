@@ -86,6 +86,39 @@ public:
     // is from, 0 where none is (the fix layer over it or not), so a fighter's own pixels can be found (tools/check_zoom_boxes.py)
     std::vector<uint16_t> spriteOwners;
 
+    // Optional presentation data. Never part of the board's saved line buffers.
+    static constexpr int kWideWidth = 406, kMargin = (kWideWidth - kWidth) / 2;
+    struct StageStrip {
+        int first = 0, last = 0; // inclusive range of the stage's columns in SCB1
+        int fixedFrom = 381;     // screen-relative sprites (portraits)
+    };
+    StageStrip strip;
+    // Optional presentation offsets for individual sprite chains, indexed by
+    // their first sprite. The original line buffer always uses hardware X.
+    int sceneOffset[381] = {};
+    bool shiftedScene = false;
+    // A game can turn off a whole layer or its outer columns in SCB3 even
+    // though the tiles in SCB1 and the layer placement are still available.
+    struct StageLayer {
+        int first, count, x, y, rows, scaleX, scaleY;
+        bool repeat = false; // drawn even where a column is on the screen: the scenery goes round
+    };
+    std::vector<StageLayer> layers;
+    int viewLeft = -kMargin; // source X of the first pixel; FIX stays screen-relative
+    struct ExtraColumn {
+        int anchor, x; // inherit vertical placement, zoom and priority from this sprite
+        uint16_t words[64];
+    };
+    std::vector<ExtraColumn> extra;
+    // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
+    // itself, where the board's X goes round
+    int ringFirst = 0, ringCount = 0;
+    std::vector<uint32_t> widePicture;
+    // Called as the wide picture's first line is about to be drawn: the scenery above made from the sprites as they are
+    // shown, the game done changing them
+    void (*beforeScene)(void *) = nullptr;
+    void *beforeSceneOf = nullptr;
+    void Wide(bool on);
     void Serialize(Archive &ar);
     static uint32_t Colour(uint16_t c);
 
@@ -113,7 +146,11 @@ private:
     int LogVram(uint16_t address, int pixel);
     static int Lands(uint16_t address, int pixel);
     void FindSprites(int line);
-    void DrawSprites(int line);
+    // The 512-pixel line buffer leaves 96 spare pixels on either side of 320.
+    static constexpr int kSceneLeft = (kWidth - 512) / 2, kSceneRight = kSceneLeft + 512;
+    uint16_t m_scene[2][512] = {};
+    int m_firstX[2] = {}, m_endX[2] = {};
+    template<bool Wide> void DrawSprites(int line);
     void ShowLine(int line, uint32_t *out);
 };
 

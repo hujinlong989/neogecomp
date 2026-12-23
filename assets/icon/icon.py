@@ -7,7 +7,7 @@
 # (no shine) with a dark outline round each. The hardware's shapes and colours only, drawn from scratch: no letters,
 # no maker's logo.
 #
-#   python3 assets/icon/icon.py && <recomp-common>/tools/make_icons.sh assets/icon/icon.svg assets/icon
+#   python3 assets/icon/icon.py && <recomp-common>/tools/make_icons.sh assets/icon/icon.svg assets/icon android/app/src/main/res
 #
 # The tile and the light follow recomp-common's docs/ICONS.md; the floor is its isometric 2:1 (a circle on it is an
 # ellipse half as tall as wide). The SVG has only plain shapes (no transform=), as make_icons.sh's renderer needs; the

@@ -6,8 +6,10 @@
 // Its fighters' blocks are where the later KOFs have theirs, but most of what is in them is elsewhere or means something
 // else.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/kof94_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "ngcd.h"
 
 namespace neogecomp {
 
@@ -24,6 +26,8 @@ namespace {
     // The game's state: the routine it runs each frame, kept as its address. The team select's and the order select's are
     // 036E66-037FBF; a match's (a round's entrance, the round at 033FEC, its KO, the next fighter's coming in) 033FEC-03537D
     constexpr uint32_t kState = 0x108584;
+    // (the team select is Team Edit's own, in the hack's part of the program)
+    constexpr uint32_t kTeamSelect = 0x2BCA74;
     // (a bit for each side, set while it has its team, and then its order, still to choose)
     constexpr uint32_t kChoosing = 0x1087E6;
 
@@ -53,10 +57,10 @@ namespace {
         f.selectAfterJoin = 1090;
         f.selecting = [](const Board &b) {
             const uint32_t state = Long(b, kState);
-            return state >= 0x036E66 && state < 0x037FC0;
+            return state == kTeamSelect || (state >= 0x036E66 && state < 0x037FC0);
         };
-        // (the team select, 037046, is Team Edit's own: each side picks its three fighters one at a time, and the hack counts
-        // them, 10F80C for player 1 and 10F8AC for player 2, a side being done at 3. The bits of kChoosing stay set
+        // (in Team Edit's team select each side picks its three fighters one at a time, and the hack counts
+        // them, 10E80C for player 1 and 10E8AC for player 2, a side being done at 3. The bits of kChoosing stay set
         // through it. After it, the original's: a bit for each side, set while it has its team, and then its order, still to
         // choose. The select begins, at 036E66, with nothing chosen)
         f.chosen = [](const Board &b, int p) {
@@ -64,8 +68,8 @@ namespace {
             if (state == 0x036E66) {
                 return false;
             }
-            if (state == 0x037046) {
-                return fight::Byte(b, p ? 0x10F8AC : 0x10F80C) >= 3;
+            if (state == kTeamSelect) {
+                return fight::Byte(b, p ? 0x10E8AC : 0x10E80C) >= 3;
             }
             return (fight::Byte(b, kChoosing) >> p & 1) == 0;
         };
@@ -136,10 +140,15 @@ namespace {
         f.boxes = [](const Board &b, std::vector<HitBox> &out) { fight::ReadKofBoxes(TheBoxes(), b, out); };
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter)
+        f.stageColumns = fight::Kof94Stage;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x0028D0, "wide walking range", fight::Kof94Range);
+                AddHook(0x0028E0, "wide walking limit", fight::Kof94Limit);
+                AddHook(0x00292E, "wide push range", fight::Kof94Range);
+                AddHook(0x002940, "wide push limit", fight::Kof94Limit);
                 AddHook(0x0029D6, "boxes tested", fight::BoxesTested);
             }
         };
@@ -151,6 +160,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x6907, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1C;
         g.songs = GameSongs();

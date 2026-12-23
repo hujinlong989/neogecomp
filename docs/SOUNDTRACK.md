@@ -13,10 +13,13 @@ That is all it takes: **a folder of music plays as a playlist**, in place of all
 another in their names' order (`2 ...` before `10 ...`), and from the first again after the last. Choose **On,
 shuffled** for a random order.
 
+If your music drowns out the voices and effects, turn down **Custom music volume** on the same Sound tab: it changes only
+your own music, at once, and each game keeps its own.
+
 **To replace particular songs** instead, name each file after the hexadecimal song number it replaces (`21.flac`,
 `2A.ogg`, `30.mp3`). The game writes the list of every music song it finds as `songs.txt` into the folder whenever it
 starts with the soundtrack on, with the songs' titles (every game but The Last Blade and KOF 2003): there a file can go by the
-song's short name instead (`esaka.flac`). The titles are VGMRips' (SVC Chaos's are its soundtrack CD's, and Rage of the Dragons' its CD's and VGMRips'), matched to the numbers by each song's length and by
+song's short name instead (`esaka.flac`). The titles are VGMRips' (SVC Chaos's are its soundtrack CD's, Rage of the Dragons' its CD's and VGMRips', and those of Samurai Shodown, III, IV and V, Karnov's Revenge, World Heroes 2 Jet, World Heroes Perfect, Aero Fighters 2 and 3, Last Resort, Viewpoint, Prehistoric Isle 2, Zed Blade, Shock Troopers: 2nd Squad, Baseball Stars 2, Puzzle Bobble, World Heroes, World Heroes 2, Art of Fighting 2, Ninja Master's, Sengoku 2, Top Hunter, Aggressors of Dark Kombat, Art of Fighting, Kabuki Klash, Galaxy Fight, Puzzle De Pon!, Pop 'n Bounce, Battle Flip Shot, Money Puzzle Exchanger, Puzzle Bobble 2, Bang Bead, Neo Mr. Do!, Sengoku, Robo Army, Alpha Mission II, Ghost Pilots, Mutation Nation, King of the Monsters, NAM-1975, Neo Bomberman, Savage Reign, Burning Fight, Magician Lord, Over Top, Top Player's Golf, Double Dragon, Baseball Stars Professional, 2020 Super Baseball, King of the Monsters 2, Ganryu and Spin Master are the screens and stages they play on), matched to the numbers by each song's length and by
 the screens it plays on; a few pieces are listed as untitled, with their length. Once one file is named for a song, the
 folder works this way: a song you have no file for plays as the board has it, and other files are left alone.
 
@@ -32,9 +35,39 @@ volume = 90
 ```
 
 A song's file repeats whole unless it says otherwise: by `loop` in `soundtrack.ini`, `loop = no` to play it once, or
-the loop tags many soundtrack packs have (`LOOPSTART`, with `LOOPEND` or `LOOPLENGTH`, in samples). The music keeps
+its own loop points: the tags many soundtrack packs have (`LOOPSTART`, with `LOOPEND` or `LOOPLENGTH`, in samples; in an
+MP3, as ID3v2 `TXXX` tags), or a WAV's sampler loop. Between the end of a file that repeats whole and its beginning,
+half a second of silence or more is left out. A fade-out is not: for a song that ends in one, give the part that
+repeats with `loop`.
+
+The music keeps
 the game's time: pausing, the menu, slow motion, a save state, rewind and run-ahead leave it where the game is (a
 playlist plays on, and waits only while the game is held). Online matches and replays stay in sync whether custom
 music is on or off.
+
+## The Neo Geo CD version's soundtrack, from your own disc
+
+Fourteen of the games came out on the Neo Geo CD with arranged music played from the disc's audio tracks: Art of
+Fighting 3, Breakers, Fatal Fury, Fatal Fury 2, Fatal Fury Special, Fatal Fury 3, Real Bout Fatal Fury, The King of
+Fighters '94 (and its Team Edit), The King of Fighters '95, Samurai Shodown II and Super Sidekicks 1 to 3. For these,
+the game's page has **From a Neo Geo CD…** under Sound. Choose your dump of the disc: its `.cue` sheet (the `.bin`
+files beside it), a `.zip` or `.7z` holding them, or a `.chd`. The launcher has the game read the music tracks,
+check them against the disc's checksums and write them as Ogg Vorbis files into a `Neo Geo CD soundtrack` folder in
+the game's settings folder. It takes a minute or so, and then the folder is the game's soundtrack. You don't need
+the disc after that.
+
+The CD's music then plays where the cartridge's would. The game itself starts it, loops it and fades it out, on the
+same music commands the Neo Geo CD version plays each track for. A looping track loops where the CD version loops
+it, and the file joins the loop's end to its start. The sound effects and voices are still the board's. The folder
+is a soundtrack folder like any other: `soundtrack.ini` in it says which music command plays which file, and
+`volume` there sets how loud the music is against the sound effects. Music the CD version has no track for plays as
+the board has it.
+
+The game wants the disc named on its page (Redump's name for it). Another region's pressing with the same music
+works too. A dump whose tracks are the right length but don't match the checksums is used, with a note that its
+loops may be a little off.
+
+Which track each command plays, and the loops, come from strygo's [NG+](https://arcadepatches.com/ng-plus/), which
+does the same for these games on the MiSTer.
 
 No music is included, and this project can't help you get any: use files you made from discs you own.

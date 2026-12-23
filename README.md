@@ -13,14 +13,18 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 - **Online play with rollback netcode** in every game, with a lobby, spectators and first-to sets.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
   records and replays.
+- **Experimental widescreen** in select fighting games, including Garou and Waku Waku 7. Fight farther apart in 16:9 or turn on
+  Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
+  and disabled online.
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to
   take over from any moment.
 - **Custom soundtracks** in every game: play your own `.ogg`, `.flac`, `.mp3` or `.wav` music in place of the board's
   music, as a playlist or song by song, while keeping the board's sound effects and voices ([how](docs/SOUNDTRACK.md)).
+  Fourteen games can also play their **Neo Geo CD version's arranged soundtrack**, made from your own disc by the launcher.
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
 
 More of the advanced features of its sister project, [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp), will come
-to these games: widescreen, stage select, alternative modes, the colour editor and model viewer, and
+to these games: stage select, alternative modes, the colour editor and model viewer, and
 more.
 
 **[Get started →](#getting-started)**
@@ -32,9 +36,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the forty-seven games](docs/screenshots/titles.png)
+![The title screens of the 107 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All forty-seven games boot and play with sound and online play, the fighting games each with the
+> **Status: early beta.** All 107 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -61,23 +65,73 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
+| **Fatal Fury: King of Fighters** | 1991 | SNK | `fatfury1` |
+| **Fatal Fury 2** | 1992 | SNK | `fatfury2` |
+| **Fatal Fury Special** | 1993 | SNK | `fatfursp` |
+| **Fatal Fury 3: Road to the Final Victory** | 1995 | SNK | `fatfury3` |
+| **Real Bout Fatal Fury** | 1995 | SNK | `rbff1` |
+| **Real Bout Fatal Fury Special** | 1997 | SNK | `rbffspec` |
+| **Real Bout Fatal Fury 2: The Newcomers** | 1998 | SNK | `rbff2` |
 | **Garou: Mark of the Wolves** | 1999 | SNK | `garou` |
+| **World Heroes** | 1992 | ADK, SNK | `wh1` |
+| **World Heroes 2** | 1993 | ADK, SNK | `wh2` |
+| **World Heroes 2 Jet** | 1994 | ADK, SNK | `wh2j` |
+| **World Heroes Perfect** | 1995 | ADK, SNK | `whp` |
 | **Waku Waku 7** | 1996 | Sunsoft | `wakuwak7` |
 | **Breakers** | 1996 | Visco | `breakers` |
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
+| **Samurai Shodown** | 1993 | SNK | `samsho` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
+| **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
+| **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
+| **Karnov's Revenge** | 1994 | Data East | `karnovr` |
+| **Art of Fighting 2** | 1994 | SNK | `aof2` |
+| **Aggressors of Dark Kombat** | 1994 | ADK, SNK | `aodk` |
+| **Art of Fighting** | 1992 | SNK | `aof` |
+| **Far East of Eden: Kabuki Klash** | 1995 | Hudson Soft, SNK | `kabukikl` |
+| **Savage Reign** | 1995 | SNK | `savagere` |
+| **Double Dragon** | 1995 | Technos, SNK | `doubledr` |
+| **Galaxy Fight: Universal Warriors** | 1995 | Sunsoft, SNK | `galaxyfg` |
 | **Art of Fighting 3: The Path of the Warrior** | 1996 | SNK | `aof3` |
+| **Ninja Master's** | 1996 | ADK, SNK | `ninjamas` |
 | **Kizuna Encounter: Super Tag Battle** | 1996 | SNK | `kizuna` |
+| **Baseball Stars 2** | 1992 | SNK | `bstars2` |
+| **Baseball Stars Professional** | 1990 | SNK | `bstars` |
+| **2020 Super Baseball** | 1991 | SNK | `2020bb` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
+| **Top Player's Golf** | 1990 | SNK | `tpgolf` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
+| **Over Top** | 1996 | ADK, SNK | `overtop` |
+| **Sengoku** | 1991 | SNK | `sengoku` |
+| **Sengoku 2** | 1993 | SNK | `sengoku2` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
+| **Robo Army** | 1991 | SNK | `roboarmy` |
+| **Mutation Nation** | 1992 | SNK | `mutnat` |
+| **Burning Fight** | 1991 | SNK | `burningf` |
+| **King of the Monsters** | 1991 | SNK | `kotm` |
+| **King of the Monsters 2** | 1992 | SNK | `kotm2` |
 | **Strikers 1945 Plus** | 1999 | Psikyo | `s1945p` |
+| **Aero Fighters 2** | 1994 | Video System | `sonicwi2` |
+| **Aero Fighters 3** | 1995 | Video System | `sonicwi3` |
 | **Blazing Star** | 1998 | Yumekobo | `blazstar` |
 | **Andro Dunos** | 1992 | Visco | `androdun` |
+| **Last Resort** | 1992 | SNK | `lresort` |
+| **Prehistoric Isle 2** | 1999 | Yumekobo | `preisle2` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
+| **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
+| **Zed Blade** | 1994 | NMK | `zedblade` |
+| **Alpha Mission II** | 1991 | SNK | `alpham2` |
+| **Ghost Pilots** | 1991 | SNK | `gpilots` |
 | **Shock Troopers** | 1997 | Saurus | `shocktro` |
+| **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
+| **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
+| **Magician Lord** | 1990 | ADK, SNK | `maglord` |
+| **Ganryu** | 1999 | Visco, SNK | `ganryu` |
+| **Spin Master** | 1993 | Data East, SNK | `spinmast` |
+| **NAM-1975** | 1990 | SNK | `nam1975` |
 | **Metal Slug** | 1996 | Nazca, SNK | `mslug` |
 | **Metal Slug 2** | 1998 | SNK | `mslug2` |
 | **Metal Slug X** | 1999 | SNK | `mslugx` |
@@ -88,15 +142,25 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Street Hoop** | 1994 | Data East | `strhoop` |
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
+| **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
+| **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
+| **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
+| **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
+| **Battle Flip Shot** | 1998 | Visco | `flipshot` |
+| **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
+| **Bang Bead** | 2000 | Visco | `bangbead` |
+| **Neo Mr. Do!** | 1996 | Visco | `neomrdo` |
+| **Neo Bomberman** | 1997 | Hudson Soft, SNK | `neobombe` |
 | **Twinkle Star Sprites** | 1996 | ADK, SNK | `twinspri` |
 | **Super Sidekicks** | 1992 | SNK | `ssideki` |
 | **Super Sidekicks 2** | 1994 | SNK | `ssideki2` |
 | **Super Sidekicks 3** | 1995 | SNK | `ssideki3` |
 | **The Ultimate 11** | 1996 | SNK | `ssideki4` |
+| **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
 | **MANY MORE TO COME** | 19XX | SNK | `xxxxxx` |
 
-Obviously very fighting game heavy at the moment. Neo Turf Masters and Neo Drift Out have no training mode yet, and Neo
-Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+Obviously very fighting game heavy at the moment. Neo Turf Masters, Neo Drift Out, Over Top and Top Player's Golf have no
+training mode yet, and Neo Drift Out is for one player (online, the other watches). More games are on the way, I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |
@@ -117,7 +181,7 @@ work as in the game, the team order, the fighting style and the like included.
 - **A dummy** that stands, crouches or jumps, guards (always, after the first hit, at random, the first hit only),
   **records and replays** what you show it (3 slots, from the menu or with Coin), and answers with a recording after
   guarding or being hit.
-- Health and power refills (Kizuna Encounter has no power gauge), the clock stopped or running, **rewind**, a **practice
+- Health and power refills (Kizuna Encounter and Karnov's Revenge have no power gauge), the clock stopped or running, **rewind**, a **practice
   point** to go back to, frame advance, slow motion and fast forward.
 
 ## Match replays
@@ -159,7 +223,7 @@ each other.
 
 The MVS as it is, by default: its 68000 and Z80 at the board's clocks, the cartridge's wait states, the video chip's
 line timing and raster interrupts, the YM2610, the watchdog, the board's colour circuit, at the board's 59.19 Hz. It is
-checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game the work RAM is the core's frame for
+checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game compared so far the work RAM is the core's frame for
 frame from power-on through character select and a scripted fight, apart from a few bytes that differ for a frame,
 and the pictures are the same pixels.
 
@@ -185,7 +249,7 @@ and the pictures are the same pixels.
 - **Free play**, and straight to the title at start-up.
 - **On a cabinet**: each game starts by itself from a command or a frontend, or the launcher opens with the computer,
   full screen, worked from the stick ([more](docs/CABINET.md)).
-- **English, Brazilian Portuguese or Spanish** in the launcher and every game's menu.
+- **English, Brazilian Portuguese, Spanish or Korean** in the launcher and every game's menu.
 
 **[Every feature, and the smaller ones →](docs/FEATURES.md)**
 
@@ -213,11 +277,10 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   lists every set and its files' sizes and checksums for a ROM manager (**clrmamepro**, **ROMVault**) to check or
   rebuild your sets; see [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html) for how
   split, merged and non-merged sets work and why files may be missing.
-- Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons); the program undoes that as the
+- Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
-- KOF '94: Team Edit Edition is a hack, played from your own `kof94` set and the hack's IPS patch files (Matt Greer's, version
-  1.2.4: `kof94.055-p1.p1.ips` and five more) in a `kof94te` folder, zip or 7z beside it. They are applied as the set loads:
-  nothing is patched on disk, and none of it is shipped here.
+- KOF '94: Team Edit Edition is a hack, played from its version 1.4.2 as FBNeo has it: FBNeo's `kof94te` set (the one with
+  KOF '95 style portraits) beside your `kof94` set. None of it is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).
 
@@ -238,7 +301,8 @@ for this project; the YM2610 is Aaron Giles's [ymfm](https://github.com/aaronsgi
 make app        # build/collection/Neogecomp.app (macOS)
 ```
 
-CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker
+CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker, and `make android`
+builds an app for 64-bit ARM Android phones and tablets (new: in the downloads from the next release)
 ([docs/BUILDING.md](docs/BUILDING.md)). Without translated code (`tools/translate68k.sh` and `tools/translatez80.sh`
 make it from your own sets) the games run on the interpreters, still faster than the board.
 
@@ -267,11 +331,11 @@ Security reports go by [SECURITY.md](SECURITY.md).
 - Dammit's and peon2's work on KOF '97's memory, for the training mode.
 - The launcher's look comes from [wiiparty-recomp](https://github.com/arelkair/wiiparty-recomp) by arelkair
   (GPL-3.0-or-later), through [recomp-common](https://github.com/tmcleroy/recomp-common).
-- SDL 3 (zlib), Dear ImGui (MIT), the Inter font (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
+- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
   archives carry their licenses.
 
 The repository holds no game data and nothing derived from it.
 
 This project is not affiliated with, endorsed by, or sponsored by SNK or any of the games' makers (Visco, Sunsoft,
-Noise Factory, Atlus, Eolith, Playmore). "Neo Geo" and the games' names are their owners' trademarks, used here only to
+Noise Factory, Atlus, Eolith, Playmore, Yuki Enterprise, Data East, Video System). "Neo Geo" and the games' names are their owners' trademarks, used here only to
 say what the program works with.

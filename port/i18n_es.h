@@ -10,6 +10,7 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kSpanish[] = {
+    {"Shows each frame on the screen's refresh, so the picture never tears. Off: each frame shown as soon as it's ready.", "Muestra cada fotograma con el refresco de la pantalla, así la imagen nunca se corta. Desactivado: cada fotograma se muestra en cuanto está listo."},
     {"Leave the match", "Salir de la partida"},
     {"Leave the match (play alone)", "Salir de la partida (jugar solo)"},
     {"Stop watching", "Dejar de mirar"},
@@ -33,9 +34,11 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"Which way a shader's lines run in a game made for a monitor on its side. Auto: as the screen is shaped. The picture stood up on a screen wider than tall, the lines run across it, as on an ordinary monitor; on a screen taller than wide (one turned on its side, a phone held upright) or As the cabinet, they run as on the cabinet. Vertical: always as on the cabinet, whose monitor was turned on its side, so its lines run up and down the picture (the shader draws the board's picture as it sends it, and that is then stood up). Horizontal: always the picture stood up first and then shaded, so the lines run across the screen. A game made for an upright monitor (every Neo Geo game) is the same any way.", "Hacia dónde corren las líneas de un shader en un juego hecho para un monitor de lado. Auto: según la forma de la pantalla. Con la imagen de pie en una pantalla más ancha que alta, las líneas la cruzan, como en un monitor normal; en una pantalla más alta que ancha (una girada de lado, un teléfono en vertical) o Como en el arcade, corren como en el arcade. Vertical: siempre como en el arcade, cuyo monitor estaba girado de lado, así que sus líneas corren de arriba abajo por la imagen (el shader dibuja la imagen de la placa tal como la envía, y luego se pone de pie). Horizontal: siempre la imagen se pone de pie primero y luego pasa por el shader, así que las líneas cruzan la pantalla. Un juego hecho para un monitor normal (todos los juegos de Neo Geo) queda igual de cualquier forma."},
     {"Every option is back as it first was.", "Todas las opciones volvieron a como estaban al principio."},
     {"The game's own show on a loop, with no coin in: the logos, the title, the demonstrations of play and the rankings.", "La demostración del propio juego en bucle, sin moneda: los logos, el título, las demostraciones de juego y la clasificación."},
-    {"Frame advance", "Avance por cuadros"},
     {"Stops the game, for studying it a frame at a time: then O, Tab or a gamepad's right trigger goes on by one frame (held: frame after frame), and the frame's number is at the bottom of the picture. P, or this row again, starts it again. The game runs exactly the frames it would; the Speed row above slows it instead.", "Detiene el juego, para estudiarlo cuadro a cuadro: luego O, Tab o el gatillo derecho de un mando avanza un cuadro (mantenido: cuadro tras cuadro), y el número del cuadro aparece abajo en la imagen. P, o esta fila otra vez, lo reanuda. El juego calcula exactamente los mismos cuadros; la fila Velocidad de arriba lo ralentiza en su lugar."},
     {"Custom soundtrack", "Banda sonora personalizada"},
+    {"Custom music volume", "Volumen de la música personalizada"},
+    {"How loud your own music plays beside the game's sound effects and voices, on top of any volume in soundtrack.ini.", "El volumen de tu propia música junto a los efectos de sonido y las voces del juego, además del volumen que indique soundtrack.ini."},
+    {"From a Neo Geo CD…", "De un Neo Geo CD…"},
     {"Sound filter", "Filtro de sonido"},
     {"Soft", "Suave"},
     {"Overlay opacity", "Opacidad de las superposiciones"},

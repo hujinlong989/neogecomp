@@ -40,11 +40,13 @@ sdl_source() {
         tar -xzf "$DEPS/SDL3-$SDL_VERSION.tar.gz" -C "$DEPS"
     fi
 }
-# ccache across releases, per target (CCACHE_BASE defaults to $ROOT/build/ccache)
+# ccache across releases, per target, shared by every tree of this repository (CCACHE_BASE, by default
+# ~/.cache/neogecomp/ccache, where `make`'s is too, as dev: a release built in a new worktree finds what the last one
+# compiled; cps2recomp's layout)
 setup_ccache() {
     CCACHE_ARGS=""
     if command -v ccache >/dev/null 2>&1 && [ "${NO_CCACHE:-}" != 1 ]; then
-        export CCACHE_DIR="${CCACHE_BASE:-$ROOT/build/ccache}/$1"
+        export CCACHE_DIR="${CCACHE_BASE:-$HOME/.cache/neogecomp/ccache}/$1"
         export CCACHE_BASEDIR="${CCACHE_BASEDIR:-$ROOT}"
         export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-4G}"
         mkdir -p "$CCACHE_DIR"
@@ -124,17 +126,27 @@ build_programs() {
     if [ "${NO_GAME_CODE:-}" != 1 ]; then
         WORK="$work" OVERRIDE=NO_GAME_CODE=1 "$ROOT/tools/check_gen.sh" $GAMES || exit 1
     fi
+    # (every game in one folder, $1/games/, the shared code compiled once for all of them; each program put in
+    # $1/game-<id>/. HEADLESS=1: each game's headless runner too, which is built for one game, in its own folder)
+    cmake -S "$ROOT" -B "$build/games" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAMES="$GAMES" -DGAMES_OUT="$build/games-out" \
+        -DWORK_DIR="$work" $CCACHE_ARGS "$@" >/dev/null || return 1 # (android.sh calls this in an `if`, where set -e does nothing)
     for game in $GAMES; do
-        cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
-            $CCACHE_ARGS "$@" >/dev/null
-        targets=game
-        [ "${HEADLESS:-}" != 1 ] || targets="$targets neogecomp-headless"
-        cmake --build "$build/game-$game" --target $targets
+        cmake --build "$build/games" --target $game || return 1
+        # (LEAN=1, for a disk with little room: a game's translated code's objects go once its program is linked, some
+        # 500 MB each)
+        [ "${LEAN:-}" != 1 ] || find "$build/games/CMakeFiles/neogecomp_${game}_gen.dir" \( -name '*.o' -o -name '*.a' \) -type f -delete
+        mkdir -p "$build/game-$game"
+        cp -p "$build/games-out/$game/"* "$build/game-$game/"
+        if [ "${HEADLESS:-}" = 1 ]; then
+            cmake -S "$ROOT" -B "$build/game-$game" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$game" -DWORK_DIR="$work" \
+                $CCACHE_ARGS "$@" >/dev/null || return 1
+            cmake --build "$build/game-$game" --target neogecomp-headless || return 1
+        fi
         echo "$game: built"
     done
     first=$(echo $GAMES | cut -d' ' -f1)
     cmake -S "$ROOT" -B "$build/launcher" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAME="$first" -DWORK_DIR="$empty" \
-        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null
+        -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null || return 1
     cmake --build "$build/launcher" --target launcher
 }
 # Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3)
@@ -192,10 +204,16 @@ add_notices() {
     cp "$DEPS/SDL3-$SDL_VERSION/LICENSE.txt" "$1/licenses/SDL3.txt"
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
+    cp "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$1/licenses/GowunDodum-OFL.txt"
+    cp "$ROOT/recomp-common/Galmuri-OFL.txt" "$1/licenses/Galmuri-OFL.txt"
     cp "$ROOT/recomp-common/launcher/flags-LICENSE.txt" "$1/licenses/flag-icons-MIT.txt"
     # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
     cp "$2/_deps/faac-src/COPYING" "$1/licenses/FAAC-LGPL-2.1.txt"
     { for f in minih264e minimp4; do echo "$f (third_party/$f.h):"; awk 'NR > 3 && /^\*\//{exit} NR > 3' "$ROOT/third_party/$f.h" | tr -d '\r'; echo; done; } > "$1/licenses/video-encoders.txt"
+    # (a soundtrack made from a Neo Geo CD, port/ngcd_soundtrack.h: libchdr reads the disc, libogg and libvorbis write it)
+    cp "$2/_deps/libchdr-src/LICENSE.txt" "$1/licenses/libchdr-BSD-3-Clause.txt"
+    cp "$2/_deps/libogg-src/COPYING" "$1/licenses/libogg-BSD-3-Clause.txt"
+    cp "$2/_deps/libvorbis-src/COPYING" "$1/licenses/libvorbis-BSD-3-Clause.txt"
     if [ "${NO_GAME_CODE:-}" = 1 ]; then
         # (what tells a CI build from a release: check_archive.sh)
         echo "Built with no translated code: the games run on the interpreters. Not a release." > "$1/NO-GAME-CODE.txt"

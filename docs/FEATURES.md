@@ -6,13 +6,13 @@ with their descriptions. Online, the host's choices of the ones that change play
 
 | Group | Features |
 | --- | --- |
-| Game | Free play, Start in (Training), Run-ahead, Processor between frames, Countdown after the menu, Start (straight to the title) |
+| Game | Free play, Secret characters, Start in (Training), Run-ahead, Processor between frames, Countdown after the menu, Start (straight to the title) |
 | Training mode | Clock runs, Health refills, Power refills, Combo readout, Input history, Frame data, Frame meter, Practice point, Rewind, Fast forward, Input display |
 | Dummy | Dummy does, Coin records and replays, Recording slot, Recording starts, Replays start, Guards, Answers with the recording, Answers now and then |
 | Hit boxes | Hurt, attack, guard, push, throw and throwable boxes, projectiles' hurt boxes and attacks |
 | Cheats | Those of your own files, MAME's and FinalBurn Neo's: [CHEATS.md](CHEATS.md) (and the game's own, in the games that are not fighting games) |
 | Replays | Keep my matches; the replay viewer's controls bar, hit boxes, input display and history, frame data and meter, combo readout |
-| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, Input lag readout, FPS counter, Speed readout, Overlay opacity |
+| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity |
 | Arcade monitor | CRT output and CRT screen (a 15 kHz monitor at the board's own rate) |
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
@@ -20,6 +20,25 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Scene export | Clip length |
 
 Online play: [ONLINE.md](ONLINE.md).
+
+## Secret characters
+
+One switch on the launcher's page for every game (and on each game's Game page): the characters a game hides behind a
+code at its select screen, or keeps for its home console version, are there to choose from the start, let in by the
+game's own code. Off again, they go back to hidden. Online, the host's choice is the match's.
+
+| Game | Who |
+| --- | --- |
+| The King of Fighters '95 | Saisyu Kusanagi, Omega Rugal |
+| The King of Fighters '96 | Chizuru Kagura, Goenitz |
+| The King of Fighters '97 | Orochi Iori, Orochi Leona, Orochi Yashiro, Orochi Shermie, Orochi Chris |
+| The King of Fighters '98 | Omega Rugal: hold Start while choosing Rugal |
+| The King of Fighters '99 | Kyo Kusanagi, Iori Yagami |
+| The King of Fighters 2000 | Kula Diamond: below the question mark |
+| The King of Fighters 2002 | Rugal: behind the timer (no picture), down from the third face of the third row |
+| SNK vs. Capcom: SVC Chaos | Geese, Mars People, Goenitz, Athena, Orochi Iori, Serious Mr. Karate, Zero, Demitri, Dan, Red Arremer, Violent Ken, Shin Akuma: in the empty middle (no pictures), inward from either side's faces |
+| Fatal Fury Special | Ryo Sakazaki: the last face of the second row |
+| Garou: Mark of the Wolves | Grant, Kain R. Heinlein: past either end of the row |
 
 ## Video recording
 
@@ -64,6 +83,8 @@ The smaller things the README leaves out:
 - **Replay slots** (the Capture tab): your own play recorded by hand and played back exactly, from now or from power-on,
   in up to 99 slots, beside the matches that are kept by themselves.
 - **Screenshots** with F12, into `screenshots/` beside your saves.
+- **Scores and settings** are kept as the board keeps them: an MVS's battery RAM (`eeprom.bin`: the BIOS's settings, the
+  games' high scores) and, with System mode on AES, the console's memory card (`memcard.bin`, 2 KB, one for each game).
 - **Set up buttons** (the Game page): a picture of an AES control panel lights each button in turn; press the one you
   want for it on your own stick, whatever it is labelled. Online it is in the match's menu too.
 - **Autofire** per button and **Rapid shot** (the Controls page).

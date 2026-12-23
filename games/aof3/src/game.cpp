@@ -26,9 +26,12 @@
 //   104E31           the round decided (bit 0 player 1 lost, bit 1 player 2)
 //   10DF0E, 10DF0F   the clock: its flags (bit 0 shown, bit 1 counting) and its seconds; 10DF11 the frames left of
 //                    the second
+#include <algorithm>
+
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "ngcd.h"
 
 #include <cstring>
 
@@ -263,10 +266,34 @@ namespace {
             return true;
         };
         // (the game's one box test, after every object has run: an attack that lands is taken from its object there)
+        f.strip = {49, 112};
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                // The game derives both shared limits from the camera in
+                // D0. Widen them together so the camera and fighters agree.
+                AddHook(0x0066FA, "wide left wall", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoom) + 1);
+                        c.d[0] -= std::clamp(static_cast<int>(c.d[0] & 65535) - 0x1014, 0, margin);
+                    }
+                    return false;
+                });
+                AddHook(0x006704, "wide right wall", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (fight::WideArena(b)) {
+                        const int margin = NeoVideo::kMargin * 256 / (fight::Byte(b, kZoom) + 1);
+                        const int end = fight::Word(b, 0x104A88) - 0x15;
+                        if (end < 0x1014 + 415) {
+                            return false;
+                        }
+                        const int left = std::clamp(fight::Word(b, kCameraX) + 0x20, 0x1014, end - 415);
+                        c.d[0] += std::min(end, left + 415 + margin) - static_cast<int>(c.d[0] & 65535);
+                    }
+                    return false;
+                });
                 AddHook(0x00EBD8, "boxes tested", fight::BoxesTested);
             }
         };
@@ -278,6 +305,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5F5E, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
         g.soundtrack.twoParamCmds = 1u << 0x14; // (a bank's command and its voice, both)

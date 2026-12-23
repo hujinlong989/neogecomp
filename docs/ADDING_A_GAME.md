@@ -21,6 +21,7 @@ the games here. Each is checked, not assumed (the checks are in step 8).
 | Feature | Where it comes from |
 | --- | --- |
 | Boots from the player's own set (zip, 7z or folder; split, merged or non-merged) | `game.cfg` and the set's layout table |
+| A catalog entry (developer, genre, players …) | `game.toml` (`make check-catalog`) |
 | Its cartridge's chips undone at load (encryption, banking, protection), nothing stored | `machine/neogeo_cart.cpp`, `cart =` |
 | The same frames as the MiSTer NeoGeo core (accuracy is the first priority) | the board, `port_wait`, step 7 |
 | Translated 68000 and Z80 code, proven equal to the interpreters | `tools/translate68k.sh`, `tools/translatez80.sh` |
@@ -100,8 +101,8 @@ So does a shooter for two sides (`games/twinspri`), with the shoot-'em-ups' kind
 
 `givenToPerson` must leave the fighter obeying the pad, not only stop the computer: some games also aim a computer
 fighter's controls at a block of their own (Rage of the Dragons). `check_match_replay.sh` does not cover it: save a state
-in a one-player fight (`neogecomp-headless --save-state`), make the same writes in its work RAM, load it and see player
-2's stick move the fighter.
+in a one-player fight (`neogecomp-headless --save-state`), load it with `--give-person FRAME:1` and see player 2's
+`--press` move the fighter, and nothing pressed leave it standing.
 
 ### Other genres
 
@@ -139,25 +140,27 @@ toolkit for every game (no game names or addresses there) and say so in the PR.
   `releases/romsets.xml` (`cmc`, `pcm`, `p_wait`, `rom_wait`). Write down which. Read them to learn the hardware; do
   not copy their code.
 
-## 1a. A mod of a game: a hack's patch the player has
+## 1a. A mod of a game: a hack's set
 
 A hack of a game (`games/kof94te`, Matt Greer's Team Edit Edition of KOF '94, is the first) is a game of its own here, with its
 own `games/<id>/` folder, program and `mod_of = <the game>` in game.cfg (the launcher keeps it with that game, and adds
-`mod_author` and `mod_url`). Its patch is never in this repository: the player has it, as IPS files in a folder, `.zip` or
-`.7z` named `patch_set` beside the game's set, and the program applies them as the set is loaded (`runtime/ips.h`), each to
-the file it changes, so no patched file is ever made or kept. game.cfg:
+`mod_author` and `mod_url`). It is played from the set FBNeo has for it, which the player has: a split set of the files the hack
+changed, beside the set of the game it is made from. FBNeo's `d_neogeo.cpp` gives the files and their checksums. game.cfg:
 
 ```
-rom_set = kof94                 the set the patch is made for (the cartridge loads as that set does)
-patch_set = kof94te             where the patch's files are looked for, beside the set
-patch = <file>:<crc>=<ips>:<crc> ...   each file the patch changes (its checksum in the set) = the patch file and its checksum
-rom_how = ...                   what the launcher tells the player about the patch's files
+rom_set = kof94te               the hack's set, by FBNeo's name
+rom_parent = kof94 neogeo       the game it is made from, then the BIOS
+rom_base = kof94                the set it loads as (cart_layouts.inc knows MAME's sets only)
+rom_changed = <file>:<crc>=<file>:<crc> ...   each of the base set's files the hack has its own of = the hack's file
+fix = <file>:<crc>              the hack's fix tiles, if it changed them
+set_version = 1.4.2             the hack's version, kept in save states and replays: change it with the set
+rom_how = ...                   which version it is: what the launcher tells the player about the set
 ```
 
-The patch's files are found by checksum, as the set's are, so a patch of another version is not taken for this one.
-Everything else is as for any game: find again the addresses the hack moved, check each feature, and run the core
-comparison on the patched set (`--dump-set` writes it). A hack's code may be timing-sensitive: check it with the
-cartridge's wait states first (`kof94te` does not run with KOF '94's `rom_wait`).
+Files are found by checksum, so another version's are not taken for this one's. Everything else is as for any game: find
+again the addresses the hack moved, check each feature, and run the core comparison on the hack's set (`--dump-set` writes
+it). A hack's code may be timing-sensitive: check it with the cartridge's wait states first (`kof94te`'s version 1.2.4 did
+not run with KOF '94's `rom_wait`; 1.4.2 does).
 
 ## 2. game.cfg
 
@@ -186,7 +189,7 @@ And only where the cartridge needs them:
 
 ```
 cart               the chips undone at load: "cmc50" (the CMC50 alone: KOF 2001), "garou" (SMA + CMC42),
-                   "kof99" (SMA + CMC42), "mslug3" (SMA + CMC42), "kof2000" (SMA + CMC50), "kof98", "matrim", "kof2002", "samsh5sp" (CMC50 + PCM2), "kof2003" (PVC + CMC50 + PCM2), "svc" (as kof2003, its program in another order),
+                   "kof99" (SMA + CMC42), "mslug3" (SMA + CMC42), "kof2000" (SMA + CMC50), "kof98", "matrim", "kof2002", "samsh5sp" (CMC50 + PCM2), "samsho5" (as samsh5sp, its program in another order), "kof2003" (PVC + CMC50 + PCM2), "svc" (as kof2003, its program in another order),
                    "mslug4" (CMC50 + the 1999 PCM2: its span found by sample_check, the CRC-32 of the samples' first 64 KB), "rotd" (as mslug4, its fix tiles 128 KB and not banked),
                    "mslug5" (PVC + CMC50 + PCM2, as kof2003, its fix tiles not banked; the first MB's XORs found by its commonest byte, 00),
                    "mslugx" (its protection chip, answered as the game reads it), "ct0" (the PRO-CT0 security chip: Fatal Fury 2, Super Sidekicks)
@@ -194,13 +197,18 @@ sprite_check       for CMC sprites: the CRC-32 of the decrypted 4 KB slice 64 KB
                    itself is never stored: it is found at load by trying all 256 (machine/neogeo_cart.cpp CmcSolveKey).
                    Where that slice is blank (two keys alike), CRC@place takes the slice that far from the end in hex
                    (Metal Slug 3: 20000, the fix font)
-port_wait = 1      the cartridge's PWAIT, only where romsets.xml gives p_wait and the core comparison agrees
+port_wait = 1      the cartridge's PWAIT (a cycle on each word at 200000-2FFFFF, the code's own words too), only where
+                   romsets.xml gives p_wait and the core comparison agrees
 rom_wait = 1       the cartridge's ROMWAIT (rom_wait there): a cycle on each word read at 000000-0FFFFF, the code's own
                    words too. The translator counts it into the code it makes: translate again after changing it
 ```
 
 Comment each value the way the others do: what it is and how you know it. The file is read as `key = value`, `#`
 lines are comments.
+
+Then its catalog entry, `games/<id>/game.toml`, from the nearest game's: its developer, publisher, genre, players,
+controls and the rest, for the launcher's catalog and filters (`recomp-common/launcher/catalog/README.md`; the
+developer and publisher as MAME's manufacturer of the set says). `make check-catalog` checks it.
 
 ## 3. The cartridge's chips
 

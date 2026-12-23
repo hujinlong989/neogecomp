@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
 
 namespace neogecomp {
 
@@ -44,6 +45,9 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: the Orochi Iori, Orochi Leona and the three Orochi New Faces (Yashiro, Shermie and Chris), a bit each
+        f.secretAt = 0x10EC34;
+        f.secretBits = 0x1F;
         // (Start training: its How to play, then the mode select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 3940;
         // (a side's choice is done once it has picked its three fighters, at the select screen: the count of each side's
@@ -105,10 +109,13 @@ namespace {
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
+        f.stageColumns = fight::KofStage<0x10B0CA>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x066D6A, "wide walls", fight::KofWalls);
+                AddHook(0x066F48, "wide camera", fight::KofCamera);
                 AddHook(0x003698, "boxes tested", fight::BoxesTested);
             }
         };

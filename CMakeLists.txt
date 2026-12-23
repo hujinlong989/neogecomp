@@ -36,7 +36,10 @@ find_package(ZLIB REQUIRED)
 # (the ROM sets' .zip and .7z: recomp-common/archive.h)
 include(recomp-common/archive.cmake)
 
-add_library(neogecomp_machine STATIC
+# The board's code, the features every game has and the program's own code are the same for every game: compiled once
+# for all the games of a build (GAMES, below) as objects, each game's libraries made of them as each game's were
+# before, so each program is linked from the same objects in the same order as when it was built on its own.
+add_library(neogecomp_machine_objects OBJECT
   runtime/romset.cpp
   # The Neo Geo: a 68000, its video, and the sound side (a Z80 and ymfm's YM2610)
   machine/m68k.cpp
@@ -58,48 +61,28 @@ option(CHECK68K "translated 68000 code run a block at a time against the interpr
 if(CHECK68K)
   add_compile_definitions(NEOGECOMP_CHECK68K)
 endif()
-target_include_directories(neogecomp_machine PUBLIC machine)
-target_link_libraries(neogecomp_machine PUBLIC ZLIB::ZLIB recomp_archive)
-
-# The game's game.cfg, built into the programs; and every game's (the collection's launcher)
-set(GAME kof97 CACHE STRING "the game whose translations are linked in")
-file(READ ${CMAKE_SOURCE_DIR}/games/${GAME}/game.cfg GAME_CFG_TEXT)
-set(M68K_BOARD ON)
+target_include_directories(neogecomp_machine_objects PUBLIC machine)
+target_link_libraries(neogecomp_machine_objects PUBLIC ZLIB::ZLIB recomp_archive)
 add_compile_definitions(NEOGECOMP_68K)
+
+# The game (GAME), or several games built in this one folder (GAMES, a list: make games, tools/collection.sh, the
+# release scripts), the shared code compiled once for all of them. With GAMES, GAME is still the one the headless
+# runner, the self-tests and the launcher are built for (its libraries are made too when it is not one of them), and
+# each game's program is made as <id>, in GAMES_OUT/<id>/ when that is given (make games: build/<id>/<id>, where the
+# checks look).
+set(GAME kof97 CACHE STRING "the game whose translations are linked in")
+set(GAMES "" CACHE STRING "several game ids (spaces or semicolons between them), built together in this folder (in place of GAME)")
+string(REPLACE " " ";" GAMES "${GAMES}")
+list(REMOVE_ITEM GAMES "")
+set(GAMES_OUT "" CACHE PATH "with GAMES: each game's program put in GAMES_OUT/<id>/ (empty: this folder)")
+# The game's game.cfg, built into the programs; and every game's (the collection's launcher)
+file(READ ${CMAKE_SOURCE_DIR}/games/${GAME}/game.cfg GAME_CFG_TEXT)
 
 # The game's translations (work/<game>/gen, made by tools/translate68k.sh and tools/translatez80.sh from the player's
 # files; never committed). The other hardware's has none. (WORK_DIR: another folder of them; one with none, for the
 # collection's launcher and for builds with no translated code: tools/release/lib.sh)
 set(WORK_DIR ${CMAKE_SOURCE_DIR}/work CACHE PATH "the folder of each game's translations (<game>/gen)")
-file(GLOB GEN_SOURCES CONFIGURE_DEPENDS ${WORK_DIR}/${GAME}/gen/*.cpp)
-file(GLOB Z80_TABLE CONFIGURE_DEPENDS ${WORK_DIR}/${GAME}/gen/z80_table.cpp)
-# (the BIOS's code translated: bios_*.cpp beside the cartridge's; the Z80's sound programs: z80_*.cpp, tools/translatez80.sh)
-file(GLOB BIOS_TABLE CONFIGURE_DEPENDS ${WORK_DIR}/${GAME}/gen/bios_table.cpp)
-file(GLOB CART_TABLE CONFIGURE_DEPENDS ${WORK_DIR}/${GAME}/gen/native_table.cpp)
-if(GEN_SOURCES AND NOT Z80_TABLE)
-  list(APPEND GEN_SOURCES runtime/no_z80_blocks.cpp)
-endif()
-if(GEN_SOURCES AND NOT BIOS_TABLE)
-  list(APPEND GEN_SOURCES runtime/no_bios68k.cpp)
-endif()
-if(GEN_SOURCES AND NOT CART_TABLE)
-  list(APPEND GEN_SOURCES runtime/no_blocks68k.cpp)
-endif()
-if(GEN_SOURCES)
-  add_library(neogecomp_gen STATIC ${GEN_SOURCES})
-  target_include_directories(neogecomp_gen PRIVATE machine runtime)
-  target_compile_options(neogecomp_gen PRIVATE -O2 -Wno-unused-variable -Wno-unused-label -Wno-unused-but-set-variable)
-else()
-  add_library(neogecomp_gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_z80_blocks.cpp)
-endif()
-# (the board's runtime needs the translations' tables (kZ80Code and the rest) and the translations call the board:
-# each needs the other, so CMake links them again after each other. GNU ld, unlike Apple's, takes a symbol only from
-# a library that comes after the one asking for it.)
-target_link_libraries(neogecomp_machine PUBLIC neogecomp_gen)
-target_link_libraries(neogecomp_gen PUBLIC neogecomp_machine)
 
-file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/game_cfg.inc CONTENT "R\"cfg(${GAME_CFG_TEXT})cfg\"\n" @ONLY)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/${GAME}/game.cfg)
 file(GLOB ALL_GAME_CFGS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/*/game.cfg)
 set(ALL_GAMES_INC "")
 foreach(cfg ${ALL_GAME_CFGS})
@@ -109,41 +92,24 @@ foreach(cfg ${ALL_GAME_CFGS})
   string(APPEND ALL_GAMES_INC "{\"${id}\", R\"cfg(${text})cfg\"},\n")
 endforeach()
 file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/all_games.inc CONTENT "${ALL_GAMES_INC}" @ONLY)
-add_library(neogecomp_game_config STATIC runtime/game_config.cpp)
-target_include_directories(neogecomp_game_config PRIVATE ${CMAKE_BINARY_DIR}/generated)
 
-add_executable(neogecomp-headless port/headless.cpp)
-target_link_libraries(neogecomp-headless neogecomp_machine neogecomp_gen neogecomp_game_config neogecomp_game)
-
-# The 68000 interpreter's self-test (tests/m68k_test.cpp: spelunkomp issue #198's cases): built only when asked for
-add_executable(m68k-test EXCLUDE_FROM_ALL tests/m68k_test.cpp machine/m68k.cpp runtime/no_blocks68k.cpp)
-# Run-ahead's Auto on made-up frame times (tests/auto_ahead_test.cpp, port/auto_ahead.h): built only when asked for
-add_executable(auto-ahead-test EXCLUDE_FROM_ALL tests/auto_ahead_test.cpp)
-# Early frame's chord and pacing rules (tests/early_frame_test.cpp, port/early_frame.h): built only when asked for
-add_executable(early-frame-test EXCLUDE_FROM_ALL tests/early_frame_test.cpp)
-# A set checked as the launcher checks it (tests/romset_test.cpp; tools/check_split_sets.sh runs it): built only when
-# asked for
-add_executable(romset-test EXCLUDE_FROM_ALL tests/romset_test.cpp)
-target_link_libraries(romset-test neogecomp_machine neogecomp_gen neogecomp_game_config)
-
-# The game's own sources (its features and what they do)
-file(GLOB GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/${GAME}/src/*.cpp)
 # (runtime/fight.cpp: fighting games; runtime/beat.cpp: beat-'em-ups; runtime/shmup.cpp: shoot-'em-ups; runtime/runngun.cpp: run-and-guns; runtime/sports.cpp: arcade sports)
-add_library(neogecomp_game STATIC ${GAME_SOURCES} runtime/features.cpp runtime/board_settings.cpp runtime/fight.cpp
+add_library(neogecomp_common_objects OBJECT runtime/features.cpp runtime/board_settings.cpp runtime/fight.cpp
     runtime/beat.cpp runtime/shmup.cpp runtime/runngun.cpp runtime/sports.cpp
             recomp-common/settings.cpp recomp-common/menu.cpp)
-target_link_libraries(neogecomp_game PUBLIC neogecomp_machine neogecomp_game_config) # (runtime/board_settings.cpp: game.cfg)
-# The player's own cheat files read and made, on made-up files (tests/user_cheats_test.cpp): built only when asked for
-add_executable(user-cheats-test EXCLUDE_FROM_ALL tests/user_cheats_test.cpp port/user_cheats.cpp)
-# The Run-ahead row's settings kept by name (tests/run_ahead_settings_test.cpp): built only when asked for
-add_executable(run-ahead-settings-test EXCLUDE_FROM_ALL tests/run_ahead_settings_test.cpp)
-target_link_libraries(run-ahead-settings-test neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config)
-target_link_libraries(neogecomp_game_config PUBLIC neogecomp_machine)
+target_link_libraries(neogecomp_common_objects PRIVATE neogecomp_machine_objects)
 
 # The game program and the launcher need SDL3; without it only the board, the headless runner and the checks are built
 find_package(SDL3 CONFIG)
+# (the version both players of an online match must have: VERSION)
+file(STRINGS ${CMAKE_SOURCE_DIR}/VERSION RECOMP_VERSION LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/VERSION)
+# (the gamepad's buttons that open the in-game menu until the player chooses, on the launcher's Controllers page: Guide,
+# or Start and Select together. Not the left stick's click, which a player of a shooting game presses by accident.
+# The game's, for a game started on its own, and the launcher's: recomp-common/menu_buttons.h)
+set(LAUNCHER_MENU_BUTTON guide)
+include(recomp-common/switchres.cmake)
 if(SDL3_FOUND)
-
 set(GAME_GPU port/gpu_neo.cpp)
 # The video recording's encoders (port/video_record.h), other projects' code compiled as it is: minih264 (H.264) and
 # minimp4 (the MP4 file), CC0, in third_party/ and compiled by port/encoders*.c; and FAAC 2.2 (AAC), LGPL-2.1,
@@ -167,58 +133,173 @@ set_target_properties(video_encoders PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(UNIX AND NOT APPLE)
   target_link_libraries(video_encoders PRIVATE m)
 endif()
+# (a custom soundtrack made from a Neo Geo CD: port/cd_audio.cpp reads .chd with libchdr, port/ngcd_soundtrack.cpp
+# writes Ogg Vorbis)
+set(CHDR_USE_SYSTEM_ZLIB ON)
+include(port/libchdr.cmake)
+include(port/vorbis.cmake)
 # (online play: port/netplay.cpp, with the launcher's own way of finding this machine's addresses and starting curl;
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
 # an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
 # downloaded: recomp-common/switchres.cmake)
-set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp
+set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/content.cpp
     recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
 # tools/release/android.sh)
 if(ANDROID)
-  add_library(game SHARED ${GAME_PORT_SOURCES} port/android.cpp)
-else()
-  add_executable(game ${GAME_PORT_SOURCES})
+  list(APPEND GAME_PORT_SOURCES port/android.cpp)
 endif()
-set_target_properties(game PROPERTIES OUTPUT_NAME ${GAME})
-recomp_icon(game)
-target_link_libraries(game PRIVATE neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config SDL3::SDL3 video_encoders)
+# The program's own code, with translated code and without (NEOGECOMP_INTERPRETED_BUILD: port/build_note.h)
+foreach(port neogecomp_port_objects neogecomp_port_objects_interpreted)
+  add_library(${port} OBJECT ${GAME_PORT_SOURCES})
+  target_link_libraries(${port} PRIVATE neogecomp_machine_objects SDL3::SDL3 video_encoders chdr-static ogg_vorbis)
+  target_compile_definitions(${port} PRIVATE RECOMP_VERSION="${RECOMP_VERSION}"
+                             RECOMP_MENU_BUTTON_DEFAULT="${LAUNCHER_MENU_BUTTON}")
+  recomp_switchres(${port})
+endforeach()
 # (no translations: the program runs the game on the interpreters, and says so as it starts and to the launcher,
 # port/build_note.h. CI's builds are these; the app's and the releases' never are, unless asked: tools/check_gen.sh)
-if(NOT GEN_SOURCES)
-  target_compile_definitions(game PRIVATE NEOGECOMP_INTERPRETED_BUILD=1)
-  message(STATUS "${GAME}: interpreted build: no translated code in ${WORK_DIR}/${GAME}/gen")
+target_compile_definitions(neogecomp_port_objects_interpreted PRIVATE NEOGECOMP_INTERPRETED_BUILD=1)
 endif()
-if(ANDROID)
-  # (the system's log; and the library's calls of its own functions kept inside it, not through the PLT: as
-  # Soulcalibur II's Android build found, that is several per cent of a frame)
-  target_link_libraries(game PRIVATE log android)
-  target_link_options(game PRIVATE -Wl,-Bsymbolic)
+
+# A game's libraries and program: <prefix>machine, <prefix>gen, <prefix>game_config, <prefix>game (static libraries;
+# the machine's and the features' made of the shared objects) and the program, the target <program> (named <id>)
+function(neogecomp_game id prefix program)
+  file(READ ${CMAKE_SOURCE_DIR}/games/${id}/game.cfg cfg_text)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/${id}/game.cfg)
+
+  add_library(${prefix}machine STATIC $<TARGET_OBJECTS:neogecomp_machine_objects>)
+  target_include_directories(${prefix}machine PUBLIC machine)
+  target_link_libraries(${prefix}machine PUBLIC ZLIB::ZLIB recomp_archive)
+
+  file(GLOB gen_sources CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/*.cpp)
+  file(GLOB z80_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/z80_table.cpp)
+  # (the BIOS's code translated: bios_*.cpp beside the cartridge's; the Z80's sound programs: z80_*.cpp, tools/translatez80.sh)
+  file(GLOB bios_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/bios_table.cpp)
+  file(GLOB cart_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/native_table.cpp)
+  if(gen_sources AND NOT z80_table)
+    list(APPEND gen_sources runtime/no_z80_blocks.cpp)
+  endif()
+  if(gen_sources AND NOT bios_table)
+    list(APPEND gen_sources runtime/no_bios68k.cpp)
+  endif()
+  if(gen_sources AND NOT cart_table)
+    list(APPEND gen_sources runtime/no_blocks68k.cpp)
+  endif()
+  if(gen_sources)
+    add_library(${prefix}gen STATIC ${gen_sources})
+    target_include_directories(${prefix}gen PRIVATE machine runtime)
+    target_compile_options(${prefix}gen PRIVATE -O2 -Wno-unused-variable -Wno-unused-label -Wno-unused-but-set-variable)
+  else()
+    add_library(${prefix}gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_z80_blocks.cpp)
+  endif()
+  # (the board's runtime needs the translations' tables (kZ80Code and the rest) and the translations call the board:
+  # each needs the other, so CMake links them again after each other. GNU ld, unlike Apple's, takes a symbol only from
+  # a library that comes after the one asking for it.)
+  target_link_libraries(${prefix}machine PUBLIC ${prefix}gen)
+  target_link_libraries(${prefix}gen PUBLIC ${prefix}machine)
+
+  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/${id}/game_cfg.inc CONTENT "R\"cfg(${cfg_text})cfg\"\n" @ONLY)
+  add_library(${prefix}game_config STATIC runtime/game_config.cpp)
+  target_include_directories(${prefix}game_config PRIVATE ${CMAKE_BINARY_DIR}/generated/${id} ${CMAKE_BINARY_DIR}/generated)
+  target_link_libraries(${prefix}game_config PUBLIC ${prefix}machine)
+
+  # The game's own sources (its features and what they do), with the features every game has
+  file(GLOB game_sources CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/${id}/src/*.cpp)
+  # (an object library of its own too, so that its objects come first in the library, as they did: CMake puts a
+  # target's own sources after the objects it is given; the order decides the program's layout)
+  add_library(${prefix}game_own OBJECT ${game_sources})
+  target_link_libraries(${prefix}game_own PRIVATE ${prefix}machine ${prefix}game_config)
+  add_library(${prefix}game STATIC $<TARGET_OBJECTS:${prefix}game_own> $<TARGET_OBJECTS:neogecomp_common_objects>)
+  set_target_properties(${prefix}game PROPERTIES LINKER_LANGUAGE CXX)
+  target_link_libraries(${prefix}game PUBLIC ${prefix}machine ${prefix}game_config) # (runtime/board_settings.cpp: game.cfg)
+
+  if(NOT SDL3_FOUND)
+    return()
+  endif()
+  if(gen_sources)
+    set(port neogecomp_port_objects)
+  else()
+    set(port neogecomp_port_objects_interpreted)
+    message(STATUS "${id}: interpreted build: no translated code in ${WORK_DIR}/${id}/gen")
+  endif()
+  if(ANDROID)
+    add_library(${program} SHARED $<TARGET_OBJECTS:${port}>)
+  else()
+    add_executable(${program} $<TARGET_OBJECTS:${port}>)
+  endif()
+  set_target_properties(${program} PROPERTIES OUTPUT_NAME ${id})
+  if(GAMES AND GAMES_OUT)
+    set_target_properties(${program} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${GAMES_OUT}/${id} LIBRARY_OUTPUT_DIRECTORY ${GAMES_OUT}/${id})
+  endif()
+  recomp_icon(${program})
+  target_link_libraries(${program} PRIVATE ${prefix}game ${prefix}machine ${prefix}gen ${prefix}game_config SDL3::SDL3 video_encoders)
+  target_link_libraries(${program} PRIVATE chdr-static ogg_vorbis)
+  if(ANDROID)
+    # (the system's log; and the library's calls of its own functions kept inside it, not through the PLT: as
+    # Soulcalibur II's Android build found, that is several per cent of a frame)
+    target_link_libraries(${program} PRIVATE log android)
+    target_link_options(${program} PRIVATE -Wl,-Bsymbolic)
+  endif()
+  if(WIN32)
+    target_link_libraries(${program} PRIVATE ws2_32 iphlpapi)
+  endif()
+  recomp_switchres(${program})
+endfunction()
+
+# The games: GAME's libraries keep their names (neogecomp_machine, neogecomp_gen, neogecomp_game_config,
+# neogecomp_game) and its program is the target `game`; with GAMES, every game's are neogecomp_<id>_machine and the
+# rest, and its program the target <id>
+if(GAMES)
+  set(_ids ${GAMES})
+  if(NOT GAME IN_LIST _ids)
+    list(APPEND _ids ${GAME})
+  endif()
+  foreach(id ${_ids})
+    neogecomp_game(${id} neogecomp_${id}_ ${id})
+  endforeach()
+  set(P neogecomp_${GAME}_)
+else()
+  neogecomp_game(${GAME} neogecomp_ game)
+  set(P neogecomp_)
 endif()
-# (the version both players of an online match must have: VERSION)
-file(STRINGS ${CMAKE_SOURCE_DIR}/VERSION RECOMP_VERSION LIMIT_COUNT 1)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/VERSION)
-target_compile_definitions(game PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
+
+add_executable(neogecomp-headless port/headless.cpp)
+target_link_libraries(neogecomp-headless ${P}machine ${P}gen ${P}game_config ${P}game)
+
+# The 68000 interpreter's self-test (tests/m68k_test.cpp: spelunkomp issue #198's cases): built only when asked for
+add_executable(m68k-test EXCLUDE_FROM_ALL tests/m68k_test.cpp machine/m68k.cpp runtime/no_blocks68k.cpp)
+# Run-ahead's Auto on made-up frame times (tests/auto_ahead_test.cpp, port/auto_ahead.h): built only when asked for
+add_executable(auto-ahead-test EXCLUDE_FROM_ALL tests/auto_ahead_test.cpp)
+# Early frame's chord and pacing rules (tests/early_frame_test.cpp, port/early_frame.h): built only when asked for
+add_executable(early-frame-test EXCLUDE_FROM_ALL tests/early_frame_test.cpp)
+# A set checked as the launcher checks it (tests/romset_test.cpp; tools/check_split_sets.sh runs it): built only when
+# asked for
+add_executable(romset-test EXCLUDE_FROM_ALL tests/romset_test.cpp)
+target_link_libraries(romset-test ${P}machine ${P}gen ${P}game_config)
+# The player's own cheat files read and made, on made-up files (tests/user_cheats_test.cpp): built only when asked for
+add_executable(user-cheats-test EXCLUDE_FROM_ALL tests/user_cheats_test.cpp port/user_cheats.cpp)
+# The Run-ahead row's settings kept by name (tests/run_ahead_settings_test.cpp): built only when asked for
+add_executable(run-ahead-settings-test EXCLUDE_FROM_ALL tests/run_ahead_settings_test.cpp)
+target_link_libraries(run-ahead-settings-test ${P}game ${P}machine ${P}gen ${P}game_config)
+
+if(SDL3_FOUND)
 # Spectating checked in one process, a host, a guest and viewers over loopback, on a made-up game (tests/netplay_watch_test.cpp):
 # built only when asked for
 add_executable(netplay-watch-test EXCLUDE_FROM_ALL tests/netplay_watch_test.cpp port/netplay.cpp
                recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp)
-target_link_libraries(netplay-watch-test PRIVATE neogecomp_game neogecomp_machine neogecomp_gen neogecomp_game_config SDL3::SDL3)
+target_link_libraries(netplay-watch-test PRIVATE ${P}game ${P}machine ${P}gen ${P}game_config SDL3::SDL3)
+# The touch screen's controls (tests/touch_test.cpp, port/touch.h): built only when asked for
+add_executable(touch-test EXCLUDE_FROM_ALL tests/touch_test.cpp port/touch.cpp)
+target_link_libraries(touch-test PRIVATE SDL3::SDL3)
+# A custom soundtrack's files repeated (tests/soundtrack_loop_test.cpp): built only when asked for
+add_executable(soundtrack-loop-test EXCLUDE_FROM_ALL tests/soundtrack_loop_test.cpp port/soundtrack.cpp port/decoders.cpp port/content.cpp)
+target_link_libraries(soundtrack-loop-test PRIVATE ${P}machine ${P}gen ${P}game_config SDL3::SDL3)
 target_compile_definitions(netplay-watch-test PRIVATE RECOMP_VERSION="${RECOMP_VERSION}")
 if(WIN32)
   target_link_libraries(netplay-watch-test PRIVATE ws2_32 iphlpapi)
 endif()
-# (the gamepad's buttons that open the in-game menu until the player chooses, on the launcher's Controllers page: Guide,
-# or Start and Select together. Not the left stick's click, which a player of a shooting game presses by accident.
-# The game's, for a game started on its own, and the launcher's: recomp-common/menu_buttons.h)
-set(LAUNCHER_MENU_BUTTON guide)
-target_compile_definitions(game PRIVATE RECOMP_MENU_BUTTON_DEFAULT="${LAUNCHER_MENU_BUTTON}")
-if(WIN32)
-  target_link_libraries(game PRIVATE ws2_32 iphlpapi)
-endif()
-include(recomp-common/switchres.cmake)
-recomp_switchres(game)
 
 # The launcher the recomp ports share (recomp-common/launcher), described by launcher/src/description.cpp. Built for
 # the collection, or for one game when asked (-DLAUNCHER=ON): a game's own build folder does not need it, and its
@@ -259,7 +340,7 @@ else()
 endif()
 set(LAUNCHER_PORT_SOURCES ${CMAKE_SOURCE_DIR}/launcher/src/description.cpp)
 include(recomp-common/launcher/launcher.cmake)
-target_link_libraries(launcher PRIVATE neogecomp_game_config neogecomp_machine neogecomp_gen)
+target_link_libraries(launcher PRIVATE ${P}game_config ${P}machine ${P}gen)
 set_target_properties(launcher PROPERTIES CXX_STANDARD 17)
 recomp_icon(launcher)
 endif()

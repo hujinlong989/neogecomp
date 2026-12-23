@@ -7,6 +7,8 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "../../../runtime/kof_wide.h"
+#include "ngcd.h"
 
 namespace neogecomp {
 
@@ -55,8 +57,52 @@ namespace {
         return fight::Byte(b, 0x10A83F) & 1 ? 3 : 1;
     }
 
+    // The column streamer at 19D8 only keeps one spare column on either
+    // side. Read the other columns from the same 16x16-tile pages as 1C22.
+    void FillMargins(Board &b) {
+        const auto &rom = b.program;
+        auto pointer = [&](uint32_t address) {
+            const uint32_t p = ((fight::Word(b, address) & 255) << 16) | (fight::Word(b, address + 2) & 0xffff);
+            return p >= 0x200000 && p < 0x300000 ? p - 0x100000 : p;
+        };
+        for (uint32_t plane = 0x10B0C0; plane < 0x10C0C0; plane += 256) {
+            const int first = (fight::Word(b, plane + 0x5A) & 0xffff) - 0x8400;
+            const int nx = fight::Word(b, plane + 0x62), ny = fight::Word(b, plane + 0x64);
+            if (first < 1 || fight::Word(b, plane + 0x60) != 32 || nx < 1 || ny < 1) {
+                continue;
+            }
+            const uint32_t map = pointer(plane + 0x68), pages = pointer(plane + 0x96);
+            if (!map || !pages || map + nx * ny > rom.size()) {
+                continue;
+            }
+            const int top = (fight::Word(b, plane + 4) - fight::Word(b, plane + 8)) / 16;
+            for (auto &c : b.video.extra) {
+                if (c.anchor < first || c.anchor >= first + 32) {
+                    continue;
+                }
+                const int scroll = fight::Word(b, plane);
+                const int x = (scroll + c.x - b.video.sceneOffset[c.anchor] + 8) / 16;
+                if (x < 0 || x >= nx * 16) {
+                    continue;
+                }
+                for (int j = 0; j < 16; ++j) {
+                    const int y = (top + j) & 4095;
+                    const int page = rom[map + (y / 16 % ny) * nx + x / 16];
+                    const uint32_t at = pages + page * 1024 + (x & 15) * 64 + (y & 15) * 4;
+                    if (at + 4 <= rom.size()) {
+                        c.words[(y & 15) * 2] = (rom[at] << 8) | rom[at + 1];
+                        c.words[(y & 15) * 2 + 1] = ((rom[at + 2] << 8) | rom[at + 3]) + (fight::Word(b, plane + 0x18) & 0xff00);
+                    }
+                }
+            }
+        }
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        // Secret characters: Saisyu Kusanagi and Omega Rugal (its code at the select screen sets bit 0)
+        f.secretAt = 0x10E79A;
+        f.secretBits = 0x01;
         // (Start training: its How to play, then the team select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 1360;
         f.selecting = [](const Board &b) {
@@ -136,10 +182,27 @@ namespace {
         f.boxes = [](const Board &b, std::vector<HitBox> &out) { fight::ReadKofBoxes(TheBoxes(), b, out); };
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter)
+        f.stageColumns = [](Board &b) {
+            // The stage object holds the camera copied to 10B078, followed
+            // by the other planes. Portrait pairs here use two strips each.
+            fight::KofStage<0x10B0C0, true>(b);
+            FillMargins(b);
+            const auto &v = b.video.s.vram;
+            for (int n = 1; n < 381; ++n) {
+                const int x = v[0x8400 + n] >> 7;
+                const int y = (512 - (v[0x8200 + n] >> 7)) & 511;
+                if ((y == 24 && (x == 8 || x == 280)) ||
+                    (y == 56 && (x == 16 || x == 32 || x == 272 || x == 288))) {
+                    b.video.sceneOffset[n] = b.video.viewLeft + NeoVideo::kMargin;
+                }
+            }
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x03B512, "wide walls", fight::KofWalls);
+                AddHook(0x03B704, "wide camera", fight::KofCamera);
                 AddHook(0x0022CE, "boxes tested", fight::BoxesTested);
             }
         };
@@ -151,6 +214,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x72B4, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1E;
         g.songs = GameSongs();

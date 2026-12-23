@@ -18,3 +18,6 @@ rom/
 tools/m68k/__pycache__/
 tools/z80/__pycache__/
 tools/__pycache__/
+
+# netplay_watch_test writes these where it runs
+netplay_watch_*.log

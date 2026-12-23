@@ -6,9 +6,11 @@
 // (games/breakrev/src/game.cpp), verified in this game's own code and memory: its box test (1D536, run for both
 // fighters from 1D376), its projectiles' test (254C8), its round loop (1BD52, intro 1F748, fight 1F9CC, after a KO
 // 2010E) and its fighter blocks (107140 and 1076A0, 560 bytes apart).
+#include "../../../runtime/breakers_wide.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
+#include "ngcd.h"
 
 namespace neogecomp {
 
@@ -195,10 +197,19 @@ namespace {
         // (where the game tests the fighters' attacks against each other (1D376, both ways) and a projectile's against a
         // fighter (254C8): an attack that lands is marked there (80 in kAttack, a projectile's box cleared), so after
         // the frame it is gone)
+        f.stageColumns = fight::BreakersStage;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x003150, "wide sprite right", fight::BreakersRight);
+                AddHook(0x003162, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x0032CE, "wide sprite right", fight::BreakersRight);
+                AddHook(0x0032E8, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x003806, "wide sprite right", fight::BreakersRight);
+                AddHook(0x003820, "wide sprite left", fight::BreakersLeft);
+                AddHook(0x008B2C, "wide separation", fight::BreakersDistance);
+                AddHook(0x008B3C, "wide half width", fight::BreakersHalfWidth);
                 AddHook(0x01D376, "boxes tested", fight::BoxesTested);
                 AddHook(0x0254C8, "projectile boxes tested", fight::BoxesTested);
             }
@@ -211,6 +222,7 @@ const Game &ThisGame() {
     static const Game game = [] {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x63A3, 0x00, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C;
         g.songs = GameSongs();
