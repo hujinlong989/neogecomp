@@ -389,6 +389,14 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     // Merge the omitted columns by sprite number so a foreground layer
     // still covers the actors and a background layer stays behind them.
     size_t layer = 0;
+    auto placedAt = [&](int n) -> const PlacedColumn * {
+        for (const auto &p : placed) {
+            if (p.sprite == n) {
+                return &p;
+            }
+        }
+        return nullptr;
+    };
     auto scenery = [&](int before) {
         while (layer < layers.size() && layers[layer].first < before) {
             const auto &l = layers[layer++];
@@ -444,7 +452,20 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             x = scb4 >> 7;
             zoomXv = (scb2 >> 8) & 0xF;
         }
-        column(n, x, zoomXv, tt, true);
+        const PlacedColumn *instead = wide && !placed.empty() ? placedAt(n) : nullptr;
+        if constexpr (wide) {
+            const int own = sceneX;
+            if (instead) {
+                sceneX = kSceneRight; // (its own place is only the board's)
+            }
+            column(n, x, zoomXv, tt, true);
+            sceneX = own;
+            if (instead) {
+                column(n, instead->x, zoomXv, tt, false, instead->given ? instead->words : nullptr);
+            }
+        } else {
+            column(n, x, zoomXv, tt, true);
+        }
         if constexpr (wide) {
             if (static_cast<unsigned>(n - ringFirst) < static_cast<unsigned>(ringCount)) {
                 column(n, sceneX - 512, zoomXv, tt, false);
@@ -470,18 +491,20 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                     return zoomXv;
                 };
                 const int step = zoomXv + 1;
-                for (int i = n - 1; i >= strip.first && left > kSceneLeft; --i) {
+                // (a stage that goes round has no first or last column)
+                auto around = [&](int i) { return strip.turn ? strip.first + (i - strip.first + 4 * strip.turn) % strip.turn : i; };
+                for (int i = n - 1; (i >= strip.first || strip.turn) && left > kSceneLeft; --i) {
                     const int z = widthAt(i);
                     left -= z + 1;
-                    column(i, left, z, tt, false);
+                    column(around(i), left, z, tt, false);
                 }
                 int right = sceneX + step;
                 bool active = true; // (a column chained to one that isn't shown isn't either)
-                for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
-                    active = active && (s.vram[0x8200 + i] & 64);
+                for (int i = n + 1; (i <= strip.last || strip.turn) && right < kSceneRight; ++i) {
+                    active = active && i <= strip.last && (s.vram[0x8200 + i] & 64);
                     const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : widthAt(i);
                     if (!active) {
-                        column(i, right, z, tt, false);
+                        column(around(i), right, z, tt, false);
                     }
                     right += z + 1;
                 }
@@ -582,6 +605,10 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
             const int fixed = i - kMargin;
             if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first && !shiftedScene))) {
                 dst[i] = out[fixed];
+                continue;
+            }
+            if (const int edge = fixed < 8 ? 8 : kWidth - 9; fixEdges && (fixed < 8 || fixed >= kWidth - 8) && fixIdx[edge]) {
+                dst[i] = out[edge];
                 continue;
             }
             const int sx = viewLeft + i;

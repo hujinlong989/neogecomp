@@ -35,6 +35,9 @@ struct Facts {
     void (*infiniteTime)(Board &b) = nullptr;
     // Score attack: player 1's score as shown on screen (decimal)
     uint32_t (*score)(const Board &b) = nullptr;
+    // Widescreen (offered when set): what a frame of a stage needs of it, or false for the board's own picture
+    // (arcade::Widescreen, runtime/arcade.h)
+    bool (*scenery)(Board &b) = nullptr;
 };
 
 Game MakeGame(const Facts &facts);

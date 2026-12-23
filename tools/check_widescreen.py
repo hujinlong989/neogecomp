@@ -59,7 +59,7 @@ def check(game, frame, choose, folder, args):
                                            "fatfury1", "fatfury2", "fatfursp", "fatfury3",
                                            "rbff1", "rbffspec", "rbff2",
                                            "wh1", "wh2", "wh2j", "whp",
-                                           "aof", "aof2", "savagere", "doubledr", "aodk", "ninjamas", "kabukikl", "karnovr"):
+                                           "aof", "aof2", "savagere", "doubledr", "aodk", "ninjamas", "kabukikl", "karnovr", "galaxyfg"):
         for direction in (4, 8):
             arena = pan(direction, 450, 2)
             walls = pan(direction, 450, 1)
@@ -169,6 +169,7 @@ if __name__ == "__main__":
         "aodk": (5500, range(1000, 3001, 100)),
         "ninjamas": (3500, range(1000, 3001, 100)),
         "kabukikl": (3500, range(1000, 3001, 100)),
+        "galaxyfg": (5500, range(1000, 3001, 100)),
         "karnovr": (3500, range(1000, 3001, 100)),
     }
     with tempfile.TemporaryDirectory() as temp:

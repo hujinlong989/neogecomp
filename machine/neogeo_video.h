@@ -91,6 +91,7 @@ public:
     struct StageStrip {
         int first = 0, last = 0; // inclusive range of the stage's columns in SCB1
         int fixedFrom = 381;     // screen-relative sprites (portraits)
+        int turn = 0;            // the stage goes round after so many columns (0: it ends)
     };
     StageStrip strip;
     // Optional presentation offsets for individual sprite chains, indexed by
@@ -105,11 +106,20 @@ public:
     };
     std::vector<StageLayer> layers;
     int viewLeft = -kMargin; // source X of the first pixel; FIX stays screen-relative
+    bool fixEdges = false; // a solid fix pixel at the edge of the board's picture (a bar behind the scores) goes on to the wide one's
     struct ExtraColumn {
         int anchor, x; // inherit vertical placement, zoom and priority from this sprite
         uint16_t words[64];
     };
     std::vector<ExtraColumn> extra;
+    // A stage whose columns go round the hardware's 512 pixels, its next ones written just before the board shows them: in
+    // the wide picture such a sprite is drawn at `x` instead of its own place, with `words` for its tiles where `given`
+    struct PlacedColumn {
+        int sprite, x;
+        bool given;
+        uint16_t words[64];
+    };
+    std::vector<PlacedColumn> placed;
     // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
     // itself, where the board's X goes round
     int ringFirst = 0, ringCount = 0;

@@ -3,6 +3,7 @@
 // The beat-'em-ups' shared features (runtime/beat.h). All per-board state lives in Board::featureWords so save states,
 // rewind, run-ahead and online rollback restore it exactly.
 #include "beat.h"
+#include "arcade.h"
 
 #include <cstdio>
 #include <fstream>
@@ -13,7 +14,7 @@ namespace neogecomp::beat {
 namespace {
     Facts g_facts;
 
-    enum Feature { kFreePlay, kStartStage, kInfHealth, kInfLives, kInfTime, kFeatures };
+    enum Feature { kFreePlay, kStartStage, kInfHealth, kInfLives, kInfTime, kWide, kFeatures };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
         const int at = g_at[f];
@@ -134,6 +135,9 @@ namespace {
     }
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        if (g_facts.scenery) {
+            arcade::Widescreen(b, Value(values, kWide) > 0 && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
+        }
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
         if (scoreAttack) {
             // Free play OFF (MVS DIP 7 set); Start at stage and all cheats disabled
@@ -272,6 +276,10 @@ Game MakeGame(const Facts &facts) {
     }
     if (facts.infiniteTime) {
         add(kInfTime, {"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still.", 0, {}});
+    }
+
+    if (facts.scenery) {
+        add(kWide, arcade::WidescreenFeature());
     }
 
     if (facts.score && facts.inGame) {
