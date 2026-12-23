@@ -17,6 +17,7 @@
 //   0x108D1C, 0x108D20 (u16) : lives, this one too
 //   0x109BEC, 0x109BF0, 0x109BF4, 0x109BF8 (u16) : the front layer's X and Y, the back layer's
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/ring.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
 
@@ -220,6 +221,43 @@ namespace {
         }
     }
 
+    // Widescreen: the planes' columns past the board's edges, from the maps as 006504-00669C read them: a map's address, how
+    // many columns, how many rows, the bits its two flags set and its first tile; a column is a word a row
+    struct Plane {
+        uint32_t map, x, y;
+        int first;
+    };
+    constexpr Plane kPlanes[2] = {{0x109670, 0x109BEC, 0x109BF0, 177}, {0x109674, 0x109BF4, 0x109BF8, 3}};
+    constexpr uint32_t kPalettes = 0xC8000;
+    void PlaceColumns(Board &b) {
+        b.video.columns.clear();
+        b.video.viewLeft = b.video.SettledView();
+        for (const Plane &plane : kPlanes) {
+            const uint32_t map = ring::At(Long(b, plane.map));
+            const int across = ring::RomWord(b, map + 4), down = ring::RomWord(b, map + 6), y = Word(b, plane.y) >> 4;
+            const uint32_t cells = ring::At(ring::RomLong(b, map)), flags = ring::RomWord(b, map + 8), base = ring::RomWord(b, map + 10);
+            ring::Add(b, plane.first, ring::Moved(b, plane.first, Word(b, plane.x)), 0, [&](int column, uint16_t *words) {
+                if (column < 0 || column >= across) {
+                    return false;
+                }
+                for (int row = y; row < std::min(y + 16, down); row++) {
+                    const uint16_t cell = ring::RomWord(b, cells + static_cast<uint32_t>(column * down + row) * 2);
+                    const uint32_t tile = ((cell & 0x3FFF) + base) & 0xFFFF;
+                    words[(row & 31) * 2] = static_cast<uint16_t>(tile);
+                    words[(row & 31) * 2 + 1] = static_cast<uint16_t>(b.program[kPalettes + tile] << 8 | (cell & 0x8000 ? 1 << (flags >> 8 & 7) : 0) |
+                                                                      (cell & 0x4000 ? 1 << (flags & 7) : 0));
+                }
+                return true;
+            });
+        }
+        ring::Sort(b);
+    }
+    bool Scenery(Board &b) {
+        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through how to play and the choice of a world; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage, bool) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : InStage(b))) {
@@ -262,6 +300,7 @@ namespace {
         f.boxes = ReadBoxes;
         f.boxKinds = (1u << HitBox::Ship) | (1u << HitBox::Bullet) | (1u << HitBox::Body) | (1u << HitBox::Shot) |
                      (1u << HitBox::Pickup);
+        f.scenery = Scenery;
         return f;
     }
 } // namespace
