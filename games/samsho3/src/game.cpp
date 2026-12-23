@@ -297,6 +297,7 @@ namespace {
             k.numbers = 0x40F;
             k.stand = 0x0271D0;
             k.shadow = 0x06F3DE;
+            k.otherShadows = 0x23;
             k.step = 0x0030B4;
             k.nothing = 0x012262;
             k.blocks = kBlocks;

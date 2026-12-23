@@ -810,7 +810,8 @@ void BeforeFrame(Board &b, const std::vector<int> &given) {
         g.background = Background(values);
     }
     g.size = Pick(kSizes, Value(values, kSize));
-    const bool own = g.size == 4 && !ui.panX && !ui.panY; // (where the board has it, at its own size)
+    // (where the board has it, at its own size, and on a floor: a shadow may be in its character's own palettes)
+    const bool own = g.size == 4 && !ui.panX && !ui.panY && !Plain();
     NeoVideo::Parts &parts = b.video.parts;
     parts.on = true;
     parts.kind = g_d.kind;
