@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-beta.1
+
+109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training
+aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and thirteen
+action games more, and every game can show a frame time graph.
 
 - **The sticks can be given to any action**: each way of the right stick, and of the left one, in the launcher's
   Controllers page and in the game's own Set up buttons. The right stick was not heard at all. A way of the left stick
@@ -9,15 +13,6 @@
   launcher alone, so the game played the controller as if it had not been set up. The layout keeps the right stick now
   too (one saved before has none: Reset to default, or set it up again). An arcade stick the system knows only as a
   joystick plays as well, as it did in the launcher.
-
-## Unreleased
-
-## 0.5.0-beta.1
-
-109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training
-aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and thirteen
-action games more, and every game can show a frame time graph.
-
 - **Model viewer** in the fighting games: any character by itself, at any size, on a stage or a plain colour, through
   every one of its animations a frame at a time, from a panel on the picture; and saved as pictures, a sheet, an animated PNG
   and a GIF
