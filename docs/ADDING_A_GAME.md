@@ -46,7 +46,7 @@ a thing (no throw boxes, no power gauge), say so in a comment and in the README'
 | Hit boxes as the game's own collision test reads them, on the fighters at every zoom | `boxes`, `boxKinds`, `start` hook, `zoom` |
 | Frame data, frame meter, combo readout, input history, the Dummy page | `act` (the rest is the toolkit's) |
 | Match replays: one file a match, cut where the game ends the match; Coin takes over the computer's side | `round`, `roundIsMatch`, `match`, `givenToPerson` |
-| Model viewer: one character alone, any animation a frame at a time, saved as pictures (Garou so far; the others follow) | `model`: a `model::Description` (`runtime/model.h`; `games/garou/src/model_facts.cpp`), `tools/check_model_viewer.sh` |
+| Model viewer: one character alone, any animation a frame at a time, saved as pictures | `model`: a `model::Description` (`runtime/model.h`; `games/garou/src/model_facts.cpp`), `tools/check_model_viewer.sh` |
 
 A feature added to one fighting game later (a new training tool, a new replay control) is added to all of them, in
 the toolkit, with each game's facts.
@@ -439,6 +439,7 @@ game gives its addresses, `games/kof98/src/game.cpp`); a game alone on its engin
    What else is around them (shadows, a waiting team, the faces beside the life bars) is objects of the round.
 5. **The palettes** player 1's sprites are drawn in, and no other object's (`kind`), and the feet's place (`anchor`).
 
-`tools/check_model_viewer.sh ROMS HEADLESS COUNT` must then say ok for every character. It does not see everything: look
+`tools/check_model_viewer.sh ROMS HEADLESS COUNT` must then say ok for every character: it goes through each one's whole list, as
+the last entries are where a table's end is taken for an animation and the game begins again. It does not see everything: look
 at pictures of several characters at 1x and 2x, on more than one stage, of the character played (Start) and after C, and
 with a plain background, in which nothing but the character may be left.

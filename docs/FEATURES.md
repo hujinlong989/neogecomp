@@ -56,7 +56,7 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
 
 ## Model viewer
 
-**Alternative modes, Model viewer** (Garou so far): one character by itself, on any stage or on white, black, grey or
+**Alternative modes, Model viewer** (the fighting games): one character by itself, on any stage or on white, black, grey or
 green, from a quarter of its own size to 25 times. Everything is on a panel beside the character, worked with player 1's
 controls:
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Model viewer** (Garou: Mark of the Wolves): any character by itself, at any size, on a stage or a plain colour, through
+- **Model viewer** in the fighting games: any character by itself, at any size, on a stage or a plain colour, through
   every one of its animations a frame at a time, from a panel on the picture; and saved as pictures, a sheet, an animated PNG
   and a GIF
 - A loading screen in place of the game racing by, wherever it is run on to where something begins: Start training, a mode or a

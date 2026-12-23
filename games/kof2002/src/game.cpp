@@ -58,6 +58,9 @@ namespace {
             fight::KofModel k;
             k.lists = 0x0C4D6C; // (65F4)
             k.records = 0x200002;
+            k.pictures = {0x200002, 0x400000}; // (64B6)
+            k.pieces = {0x007330, 0x200000}; // (6614)
+            k.piecesTables = true;
             k.bank = 0x300000;
             k.twoSets = 20; // (May Lee)
             k.stand = 0x02DE48;

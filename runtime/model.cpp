@@ -686,6 +686,9 @@ namespace {
         if (g_reporting == Reporting::Not) {
             g_reporting = Reporting::Shown;
         }
+        // (the picture just made is of the frame before: the animation then shown has it still)
+        frames++;
+        empty += !g.seen;
         if (g.choice != shown) {
             if (shown) {
                 printf("model: %s %d %d\n", AnimationName(shown).c_str(), frames, empty);
@@ -698,8 +701,6 @@ namespace {
             shown = g.choice;
             frames = empty = 0;
         }
-        frames++;
-        empty += !g.seen;
         if (g_reporting == Reporting::Round && g.seen && frames > kSettleFrames) { // (its own by now, not the last one's)
             Command(b, g_firstCommand + kSaveAnimation);
             g_reporting = Reporting::Saving;
@@ -809,7 +810,8 @@ void BeforeFrame(Board &b, const std::vector<int> &given) {
         g.background = Background(values);
     }
     g.size = Pick(kSizes, Value(values, kSize));
-    const bool own = g.size == 4 && !ui.panX && !ui.panY && !Plain(); // (where the board has it, at its own size, on a stage)
+    // (where the board has it, at its own size, and on a floor: a shadow may be in its character's own palettes)
+    const bool own = g.size == 4 && !ui.panX && !ui.panY && !Plain();
     NeoVideo::Parts &parts = b.video.parts;
     parts.on = true;
     parts.kind = g_d.kind;
