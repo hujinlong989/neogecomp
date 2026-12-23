@@ -20,6 +20,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
 #include "../../../runtime/samsho_wide.h"
+#include "../../../runtime/aof_model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -32,7 +33,7 @@ namespace {
     constexpr uint32_t kObjects[2] = {0x109000, 0x10A000}, kObjectSize = 0x100, kObjectCount = 16;
     constexpr uint32_t kCameraX = 0x109790, kCameraY = 0x109794, kShakeY = 0x10979A, kShake = 0x1097B4, kZoom = 0x1097E4;
     // In a fighter's block, and an object's
-    constexpr uint32_t kX = 0x10, kY = 0x14, kHeight = 0x18, kDoing = 0x40, kFacing = 0x5E, kFlags = 0x60, kLife = 0x6C;
+    constexpr uint32_t kX = 0x10, kY = 0x14, kHeight = 0x18, kDoing = 0x40, kFacing = 0x5E, kFlags = 0x60, kCharacter = 0x62, kLife = 0x6C;
     constexpr uint32_t kHits = 0x6A, kHitBy = 0x6B, kBoxOn = 0x70, kLeft = 0x76, kRight = 0x78, kTop = 0x7A, kBottom = 0x7C;
     constexpr int kLines = 240; // (where its heights count from: 16 lines under the picture)
 
@@ -69,8 +70,54 @@ namespace {
         }
     }
 
+    // --- the model viewer (runtime/aof_model.h) ---
+    // The states whose routines (at 01B70E) do nothing (01B83E) and wait for an animation to be over (01B850); a piece's
+    // routine by its number (009348): D a shadow's, 4 none, 12, 16 and 1A what is thrown. A character's number is one more than here
+    fight::AofModel Animations() {
+        fight::AofModel m;
+        m.number = 0x54, m.time = 0x56, m.speed = 0x58, m.frame = 0x5A, m.flags = 0x5F, m.facing = 0x5E, m.request = 0x42, m.moves = 0x5B;
+        m.x = kX, m.height = kHeight, m.speeds = 0x20;
+        m.fine = true;
+        m.state = kDoing, m.over = 0xA69;
+        m.still = 0x09, m.waits = 0x1A;
+        m.shadow = 0x500;
+        m.boxOn = kBoxOn, m.boxTop = kTop;
+        m.shadowDrawn = 0x0D, m.nothing = 0x04;
+        m.thrown = {0x12, 0x16, 0x1A};
+        m.cameraX = kCameraX;
+        // (80 numbers each, one character after another)
+        m.first = [](int character) { return 0x100u + 0x80u * static_cast<uint32_t>(character); };
+        m.count = [](int) { return 0x80; };
+        return m;
+    }
+    const model::Description &Model() {
+        static const model::Description description = [] {
+            model::Description m = fight::AofDescription(Animations());
+            m.characters = {"Ryo", "Robert", "Eiji", "Jack", "Lee", "King", "Mickey", "John", "Mr. Big", "Takuma", "Yuri", "Temjin", "Geese"};
+            m.stages = {"Ryo: stable", "Robert: mansion", "Eiji: airport", "Jack: bar", "Lee: tram street", "King: fairground", "Mickey: boxing gym",
+                        "John: hangar", "Mr. Big: garage", "Takuma: dojo", "Yuri: gym", "Temjin: docks", "Geese: office"};
+            // (the characters as the select screen leaves them: the match is on player 2's stage)
+            m.choose = [](Board &b, int character, int stage) {
+                fight::SetWord(b, Fighter(0) + kCharacter, static_cast<uint16_t>(character + 1));
+                fight::SetWord(b, Fighter(1) + kCharacter, static_cast<uint16_t>(stage + 1));
+            };
+            m.ready = [](const Board &b) { return Fighting(b) && fight::Word(b, kClock) != 0x603C; };
+            m.kind = [](uint8_t palette) {
+                return palette >= 0x80 && palette < 0x90 ? NeoVideo::Parts::Model : NeoVideo::Parts::Stage;
+            };
+            m.largeLift = 72;
+            m.anchor = [](const Board &b, int &x, int &y) {
+                x = fight::Word(b, Fighter(0) + kX) - fight::Word(b, kCameraX);
+                y = kLines - (fight::Word(b, Fighter(0) + kY) - fight::Word(b, kCameraY) - fight::Word(b, kShakeY) - fight::Word(b, kShake));
+            };
+            return m;
+        }();
+        return description;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.model = &Model();
         f.fighting = Fighting;
         f.selectAfterJoin = 75; // (player 2 comes in only as the How to play ends, and the select screen follows)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
