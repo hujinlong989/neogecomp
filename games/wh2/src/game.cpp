@@ -30,6 +30,7 @@
 // (+04) is 042B6A or 042C4C while its side still chooses
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -187,10 +188,14 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests them: projectiles, then the fighters' attacks)
+        f.strip.fixedFrom = 330; // (the portraits)
+        f.stageAtPicture = true;
+        f.stageColumns = fight::AdkStage<0x10821A, -160, 160>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x03621C, "wide walls", fight::AdkWalls<0x10C104, 0x5400, 0xCC00, 0x10821A, -160, 160>);
                 AddHook(0x035E26, "boxes tested", fight::BoxesTested);
             }
         };

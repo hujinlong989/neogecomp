@@ -403,7 +403,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 const int n = l.first + i;
                 const int start = l.x + i * l.scaleX / 16;
                 const int end = l.x + (i + 1) * l.scaleX / 16;
-                if (end <= kSceneLeft || start >= kSceneRight || start == end || (s.vram[0x8200 + n] & 127)) {
+                if (end <= kSceneLeft || start >= kSceneRight || start == end || (!l.repeat && (s.vram[0x8200 + n] & 127))) {
                     continue;
                 }
                 column(n, start, end - start - 1, 0, false);
@@ -424,7 +424,8 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             } else {
                 sceneX = scb4 >> 7;
                 const bool stage = strip.first && n >= strip.first && n <= strip.last && (scb3 & 63) == 32;
-                if (sceneX >= (stage ? 256 : kSceneRight)) {
+                // (one that begins past the view's right end is only seen where it goes round to the left)
+                if (sceneX >= (stage ? 256 : viewLeft + kWideWidth)) {
                     sceneX -= 512;
                 }
                 sceneX += sceneOffset[n];
@@ -445,6 +446,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         }
         column(n, x, zoomXv, tt, true);
         if constexpr (wide) {
+            if (static_cast<unsigned>(n - ringFirst) < static_cast<unsigned>(ringCount)) {
+                column(n, sceneX - 512, zoomXv, tt, false);
+            }
             if (!(scb3 & 64)) {
                 for (const auto &c : extra) {
                     if (c.anchor == n) {
@@ -472,8 +476,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                     column(i, left, z, tt, false);
                 }
                 int right = sceneX + step;
+                bool active = true; // (a column chained to one that isn't shown isn't either)
                 for (int i = n + 1; i <= strip.last && right < kSceneRight; ++i) {
-                    const bool active = s.vram[0x8200 + i] & 64;
+                    active = active && (s.vram[0x8200 + i] & 64);
                     const int z = active ? (s.vram[0x8000 + i] >> 8) & 15 : widthAt(i);
                     if (!active) {
                         column(i, right, z, tt, false);
@@ -612,6 +617,9 @@ void NeoVideo::LineEnd(int line, uint32_t *picture, bool draw) {
         if (widePicture.empty()) {
             DrawSprites<false>(next);
         } else {
+            if (next == kFirstLine && beforeScene) {
+                beforeScene(beforeSceneOf);
+            }
             DrawSprites<true>(next);
         }
     }

@@ -5,6 +5,7 @@
 // The packed word at +88 holds the count and first index in a list of six-byte records.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/fatfury_wide.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -12,7 +13,7 @@
 namespace neogecomp {
 namespace {
     using namespace fight;
-    constexpr uint32_t kP1 = 0x100300, kStage = 0x100B00;
+    constexpr uint32_t kP1 = 0x100300, kStage = 0x100B00, kCamera = 0x100A32;
     constexpr uint32_t kRound = 0x10AAD9, kPhase = 0x100B89, kClock = 0x10092A;
 
     uint32_t Block(int p) { return kP1 + 0x100 * p; }
@@ -165,10 +166,14 @@ namespace {
         };
         f.boxKinds = 1u << HitBox::Push | 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack | 1u << HitBox::Throw;
+        f.stageAtPicture = true;
+        f.stageColumns = fight::FuryStage<kStage, kCamera, 0x64, 0x74>;
         f.start = [](Board &) {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x018FF0, "wide left wall", fight::FuryWall<kCamera, false, 320, 1>);
+            AddHook(0x01901A, "wide right wall", fight::FuryWall<kCamera, true, 320, 1>);
             AddHook(0x028904, "collision test", fight::BoxesTested);
             AddHook(0x013E14, "ground throw", Throw);
             AddHook(0x013EFE, "air throw", Throw);

@@ -380,15 +380,26 @@ namespace {
         }
     }
 
+    void Scenery(Board &b) {
+        b.video.extra.clear();
+        b.video.layers.clear();
+        b.video.ringCount = 0;
+        b.video.viewLeft = -NeoVideo::kMargin;
+        if (!b.video.widePicture.empty() && g_facts.stageColumns) {
+            g_facts.stageColumns(b);
+        }
+    }
+
     void BeforeFrame(Board &b, const std::vector<int> &values) {
         if (g_facts.strip.first || g_facts.stageColumns) {
             b.video.strip = g_facts.strip;
             b.video.Wide(Value(values, kWide) > 0 && Fighting(b));
-            b.video.extra.clear();
-            b.video.layers.clear();
-            b.video.viewLeft = -NeoVideo::kMargin;
-            if (!b.video.widePicture.empty() && g_facts.stageColumns) {
-                g_facts.stageColumns(b);
+            b.video.beforeScene = nullptr;
+            if (!b.video.widePicture.empty() && g_facts.stageAtPicture) {
+                b.video.beforeScene = [](void *board) { Scenery(*static_cast<Board *>(board)); };
+                b.video.beforeSceneOf = &b;
+            } else {
+                Scenery(b);
             }
         }
         g_values = &values;

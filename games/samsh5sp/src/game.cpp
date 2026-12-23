@@ -26,6 +26,7 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at end of 0301BE)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_wide.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -316,10 +317,13 @@ namespace {
             z.y = 208.0f;
             return true;
         };
+        f.stageColumns = fight::SamshoStage<40>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x04D2C0, "wide left wall", fight::SamshoWall<kZoomX, false>);
+                AddHook(0x04D2CE, "wide right wall", fight::SamshoWall<kZoomX, true>);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };

@@ -18,6 +18,8 @@
 //   109790, 109794   the camera's x and y; 10979A and 1097B4 the picture's shakes; 1097E4 the zoom (100 full size)
 //   109EF6, 109EF7   each side's character chosen at the select screen (2)
 #include "../../../runtime/fight.h"
+#include "../../../runtime/edges_wide.h"
+#include "../../../runtime/samsho_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -112,10 +114,15 @@ namespace {
             z.y = kLines;
             return true;
         };
+        f.stageColumns = [](Board &b) {
+            fight::ViewOn(b.video, fight::WholePlane<1, 48>(b.video));
+            fight::WholePlane<81, 48>(b.video);
+        };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x00B38C, "wide walls", fight::WideWalls<0x1097F0, 0x1097E4, 768>);
                 AddHook(0x0F6B48, "boxes tested", fight::BoxesTested);
             }
         };

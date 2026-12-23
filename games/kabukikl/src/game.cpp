@@ -45,6 +45,14 @@ namespace {
     uint32_t Long(const Board &b, uint32_t address) {
         return static_cast<uint32_t>(fight::Word(b, address) & 0xFFFF) << 16 | static_cast<uint32_t>(fight::Word(b, address + 2) & 0xFFFF);
     }
+    // (the program, as the 68000 sees it: what 200000 shows is a bank)
+    int RomWord(const Board &b, uint32_t at) {
+        at = at >= 0x200000 ? at - 0x200000 + b.l.bankBase : at;
+        return at + 1 < b.program.size() ? b.program[at] << 8 | b.program[at + 1] : 0;
+    }
+    uint32_t RomLong(const Board &b, uint32_t at) {
+        return static_cast<uint32_t>(RomWord(b, at)) << 16 | static_cast<uint32_t>(RomWord(b, at + 2));
+    }
     // (an object's address; 0 none)
     uint32_t Pointer(const Board &b, uint32_t address) {
         const uint32_t at = Long(b, address);
@@ -60,6 +68,73 @@ namespace {
     float StageLift(const Board &b) {
         const uint32_t stage = Pointer(b, kStage);
         return stage ? static_cast<float>(fight::Word(b, stage + kLift)) : 0.0f;
+    }
+
+    // How much more of the stage, 640 pixels, the wider picture shows on a side
+    int Room(const Board &b, bool right) {
+        const int left = -static_cast<int>(StageX(b));
+        return std::clamp(right ? 320 - left : left, 0, NeoVideo::kMargin);
+    }
+
+    // A fighter is stopped 48 pixels from the picture's sides: D1 is where, as it is about to be tried
+    template<bool right> bool WideWall(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            c.d[1] += static_cast<uint32_t>((right ? Room(b, true) : -Room(b, false)) * 0x10000);
+        }
+        return false;
+    }
+
+    // The stage's 40 columns: a pointer to each from its object, to a count and as many tiles. 21 are shown, each a sprite by
+    // itself. A second object may have them in another light, one or the other shown, and each has two places by turns.
+    void ColumnsBeyond(Board &b, uint32_t stage, int first) {
+        constexpr int kShown = 21, kColumns = 40;
+        auto &video = b.video;
+        const auto &v = video.s.vram;
+        const uint32_t pointers = Long(b, stage + 0x3E);
+        const auto column = [&](int k) { return RomLong(b, pointers + static_cast<uint32_t>(k) * 4); };
+        // Which of the columns one that is shown is: as its sprite has it, a frame behind the object
+        int from = -1, x = 0;
+        for (int n = first; n < first + kShown && from < 0; ++n) {
+            const int at = ((v[0x8400 + n] >> 7) + 64) % 512 - 64;
+            if (!(v[0x8200 + n] & 63) || at < 0 || at >= 320) {
+                continue;
+            }
+            const int guess = (at - fight::Word(b, stage + kX) + 8) / 16;
+            for (int k : {guess, guess - 1, guess + 1}) {
+                if (k >= 0 && k < kColumns && RomWord(b, column(k) + 2) == v[n * 64] && RomWord(b, column(k) + 14) == v[n * 64 + 6]) {
+                    from = k;
+                    x = at;
+                    break;
+                }
+            }
+        }
+        for (int k = 0; k < kColumns && from >= 0; ++k) {
+            const int at = x + (k - from) * 16;
+            if (at <= -NeoVideo::kMargin * 2 - 16 || at >= 320 + NeoVideo::kMargin * 2 || (at >= 0 && at <= 304)) {
+                continue;
+            }
+            auto &extra = video.extra.emplace_back();
+            extra.anchor = first;
+            extra.x = at;
+            std::fill(std::begin(extra.words), std::end(extra.words), uint16_t{0});
+            const uint32_t data = column(k);
+            const int words = std::min(RomWord(b, data), 32) * 2;
+            for (int i = 0; i < words; ++i) {
+                extra.words[i] = static_cast<uint16_t>(RomWord(b, data + 2 + static_cast<uint32_t>(i) * 2));
+            }
+        }
+    }
+    void StageColumns(Board &b) {
+        b.video.viewLeft = Room(b, true) - Room(b, false) - NeoVideo::kMargin;
+        for (int light = 0; light < 2; ++light) {
+            const uint32_t stage = Pointer(b, kStage + 4 * static_cast<uint32_t>(light));
+            for (int first : {1 + 21 * light, 191 + 21 * light}) {
+                if (stage && (b.video.s.vram[0x8200 + first] & 63)) {
+                    ColumnsBeyond(b, stage, first);
+                }
+            }
+        }
     }
 
     bool Fighting(const Board &b) {
@@ -173,10 +248,16 @@ namespace {
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard | 1u << HitBox::Push | 1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (each object's hit test)
+        f.stageAtPicture = true;
+        f.stageColumns = StageColumns;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
+                AddHook(0x028A10, "wide walls", WideWall<false>);
+                AddHook(0x028A2C, "wide walls", WideWall<true>);
+                AddHook(0x028A54, "wide walls", WideWall<false>);
+                AddHook(0x028A76, "wide walls", WideWall<true>);
                 AddHook(0x02FDE8, "boxes tested", fight::BoxesTested);
             }
         };

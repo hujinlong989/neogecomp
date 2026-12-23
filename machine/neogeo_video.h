@@ -101,6 +101,7 @@ public:
     // though the tiles in SCB1 and the layer placement are still available.
     struct StageLayer {
         int first, count, x, y, rows, scaleX, scaleY;
+        bool repeat = false; // drawn even where a column is on the screen: the scenery goes round
     };
     std::vector<StageLayer> layers;
     int viewLeft = -kMargin; // source X of the first pixel; FIX stays screen-relative
@@ -109,7 +110,14 @@ public:
         uint16_t words[64];
     };
     std::vector<ExtraColumn> extra;
+    // Sprites (a first and a count) making one chain as long as the hardware's 512 pixels around: drawn once more before
+    // itself, where the board's X goes round
+    int ringFirst = 0, ringCount = 0;
     std::vector<uint32_t> widePicture;
+    // Called as the wide picture's first line is about to be drawn: the scenery above made from the sprites as they are
+    // shown, the game done changing them
+    void (*beforeScene)(void *) = nullptr;
+    void *beforeSceneOf = nullptr;
     void Wide(bool on);
     void Serialize(Archive &ar);
     static uint32_t Colour(uint16_t c);

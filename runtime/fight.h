@@ -37,6 +37,8 @@ enum class Act : uint8_t {
 struct Facts {
     NeoVideo::StageStrip strip;
     void (*stageColumns)(Board &) = nullptr;
+    // Made as the picture begins and not before the frame: for a game whose sprites are half changed as a frame begins
+    bool stageAtPicture = false;
     // Whether a round is being fought (its intro and KO too; not the select screens or the BIOS's). The other facts
     // are read only then
     bool (*fighting)(const Board &b) = nullptr;
