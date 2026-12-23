@@ -9,11 +9,11 @@
 //   108406           the round's clock: seconds in BCD, then ticks from 3C
 //   108421           what runs: bits 0-3 0 a fight, 1 How to play, 2 the select screen; bit 4 two players
 //   1090E0, 1091E0   who plays each side: 60 a person, 01 the computer
-//   109280, 109380   the fighters: 10 x in the stage, 18 height off the ground, 40 (a byte) what it is doing, 5E bit 0
-//                    facing right, 60 its flags (bit 14 hit or guarding), 6C life; and for each side at 1094A2 (and 1095A2)
+//   109280, 109380   the fighters: 10 x in the stage, 18 height off the ground, 40 (a byte) what it is doing, 60 its
+//                    flags (bit 14 hit or guarding), 6C life; and for each side at 1094A2 (and 1095A2)
 //                    an eighth of the round's full life, 1094A4 its spirit
 //   109000..109F00   player 1's objects, a block of 100 each, 10A000..10AF00 player 2's: 00 (a word) its routine's number, 0
-//                    none; 6A what it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its
+//                    none; 5E bit 0 facing right (each side's first is its fighter's body); 6A what it can hit, 6B what can hit it, 70 its box on (0 none, bit 7 hit already), 76 and 78 its
 //                    left and right, 7C and 7A its bottom and top (the stage's x; heights from the ground)
 //   109790, 109794   the camera's x and y; 10979A and 1097B4 the picture's shakes; 1097E4 the zoom (100 full size)
 //   109EBE, 109FBE   1 once each side's character is chosen at the select screen (00C7F4)
@@ -125,7 +125,7 @@ namespace {
         f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };
         f.airborne = [](const Board &b, int p) { return fight::Word(b, Fighter(p) + kHeight) > 0; };
-        f.facingRight = [](const Board &b, int p) { return (fight::Byte(b, Fighter(p) + kFacing) & 1) != 0; };
+        f.facingRight = [](const Board &b, int p) { return (fight::Byte(b, kObjects[p] + kFacing) & 1) != 0; };
         f.life = [](const Board &b, int p) { return std::max(0, fight::Word(b, Fighter(p) + kLife)); };
         f.setLife = [](Board &b, int p, int life) { fight::SetWord(b, Fighter(p) + kLife, static_cast<uint16_t>(life)); };
         f.lifeFull = 0x80; // (two players'; against the computer a match may begin with less)
