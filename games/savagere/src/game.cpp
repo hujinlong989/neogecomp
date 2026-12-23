@@ -185,6 +185,7 @@ namespace {
     constexpr uint32_t kActions = 0x05F9CE, kComposites = 0x061E0E;
     constexpr uint32_t kStand = 0x03C29C, kDraw = 0x01EB5A, kNothing = 0x01EB2A, kShadow = 0x02FA78; // (routines: standing begun; stepped and drawn, no more; an `rts`; a fighter's shadow)
     constexpr int kModelFrames = 0x80, kActionCount = 0x160;
+    constexpr int kEffects = 312; // (from here to 351 every character's table has the same: flames, dust, sparks, nobody in them)
     constexpr uint32_t kAction = 0x3C, kFrameTime = 0x40, kFrameNumber = 0x41, kFrameSpent = 0x42, kNextRecord = 0x44, kFrameFlags = 0x4A, kOwner = 0xB0;
 
     void SetLong(Board &b, uint32_t address, uint32_t value) {
@@ -230,11 +231,26 @@ namespace {
         }
         return RecordAt(b, FramesOf(b, word), frame & 0xFF);
     }
-    // (a frame: never 0, a later one of the same action larger. A word 0 is Hayate's, and in another's table a number not
-    // used)
+    // Whose a picture is, by its number: each fighter's are 200 numbers or more together, those of two built alike in one (by
+    // the first of them). -1: an effect, anybody's
+    int OwnerOf(uint32_t picture) {
+        constexpr int8_t kOwners[] = {0, 1, 2, 2, 4, 5, 6, 8, 7, 7, 9};
+        if ((picture >= 0x0DC0 && picture < 0x0E00) || (picture >= 0x1600 && picture < 0x17E0) || picture >= 0x1800) {
+            return -1;
+        }
+        return picture >= 0x1400 ? 9 : kOwners[picture >> 9];
+    }
+    // (another fighter's pictures would be in the wrong colours: a number not used has a 0, Hayate's first, and the tables of
+    // Joker, Chung, Gordon and the grown Chung have others' from 206 to 221)
+    bool AnothersPictures(const Board &b, int character, uint32_t frame) {
+        constexpr int8_t kLike[] = {0, 1, 2, 2, 4, 5, 6, 7, 8, 9, 9, 7};
+        const int owner = OwnerOf(ProgramWord(b, RecordOf(b, character, frame) + 2));
+        return owner >= 0 && owner != kLike[character];
+    }
+    // (a frame: never 0, a later one of the same action larger)
     uint32_t ModelAnimation(const Board &b, int character, int list, int index) {
         const int action = list * 256 + index;
-        if (action >= kActionCount || (character && !ActionWord(b, character, action))) {
+        if (action >= kActionCount) {
             return 0;
         }
         const uint32_t frame = 0x1000000u | static_cast<uint32_t>(action) << 8;
@@ -243,7 +259,7 @@ namespace {
                 return 0;
             }
         }
-        return RecordOf(b, character, frame) ? frame : 0;
+        return RecordOf(b, character, frame) && (action >= kEffects || !AnothersPictures(b, character, frame)) ? frame : 0;
     }
     int ModelTime(const Board &b, int character, uint32_t frame) {
         const int time = ProgramByte(b, RecordOf(b, character, frame) + 1);
@@ -281,12 +297,12 @@ namespace {
             }
         }
     }
-    // Whether what is shown is one of the effects every character's table ends with (312 to 351: flames, dust, sparks), with
-    // nobody in it. A fighter's shadow is in palette 21, which some of these are in too: they are shown without one
+    // Whether what is shown is one of those effects. A fighter's shadow is in palette 21, which some of them are in too: they
+    // are shown without one
     bool g_effectShown = false;
     void ModelShow(Board &b, int character, uint32_t frame) {
         const int action = static_cast<int>(frame >> 8 & 0xFFFF);
-        g_effectShown = frame && action >= 312 && action <= 351;
+        g_effectShown = frame && action >= kEffects;
         if (g_effectShown) {
             EachPiece(b, "SHADOW ", Block(b, 0), [&](uint32_t at) { SetLong(b, at, kNothing); });
         }
