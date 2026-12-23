@@ -138,7 +138,7 @@ namespace {
     // The characters of the match and the stage (words, read as it is set up: 2AA3A4)
     constexpr uint32_t kPicked = 0x105C3C, kStage = 0x105C1E;
     constexpr uint32_t kEntered = 0x22, kLeft = 0x10, kNext = 0x14, kScript = 0x18, kSpeedX = 0x24, kSpeedY = 0x26, kDrawnAs = 0x34;
-    constexpr int kCharacters = 12, kPerList = 0x200, kHighCount = 0x80;
+    constexpr int kCharacters = 12, kYacopu = 9, kPerList = 0x200, kHighCount = 0x80;
     constexpr size_t kMostSteps = 0x100;
 
     struct Step {
@@ -148,7 +148,10 @@ namespace {
     };
     using Shown = model::Shown<Step>;
     uint32_t ScriptOf(const Board &b, int character, int list, int index) {
-        const uint32_t table = RomLong(b, (list ? kHighStates : kStates) + 4u * static_cast<uint32_t>(character));
+        const uint32_t tables = (list ? kHighStates : kStates) + 4u * static_cast<uint32_t>(character), table = RomLong(b, tables);
+        if (character + 1 < kCharacters && RomLong(b, tables + 4) == table) {
+            return 0; // (Yacopu's from 200 are the next one's, Rouwe's)
+        }
         const uint32_t mine = table + 4u * static_cast<uint32_t>(index);
         // (the table goes on to the first script)
         const uint32_t script = index < (list ? kHighCount : kPerList) && mine < RomLong(b, table) ? RomLong(b, mine) : 0;
@@ -169,6 +172,13 @@ namespace {
         const uint32_t record = RomLong(b, RomLong(b, 0x02109E + 4u * static_cast<uint32_t>(character)) + picture);
         return (Rom(b, record + 1) || RomWord(b, record + 2) > 1) && RomWord(b, record + 6) < 0x140;
     }
+    // Whether a picture of Yacopu's is of him turning into another fighter: it is in the colours from the fifth on past his own
+    // (the high byte of its record's word 8, or 0A in a record of the second kind), which are not his as he stands here
+    bool Turned(const Board &b, int character, uint32_t picture) {
+        const uint32_t record = RomLong(b, RomLong(b, 0x02109E + 4u * static_cast<uint32_t>(character)) + picture);
+        const uint32_t kind = Rom(b, record);
+        return character == kYacopu && kind && Rom(b, record + (kind == 1 ? 8 : 0xA)) >= 5;
+    }
     Shown Expand(const Board &b, int character, uint32_t at) {
         Shown s;
         while (s.steps.size() < kMostSteps) {
@@ -185,7 +195,8 @@ namespace {
         }
         model::EndIfHeld(s);
         const bool drawn = std::any_of(s.steps.begin(), s.steps.end(), [&](const Step &step) { return Drawn(b, character, step.picture); });
-        return drawn ? s : Shown{};
+        const bool turned = std::any_of(s.steps.begin(), s.steps.end(), [&](const Step &step) { return Turned(b, character, step.picture); });
+        return drawn && !turned ? s : Shown{};
     }
     using States = model::Scripts<Step, ScriptOf, Expand, 2, kPerList>;
 
