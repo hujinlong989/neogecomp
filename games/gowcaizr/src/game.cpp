@@ -124,6 +124,14 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // (the whole stage is loaded into the sprites after 103FA4, as many as 103FA6 says)
+        f.stageAtPicture = true;
+        f.stageColumns = [](Board &b) {
+            const int first = UWord(b, 0x103FA4) + 1, count = UWord(b, 0x103FA6);
+            if (count > 0 && first + count <= 381) {
+                b.video.strip = {first, first + count - 1, 377}; // (377 on: the portraits)
+            }
+        };
         f.fighting = Fighting;
         f.selectAfterJoin = 750; // (its How to play, then the select screen)
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + static_cast<uint32_t>(p)) == 2; };
