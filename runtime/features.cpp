@@ -141,7 +141,7 @@ namespace {
              "The size of what the port writes over an online match: names, the score, network stats, notices and chat. A line "
              "that doesn't fit is drawn smaller.",
              0, {"Medium", "Large", "Extra large", "Small"}},
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
             // (port/touch.h)
             {"touch_controls", "Controls", "Touch controls",
              "A stick and the game's buttons on the screen, with Coin, Start and the menu. A thumb between two buttons side by side "
