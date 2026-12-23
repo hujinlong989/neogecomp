@@ -253,7 +253,7 @@ namespace {
     // 080000 has a table for each character, of 211 animations and mostly as many again, those of a fighter who has lost his
     // weapon (+31 of the object). A step: +01 its time, +02 (bit 15 the last, bit 14 back by the first digit of +04, bit 13 for good), +0C and +12
     // its two pictures (210A7A has each one's address, 070000 its size) and where they go, +18 its boxes
-    constexpr uint32_t kAnimations = 0x080000, kPictures = 0x210A7A, kSizes = 0x070000, kStepSize = 0x1A;
+    constexpr uint32_t kAnimations = 0x080000, kPictures = 0x210A7A, kSizes = 0x070000, kStepSize = 0x1A, kNoPicture = 0x1888;
     constexpr int kPerList = 0xD3;
     // The two characters of a match and its stage; what sets the stage as the two are shown one against the other
     constexpr uint32_t kCharacters = 0x1050B8, kStageChosen = 0x10E038, kSetStage = 0x012D54;
@@ -295,6 +295,10 @@ namespace {
         if (std::all_of(s.steps.begin(), s.steps.end(), [&b](const Step &step) {
                 return static_cast<int16_t>(RomWord(b, kSizes + 8 * (step.shown >> 16) + 2)) <= -0x20 && !(RomWord(b, step.at + 2) & 0x400);
             })) {
+            return {};
+        }
+        // (an animation the fighter has none for: only the picture with nothing in it)
+        if (std::all_of(s.steps.begin(), s.steps.end(), [](const Step &step) { return step.shown == kNoPicture << 16; })) {
             return {};
         }
         model::EndIfHeld(s);
