@@ -9,13 +9,14 @@
 //   108406           the round's clock: seconds in BCD, then ticks from 3C
 //   108420           the sides a person plays (bit 0, bit 1); 108421 what runs: bits 0-3 0 a fight, 1 How to play, 2 the
 //                    select screen; bit 4 two players
-//   109280, 109380   the fighters: 04 x in the stage, 0C height off the ground, 30 (a byte) what it is doing, 42 1 facing
-//                    left, 50 its flags (bit 15 hit), 4C life; and for each side at 1094A2 (and 1095A2) an eighth of the
-//                    round's full life, 1094A4 (a byte) its spirit
+//   109280, 109380   the fighters: 04 x in the stage, 0C height off the ground, 30 (a byte) what it is doing, 42 (a
+//                    word) its character, 50 its flags (bit 15 hit), 4C life; and for each side at 1094A2 (and 1095A2) an
+//                    eighth of the round's full life, 1094A4 (a byte) its spirit
 //   109000..109F00   player 1's objects, a block of 100 each, 10A000..10AF00 player 2's, 10B000..10EF00 the projectiles: 00
-//                    (a word) its routine's number, 0 none; 02 whose it is (bit 4 player 1, bit 5 player 2); 58 what it can
-//                    hit, 59 what can hit it, 5A its box on (0 none, bit 7 hit already), 60 and 62 its left and right, 66
-//                    and 64 its bottom and top (the stage's x; heights from the ground)
+//                    (a word) its routine's number, 0 none; 02 whose it is (bit 4 player 1, bit 5 player 2); 47 bit 0 facing
+//                    left (each side's first is its fighter's body); 58 what it can hit, 59 what can hit it, 5A its
+//                    box on (0 none, bit 7 hit already), 60 and 62 its left and right, 66 and 64 its bottom and top (the
+//                    stage's x; heights from the ground)
 //   109784, 109788   the camera's x and y; 10978E the picture's shake; 1097D0 the zoom (100 full size)
 //   109EC5, 109EC7   1 once each side's character is chosen at the select screen
 #include "../../../runtime/fight.h"
@@ -32,12 +33,15 @@ namespace {
     constexpr uint32_t kObjects = 0x109000, kObjectSize = 0x100, kObjectCount = 0x60, kProjectiles = 0x20;
     constexpr uint32_t kCameraX = 0x109784, kCameraY = 0x109788, kShake = 0x10978E, kZoom = 0x1097D0;
     // In a fighter's block, and an object's
-    constexpr uint32_t kX = 0x04, kY = 0x08, kHeight = 0x0C, kDoing = 0x30, kFacing = 0x43, kLife = 0x4C, kFlags = 0x50;
+    constexpr uint32_t kX = 0x04, kY = 0x08, kHeight = 0x0C, kDoing = 0x30, kFacing = 0x47, kLife = 0x4C, kFlags = 0x50;
     constexpr uint32_t kOwner = 0x02, kHits = 0x58, kHitBy = 0x59, kBoxOn = 0x5A, kLeft = 0x60, kRight = 0x62, kTop = 0x64, kBottom = 0x66;
     constexpr int kLines = 240; // (where its heights count from: 16 lines under the picture)
 
     uint32_t Fighter(int player) {
         return kFighters + kSide * static_cast<uint32_t>(player);
+    }
+    uint32_t Body(int player) {
+        return kObjects + 0x1000 * static_cast<uint32_t>(player);
     }
     bool Fighting(const Board &b) {
         return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 0 && fight::Byte(b, kMostRounds) != 0 &&
@@ -72,7 +76,7 @@ namespace {
         f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };
         f.airborne = [](const Board &b, int p) { return fight::Word(b, Fighter(p) + kHeight) > 0; };
-        f.facingRight = [](const Board &b, int p) { return (fight::Byte(b, Fighter(p) + kFacing) & 1) == 0; };
+        f.facingRight = [](const Board &b, int p) { return (fight::Byte(b, Body(p) + kFacing) & 1) == 0; };
         f.life = [](const Board &b, int p) { return std::max(0, fight::Word(b, Fighter(p) + kLife)); };
         f.setLife = [](Board &b, int p, int life) { fight::SetWord(b, Fighter(p) + kLife, static_cast<uint16_t>(life)); };
         f.lifeFull = 0x80; // (two players'; against the computer a match may begin with less)
