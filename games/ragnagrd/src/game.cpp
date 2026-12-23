@@ -28,6 +28,7 @@
 // A box is four bytes: bit 7 the last, else its kind (1C5A4: 00 to 0F an attack, 14 to 1A where it can be hit, 1B
 // pushes); sixteenths of its width and of its height; how far ahead; how far up. In fours, and in eights for the sizes.
 #include "../../../runtime/fight.h"
+#include "../../../runtime/loaded_wide.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
 
@@ -73,6 +74,18 @@ namespace {
             }
         }
         return false;
+    }
+
+    // The columns of an object's picture, as the game's drawing finds them (0046B0): +18 the bank of pictures, +10 which of
+    // them (six bytes each: where it is drawn from, then where its columns, its rows and its tiles are)
+    int PlaneColumns(const Board &b, uint32_t object) {
+        const auto pointer = [&](uint32_t at) {
+            const uint32_t to = static_cast<uint32_t>(Rom(b, at) << 24 | Rom(b, at + 1) << 16 | Rom(b, at + 2) << 8 | Rom(b, at + 3)) & 0x2FFFFE;
+            return to < 0x200000 ? to : to - 0x100000; // (its second half, at 200000)
+        };
+        const uint32_t pictures = pointer(0x07B000 + 4u * fight::Byte(b, object + 0x18));
+        const int which = fight::Word(b, object + 0x10);
+        return which < 1 ? 0 : Rom(b, pointer(pictures + 6u * static_cast<uint32_t>(which - 1) + 2));
     }
 
     bool Fighting(const Board &b) {
@@ -151,6 +164,26 @@ namespace {
 
     fight::Facts Facts() {
         fight::Facts f;
+        // (the stage's two planes are the objects at 109A04 and 109A00, each loaded whole into the sprites after its +12)
+        f.stageAtPicture = true;
+        f.boardsWalls = true;
+        f.stageColumns = [](Board &b) {
+            fight::Reach reach;
+            for (const uint32_t plane : {0x109A04u, 0x109A00u}) {
+                const uint32_t at = 0x100000u | (fight::Word(b, plane + 2) & 0xFFFF);
+                fight::LoadedPlane(b, fight::Word(b, at + 0x12) + 1, PlaneColumns(b, at), reach);
+            }
+            std::sort(b.video.layers.begin(), b.video.layers.end(), [](const auto &one, const auto &other) { return one.first < other.first; });
+            fight::ViewWithin(b, reach);
+            // The fighters' faces, two sprites of two rows each, stay in their frames
+            const auto &vram = b.video.s.vram;
+            for (int n = 1; n < 380; n++) {
+                const int x = vram[0x8400 + n] >> 7;
+                const bool face = (vram[0x8200 + n] & 127) == 2 && 512 - (vram[0x8200 + n] >> 7) == 24 && (x == 16 || x == 272) &&
+                                  (vram[0x8201 + n] & 64) && !(vram[0x8202 + n] & 64);
+                b.video.sceneOffset[n] = face ? b.video.viewLeft + NeoVideo::kMargin : 0;
+            }
+        };
         f.fighting = Fighting;
         f.selectAfterJoin = 2430; // (its How to play, then the select screen)
         f.selecting = [](const Board &b) { return Running(b, "selpl1c") || Running(b, "selpl2c"); };

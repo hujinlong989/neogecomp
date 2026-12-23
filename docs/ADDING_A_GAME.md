@@ -12,7 +12,7 @@ the repository (no ROM data, keys, dumps, translated code, recordings), no emula
 
 ## What a finished game has
 
-Every game here but two is a fighting game (Neo Turf Masters and Neo Drift Out have no mode of their own yet). What a game needs is in two parts: what every game has whatever its genre,
+What a game needs is in two parts: what every game has whatever its genre,
 and the feature set every fighting game has in common. A game is done when all that applies to it works, as it does in
 the games here. Each is checked, not assumed (the checks are in step 8).
 
@@ -64,7 +64,8 @@ A beat-'em-up gives `runtime/beat.h`'s `Facts` and returns `beat::MakeGame(Facts
 **Widescreen** (`Facts::scenery`, for the brawlers and the run-and-guns; `arcade::Widescreen`) is the picture only: the
 work RAM must be the same, frame by frame, with it on and off (`--state-log`). Look at every part of every stage: scenery
 past the board's edges that the game has not written yet comes from its maps (`NeoVideo::placed`, as in Ganryu; for planes
-of 32 sprites side by side `runtime/ring.h`, as in Burning Fight and Sengoku), and a
+of 32 sprites side by side `runtime/ring.h`, as in Burning Fight and Sengoku;
+for ADK's planes of screens `runtime/screens.h`, as in Magician Lord), and a
 place drawn for one screen only (often a boss's) returns false and keeps the board's picture (as in Robo Army).
 
 ### Every shoot-'em-up: the common feature set

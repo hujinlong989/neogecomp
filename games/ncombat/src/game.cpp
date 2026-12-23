@@ -11,6 +11,7 @@
 //   0x102400, 0x102401 (u8)  : which players play; the two bytes after them their lives, this one too, BCD
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/screens.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -78,6 +79,13 @@ namespace {
         }
     }
 
+    // Widescreen: the planes' columns past the board's edges, from their screens
+    bool Scenery(Board &b) {
+        b.video.beforeScene = [](void *board) { screens::Place(*static_cast<Board *>(board), 0x100000, 2, screens::Same::Blank, 16); };
+        b.video.beforeSceneOf = &b;
+        return true;
+    }
+
     // A coin, Start, and A through the opening; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -113,6 +121,7 @@ namespace {
         f.infiniteLives = InfiniteLives;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kScore)) : 0; };
+        f.scenery = Scenery;
         return f;
     }
 } // namespace

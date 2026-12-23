@@ -555,6 +555,16 @@ int NeoVideo::SettledView(int least) {
     while (right < kSceneRight && emptyLines[right & 511] <= most) {
         right++;
     }
+    // (a game may itself scroll a few pixels past its scenery's end, where there is nothing from top to bottom: as much of
+    // that goes as the scenery drawn on the other side can make up for)
+    if (most < kHeight) {
+        while (right - left > kWideWidth && left >= 0 && left < 16 && emptyLines[left] == kHeight) {
+            left++;
+        }
+        while (right - left > kWideWidth && right <= kWidth && right > kWidth - 16 && emptyLines[right - 1] == kHeight) {
+            right--;
+        }
+    }
     std::memset(emptyLines, 0, sizeof emptyLines);
     int target = -kMargin;
     if (right - left >= kWideWidth) {
@@ -642,7 +652,7 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
         uint32_t *dst = widePicture.data() + row * kWideWidth;
         for (int i = 0; i < kWideWidth; ++i) {
             const int fixed = i - kMargin;
-            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first && !shiftedScene))) {
+            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first && !shiftedScene && columns.empty()))) {
                 dst[i] = out[fixed];
                 continue;
             }
