@@ -757,8 +757,9 @@ void BeforeFrame(Board &b, const std::vector<int> &given) {
             }
         }
         ui.held = ui.before = ~0u; // (what is held as it begins is let go first)
+    } else {
+        Steer(b, values);
     }
-    Steer(b, values);
     if (Background(values) == g.stage || Background(values) >= Stages()) {
         g.background = Background(values);
     }
