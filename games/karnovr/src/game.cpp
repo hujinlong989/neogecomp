@@ -7,6 +7,7 @@
 // frames (one table for all of them), and it has no power gauge.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "model_facts.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -285,6 +286,7 @@ namespace {
                 AddHook(0x015BDC, "boxes tested", fight::BoxesTested);
             }
         };
+        f.model = &karnovr::Model();
         return f;
     }
 } // namespace
