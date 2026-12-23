@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
-// Metal Slug 2's scenery in widescreen: its planes' columns past the board's edges.
+// Metal Slug 2's and Metal Slug X's scenery in widescreen: the planes' columns past the board's edges.
 //
-// A plane's block in work RAM (096ED0 and 096F36 write its columns, 0966F4 their sizes, 097058 shows them):
+// A plane's block in work RAM, in Metal Slug 2; from +2A on Metal Slug X has each two bytes later (096ED0 and 096F36 write its columns, 0966F4 their sizes, 097058 shows them):
 //   +14, +18 (16.16) : where the plane is on the screen, right and up
 //   +2A (s16)        : the sprite before its 32, or less than 0 for none
 //   +2C (u32)        : +0 (u32) its map (0 or FFFFFFFF: none), a column after another, +8, +A (u16) its width and height
@@ -27,44 +27,50 @@ inline uint32_t RomLong(const Board &b, uint32_t at) {
     return static_cast<uint32_t>(RomWord(b, at)) << 16 | static_cast<uint32_t>(RomWord(b, at + 2));
 }
 
+// Where a plane's block has what is needed of it, by the game
+struct Layout {
+    uint32_t sprite, about, mapColumn, mapRow, keptFrom, keptRow, table, sizes, moreRows, right, up;
+};
+constexpr Layout kLayout = {0x2A, 0x2C, 0x30, 0x32, 0x34, 0x36, 0x3C, 0x40, 0x81, 0x82, 0x84};
+
 inline bool HasMap(uint32_t map) {
     return map != 0 && map != 0xFFFFFFFF;
 }
 
 // Whether the map of the plane at `ground` can fill the wide picture: it is as wide, and is what the board shows (a room
 // may be drawn past the end of it)
-inline bool FillsPicture(const Board &b, uint32_t ground) {
-    const uint32_t about = runngun::Long(b, ground + 0x2C);
+inline bool FillsPicture(const Board &b, uint32_t ground, const Layout &at = kLayout) {
+    const uint32_t about = runngun::Long(b, ground + at.about);
     if (!about || !HasMap(RomLong(b, about))) {
         return true;
     }
     const int wide = RomWord(b, about + 8);
-    const int middle = ((160 - runngun::SWord(b, ground + 0x82)) >> 4) - runngun::SWord(b, ground + 0x30);
+    const int middle = ((160 - runngun::SWord(b, ground + at.right)) >> 4) - runngun::SWord(b, ground + at.mapColumn);
     return wide * 16 >= NeoVideo::kWideWidth && middle < wide;
 }
 
-inline void AddPlane(Board &b, uint32_t plane) {
+inline void AddPlane(Board &b, uint32_t plane, const Layout &in) {
     using runngun::Byte;
     using runngun::Long;
     using runngun::SWord;
     using runngun::Word;
     auto &video = b.video;
     const uint16_t *vram = video.s.vram;
-    const uint32_t about = Long(b, plane + 0x2C);
-    const int first = SWord(b, plane + 0x2A) + 1;
+    const uint32_t about = Long(b, plane + in.about);
+    const int first = SWord(b, plane + in.sprite) + 1;
     if (first <= 0 || first + 32 > 381 || (about && !HasMap(RomLong(b, about)))) {
         return;
     }
-    const uint32_t map = about ? RomLong(b, about) : 0, table = Long(b, plane + 0x3C);
+    const uint32_t map = about ? RomLong(b, about) : 0, table = Long(b, plane + in.table);
     const int wide = about ? RomWord(b, about + 8) : 0, high = about ? RomWord(b, about + 10) : 0;
     // A far one may be as wide as what is kept, and repeats: video memory has all of it (one without a map here was put there
     // another way). One about as wide as the board's picture ends at its edges: its mirror image goes on from there
     const bool repeats = !about || wide == 32, mirrored = about && wide >= 20 && wide < 26;
-    const int mapColumn = SWord(b, plane + 0x30), mapRow = SWord(b, plane + 0x32), moreRows = Byte(b, plane + 0x81);
-    const int keptFrom = SWord(b, plane + 0x34), keptRow = SWord(b, plane + 0x36);
-    const auto size = [&](int slot) { return Word(b, plane + 0x40 + static_cast<uint32_t>(slot) * 2); };
+    const int mapColumn = SWord(b, plane + in.mapColumn), mapRow = SWord(b, plane + in.mapRow), moreRows = Byte(b, plane + in.moreRows);
+    const int keptFrom = SWord(b, plane + in.keptFrom), keptRow = SWord(b, plane + in.keptRow);
+    const auto size = [&](int slot) { return Word(b, plane + in.sizes + static_cast<uint32_t>(slot) * 2); };
     // Where the board has it now (work RAM may already be the next frame's)
-    int right = SWord(b, plane + 0x82), up = SWord(b, plane + 0x84);
+    int right = SWord(b, plane + in.right), up = SWord(b, plane + in.up);
     bool shown = false;
     for (int i = 0; i < 32 && !shown; i++) {
         const uint16_t place = vram[0x8200 + first + i];
@@ -135,12 +141,12 @@ inline void AddPlane(Board &b, uint32_t plane) {
 }
 
 // Every plane's columns past the board's edges
-template <size_t N> void PlaceColumns(Board &b, const uint32_t (&planes)[N]) {
+template <size_t N> void PlaceColumns(Board &b, const uint32_t (&planes)[N], const Layout &in = kLayout) {
     auto &video = b.video;
     video.columns.clear();
     video.viewLeft = video.SettledView();
     for (const uint32_t plane : planes) {
-        AddPlane(b, plane);
+        AddPlane(b, plane, in);
     }
     std::stable_sort(video.columns.begin(), video.columns.end(), [](const auto &a, const auto &c) { return a.sprite < c.sprite; });
 }

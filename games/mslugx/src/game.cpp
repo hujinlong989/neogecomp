@@ -21,6 +21,7 @@
 //   0x10FDB6 / B7   : P1 / P2: 1 playing, 2 at the continue screen, 3 over
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "../../mslug2/src/planes.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -250,6 +251,9 @@ namespace {
     // way kept at 0x10E99E; across that way it may go between two bounds from a line the map sets (0x10E9AE / B0 / B2 / B4:
     // the left, top, right and bottom bounds, 0x8000 none; the line, 0x10E9A6 for x and 0x10E9AA for y). The soldiers
     // follow it there in play; run on without them, it goes to the bound the way is open, where they come in
+    // The ground's plane, and three more; their blocks are Metal Slug 2's with two bytes more in front of the sprite
+    constexpr uint32_t kPlanes[] = {0x10C72E, 0x10D7B6, 0x10E83E, 0x10E8C6};
+    constexpr mslug2::Layout kPlaneLayout = {0x2C, 0x2E, 0x32, 0x34, 0x36, 0x38, 0x3E, 0x42, 0x83, 0x84, 0x86};
     constexpr uint32_t kCameraX = 0x10E98E, kCameraY = 0x10E992, kCameraWay = 0x10E9B6, kCameraBounds = 0x10E9AE;
     constexpr uint32_t kCameraLineX = 0x10E9A6, kCameraLineY = 0x10E9AA;
     int Across(const Board &b, uint32_t low, uint32_t high, uint32_t line) {
@@ -543,6 +547,14 @@ namespace {
             }
         };
         f.stage = CurrentStage;
+        f.scenery = [](Board &b) {
+            if (!mslug2::FillsPicture(b, kPlanes[0], kPlaneLayout)) {
+                return false;
+            }
+            b.video.beforeScene = [](void *board) { mslug2::PlaceColumns(*static_cast<Board *>(board), kPlanes, kPlaneLayout); };
+            b.video.beforeSceneOf = &b;
+            return true;
+        };
         f.inStage = InStage;
         f.inGame = InGame;
         f.unseenTo = UnseenTo;
