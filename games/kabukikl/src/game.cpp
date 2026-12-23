@@ -257,7 +257,7 @@ namespace {
     constexpr int kPerList = 0xD3;
     // The two characters of a match and its stage; what sets the stage as the two are shown one against the other
     constexpr uint32_t kCharacters = 0x1050B8, kStageChosen = 0x10E038, kSetStage = 0x012D54;
-    constexpr uint32_t kStepOn = 0x02873E, kDraw = 0x028C28, kMeet[] = {0x02FF98, 0x02FFDA};
+    constexpr uint32_t kStepOn = 0x02873E, kDraw = 0x028C28, kMeet = 0x02FF98, kMeetOther = 0x02FFDA;
     constexpr uint32_t kOf = 0x08, kShadow = 0x03599C, kGiver = 0x106F74, kGiverWaits = 0x0362BE;
 
     struct Step {
@@ -500,9 +500,8 @@ namespace {
                 AddHook(kSetStage, "stage chosen", SetStage);
                 AddHook(kStepOn, "picture chosen", StepOn);
                 AddHook(kDraw, "drawn or not", Draw);
-                for (const uint32_t meet : kMeet) {
-                    AddHook(meet, "nobody met", Meet);
-                }
+                AddHook(kMeet, "nobody met", Meet); // (each by its own name: the translator reads the places from here)
+                AddHook(kMeetOther, "nobody met", Meet);
             }
         };
         return f;

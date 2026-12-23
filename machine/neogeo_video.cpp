@@ -6,6 +6,7 @@
 #include "../runtime/state.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace neogecomp {
 
