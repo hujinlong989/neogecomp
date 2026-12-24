@@ -28,7 +28,9 @@ action games more, and every game can show a frame time graph.
 - **Hit boxes**: Fatal Fury Special's face the way the fighter does; Samurai Shodown IV's and Aero Fighters 3's show player 1's
 - **Early frame** keeps the frames run-ahead has already made, so it costs about a third less
 - **Double Dragon**: Start in Training lets you choose any character for both sides
-- **Hit boxes** in Burning Fight, Crossed Swords, Crossed Swords II and Eight Man, as the games themselves test them
+- **Hit boxes** in Burning Fight, Crossed Swords, Crossed Swords II, Eight Man, King of the Monsters and King of the
+  Monsters 2, as the games themselves test them
+- **King of the Monsters 2** has the model viewer too: its three monsters, in eight of its cities
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each

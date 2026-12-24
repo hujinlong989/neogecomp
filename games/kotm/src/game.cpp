@@ -232,6 +232,66 @@ namespace {
         return d;
     }
 
+    // Hit boxes, as 00A808 tests two of them: every picture has 16 bytes at 03546E: where its attack is, one point (+0 how
+    // far ahead, +1 how far up), and its body (+3 behind, +4 ahead, +5 down, +6 up, from the middle of the monster), both
+    // tested only if the two stand within 0C of each other in depth (+1E). A monster's attack is out while bit 6 of its +30 is set
+    constexpr uint32_t kBoxes = 0x03546E, kShown = 0x28, kFacesRight = 0x34, kSpace = 0x100;
+    constexpr uint32_t kLiveOnes = 0x10202E, kLiveCount = 20, kArmed = 0x30, kStates = 0x00A43A;
+    constexpr uint32_t kBlowPc = 0x00A30E;  // a monster's attack (A0), out and not landed yet, is tested against the others
+    constexpr uint32_t kShotPc = 0x00AD58;  // and what was thrown or fired (A0) against the monsters
+    uint32_t BoxAt(const Board &b, uint32_t object) {
+        return kBoxes + (Word(b, object + kShown) & 0xFFFu) * 16;
+    }
+    int BoxByte(const Board &b, uint32_t at) {
+        return static_cast<int8_t>(b.program[at]);
+    }
+    HitBox BoxOn(const Board &b, uint32_t object, int left, int right, int down, int up, HitBox::Kind kind) {
+        // (its middle, where 00211E draws it: a shake of the ground moves it only as it stands on it)
+        const uint16_t shake = Word(b, object + kHeight) == 0 || (Byte(b, object + 0x3B) & 0x30) != 0 ? Word(b, kCamera + 0x1C) : 0;
+        const int x = 32 + static_cast<int16_t>(Word(b, object + kX) - Word(b, kCamera + 6) - Word(b, kCamera + 0x2A));
+        const int y = 192 - static_cast<int16_t>(Word(b, object + kDepth) + Word(b, object + kHeight) - Word(b, kCamera + 0xA) - shake);
+        HitBox out{};
+        out.x0 = static_cast<float>(x - left), out.x1 = static_cast<float>(x + right + 1);
+        out.y0 = static_cast<float>(y - up), out.y1 = static_cast<float>(y + down + 1);
+        out.kind = kind;
+        out.owner = object == kMonsters[0] ? 0 : 1;
+        return out;
+    }
+    HitBox PointOf(const Board &b, uint32_t object, HitBox::Kind kind) {
+        const uint32_t at = BoxAt(b, object);
+        const int ahead = Byte(b, object + kFacesRight) & 1 ? BoxByte(b, at) : -BoxByte(b, at), up = BoxByte(b, at + 1);
+        return BoxOn(b, object, 2 - ahead, 2 + ahead, 2 - up, 2 + up, kind); // (a point: five across to be seen)
+    }
+    bool Blow(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        beat::Strike(b, c.a[0], PointOf(b, c.a[0], HitBox::Attack));
+        return false;
+    }
+    bool ShotTested(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        beat::Strike(b, c.a[0], PointOf(b, c.a[0], HitBox::ShotAttack));
+        return false;
+    }
+    void ReadBoxes(const Board &b, std::vector<HitBox> &out) {
+        if (!Fights(b)) {
+            return;
+        }
+        for (uint32_t i = 0; i < kLiveCount; i++) {
+            const uint32_t one = kLiveOnes + i * kSpace;
+            const uint8_t who = Byte(b, one);
+            const uint16_t does = Word(b, one + kDoes);
+            // (what it does may keep it from being hit: 00A41E)
+            if (who == 0 || who >= 0x10 || (does < 0x80 && b.program[kStates + does] != 0)) {
+                continue;
+            }
+            const uint32_t at = BoxAt(b, one);
+            const bool right = Byte(b, one + kFacesRight) & 1;
+            const int one3 = BoxByte(b, at + 3), one4 = BoxByte(b, at + 4);
+            out.push_back(BoxOn(b, one, right ? one4 : one3, right ? one3 : one4, BoxByte(b, at + 5), BoxByte(b, at + 6), HitBox::Hurt));
+        }
+        beat::AddStrikes(b, out);
+    }
+
     // One player against the other: the city, the first or the last by turns (D0); or the one the model viewer wants
     bool VersusCity(M68K &c) {
         const Board &b = static_cast<Board &>(c.bus);
@@ -295,6 +355,8 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBeginMatchPc, "begin match", BeginMatch);
+                AddHook(kBlowPc, "blow tested", Blow);
+                AddHook(kShotPc, "shot tested", ShotTested);
                 AddHook(kVersusCity, "city against each other", VersusCity);
                 AddHook(kShownFor, "picture chosen", KeepPicture);
                 AddHook(kDrawObject, "drawn or not", DrawObject);
@@ -308,6 +370,8 @@ namespace {
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
         f.scenery = Scenery;
+        f.boxes = ReadBoxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack;
         f.model = &Model();
         return f;
     }
