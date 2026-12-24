@@ -39,6 +39,7 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"Custom music volume", "Volumen de la música personalizada"},
     {"How loud your own music plays beside the game's sound effects and voices, on top of any volume in soundtrack.ini.", "El volumen de tu propia música junto a los efectos de sonido y las voces del juego, además del volumen que indique soundtrack.ini."},
     {"From a Neo Geo CD…", "De un Neo Geo CD…"},
+    {"Mono sound", "Sonido mono"},
     {"Sound filter", "Filtro de sonido"},
     {"Soft", "Suave"},
     {"Overlay opacity", "Opacidad de las superposiciones"},
