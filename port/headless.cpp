@@ -472,6 +472,10 @@ int main(int argc, char **argv) {
                 }
             } else {
                 readyFor = 0;
+                if (f + 1 - first == frames) { // (a clock that stands still never says so: the last frame asked for, then)
+                    printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
+                    saveStates[f + 1] = matchFile;
+                }
                 board->inputs[0] |= f % 40 < 4 ? static_cast<uint32_t>(kInButton1) : 0u;
             }
         }

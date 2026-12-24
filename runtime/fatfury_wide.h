@@ -35,7 +35,7 @@ template<uint32_t Camera, bool right, uint32_t End = 320, int Register = 0, int 
 template<uint32_t Columns = 0> bool FurySeen(M68K &c) {
     auto &b = static_cast<Board &>(c.bus);
     const int left = static_cast<int16_t>(c.d[7]), right = static_cast<int16_t>(c.d[6]), from = b.video.viewLeft, to = from + NeoVideo::kWideWidth;
-    if (!WideArena(b) || right <= from - 16 || left >= to + 16) {
+    if (!WideShown(b) || right <= from - 16 || left >= to + 16) {
         return false;
     }
     if (Columns && right > left && (right > from + 512 || left < to - 512)) {
@@ -135,7 +135,21 @@ template<uint32_t Planes, uint32_t Camera, uint32_t End> void FuryFirstStage(Boa
             continue;
         }
         const int x = ((v[0x8400 + lead] >> 7) + 128) % 512 - 128;
-        video.layers.push_back({first, columns, x - (lead - first) * 16, (512 - (v[0x8200 + lead] >> 7)) & 511, rows, 256, 255});
+        const int left = x - (lead - first) * 16;
+        video.layers.push_back({first, columns, left, (512 - (v[0x8200 + lead] >> 7)) & 511, rows, 256, 255, false, true});
+        // (past its ends, as in a mirror: the sky behind Geese's tower ends a little too soon)
+        for (int i = -4; i < columns + 4; ++i) {
+            const int at = left + i * 16, of = i < 0 ? -1 - i : 2 * columns - 1 - i;
+            if ((i >= 0 && i < columns) || of < 0 || of >= columns || at <= -NeoVideo::kMargin * 2 - 16 || at >= 320 + NeoVideo::kMargin * 2) {
+                continue;
+            }
+            auto &extra = video.extra.emplace_back();
+            extra.anchor = lead;
+            extra.x = at;
+            for (int w = 0; w < 64; ++w) {
+                extra.words[w] = static_cast<uint16_t>(v[(first + of) * 64 + w] ^ (w & 1));
+            }
+        }
     }
 }
 

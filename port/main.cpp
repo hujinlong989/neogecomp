@@ -5522,7 +5522,7 @@ int main(int argc, char **argv) {
     auto aheadKeepable = [&]() {
         const bool toolsOn = features[FeatureIndex(ToolkitFeature::PracticePoint)] || features[FeatureIndex(ToolkitFeature::Rewind)] ||
                              features[FeatureIndex(ToolkitFeature::FastForward)];
-        return aheadKeep && (aheadSet() == 1 || aheadSet() == 2) && !earlyFrameOn() && !checkVideo && !paused && !menu.IsOpen() &&
+        return aheadKeep && (aheadSet() == 1 || aheadSet() == 2) && !checkVideo && !paused && !menu.IsOpen() &&
                speed == recomp::layout::kFull && !toolsOn && !lag.look && !rollbackTest && !replaying && !net && !waitingHost &&
                !replayWanted && !replayRun.recording && !replayRun.playing &&
                !matches.recording && !(featureOn("match_replays") && matchFighting() && !matchWasFighting) && // (a match begins from the board as the game has it)
@@ -7715,7 +7715,7 @@ int main(int argc, char **argv) {
         next += fast ? frameTime / 6 : frameTime * rate.ticks / rate.frames;
         const auto now = std::chrono::steady_clock::now();
         if (next > now) {
-            if (earlyFrameOn() && !fast && speed == recomp::layout::kFull && !(net && net->Watching())) {
+            if (earlyFrameOn() && (early.pending || earlyMay()) && !fast && speed == recomp::layout::kFull && !(net && net->Watching())) {
                 // Early frame (port/early_frame.h): start the next frame as soon as the controls change (at most a
                 // frame early, keeping the board's clock), and run an early frame again if chords arrive before due
                 const auto earliest = next - frameTime;
@@ -7743,6 +7743,7 @@ int main(int argc, char **argv) {
                                     net->Amend(netGame, netCtrl);
                                     hw.Sound().resize(soundBefore);
                                 } else {
+                                    aheadForget(); // (run-ahead's kept frames: of the frame as it was)
                                     hw.EarlyBack();
                                     const uint32_t *forcedWas = controls.forced;
                                     controls.forced = players;

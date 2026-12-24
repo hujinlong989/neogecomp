@@ -426,10 +426,18 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             y = l.y;
             rows = l.rows;
             zoomYv = l.scaleY;
+            int left = l.x;
+            for (int i = 0; l.follows && i < l.count; ++i) {
+                const int n = l.first + i;
+                if ((s.vram[0x8200 + n] & 127) == l.rows) {
+                    left = ((s.vram[0x8400 + n] >> 7) + 128) % 512 - 128 - i * l.scaleX / 16;
+                    break;
+                }
+            }
             for (int i = 0; i < l.count; ++i) {
                 const int n = l.first + i;
-                const int start = l.x + i * l.scaleX / 16;
-                const int end = l.x + (i + 1) * l.scaleX / 16;
+                const int start = left + i * l.scaleX / 16;
+                const int end = left + (i + 1) * l.scaleX / 16;
                 if (end <= kSceneLeft || start >= kSceneRight || start == end || (!l.repeat && (s.vram[0x8200 + n] & 127))) {
                     continue;
                 }

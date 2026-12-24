@@ -351,7 +351,7 @@ namespace {
                 // 33B6. Extend just the visibility test and column mask, or a
                 // fighter crossing the old edge loses whole 16-pixel strips.
                 AddHook(0x0033D4, "wide object clipping", [](M68K &c) {
-                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                    if (fight::WideShown(static_cast<Board &>(c.bus))) {
                         const int shift = static_cast<int16_t>(c.d[7]) < 0 ? NeoVideo::kMargin : -NeoVideo::kMargin;
                         c.d[6] += shift;
                         c.d[7] += shift;

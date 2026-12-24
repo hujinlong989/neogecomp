@@ -121,7 +121,10 @@ Game MakeGame(const Facts &facts);
 bool BoxesTested(M68K &c);
 // Whether the Secret characters switch is on (for a game's own hooks: Facts::secretHooks)
 bool SecretOn();
+// Whether the fighters have the wider picture's room (widescreen without its Invisible walls): for walls and cameras
 bool WideArena(const Board &b);
+// Whether a fight is shown wide, walls or not: for what the game takes off past the picture's sides
+bool WideShown(const Board &b);
 
 // Boxes as the KOF engine keeps them (5 bytes: id, x and y from the fighter's place, half width and half height, x as for
 // a fighter facing left), for the games built on it (games/kof97/src). After Dammit's KOF hit box viewer for MAME-rr

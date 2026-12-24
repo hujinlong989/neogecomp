@@ -405,6 +405,8 @@ namespace {
         b.video.viewLeft = -NeoVideo::kMargin;
         if (!b.video.widePicture.empty() && g_facts.stageColumns) {
             g_facts.stageColumns(b);
+            // (drawn among the board's sprites, so in their order: the first Fatal Fury's nearest plane is its first object)
+            std::stable_sort(b.video.layers.begin(), b.video.layers.end(), [](const auto &one, const auto &two) { return one.first < two.first; });
         }
     }
 
@@ -1346,6 +1348,10 @@ unsigned KofBoxKinds(const KofBoxes &k) {
 
 bool WideArena(const Board &b) {
     return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
+}
+
+bool WideShown(const Board &b) {
+    return g_values && Value(*g_values, kWide) && Fighting(b);
 }
 
 Game MakeGame(const Facts &facts) {

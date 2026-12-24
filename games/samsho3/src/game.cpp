@@ -279,7 +279,7 @@ namespace {
     // The test of an object's picture against the edges, moved out by the margins (D0, in the stage)
     template<int margins> bool Seen(M68K &c) {
         const auto &b = static_cast<Board &>(c.bus);
-        if (fight::WideArena(b)) {
+        if (fight::WideShown(b)) {
             c.d[0] += margins * (NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1));
         }
         return false;

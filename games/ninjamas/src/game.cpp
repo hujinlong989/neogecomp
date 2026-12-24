@@ -82,6 +82,17 @@ namespace {
         return false;
     }
 
+    // Of the two, one past his wall is put back by how much further apart than a screen's 256 pixels they are (D6, 64 to a
+    // pixel, unsigned): than the wider picture's
+    bool WideApart(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        if (fight::WideArena(b)) {
+            const int apart = static_cast<uint16_t>(c.d[6]) - (Room(b, false) + Room(b, true)) * 64;
+            c.d[6] = (c.d[6] & 0xFFFF0000) | static_cast<uint32_t>(std::max(apart, 0));
+        }
+        return false;
+    }
+
     bool Fighting(const Board &b) {
         return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kFought) & 1) != 0 && fight::Byte(b, kRows[0] + kThere) && fight::Byte(b, kRows[1] + kThere);
     }
@@ -370,6 +381,7 @@ namespace {
                 AddHook(0x017EEA, "wide walls", WideWall<1, 0, true>);
                 AddHook(0x017F78, "wide walls", WideWall<4, 1, true>);
                 AddHook(0x017F9E, "wide walls", WideWall<5, 1, true>);
+                AddHook(0x017FE4, "wide distance", WideApart);
                 AddHook(0x018320, "wide walls", WideWall<0, 0, false>);
                 AddHook(0x01832E, "wide walls", WideWall<0, 0, false>);
                 AddHook(0x018352, "wide walls", WideWall<0, 0, false>);
