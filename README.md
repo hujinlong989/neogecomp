@@ -38,9 +38,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 156 games](docs/screenshots/titles.png)
+![The title screens of the 166 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 156 games boot and play with sound and online play, the fighting games each with the
+> **Status: 1.0.** All 166 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -57,13 +57,20 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **The King of Fighters '95** | 1995 | SNK | `kof95` |
 | **The King of Fighters '96** | 1996 | SNK | `kof96` |
 | **The King of Fighters '97** | 1997 | SNK | `kof97` |
+| **King of Gladiator** (a bootleg) | 1997 | SNK | `kog` |
 | **The King of Fighters '98: The Slugfest** | 1998 | SNK | `kof98` |
 | **The King of Fighters '99: Millennium Battle** | 1999 | SNK | `kof99` |
 | **The King of Fighters 2000** | 2000 | SNK | `kof2000` |
+| **The King of Fighters 2000 Plus** (a hack) | 2018 | SNK | `kof2kpls` |
 | **The King of Fighters 2001** | 2001 | Eolith, SNK | `kof2001` |
+| **The King of Fighters 2001 Plus** (a bootleg) | 2002 | Eolith, SNK | `kf2k1pls` |
 | **The King of Fighters 2002** | 2002 | Eolith, Playmore | `kof2002` |
+| **The King of Fighters 2002 Magic Plus II** (a bootleg) | 2002 | Eolith, Playmore | `kf2k2mp2` |
 | **The King of Fighters 2003** | 2003 | SNK Playmore | `kof2003` |
+| **The King of Fighters 2004 Ultra Plus** (a bootleg) | 2003 | SNK Playmore | `kf2k3upl` |
 | **SNK vs. Capcom: SVC Chaos** | 2003 | Playmore, Capcom | `svc` |
+| **SNK vs. Capcom: SVC Chaos Plus** (a bootleg) | 2003 | Playmore, Capcom | `svcplus` |
+| **SNK vs. Capcom: SVC Chaos Super Plus** (a bootleg) | 2003 | Playmore, Capcom | `svcsplus` |
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
@@ -88,7 +95,9 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
 | **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
+| **Samurai Shodown V (X)** (a hack) | 2013 | Yuki Enterprise, SNK Playmore | `samsho5x` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
+| **Samurai Shodown V Perfect** (a hack) | 2020 | Yuki Enterprise, SNK Playmore | `samsh5pf` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
 | **Art of Fighting 2** | 1994 | SNK | `aof2` |
 | **Aggressors of Dark Kombat** | 1994 | ADK, SNK | `aodk` |
@@ -111,6 +120,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Football Frenzy** | 1992 | SNK | `fbfrenzy` |
 | **Soccer Brawl** | 1991 | SNK | `socbrawl` |
 | **Neo Turf Masters** | 1996 | Nazca, SNK | `turfmast` |
+| **Neo Turf Masters Plus** (a hack by TheEnemy) | 2026 | Nazca, SNK, TheEnemy | `turfmastplus` |
 | **Top Player's Golf** | 1990 | SNK | `tpgolf` |
 | **League Bowling** | 1990 | SNK | `lbowling` |
 | **Neo Drift Out: New Technology** | 1996 | Visco | `neodrift` |
@@ -328,8 +338,9 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   split, merged and non-merged sets work and why files may be missing.
 - Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
-- KOF '94: Team Edit Edition is a hack, played from its version 1.4.2 as FBNeo has it: FBNeo's `kof94te` set (the one with
-  KOF '95 style portraits) beside your `kof94` set. None of it is shipped here.
+- Eleven of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
+  name, beside the set of the game it is made from: KOF '94: Team Edit Edition is the version 1.4.2 (the one with KOF '95
+  style portraits), Neo Turf Masters Plus the version 3. None of them is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).
 

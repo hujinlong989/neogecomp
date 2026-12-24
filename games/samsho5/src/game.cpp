@@ -247,7 +247,7 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 2436 frames after both players joined, nothing pressed)
-        f.selectAfterJoin = 2440;
+        f.selectAfterJoin = SelectAfterJoin(2440);
         f.fighting = Fighting;
         f.selectClock = 0x1003C6;
         f.chosen = [](const Board &b, int p) {

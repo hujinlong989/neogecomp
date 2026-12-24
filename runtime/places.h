@@ -23,4 +23,22 @@ consteval uint32_t At(uint32_t place) {
 }
 #endif
 
+// A hack whose select screen has the secret characters always: its game's hooks for them stay on, with no switch
+#ifdef NEOGECOMP_ALWAYS_SECRET
+constexpr bool kAlwaysSecret = true;
+#else
+constexpr bool kAlwaysSecret = false;
+#endif
+
+// Facts::selectAfterJoin in a hack that comes to its select screen sooner or later than its game does
+#ifdef NEOGECOMP_SELECT_AFTER_JOIN
+constexpr int SelectAfterJoin(int) {
+    return NEOGECOMP_SELECT_AFTER_JOIN;
+}
+#else
+constexpr int SelectAfterJoin(int frames) {
+    return frames;
+}
+#endif
+
 } // namespace neogecomp

@@ -96,17 +96,19 @@ def sets():
             "description": "Neo Geo BIOS",
             "parent": "",
             "author": "",
+            "mod": False,
             "released": "",
             "bios": "yes",
             "files": bios_files(),
         }
     }
 
-    def add(name, description, parent, listed, author="", released=""):
+    def add(name, description, parent, listed, author="", released="", mod=False):
         one = found.setdefault(name, {
             "description": description,
             "parent": parent,
             "author": author,
+            "mod": mod,
             "released": released,
             "bios": "",
             "files": [],
@@ -144,7 +146,7 @@ def sets():
             if cfg.get(key):
                 listed += name_crc(cfg[key])
         parent = cfg.get("rom_parent", "neogeo")
-        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, author=cfg.get("mod_author", ""),
+        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, mod=bool(cfg.get("mod_of")), author=cfg.get("mod_author", ""),
             released=cfg.get("released", ""))
     return found
 
@@ -243,7 +245,7 @@ def build(check, roms, version):
             one["romof"] = ""
             continue
         # (a hack, which MAME does not list: a clone of the game it is made from, its set's first parent)
-        if one["author"]:
+        if one["mod"]:
             one["cloneof"] = one["romof"] = one["parent"].split()[0]
             continue
         machine = listed.get(name, {})
@@ -271,6 +273,7 @@ def build(check, roms, version):
             "cloneof": "",
             "romof": "neogeo",
             "author": "",
+            "mod": False,
             "released": "",
             "bios": "",
             "files": [(attrs["name"], attrs["crc"]) for attrs in machine["roms"] if attrs["crc"] in shared],
@@ -280,7 +283,7 @@ def build(check, roms, version):
                 hashes.setdefault(attrs["crc"], (attrs["size"], attrs["sha1"]))
     # (a file is named as MAME names it in that set, where cart_layouts.inc or game.cfg differs)
     for name, one in found.items():
-        if one["author"]:
+        if one["mod"]:
             continue
         named = {}
         for attrs in listed.get(name, {}).get("roms", []):
@@ -322,7 +325,7 @@ def build(check, roms, version):
         if one["romof"]:
             head += ' romof="%s"' % esc(one["romof"])
         lines.append(head + ">")
-        description = one["description"] if one["author"] else machine.get("description") or one["description"]
+        description = one["description"] if one["mod"] else machine.get("description") or one["description"]
         lines.append("\t\t<description>%s</description>" % esc(description))
         year = machine.get("year", "") or one["released"][:4]
         maker = machine.get("manufacturer") or one["author"]

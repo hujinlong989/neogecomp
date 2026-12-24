@@ -102,7 +102,7 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the select screen, frames after both players joined, nothing pressed: the
         // select screen begins 2041 after, and both sides' picks are cleared, their cursors there, 2151 after)
-        f.selectAfterJoin = 2160;
+        f.selectAfterJoin = SelectAfterJoin(2160);
         // (a side's choice is done once it has picked its four fighters, at the select screen, or its one in a home
         // console's Single play and Single VS: bit 0 of the byte at 10A7E1, set for a team, as the game tests it at 00EA70)
         f.selectClock = 0x101D75;

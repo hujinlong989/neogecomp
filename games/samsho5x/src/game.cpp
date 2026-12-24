@@ -4,4 +4,7 @@
 // keeps, its code and tables moved (places.h).
 #include "places.h"
 
+// (it goes from Start to its select screen with no How to play)
+#define NEOGECOMP_SELECT_AFTER_JOIN 9
+
 #include "../../samsho5/src/game.cpp"

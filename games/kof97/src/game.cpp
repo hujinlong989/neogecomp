@@ -8,6 +8,7 @@
 // timer and the combo counter).
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -90,7 +91,7 @@ namespace {
         f.secretAt = 0x10EC34;
         f.secretBits = 0x1F;
         // (Start training: its How to play, then the mode select, frames after both players joined, nothing pressed)
-        f.selectAfterJoin = 3940;
+        f.selectAfterJoin = SelectAfterJoin(3940);
         // (a side's choice is done once it has picked its three fighters, at the select screen: the count of each side's
         // team so far, 0x11 apart; the mode before it is a part of the same choice, player 1 chooses on after it for
         // player 2)

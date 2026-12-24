@@ -127,6 +127,7 @@ the in-game menu.
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |
+| Neo Turf Masters Plus | `turfmastplus` |
 | Neo-Geo Cup '98: The Road to the Victory | `neocup98` |
 | Nightmare in the Dark | `nitd` |
 | Ninja Combat | `ncombat` |
@@ -156,7 +157,9 @@ the in-game menu.
 | Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
+| Samurai Shodown V (X) | `samsho5x` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Samurai Shodown V Perfect | `samsh5pf` |
 | Savage Reign | `savagere` |
 | Sengoku | `sengoku` |
 | Sengoku 2 | `sengoku2` |
@@ -182,13 +185,20 @@ the in-game menu.
 | The King of Fighters '95 | `kof95` |
 | The King of Fighters '96 | `kof96` |
 | The King of Fighters '97 | `kof97` |
+| King of Gladiator | `kog` |
 | The King of Fighters '98 | `kof98` |
 | The King of Fighters '99 | `kof99` |
 | The King of Fighters 2000 | `kof2000` |
+| The King of Fighters 2000 Plus | `kof2kpls` |
 | The King of Fighters 2001 | `kof2001` |
+| The King of Fighters 2001 Plus | `kf2k1pls` |
 | The King of Fighters 2002 | `kof2002` |
+| The King of Fighters 2002 Magic Plus II | `kf2k2mp2` |
 | The King of Fighters 2003 | `kof2003` |
+| The King of Fighters 2004 Ultra Plus | `kf2k3upl` |
 | SNK vs. Capcom: SVC Chaos | `svc` |
+| SNK vs. Capcom: SVC Chaos Plus | `svcplus` |
+| SNK vs. Capcom: SVC Chaos Super Plus | `svcsplus` |
 | Rage of the Dragons | `rotd` |
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |

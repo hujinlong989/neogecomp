@@ -4,4 +4,7 @@
 // keeps, its code and tables moved (places.h).
 #include "places.h"
 
+// (its How to play is 25 frames shorter)
+#define NEOGECOMP_SELECT_AFTER_JOIN 2415
+
 #include "../../samsh5sp/src/game.cpp"

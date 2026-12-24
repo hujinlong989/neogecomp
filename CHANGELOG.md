@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting
+  games' training mode, hit boxes and model viewer among them): Samurai Shodown V (X) and V Perfect, SVC Chaos Plus and
+  Super Plus, King of Gladiator (KOF '97), KOF 2000 Plus, KOF 2001 Plus, KOF 2002 Magic Plus II, KOF 2004 Ultra Plus (KOF
+  2003), and Neo Turf Masters Plus (TheEnemy's: Scotland as a fifth course). Each is played from its own set, by FBNeo's name,
+  beside the set of its game.
+
 ## 1.0.0
 
 The first release that is not a beta. 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and
