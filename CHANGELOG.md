@@ -27,6 +27,8 @@ action games more, and every game can show a frame time graph.
   missing past the sides.
 - **Hit boxes**: Fatal Fury Special's face the way the fighter does; Samurai Shodown IV's and Aero Fighters 3's show player 1's
 - **Early frame** keeps the frames run-ahead has already made, so it costs about a third less
+- **Double Dragon**: Start in Training lets you choose any character for both sides
+- **Hit boxes** in Burning Fight, Crossed Swords, Crossed Swords II and Eight Man, as the games themselves test them
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
@@ -196,7 +198,7 @@ action games more, and every game can show a frame time graph.
 - **Timing:** the waits of a cartridge's second program ROM (200000-2FFFFF) are counted for the code run from it, not only
   for what is read there: KOF '94: Team Edit Edition, whose own code is there, keeps step with the MiSTer core
 - **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
-- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 3, Eight Man, King of the Monsters, King of
+- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 3, King of the Monsters, King of
   the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
 - **Widescreen in every fighting game**: Ragnagard, Voltage Fighter Gowcaizer, 3 Count Bout and Fight Fever have it too (the
   picture only: their fighters keep the original walls). Fixed: The Last Blade's stages fill the wide picture, and there are no more

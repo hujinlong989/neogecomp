@@ -151,6 +151,58 @@ namespace {
         return true;
     }
 
+    // Hit boxes, as 00E774-00E9A6 test them: a box across, into the picture and up. An attack's (12 bytes each at 00FDE4) is
+    // put at the one who makes it, its kind in D7; everybody's own (10 bytes each at 00FAF6, by their kind, +1E; a thing's
+    // at 00FC2C, by what it is, +40) at them. A height below 0 stands for the picture's own, by its number (01F09A)
+    constexpr uint32_t kObjects = 0x100200, kObjectSize = 0x80, kAttacks = 0x00FDE4, kBodies = 0x00FAF6, kThings = 0x00FC2C, kPictures = 0x01F09A;
+    constexpr int kObjectCount = 26, kGround = 270; // (kGround: the line of the picture where the scenery's 0 is)
+    constexpr uint32_t kHitPc = 0x00E890;           // an attack (A6's, its box made) is tested against one more (A4)
+
+    int Rom(const Board &b, uint32_t address) {
+        return static_cast<int16_t>(ring::RomWord(b, address));
+    }
+    HitBox BoxAt(const Board &b, uint32_t object, uint32_t box, uint32_t height, HitBox::Kind kind) {
+        const int across = Rom(b, box), wide = Rom(b, box + 2);
+        const int x = static_cast<int16_t>(Word(b, object)) - static_cast<int16_t>(Word(b, 0x100016));
+        const int left = Word(b, object + 0x1A) == 0 ? x + across : x - across - wide;
+        int up = static_cast<int16_t>(Word(b, object + 0x22)), high = Rom(b, height);
+        if (high < 0) {
+            const uint32_t picture = ring::RomLong(b, kPictures + Word(b, object + 0x1E) * 4u) + (Word(b, object + 8) & 0x7FFF) * 2u;
+            up += static_cast<int8_t>(ring::RomWord(b, picture) >> 8);
+            high = static_cast<int8_t>(ring::RomWord(b, picture) & 0xFF);
+        }
+        const int foot = kGround - (static_cast<int16_t>(Word(b, object + 4)) - static_cast<int16_t>(Word(b, 0x10001A))) - up;
+        HitBox out{};
+        out.x0 = static_cast<float>(left), out.x1 = static_cast<float>(left + wide);
+        out.y0 = static_cast<float>(foot - high), out.y1 = static_cast<float>(foot);
+        out.kind = kind;
+        return out;
+    }
+    bool Hit(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        beat::Strike(b, c.a[6], BoxAt(b, c.a[6], kAttacks + (c.d[7] & 0xFFFF), kAttacks + (c.d[7] & 0xFFFF) + 8, HitBox::Attack));
+        return false;
+    }
+    void ReadBoxes(const Board &b, std::vector<HitBox> &out) {
+        if (CurrentStage(b) < 0) {
+            return;
+        }
+        for (uint32_t i = 0; i < kObjectCount; i++) {
+            const uint32_t object = kObjects + i * kObjectSize, state = Word(b, object + 0x0E);
+            // (whom 00E896-00E8C2 passes over; one lying down can still be hit by the few attacks that reach there)
+            if (state < 0xC000 || (state & 0x212) != 0 || (Word(b, object + 0x54) & 0x2000) != 0) {
+                continue;
+            }
+            const uint32_t kind = Word(b, object + 0x1E);
+            const uint32_t box = kind == 3 ? kThings + Word(b, object + 0x40) * 10u : kBodies + kind * 10;
+            const HitBox one = BoxAt(b, object, box, box + 8, HitBox::Hurt);
+            if (one.x1 > one.x0 && one.y1 > one.y0) {
+                out.push_back(one);
+            }
+        }
+        beat::AddStrikes(b, out);
+    }
+
     // A coin, Start, and A through How to play and the player select; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -174,6 +226,7 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBeginScenePc, "begin scene", BeginScene);
+                AddHook(kHitPc, "attack tested", Hit);
             }
         };
         f.stage = CurrentStage;
@@ -185,6 +238,8 @@ namespace {
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kScore)) / 10 : 0; };
         f.scenery = Scenery;
+        f.boxes = ReadBoxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack;
         return f;
     }
 } // namespace

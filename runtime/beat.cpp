@@ -4,6 +4,7 @@
 // rewind, run-ahead and online rollback restore it exactly.
 #include "beat.h"
 #include "arcade.h"
+#include "hit_boxes.h"
 
 #include <cstdio>
 #include <fstream>
@@ -347,6 +348,37 @@ bool InScoreAttack(const Board &b) {
     return b.featureWords[kScoreAttack] != 0;
 }
 
+// (what is drawn over the picture only, made again by every frame run: not the board's state, so not kept with it)
+namespace {
+    // A blow is tested on a frame or two only, too short to see: its box stays this many frames, or until its maker's next
+    constexpr uint64_t kBlowShown = 6;
+    struct Struck {
+        uint64_t frame;
+        uint32_t by;
+        HitBox box;
+    };
+    std::vector<Struck> g_strikes;
+}
+void Strike(const Board &b, uint32_t by, const HitBox &box) {
+    std::erase_if(g_strikes, [&](const Struck &one) {
+        return one.frame > b.frame || one.frame + kBlowShown < b.frame || (one.by == by && one.frame != b.frame);
+    });
+    for (const Struck &one : g_strikes) {
+        if (one.by == by && one.box.kind == box.kind && one.box.x0 == box.x0 && one.box.y0 == box.y0) {
+            return;
+        }
+    }
+    g_strikes.push_back({b.frame, by, box});
+}
+void AddStrikes(const Board &b, std::vector<HitBox> &out) {
+    for (const Struck &one : g_strikes) { // (the board's count goes on at a frame's end)
+        const uint64_t shown = one.box.kind == HitBox::Attack || one.box.kind == HitBox::Throw ? kBlowShown : 1;
+        if (one.frame < b.frame && b.frame - one.frame <= shown) {
+            out.push_back(one.box);
+        }
+    }
+}
+
 Game MakeGame(const Facts &facts) {
     g_facts = facts;
     for (int &a : g_at) {
@@ -407,6 +439,11 @@ Game MakeGame(const Facts &facts) {
         model::Register(*facts.model, game);
     }
 
+    if (facts.boxes && facts.boxKinds) {
+        const std::vector<recomp::FeatureInfo> boxFeatures = hitboxes::Features(facts.boxKinds);
+        game.features.insert(game.features.end(), boxFeatures.begin(), boxFeatures.end());
+        game.hitBoxes = facts.boxes;
+    }
     game.noCheats = InScoreAttack;
     game.start = OnStart;
     game.beforeFrame = OnBeforeFrame;

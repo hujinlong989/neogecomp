@@ -350,6 +350,7 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.selectClock = 0x100AB0;
         f.selectAfterJoin = 760;
         f.selecting = Selecting;
         f.chosen = Chosen;

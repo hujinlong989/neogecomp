@@ -11,7 +11,6 @@
 //                        5; +F7 (u8) lives, this one too
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
-#include "../../../runtime/ring.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -77,44 +76,67 @@ namespace {
         }
     }
 
-    // Widescreen: the planes' columns past the board's edges, from the maps as 002902-002A08 read them. A plane's block:
-    // +0 (u32) a table with two longs for each 256 pixels down (the map there and the one below it), +4, +6 (u16) where
-    // the picture is in it, +0C (u16) the sprite before its first. A map has a byte a block, 16 tiles by 16
-    constexpr uint32_t kPlanes[2] = {0x103000, 0x103040}, kMapRound = 0x10047F; // (kMapRound (u8): not 0 = 16 blocks, gone round)
-    constexpr uint32_t kBlocks = 0x22000, kPalettes = 0x18000, kFlips = 0x2A12;
-    void PlaceColumns(Board &b) {
-        b.video.columns.clear();
-        b.video.viewLeft = b.video.SettledView(120); // (its night sky is the backdrop, black)
-        for (const uint32_t plane : kPlanes) {
-            const uint32_t y = Word(b, plane + 6), maps = Long(b, plane) + (y >> 8) * 4;
-            const int first = Word(b, plane + 0x0C) + 1;
-            if (Byte(b, plane + 0x20) == 0 || first > 349) {
-                continue;
-            }
-            ring::Add(b, first, ring::Moved(b, first, Word(b, plane + 4)), 0, [&](int column, uint16_t *words) {
-                if (Byte(b, kMapRound)) {
-                    column &= 0xFF;
-                }
-                if (column < 0) {
-                    return false;
-                }
-                const uint32_t top = (y >> 4) & 31;
-                for (uint32_t row = top; row < top + 16; row++) {
-                    const uint32_t map = ring::RomLong(b, maps + ((row ^ top) & 16 ? 4 : 0)) + static_cast<uint32_t>(column >> 4);
-                    const uint32_t block = map < b.program.size() ? b.program[map] : 0;
-                    const uint16_t word = ring::RomWord(b, kBlocks + ((block * 512 + static_cast<uint32_t>(column & 15) * 32 + (row & 15) * 2) & 0xFFFF));
-                    words[(row & 31) * 2] = word & 0x3FFF;
-                    words[(row & 31) * 2 + 1] = static_cast<uint16_t>(b.program[kPalettes + (word & 0x3FFF)] << 8 | b.program[kFlips + (word >> 14)]);
-                }
-                return true;
-            });
-        }
-        ring::Sort(b);
+    // Hit boxes, as 006B9C tests two of them: every object's by its picture (+28), 8 bytes each at 04AD3C: how wide, where
+    // from the object, how high, where. +69 (u8): bit 0 = it does not hurt a player, bit 1 = it cannot be hit,
+    // bit 2 = it is there to be taken
+    constexpr uint32_t kBoxes = 0x04AD3C, kBlows = 0x007D10, kObjectSize = 0x100, kView = 0x103004;
+    constexpr uint32_t kEnemies = 0x101200, kFriendlyShots = 0x102600;
+    constexpr int kEnemyCount = 10;
+    constexpr uint32_t kTouchPc = 0x007B50; // an enemy or what it threw (A6) is tested against the players
+    constexpr uint32_t kBlowPc = 0x007C96;  // an enemy's blow (A6's, its kind at +75) against one of them
+    constexpr uint32_t kHitPc = 0x007BDA;   // a player's blow, shot or bomb (A6) against the enemies
+
+    HitBox BoxOf(const Board &b, uint32_t object, uint32_t box, bool turned, HitBox::Kind kind) {
+        const auto rom = [&](uint32_t at) { return static_cast<int16_t>(b.program[at] << 8 | b.program[at + 1]); };
+        const int wide = rom(box), high = rom(box + 4), across = turned ? -(rom(box + 2) + wide) : rom(box + 2);
+        const int x = static_cast<int16_t>(Word(b, object + 6) - Word(b, kView)) + across;
+        const int y = static_cast<int16_t>(Word(b, object + 8) - Word(b, kView + 2)) + rom(box + 6);
+        HitBox out{};
+        out.x0 = static_cast<float>(x), out.x1 = static_cast<float>(x + wide);
+        out.y0 = static_cast<float>(y), out.y1 = static_cast<float>(y + high);
+        out.kind = kind;
+        return out;
     }
-    bool Scenery(Board &b) {
-        b.video.beforeScene = [](void *board) { PlaceColumns(*static_cast<Board *>(board)); };
-        b.video.beforeSceneOf = &b;
-        return true;
+    HitBox BodyOf(const Board &b, uint32_t object, HitBox::Kind kind) {
+        return BoxOf(b, object, kBoxes + Word(b, object + 0x28) * 8u, false, kind);
+    }
+    bool Touch(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        const uint8_t how = Byte(b, c.a[6] + 0x69);
+        if ((how & 1) == 0) {
+            beat::Strike(b, c.a[6], BodyOf(b, c.a[6], how & 4 ? HitBox::Pickup : how & 2 ? HitBox::ShotAttack : HitBox::Body));
+        }
+        return false;
+    }
+    bool Blow(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        beat::Strike(b, c.a[6], BoxOf(b, c.a[6], kBlows + Byte(b, c.a[6] + 0x75) * 8u, Byte(b, c.a[6] + 0x5E) != 0, HitBox::Attack));
+        return false;
+    }
+    bool Hit(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        beat::Strike(b, c.a[6], BodyOf(b, c.a[6], (c.a[6] & 0xFFFFFF) >= kFriendlyShots ? HitBox::ShotAttack : HitBox::Attack));
+        return false;
+    }
+    void ReadBoxes(const Board &b, std::vector<HitBox> &out) {
+        if (CurrentStage(b) < 0) {
+            return;
+        }
+        for (uint32_t side = 0; side < 2; side++) {
+            const uint32_t player = kPlayers[side];
+            if (Byte(b, player + 0x62) == 1 && Byte(b, player + 0x67) == 0 && Word(b, player + 0xC2) == 0) {
+                HitBox one = BodyOf(b, player, HitBox::Hurt);
+                one.owner = static_cast<uint8_t>(side);
+                out.push_back(one);
+            }
+        }
+        for (int i = 0; i < kEnemyCount; i++) {
+            const uint32_t enemy = kEnemies + static_cast<uint32_t>(i) * kObjectSize;
+            if (Byte(b, enemy + 0x62) != 0 && (Byte(b, enemy + 0x69) & 3) == 1) { // (one that hurts too: Touch)
+                out.push_back(BodyOf(b, enemy, HitBox::Hurt));
+            }
+        }
+        beat::AddStrikes(b, out);
     }
 
     // A coin, Start, and Start through the opening and How to play; score attack is player 1's from Start
@@ -145,6 +167,9 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBeginPc, "begin game", Begin);
+                AddHook(kTouchPc, "touch tested", Touch);
+                AddHook(kBlowPc, "blow tested", Blow);
+                AddHook(kHitPc, "hit tested", Hit);
             }
         };
         f.stage = CurrentStage;
@@ -155,7 +180,8 @@ namespace {
         f.infiniteLives = InfiniteLives;
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? FromBcd(Long(b, kPlayers[0] + 0xF0)) : 0; };
-        f.scenery = Scenery;
+        f.boxes = ReadBoxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Body | 1u << HitBox::ShotAttack | 1u << HitBox::Pickup;
         return f;
     }
 } // namespace

@@ -40,6 +40,10 @@ struct Facts {
     // Widescreen (offered when set): what a frame of a stage needs of it, or false for the board's own picture
     // (arcade::Widescreen, runtime/arcade.h)
     bool (*scenery)(Board &b) = nullptr;
+    // Hit boxes (the kinds the game reports in `boxKinds`, bits 1u << HitBox::Kind): the boxes after a frame, on the board's
+    // picture. An attack is only there while the game tests it: the hook at its test gives it (Strike below)
+    void (*boxes)(const Board &b, std::vector<HitBox> &out) = nullptr;
+    unsigned boxKinds = 0;
     // The model viewer (model.h), for a game with a match of one player against the other: what it needs of the game, or
     // none. The match is reached unseen, with both players' Starts, then A for both now and again, what is chosen written
     // over their choices from `chooseAfterJoin` frames after both have joined. The two infinite cheats above hold it
@@ -54,6 +58,10 @@ Game MakeGame(const Facts &facts);
 //   InScoreAttack(b): true while a Score attack run is active
 int TargetStage(const Board &b);
 bool InScoreAttack(const Board &b);
+//   Strike(b, by, box): the box of an attack, or of what hurts to touch, as the game tests it now; `by` = whose, by address
+//   AddStrikes(b, out): those to show after this frame, for Facts::boxes: a blow a tenth of a second, all else its frame
+void Strike(const Board &b, uint32_t by, const HitBox &box);
+void AddStrikes(const Board &b, std::vector<HitBox> &out);
 
 // Work RAM helpers (big-endian, as the 68000 keeps it)
 inline uint8_t Byte(const Board &b, uint32_t address) {
