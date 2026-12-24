@@ -152,7 +152,8 @@ namespace {
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.
-        f.selectClock = 0x102788;
+        f.selectClock = 0x102788; // (each side its own)
+        f.selectClockSpace = 0x200;
         f.chosen = [](const Board &b, int p) { return Word(b, kSelect + 2 * p) > 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return static_cast<int>(Byte(b, kRound)); };

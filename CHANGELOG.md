@@ -22,7 +22,7 @@ action games more, and every game can show a frame time graph.
   have chosen, always, or never. Training no longer begins with seconds left on it (Fatal Fury, Double Dragon).
 - **Fatal Fury**: in training player 1 can choose any of the three; player 2's cursor makes way
 - **Widescreen**: people and things in the stage are drawn right to the sides in the Fatal Fury and Real Bout games, Art of
-  Fighting 2, Karnov's Revenge, Samurai Shodown IV, V and V Special, with Invisible walls on too; Ninja Master's no
+  Fighting 2, Karnov's Revenge, Samurai Shodown III to V Special, with Invisible walls on too; Ninja Master's no
   longer pushes a fighter back from the sides. Sengoku 2 and Top Hunter have it no more: too much of their stages is
   missing past the sides.
 - **Hit boxes**: Fatal Fury Special's face the way the fighter does; Samurai Shodown IV's and Aero Fighters 3's show player 1's
