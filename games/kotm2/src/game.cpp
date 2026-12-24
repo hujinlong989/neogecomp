@@ -99,6 +99,7 @@ namespace {
     // is tested against, bit 7 = it is not to be hit; the attack is out while bit 5 of +16 is set (its picture's)
     constexpr uint32_t kObjects = 0x102DE4, kObjectSize = 0x80, kObjectCount = 80, kCameraX = 0x1080EC, kCameraY = 0x1080F0;
     constexpr uint32_t kAcross = 0x1C, kDeep = 0x20, kUp = 0x24, kTurned = 0x4A, kFlags = 0x4B, kAttackBox = 0x4E, kBodyBox = 0x5A;
+    constexpr uint8_t kItem = 0x2D;        // an object's kind (+02): what is picked up, taken by the same test as an attack
     constexpr uint32_t kBlowPc = 0x006F68; // a part of a player's monster (A0) is tested against all it may hit
     constexpr uint32_t kHitPc = 0x0073E6;  // an object's attack (A0) is tested against one other
     HitBox BoxOf(const Board &b, uint32_t object, uint32_t box, HitBox::Kind kind) {
@@ -143,7 +144,7 @@ namespace {
                     out.push_back(BoxOf(b, one, kBodyBox, HitBox::Hurt));
                 }
             } else if (AttackOut(b, one)) {
-                out.push_back(BoxOf(b, one, kAttackBox, HitBox::ShotAttack));
+                out.push_back(BoxOf(b, one, kAttackBox, Byte(b, one + 0x02) == kItem ? HitBox::Pickup : HitBox::ShotAttack));
             } else if ((Byte(b, one + kFlags) & 0x80) == 0) {
                 out.push_back(BoxOf(b, one, kBodyBox, HitBox::Touch));
             }
@@ -430,7 +431,7 @@ namespace {
         f.scenery = Scenery;
         f.model = &Model();
         f.boxes = ReadBoxes;
-        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack | 1u << HitBox::Touch;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack | 1u << HitBox::Touch | 1u << HitBox::Pickup;
         return f;
     }
 } // namespace
