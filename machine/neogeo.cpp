@@ -751,6 +751,7 @@ void NeoGeo::Redraw() {
     video.sceneSprites.swap(copy.sceneSprites);
     video.sceneFix.swap(copy.sceneFix);
     video.sceneBackdrop = copy.sceneBackdrop;
+    std::swap(video.shown, copy.shown);
     if (!video.spriteOwners.empty()) {
         video.spriteOwners.swap(copy.spriteOwners);
     }

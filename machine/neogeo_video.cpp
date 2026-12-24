@@ -100,6 +100,23 @@ namespace {
     }
 } // namespace
 
+int NeoVideo::ColumnPens(const Shown::Column &c, uint8_t (&pens)[16]) const {
+    const Tables &t = T();
+    const uint8_t *data = sprites + static_cast<size_t>(c.tile) * 128;
+    int n = 0;
+    for (int i = 0; i < 16; i++) {
+        if (t.zoomX[c.zoom][i]) {
+            pens[n++] = static_cast<uint8_t>(SpritePixel(data, c.flip ? 15 - i : i, c.row));
+        }
+    }
+    return n;
+}
+
+uint32_t NeoVideo::ShownColour(const Shown::Line &line, int palette, int colour) const {
+    const Tables &t = T();
+    return (line.shadow ? t.shadowed : t.colour)[shown.palettes[line.colours * 0x1000 + static_cast<size_t>(palette << 4 | colour)]] & 0xFFFFFFu;
+}
+
 uint32_t NeoVideo::Colour(uint16_t c) {
     return T().colour[c];
 }
@@ -207,6 +224,7 @@ void NeoVideo::WritePalette(uint32_t address, uint16_t value, uint16_t mask, int
         m_paletteWrites.push_back({static_cast<uint16_t>(index), s.palette[bank][index], static_cast<uint8_t>(bank), pixel});
         m_paletteStamp[bank][index] = m_lineStamp;
     }
+    m_coloursKept = false;
     uint16_t &p = s.palette[bank][index];
     p = static_cast<uint16_t>((p & ~mask) | (value & mask));
 }
@@ -301,12 +319,14 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     if (part) {
         std::memset(part, 0, sizeof m_partBuffer[0]);
     }
+    std::vector<Shown::Column> &kept = m_lineColumns[line & 1];
+    kept.clear();
     const uint16_t *list = s.active[line & 3];
     if (!sprites || !spriteBytes) {
         return;
     }
     const Tables &t = T();
-    int y = 0, rows = 0, zoomYv = 0xFF, x = 0, zoomXv = 0xF;
+    int y = 0, rows = 0, zoomYv = 0xFF, x = 0, zoomXv = 0xF, head = 0;
     const uint8_t anim = s.animCounter;
     const uint32_t tiles = spriteBytes / 128;
     uint32_t mask = 1;
@@ -364,6 +384,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         }
         const uint16_t base = static_cast<uint16_t>((attr >> 8) << 4);
         const bool flip = attr & 1;
+        kept.push_back({tile, static_cast<uint16_t>(n), static_cast<uint16_t>(track ? head : n), track ? static_cast<int16_t>(x & 511) : Shown::kNowhere,
+                        wide ? static_cast<int16_t>(track ? sceneX : x) : Shown::kNowhere, static_cast<uint8_t>(zoomXv), static_cast<uint8_t>(pixelRow),
+                        static_cast<uint8_t>(attr >> 8), flip});
         const Parts::Kind kind = part && track ? parts.kind(static_cast<uint8_t>(attr >> 8)) : Parts::Neither;
         int ox = x;
         for (int i = 0; i < 16; i++) {
@@ -473,6 +496,7 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
             x = (x + zoomXv + 1) & 0x1FF;
             zoomXv = (scb2 >> 8) & 0xF;
         } else {
+            head = n;
             y = 0x200 - (scb3 >> 7);
             rows = scb3 & 0x3F;
             zoomYv = scb2 & 0xFF;
@@ -695,6 +719,20 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
             sceneFix[static_cast<size_t>(row) * kWidth + x] = fixIdx[x] ? colourOf(fixIdx[x], x) : 0;
         }
         sceneBackdrop = colourOf(0xFFF, 0) & 0xFFFFFFu;
+        // (its columns, and the colours if any changed since the line before)
+        if (row == 0) {
+            shown.columns.clear();
+            shown.palettes.clear();
+        }
+        if (row == 0 || late || !m_coloursKept || m_bankKept != s.paletteBank) {
+            shown.palettes.insert(shown.palettes.end(), pal, pal + 0x1000);
+            m_coloursKept = true;
+            m_bankKept = s.paletteBank;
+        }
+        const std::vector<Shown::Column> &columnsNow = m_lineColumns[line & 1];
+        shown.lines[row] = {static_cast<uint32_t>(shown.columns.size()), static_cast<uint32_t>(columnsNow.size()),
+                            static_cast<uint32_t>(shown.palettes.size() / 0x1000 - 1), viewLeft, s.shadow != 0};
+        shown.columns.insert(shown.columns.end(), columnsNow.begin(), columnsNow.end());
     }
     if (row >= 0 && row < kHeight && spriteOwners.size() == static_cast<size_t>(kWidth) * kHeight) {
         std::memcpy(&spriteOwners[static_cast<size_t>(row) * kWidth], m_ownerBuffer[line & 1], kWidth * sizeof(uint16_t));

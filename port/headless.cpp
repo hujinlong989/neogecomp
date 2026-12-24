@@ -51,6 +51,7 @@
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
 #include "png_write.h"
+#include "scene_split.h"
 #include "state_file.h"
 
 #include <algorithm>
@@ -80,7 +81,7 @@ int main(int argc, char **argv) {
     int onlySong = -1;
     uint32_t autoSeed = 0;
     std::vector<std::pair<std::string, int>> setFeatures;
-    std::map<uint64_t, std::string> shots, dumps, saveStates, given;
+    std::map<uint64_t, std::string> shots, splits, dumps, saveStates, given;
     struct Press {
         uint64_t from, count;
         uint32_t p1, p2, system;
@@ -162,6 +163,8 @@ int main(int argc, char **argv) {
             stateLog = next();
         } else if (a == "--shot") {
             frameAnd(shots);
+        } else if (a == "--split") { // (FRAME:FOLDER: the scene export at a frame, port/scene_split.h; told of on stdout)
+            frameAnd(splits);
         } else if (a == "--dump") {
             frameAnd(dumps);
         } else if (a == "--save-state") {
@@ -517,6 +520,50 @@ int main(int argc, char **argv) {
             const auto &wide = board->video.widePicture;
             WritePng(it->second.c_str(), wide.empty() ? picture.data() : wide.data(),
                      wide.empty() ? NeoVideo::kWidth : NeoVideo::kWideWidth, NeoVideo::kHeight);
+        }
+        if (!splits.empty()) {
+            static port::SceneSplit split;
+            static std::vector<HitBox> boxes, boxesOf; // (the picture's: those of the frame before)
+            boxes.swap(boxesOf);
+            boxesOf.clear();
+            if (features && ThisGame().hitBoxes) {
+                ThisGame().hitBoxes(*board, boxesOf);
+            }
+            const auto from = std::chrono::steady_clock::now();
+            split.Watch(board->video, boxes);
+            const auto watched = std::chrono::steady_clock::now();
+            if (const auto it = splits.find(done); it != splits.end()) {
+                board->Picture(picture.data());
+                const auto &wide = board->video.widePicture;
+                port::Scene scene;
+                scene.frame = done;
+                const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+                const auto begin = std::chrono::steady_clock::now();
+                const bool taken = split.Take(board->video, wide.empty() ? picture : wide, !wide.empty(), scene);
+                const auto end = std::chrono::steady_clock::now();
+                printf("split %llu: %s, watch %.3f ms, take %.3f ms", static_cast<unsigned long long>(done), taken ? "taken" : "NOT taken", ms(from, watched), ms(begin, end));
+                for (const auto *list : {&scene.layers, &scene.parts}) {
+                    std::vector<uint32_t> made(scene.picture.size(), scene.backdrop);
+                    for (const port::SceneLayer &layer : *list) {
+                        size_t has = 0;
+                        for (size_t i = 0; i < made.size(); i++) {
+                            if (layer.pixels[i] >> 24) {
+                                made[i] = layer.pixels[i] & 0xFFFFFFu;
+                                has++;
+                            }
+                        }
+                        printf(" %s=%zu", layer.name.c_str(), has);
+                    }
+                    size_t wrong = 0;
+                    for (size_t i = 0; i < made.size(); i++) {
+                        wrong += made[i] != (scene.picture[i] & 0xFFFFFFu);
+                    }
+                    printf(" [%zu wrong]", wrong);
+                }
+                printf("\n");
+                static port::SceneExport out;
+                out.Save(scene, it->second + "/", std::to_string(done));
+            }
         }
         if (states) {
             stateBytes.clear();

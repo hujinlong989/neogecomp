@@ -3709,8 +3709,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "replay video: %s %s (%.1f s)\n", saved ? "saved" : "NOT saved", path.c_str(), seconds);
         say(saved ? "REPLAY SAVED  videos/" + leafName(path) : std::string("REPLAY NOT SAVED"));
     };
-    auto takeScene = [&](port::Scene &scene, int entries) {
-        if (!hw.TakeScene(scene, entries)) {
+    auto takeScene = [&](port::Scene &scene) {
+        const bool wide = wideNow();
+        if (!hw.TakeScene(scene, wide)) {
             return false;
         }
         for (uint32_t &pixel : scene.picture) {
@@ -3721,6 +3722,7 @@ int main(int argc, char **argv) {
         if (hitBoxesAt < features.size() && features[hitBoxesAt] && ThisGame().hitBoxes && boxesAllowed()) {
             static const char *const kKinds[HitBox::kKinds] = {"hurt", "attack", "guard", "push", "throw", "throwable", "shot-hurt", "shot-attack",
                                                                   "ship", "bullet", "body", "shot", "ground", "touch", "pickup", "zone"};
+            const int left = wide ? board->video.viewLeft : 0;
             for (const HitBox &b : ShownHitBoxes(*board)) {
                 uint32_t fill = 0, edge = 0;
                 const size_t at = b.kind < HitBox::kKinds ? FeatureIndex(hitboxes::Kind(b.kind).name) : features.size();
@@ -3729,11 +3731,11 @@ int main(int argc, char **argv) {
                 }
                 hitboxes::StyleOf(b, fill, edge);
                 port::SceneBox box;
-                box.player = -1;
+                box.player = b.owner < 2 ? b.owner : -1;
                 box.kind = kKinds[b.kind];
-                box.x = static_cast<int>(std::floor(b.x0));
+                box.x = static_cast<int>(std::floor(b.x0)) - left;
                 box.y = static_cast<int>(std::floor(b.y0));
-                box.width = std::max(1, static_cast<int>(std::ceil(b.x1)) - box.x);
+                box.width = std::max(1, static_cast<int>(std::ceil(b.x1)) - left - box.x);
                 box.height = std::max(1, static_cast<int>(std::ceil(b.y1)) - box.y);
                 if (box.x >= scene.width || box.y >= scene.height || box.x + box.width <= 0 || box.y + box.height <= 0) {
                     continue;
@@ -3784,7 +3786,7 @@ int main(int argc, char **argv) {
     };
     auto saveScene = [&]() {
         port::Scene scene;
-        if (!takeScene(scene, port::kSceneEntryPictures)) {
+        if (!takeScene(scene)) {
             say("NO SCENE TO SAVE YET");
             return;
         }
@@ -7209,6 +7211,10 @@ int main(int argc, char **argv) {
                 snprintf(words, sizeof words, "%.0f FPS", fpsRate);
                 hud.Text(0.985f, 0.015f, 1, words);
             }
+            // (whose each palette is, for the scene export's parts: a look now and then as a fight goes on)
+            if (ThisGame().round && ThisGame().hitBoxes && board->frame % 4 == 0) {
+                hw.split.Watch(board->video, ShownHitBoxes(*board));
+            }
             if (hitBoxesAt < features.size() && hooked()[hitBoxesAt] != 0 && boxesAllowed() && ThisGame().hitBoxes) {
                 MarkHitBoxes(hud, *board, turnNow(), hooked(), wideNow() ? -NeoVideo::kMargin : cropNow());
             }
@@ -7297,7 +7303,7 @@ int main(int argc, char **argv) {
         // (a scene clip's frame: the picture as shown, run-ahead's too, taken apart; and what the clip's writers say)
         if (sceneExport.Recording()) {
             port::Scene scene;
-            if (takeScene(scene, port::kSceneEntryMap)) {
+            if (takeScene(scene)) {
                 sceneExport.Frame(std::move(scene));
             } else {
                 sceneExport.Missed();
