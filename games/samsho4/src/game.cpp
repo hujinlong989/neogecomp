@@ -141,8 +141,8 @@ namespace {
             const uint32_t ptr = Long(b, at + kBoxPtr);
             uint32_t romAt = ptr;
             if (ptr >= 0x200000u) {
-                const uint8_t bankSel = fight::Byte(b, at + kBank);
-                const uint32_t bankNum = bankSel == 0 ? 1u : bankSel == 1 ? 2u : bankSel == 2 ? 3u : 4u;
+                // (either of two banks: 02F2C6 to 02F314)
+                const uint32_t bankNum = fight::Byte(b, at + kBank) ? 2u : 1u;
                 romAt = (bankNum + 1u) * 0x100000u + (ptr & 0xFFFFFu);
             }
             if (romAt + static_cast<uint32_t>(nBoxes) * 6u > b.program.size()) {

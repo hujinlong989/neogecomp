@@ -11,8 +11,8 @@
 //   10EA50          the place it is in, 1 to 18 (the ways part after stages 1, 4 and 7: the table at 02E56A)
 //   10EA5C          not 0: the stage set already, not counted on as it begins (02E510: a game continued)
 //   10EA59          not 0 once a stage's boss is beaten: the ship leaves (028940)
-//   10E83E..10E86E  the lists of objects (each a long: where the list's head is; its first object, and in each object the
-//                   next at +02; +0C 0: none), the hit tests 006048 and those before it go by them
+//   10E83E..10E86E  the lists of objects (each a long: where the list's head is; +04 its last object, and in each object
+//                   the one before it at +06; +0C 0: none), the hit tests 006048 and those before it go by them
 //   an object:      +00 bit 6 not tested, +26 its marks (04 the ship cannot be hit, 05 an enemy that cannot, 08 hit),
 //                   +34 its height (upwards), +36 its place across, +48 its boxes (a long), +4D how many
 #include "../../../runtime/native68k.h"
@@ -167,8 +167,8 @@ namespace {
         if (head < 0x100000 || head >= 0x10F300 || Long(b, head + 0x0C) == 0) {
             return;
         }
-        uint32_t at = Long(b, head);
-        for (int n = 0; at >= 0x100000 && at < 0x10F300 && n < 64; n++, at = Long(b, at + 0x02)) {
+        uint32_t at = Long(b, head + 0x04); // (from its end, as the game goes: 00066A)
+        for (int n = 0; at >= 0x100000 && at < 0x10F300 && n < 64; n++, at = Long(b, at + 0x06)) {
             if ((Byte(b, at) & 0x40) || (Byte(b, at + 0x26) & untested)) {
                 continue;
             }
