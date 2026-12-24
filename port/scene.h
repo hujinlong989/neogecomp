@@ -4,12 +4,17 @@
 // The scene export: the picture shown, and each of the board's layers by itself as a PNG with nothing where the layer
 // has nothing, so that the picture can be taken apart and put together again; and a scene.json that says what each
 // file is and the layers' order, back to front. The files are cps2recomp's, so its scene diorama
-// (tools/diorama/diorama.html) opens them. The Neo Geo's picture is two layers over the backdrop colour, as its video
-// makes each line (machine/neogeo_video.h; port/hw_neogeo.h, TakeScene), back to front:
+// (tools/diorama/diorama.html) opens them. The Neo Geo's picture is one list of sprites, a later one covering an
+// earlier one, and the fix layer over them: the board has no planes of its own. The list is taken apart by what the
+// sprites make (port/scene_split.h), back to front:
 //
-//  - "sprites": every sprite of the frame, in the order the video draws them (one layer: the Neo Geo's sprites have no
-//    priorities of their own, a later sprite simply covering an earlier one);
+//  - "backdrop": where there is no sprite and the picture isn't the backdrop's one colour (left out when there is none);
+//  - "plane-1" and on: a run of sprites that crosses the whole picture, the game's scenery;
+//  - "objects-1" and on: the sprites between one plane and the next (the fighters, soldiers, shots, gauges);
 //  - "fix": the fix layer, the 8 x 8 tiles over everything (the score, the timer, the writing).
+//
+// A fight's scene has its parts too, by what they are: "part-stage-behind", "part-player1", "part-player2",
+// "part-other" (sparks, shadows, what is neither's), "part-stage-front" and "part-panel".
 //
 // Every layer of a scene is the picture's size; scene.json says the shape of a pixel as the screen shows it
 // (pixelAspect: wide over high). What the port draws over the picture (the training tools' hit boxes and writing) is
@@ -77,15 +82,12 @@ struct Scene {
     double pixelAspect = 1; // (a pixel's width over its height as the screen shows it)
     std::vector<uint32_t> picture; // (as shown, solid)
     std::vector<SceneLayer> layers; // (back to front)
+    std::vector<SceneLayer> parts;  // (a fight's, back to front: the same picture by what is in it; else none)
     std::vector<SceneEntry> entries; // (front to back)
     std::vector<uint32_t> entryMap;  // (each pixel: 1 + the front entry's place in `entries`; 0 none)
     std::vector<SceneLayer> overlays;
     std::vector<SceneBox> boxes;
 };
-
-// How much of a scene a board takes (TakeScene): its sprites each by itself as well, drawn alone (a still's), or only
-// the map of which is in front where and their boxes there (a clip's frame)
-constexpr int kSceneNoEntries = 0, kSceneEntryMap = 1, kSceneEntryPictures = 2;
 
 // The scene turned `degrees` clockwise (the board's picture to the picture as shown: port/main.cpp's TurnTo)
 void TurnScene(Scene &scene, int degrees);
@@ -116,6 +118,8 @@ private:
         double fps = 60;
         std::vector<std::string> names; // (the layers' names, as first seen: the folders)
         std::string json;               // (their lines of scene.json)
+        std::vector<std::string> partNames;
+        std::string partsJson;
         bool entries = false;           // (a frame had sprites: entry-map/ and entries/)
         std::vector<std::string> overlayNames;
         std::string overlaysJson;

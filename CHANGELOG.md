@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
+  their own, where all the sprites were one. A fight's scene has its parts too: the stage, each fighter, the panel. It is
+  the wide picture's in widescreen.
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.
 
