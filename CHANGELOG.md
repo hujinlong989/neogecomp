@@ -27,6 +27,8 @@ action games more, and every game can show a frame time graph.
   missing past the sides.
 - **Hit boxes**: Fatal Fury Special's face the way the fighter does; Samurai Shodown IV's and Aero Fighters 3's show player 1's
 - **Early frame** keeps the frames run-ahead has already made, so it costs about a third less
+- **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
+  missed. Recordings stay stereo.
 - **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
   frame, as bars against the board's own frame time: green with time to spare, yellow, then red at the line where frames
   begin to drop, so how close a game is to that shows while it still runs at full speed.
