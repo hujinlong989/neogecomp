@@ -188,6 +188,9 @@ namespace {
         f.selectAfterJoin = 2750;
         f.fighting = Fighting;
         // (the character select: each side's byte, 1 once it has chosen)
+        f.selectClock = 0x103D65;
+        f.selectClockSpace = 0xFC0;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + kChosenSpace * static_cast<uint32_t>(p)) != 0; };
         // (the rounds decided so far, counted on as each is (the routine at 071C0): 1 in the first)
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, kRoundsDecided)) + 1; };

@@ -78,6 +78,17 @@ namespace {
         return false;
     }
 
+    // A thing's columns off the screen are not made sprites (D2 where one is, across): those on the wider picture are
+    bool WideColumns(M68K &c) {
+        const auto &b = static_cast<Board &>(c.bus);
+        const int x = static_cast<int16_t>(c.d[2]), left = b.video.viewLeft;
+        if (fight::WideShown(b) && x > left - 16 && x < left + NeoVideo::kWideWidth) {
+            c.pc = 0x00F004;
+            return true;
+        }
+        return false;
+    }
+
     // The stage (00AB58): three lists by its number, of columns each a sprite by itself from 33 on: how many rows, their
     // tiles, and its place in its layer, y then x. All their tiles are in VRAM; those off the screen have no height. The
     // floor before them, 512 pixels, goes round.
@@ -208,6 +219,8 @@ namespace {
         // to play first)
         f.selectAfterJoin = 1640;
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && fight::Word(b, kPhase) == 1; };
+        f.selectClock = 0x106732;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, Block(p) + kWho) & 0x02) != 0; };
         f.fighting = Fighting;
         f.round = [](const Board &b) { return fight::Word(b, kRoundsFought) + 1; };
@@ -255,6 +268,7 @@ namespace {
             if (!added) {
                 added = true;
                 // (compared as unsigned, the room on the left added first so none is below 0)
+                AddHook(0x00EFF0, "wide columns", WideColumns);
                 AddHook(0x00C6C2, "wide walls", WideWall<0, 1, 0>);
                 AddHook(0x00C6C6, "wide walls", WideWall<1, 1, 0>);
                 AddHook(0x00C6D0, "wide walls", WideWall<0, -1, 0>);

@@ -166,6 +166,7 @@ namespace {
         f.model = &Model();
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
+        f.selectClock = 0x103F9C;
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x100037) & (1 << p)) != 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return static_cast<int>(Byte(b, kRound)); };
@@ -217,6 +218,7 @@ namespace {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x007BB8, "wide sprites", fight::FurySeen<>);
             AddHook(0x018FF0, "wide left wall", fight::FuryWall<kCamera, false, 320, 1>);
             AddHook(0x01901A, "wide right wall", fight::FuryWall<kCamera, true, 320, 1>);
             AddHook(0x028904, "collision test", fight::BoxesTested);

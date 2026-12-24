@@ -262,6 +262,7 @@ namespace {
         // (the player select: both sides' characters (its routine waits at 069A1E for them), then Power or Speed, both sides
         // at once (at 069B14))
         f.selecting = [](const Board &b) { return Select(b) != 0; };
+        f.selectClock = 0x106900;
         f.chosen = [](const Board &b, int p) { return Selected(b, kCharacterChosen, p); };
         f.laterBegun = [](const Board &b) { return Selected(b, kCharacterChosen, 0) && Selected(b, kCharacterChosen, 1); };
         f.laterChosen = [](const Board &b, int p) { return Selected(b, kStyleChosen, p); };

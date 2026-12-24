@@ -14,7 +14,7 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
   records and replays.
 - **Experimental widescreen** in every fighting game, the Metal Slug games, and brawlers and action games such as
-  Sengoku, King of the Monsters, Magician Lord, Top Hunter and Robo Army. Fight farther apart in 16:9 or turn on
+  Sengoku, King of the Monsters, Magician Lord and Robo Army. Fight farther apart in 16:9 or turn on
   Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
   and disabled online.
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to

@@ -338,6 +338,7 @@ namespace {
         f.fighting = Fighting;
         // (player 1's How to play runs first; player 2 is let in at the character select after it)
         f.selectAfterJoin = 60;
+        f.selectClock = 0x10B649;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kSides + kSideSpace * static_cast<uint32_t>(p) + kSideChosen) != 0; };
         f.round = [](const Board &b) { return fight::Byte(b, kRoundsBefore) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>(ScreenX(b, At(p))); };

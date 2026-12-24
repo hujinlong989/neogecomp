@@ -159,6 +159,7 @@ namespace {
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.
+        f.selectClock = 0x102D8A;
         f.chosen = [](const Board &b, int p) { return Word(b, kSelect + 2 * p) > 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return static_cast<int>(Byte(b, kRound)); };
@@ -209,7 +210,8 @@ namespace {
             static bool added = false;
             if (added) return;
             added = true;
-            AddHook(0x002762, "wide sprites", fight::FurySeen);
+            AddHook(0x002762, "wide sprites", fight::FurySeen<0x002762>);
+            AddHook(0x0163E0, "wide things", fight::FuryListed);
             AddHook(0x00C7C6, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);
             AddHook(0x00C7D2, "wide right wall", FuryWall<kCamera, true, kCameraEnd>);
             AddHook(0x00C7FE, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);

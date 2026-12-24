@@ -184,7 +184,7 @@ namespace {
 
     // The stage is 40 columns, 640 pixels; some go round, twice over, and the camera from -320 to 960 (the scroll task's
     // own flag, 016A90)
-    constexpr uint32_t kGoesRound = 0x1005B0;
+    constexpr uint32_t kGoesRound = 0x1005B0, kLowPlane = 0x10105E;
     int StageLeft(const Board &b) { return fight::Word(b, kGoesRound) ? -320 : 0; }
     int StageRight(const Board &b) { return fight::Word(b, kGoesRound) ? 960 : 640; }
 
@@ -251,17 +251,30 @@ namespace {
     void StageColumns(Board &b) {
         auto &video = b.video;
         const auto &v = video.s.vram;
-        for (int n = 1; n <= 40; ++n) {
+        // (behind some stages a low plane that goes round, 30 columns of sprites before the stage's own)
+        const int before = fight::Word(b, kLowPlane) == 30 ? 30 : 0;
+        for (int n = 1; n <= before; ++n) {
+            const int pos = v[0x8200 + n];
+            if ((pos & 64) || !(pos & 63)) {
+                continue;
+            }
+            const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128, scale = (v[0x8000 + n] & 255) + 1;
+            for (int i = -2; i <= 2; ++i) {
+                video.layers.push_back({1, before, x - (n - 1) * scale / 16 + i * before * scale / 16, (512 - (pos >> 7)) & 511, pos & 63, scale, scale - 1, true});
+            }
+            break;
+        }
+        for (int n = before + 1; n <= before + 40; ++n) {
             const int pos = v[0x8200 + n], rows = pos & 63;
             if (rows < 14 || (pos & 64)) {
                 continue;
             }
             const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
             const int scale = (v[0x8000 + n] & 255) + 1, width = 40 * scale / 16;
-            const int origin = x - (n - 1) * scale / 16;
+            const int origin = x - (n - 1 - before) * scale / 16;
             const bool round = StageLeft(b) < 0;
             for (int i = round ? -2 : 0; i <= (round ? 2 : 0); ++i) {
-                video.layers.push_back({1, 40, origin + i * width, (512 - (pos >> 7)) & 511, rows, scale, scale - 1, round});
+                video.layers.push_back({before + 1, 40, origin + i * width, (512 - (pos >> 7)) & 511, rows, scale, scale - 1, round});
             }
             // (as the game places a fighter: 014546)
             auto shown = [&](int at) {
@@ -279,7 +292,7 @@ namespace {
     // The test of an object's picture against the edges, moved out by the margins (D0, in the stage)
     template<int margins> bool Seen(M68K &c) {
         const auto &b = static_cast<Board &>(c.bus);
-        if (fight::WideArena(b)) {
+        if (fight::WideShown(b)) {
             c.d[0] += margins * (NeoVideo::kMargin * 256 / (fight::Byte(b, kZoomX) + 1));
         }
         return false;
@@ -326,6 +339,7 @@ namespace {
         f.selectAfterJoin = 830;
         f.fighting = Fighting;
         f.selecting = [](const Board &b) { return Choices(b) >= 0; };
+        f.selectClock = 0x107BCA;
         f.chosen = [](const Board &b, int p) { return (Choices(b) & 0x04 << p) != 0; };
         // (then each side's technique, Slash or Bust, and its level, both sides at once)
         f.laterBegun = [](const Board &b) { return (Choices(b) & 0x0C) == 0x0C; };

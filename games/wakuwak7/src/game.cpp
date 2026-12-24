@@ -445,6 +445,8 @@ namespace {
         f.selecting = [](const Board &b) {
             return (fight::Byte(b, 0x100BDA) == 7 || fight::Byte(b, 0x100BDA) == 1) && (fight::Byte(b, 0x100BDB) == 7 || fight::Byte(b, 0x100BDB) == 1);
         };
+        f.selectClock = 0x10F2F9;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x100BDA + static_cast<uint32_t>(p)) == 1; };
         f.strip = {5, 44, 367}; // stage map, then the HUD portraits from sprite 367
         f.fighting = Fighting;

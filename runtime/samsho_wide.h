@@ -39,22 +39,25 @@ template<uint32_t CameraX, uint32_t Zoom> bool SamshoPivotWall(M68K &c) {
 // A plane that is in VRAM in full, Count columns from sprite First, the visible ones chained: all of it drawn. Its left end,
 // and its width as shown (0 where it isn't). Of two planes, the one with the lower sprites goes first.
 struct PlaneSpan {
-    int left = 0, width = 0;
+    int left = 0, width = 0, rows = 0;
 };
-template<int First, int Count> PlaneSpan WholePlane(NeoVideo &video) {
+inline PlaneSpan WholePlane(NeoVideo &video, int First, int Count, int leastRows = 32) {
     const auto &v = video.s.vram;
     for (int n = First; n < First + Count; ++n) {
         const int pos = v[0x8200 + n], rows = pos & 63;
-        if ((pos & 64) || rows < 32 || !(v[0x8201 + n] & 64)) {
+        if ((pos & 64) || rows < leastRows || !(v[0x8201 + n] & 64)) {
             continue;
         }
         const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
         const int scale = (v[0x8000 + n] & 255) + 1;
         const int origin = x - (n - First) * scale / 16;
         video.layers.push_back({First, Count, origin, (512 - (pos >> 7)) & 511, rows, scale, scale - 1});
-        return {origin, Count * scale / 16};
+        return {origin, Count * scale / 16, rows};
     }
     return {};
+}
+template<int First, int Count> PlaneSpan WholePlane(NeoVideo &video) {
+    return WholePlane(video, First, Count);
 }
 
 // The view kept on a plane as wide as it, or in the middle of a narrower one
@@ -66,15 +69,21 @@ inline void ViewOn(NeoVideo &video, PlaneSpan plane) {
 
 // The back plane scrolls more slowly and the 640-pixel floor
 // shrinks with the fighters. Both retain all their strips in VRAM, the
-// floor's 40 right after the back plane's (30 in IV, 40 in V; none in the first).
-template<int Back> void SamshoStage(Board &b) {
+// floor's 40 right after the back plane's (Back of them, or as many as the word at BackAt says, 30 or 40 by the
+// stage; none in the first game). A plane may be a low one, and the second one in front of the floor's own.
+template<int Back, uint32_t BackAt = 0> void SamshoStage(Board &b) {
     auto &video = b.video;
     video.shiftedScene = false;
     std::fill_n(video.sceneOffset, 381, 0);
     if constexpr (Back) {
-        WholePlane<1, Back>(video);
+        const int back = BackAt ? Word(b, BackAt) : Back;
+        if (back == 30 || back == 40) {
+            const PlaneSpan first = WholePlane(video, 1, back, 1), second = WholePlane(video, 1 + back, 40, 1);
+            ViewOn(video, second.rows < 32 && first.rows >= 32 ? first : second);
+        }
+    } else {
+        ViewOn(video, WholePlane<1, 40>(video));
     }
-    ViewOn(video, WholePlane<1 + Back, 40>(video));
 }
 
 } // namespace neogecomp::fight

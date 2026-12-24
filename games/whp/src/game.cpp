@@ -198,6 +198,8 @@ namespace {
         f.fighting = Fighting;
         // (its How to play, then the character select, shown 2750 frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2830;
+        f.selectClock = 0x10B077;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, kChosen) >> p & 1) != 0; };
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, kRound)); };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, At(p) + kX) & 0xFFFF) / 128 - static_cast<int>(kLeft); };

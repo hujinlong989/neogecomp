@@ -18,6 +18,9 @@
 //   --dump FRAME:file                  work RAM after that frame
 //   --ramlog FILE F1-F2                work RAM after each frame F1..F2, 64 KB a frame (as the MiSTer core's simulation writes it)
 //   --save-state FRAME:file / --load-state file
+//   --match CHARACTER:STAGE:FILE       in a fighting game, after --training: player 1 made that character and the match
+//                                      put on that stage (their numbers in the model viewer's lists), run on until the
+//                                      fighters may move, its state saved to FILE, "match: FRAME of STAGES" said, and quit
 //   --features                         the game's own features run (with their defaults)
 //   --aes                              the home console (needs an AES BIOS)
 //   --card FILE                        its memory card: read from the file if it is there, and written to it at the end
@@ -89,6 +92,8 @@ int main(int argc, char **argv) {
         std::string bytes;
     };
     std::vector<Poke> pokes;
+    int matchCharacter = 0, matchStage = 0;
+    std::string matchFile;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         auto next = [&]() -> std::string {
@@ -179,6 +184,15 @@ int main(int argc, char **argv) {
             cardPath = next();
         } else if (a == "--aes") {
             aesMode = true;
+        } else if (a == "--match") {
+            const std::string v = next();
+            char file[1024] = {};
+            if (sscanf(v.c_str(), "%d:%d:%1023[^\n]", &matchCharacter, &matchStage, file) != 3) {
+                fprintf(stderr, "--match CHARACTER:STAGE:FILE\n");
+                return 2;
+            }
+            matchFile = file;
+            training = features = true;
         } else if (a == "--features") {
             features = true;
         } else if (a == "--feature") {
@@ -439,11 +453,30 @@ int main(int argc, char **argv) {
             ThisGame().beforeFrame(*board, values);
         }
         // (a run unseen to where a mode begins: the game's controls, as the port gives them)
+        bool onTheWay = false;
         if (training && ThisGame().unseen) {
             if (const int bits = ThisGame().unseen(*board, values); bits >= 0) {
+                onTheWay = true;
                 board->inputs[0] = static_cast<uint32_t>(bits) & 0xFFFFu;
                 board->inputs[1] = 0;
                 board->system = (bits & kUnseenStart ? kSysStart1 : 0u) | (bits & kUnseenStart2 ? kSysStart2 : 0u) | (bits & kUnseenCoin ? kSysCoin1 : 0u);
+            }
+        }
+        if (!matchFile.empty() && !onTheWay) {
+            static int readyFor = 0;
+            if (model::ChooseMatch(*board, matchCharacter, matchStage)) {
+                if (++readyFor > 60) {
+                    printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
+                    saveStates[f + 1] = matchFile;
+                    frames = f + 1 - first;
+                }
+            } else {
+                readyFor = 0;
+                if (f + 1 - first == frames) { // (a clock that stands still never says so: the last frame asked for, then)
+                    printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
+                    saveStates[f + 1] = matchFile;
+                }
+                board->inputs[0] |= f % 40 < 4 ? static_cast<uint32_t>(kInButton1) : 0u;
             }
         }
         for (const Poke &p : pokes) {

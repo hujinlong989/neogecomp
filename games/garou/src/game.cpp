@@ -257,6 +257,7 @@ namespace {
         f.selectAfterJoin = 2740;
         f.model = &garou::Model(); // (model_facts.cpp)
         // (the player select: the byte at 100026 has a bit for each side that has chosen, 1 for player 1 and 2 for player 2)
+        f.selectClock = 0x103216;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, 0x100026) >> p & 1) != 0; };
         // (then the T.O.P. set, both sides at once once both have their character: the byte at 10AB8E has a bit for each
         // side that has set it, as 100026's)
@@ -351,7 +352,7 @@ namespace {
                 // 33B6. Extend just the visibility test and column mask, or a
                 // fighter crossing the old edge loses whole 16-pixel strips.
                 AddHook(0x0033D4, "wide object clipping", [](M68K &c) {
-                    if (fight::WideArena(static_cast<Board &>(c.bus))) {
+                    if (fight::WideShown(static_cast<Board &>(c.bus))) {
                         const int shift = static_cast<int16_t>(c.d[7]) < 0 ? NeoVideo::kMargin : -NeoVideo::kMargin;
                         c.d[6] += shift;
                         c.d[7] += shift;

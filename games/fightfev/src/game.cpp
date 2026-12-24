@@ -321,6 +321,7 @@ namespace {
         f.selectAfterJoin = 960; // (its How to play, then its modes: the match of two chosen by itself)
         f.joinTogether = true;
         f.selecting = [](const Board &b) { return fight::Word(b, At(0)) == kSelecting && fight::Word(b, At(1)) == kSelecting + 1; };
+        f.selectClock = 0x109488;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, At(p) + kPicked) != 0; };
         f.round = [](const Board &b) { return fight::Byte(b, kWon) + fight::Byte(b, kWon + 1) + 1; };
         f.screenX = [](const Board &b, int p) { return ScreenX(b, At(p)); };

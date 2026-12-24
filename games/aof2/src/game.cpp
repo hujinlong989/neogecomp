@@ -127,6 +127,7 @@ namespace {
         f.fighting = Fighting;
         f.selectAfterJoin = 75; // (player 2 comes in only as the How to play ends, and the select screen follows)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
+        f.selectClock = 0x109EC4;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + kSide * static_cast<uint32_t>(p)) != 0; };
         f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };
@@ -168,14 +169,45 @@ namespace {
             return true;
         };
         f.stageColumns = [](Board &b) {
-            fight::ViewOn(b.video, fight::WholePlane<1, 48>(b.video));
-            fight::WholePlane<81, 48>(b.video);
+            // Two planes of 48 columns: the back's from sprite 1, and the floor's from the first free after what stands before
+            // the back, which differs by stage: its chain is as far along as the camera is
+            auto &video = b.video;
+            const auto &v = video.s.vram;
+            fight::ViewOn(video, fight::WholePlane<1, 48>(video));
+            for (int n = 49; n + 20 < 381; ++n) {
+                const int pos = v[0x8200 + n], scale = (v[0x8000 + n] & 255) + 1;
+                if ((pos & 127) != 32 || !(v[0x8201 + n] & 64) || !(v[0x8213 + n] & 64)) {
+                    continue;
+                }
+                const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128, camera = fight::Word(b, kCameraX) * scale / 256;
+                const int first = n - ((x + camera) * 16 + scale / 2) / scale, left = x - (n - first) * scale / 16;
+                if (first >= 49 && first + 48 <= 381) {
+                    video.layers.push_back({first, 48, left, (512 - (pos >> 7)) & 511, 32, scale, scale - 1});
+                    fight::ViewOn(video, {left, 48 * scale / 16});
+                }
+                break;
+            }
         };
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
                 AddHook(0x00B38C, "wide walls", fight::WideWalls<0x1097F0, 0x1097E4, 768>);
+                // What stands in the stage has its columns past the picture's sides taken off (D1 its left, D6 its columns, +B0
+                // its size, of 256): not on the wider one, where all of it can be told from the other side's (512 pixels round)
+                AddHook(0x005672, "wide sprites", [](M68K &c) {
+                    const auto &b = static_cast<Board &>(c.bus);
+                    if (!fight::WideShown(b)) {
+                        return false;
+                    }
+                    const int size = fight::Word(b, 0x1080B0), left = static_cast<int16_t>(c.d[1]), from = b.video.viewLeft;
+                    const int right = left + static_cast<int>(c.d[6] & 0xFF) * 16 * (size ? size : 256) / 256;
+                    if (right <= from || left >= from + NeoVideo::kWideWidth || right > from + 512 || left < from + NeoVideo::kWideWidth - 512) {
+                        return false;
+                    }
+                    c.pc = 0x005690;
+                    return true;
+                });
                 AddHook(0x0F6B48, "boxes tested", fight::BoxesTested);
             }
         };

@@ -172,6 +172,7 @@ namespace {
         f.selectAfterJoin = 60;
         // (a side's choice is done once its team is picked; or its one fighter, in a home console's single modes and for the
         // ones that fight alone, 22 and 23, or the pair, 24 its second)
+        f.selectClock = 0x107D62;
         f.chosen = [](const Board &b, int p) {
             const uint32_t at = kPicks + 3 * static_cast<uint32_t>(p);
             const int first = fight::Byte(b, at) & 0x3F, second = fight::Byte(b, at + 1) & 0x3F;

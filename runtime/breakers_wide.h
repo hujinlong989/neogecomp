@@ -29,7 +29,7 @@ inline bool BreakersHalfWidth(M68K &c) {
 // its left edge before advancing and its right edge after advancing. Keep
 // the original coordinates and extend only the two visibility tests.
 inline bool BreakersRight(M68K &c) {
-    if (c.d[0] >= 320 * 128 && c.d[0] < (320 + NeoVideo::kMargin) * 128 && WideArena(static_cast<Board &>(c.bus))) {
+    if (c.d[0] >= 320 * 128 && c.d[0] < (320 + NeoVideo::kMargin) * 128 && WideShown(static_cast<Board &>(c.bus))) {
         c.flagN = !c.flagV; // BLT
     }
     return false;
@@ -37,7 +37,7 @@ inline bool BreakersRight(M68K &c) {
 
 inline bool BreakersLeft(M68K &c) {
     const int32_t x = static_cast<int32_t>(c.d[0]);
-    if (x <= 0 && x > -NeoVideo::kMargin * 128 && WideArena(static_cast<Board &>(c.bus))) {
+    if (x <= 0 && x > -NeoVideo::kMargin * 128 && WideShown(static_cast<Board &>(c.bus))) {
         c.flagN = c.flagV; // BGT
         c.flagZ = false;
     }

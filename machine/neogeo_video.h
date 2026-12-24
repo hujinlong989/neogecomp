@@ -115,6 +115,8 @@ public:
     struct StageLayer {
         int first, count, x, y, rows, scaleX, scaleY;
         bool repeat = false; // drawn even where a column is on the screen: the scenery goes round
+        bool follows = false; // its X is that of its columns on the screen as the board has it now (each with an X of its own or
+                              // chained to the first): `x` is a frame old where a game moves its planes in the blanking
     };
     std::vector<StageLayer> layers;
     int viewLeft = -kMargin; // source X of the first pixel; FIX stays screen-relative

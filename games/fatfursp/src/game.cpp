@@ -43,7 +43,8 @@ namespace {
     }
     void Box(const Board &b, uint32_t obj, uint32_t a, HitBox::Kind kind, std::vector<HitBox> &out) {
         const int scale = Byte(b, obj + 0x65) + 1;
-        const bool reverse = (Byte(b, obj + 0x62) & 0x80) != 0;
+        // (turned as the contact test turns them: 0183B2 to 0183CC)
+        const bool reverse = (Word(b, obj + 0x7C) < 0) != ((Byte(b, obj + 0x69) & 1) != 0);
         auto extent = [&](int i) { return ((Signed(b, a + i) * scale) >> 8) * 4; };
         const float x = X(b, obj), y = Y(b, obj);
         const float l = x + extent(3) * (reverse ? -1 : 1), r = x + extent(4) * (reverse ? -1 : 1);
@@ -162,6 +163,7 @@ namespace {
         f.model = &Model();
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kStageId) == 0; };
+        f.selectClock = 0x10389C;
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x100037) & (1 << p)) != 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return 1 + Byte(b, kRound); };
@@ -211,6 +213,7 @@ namespace {
             if (added) return;
             added = true;
             // Each fighter is kept from 28 to 118 across the picture: once walking, once pushed
+            AddHook(0x01B834, "wide sprites", fight::FurySeen<>);
             AddHook(0x00674C, "wide left wall", FuryWall<kCamera, false>);
             AddHook(0x006760, "wide right wall", FuryWall<kCamera, true>);
             AddHook(0x0067EE, "wide left wall", FuryWall<kCamera, false>);

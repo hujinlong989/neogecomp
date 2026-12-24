@@ -380,6 +380,7 @@ namespace {
         // (Start training: How to play, then the team select, on 3328 frames after both players joined, nothing pressed, and lit by these)
         f.selectAfterJoin = 3350;
         f.selecting = Selecting;
+        f.selectClock = 0x106FC4;
         f.chosen = TeamChosen;
         // (then the order select, who of the two begins: both sides at once)
         f.laterBegun = [](const Board &b) { return TeamChosen(b, 0) && TeamChosen(b, 1); };

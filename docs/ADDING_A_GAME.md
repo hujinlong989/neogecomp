@@ -292,6 +292,7 @@ was found (the routine's address that reads or writes it), as `games/kof2002/src
 | `selecting`, `chosen` | at the select screen; a side has made its whole choice | player 1 then chooses for player 2 |
 | `laterBegun`, `laterChosen` | a choice both sides make after (team order, style, T.O.P.) | player 1's controls make player 2's too |
 | `selectAfterJoin` | frames from both players joining to the first select screen, nothing pressed | Start training runs to it unseen |
+| `selectClock`, `selectClockStep`, `selectClockFirst`, `selectClockSpace` | the byte the select screen's clock counts in (what a step adds; for one that steps each frame, the low byte and 1; a clock a side) | **Character select time**; left out where the game never chooses by itself |
 | `givenToPerson` | clears the game's "computer plays this side" flag | Coin takes over in a replay; Matrimelee needed two fields (+8E and the input-list pointer) |
 | `round`, `roundIsMatch`, `match` | the round number; KOF team battles are one "round"; a one-player stage | where a kept match is cut |
 

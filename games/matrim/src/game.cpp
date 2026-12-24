@@ -116,6 +116,7 @@ namespace {
         // (Start training: its How to play, then the character select's opening, frames after both players joined,
         // nothing pressed: a button held from frame 3019 on is the first the select takes)
         f.selectAfterJoin = 3020;
+        f.selectClock = 0x10B9E0;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + 0x30 * static_cast<uint32_t>(p)) == 0xFF; };
         // (the round's number, the byte at 10B845: 1 the first of a match, set as the next round's intro begins and back
         // to 1 with the next match's)

@@ -3,7 +3,7 @@
 ## 0.5.0-beta.1
 
 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training
-aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and thirteen
+aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and eleven
 action games more, and every game can show a frame time graph.
 
 - **The sticks can be given to any action**: each way of the right stick, and of the left one, in the launcher's
@@ -18,6 +18,15 @@ action games more, and every game can show a frame time graph.
   and a GIF
 - A loading screen in place of the game racing by, wherever it is run on to where something begins: Start training, a mode or a
   stage to start at, straight to the title, a jump in a recorded input replay, and the model viewer's characters and stages
+- **Character select time** (Game page) in every fighting game whose select screen has a clock: it stands still in training until you
+  have chosen, always, or never. Training no longer begins with seconds left on it (Fatal Fury, Double Dragon).
+- **Fatal Fury**: in training player 1 can choose any of the three; player 2's cursor makes way
+- **Widescreen**: people and things in the stage are drawn right to the sides in the Fatal Fury and Real Bout games, Art of
+  Fighting 2, Karnov's Revenge, Samurai Shodown III to V Special, with Invisible walls on too; Ninja Master's no
+  longer pushes a fighter back from the sides. Sengoku 2 and Top Hunter have it no more: too much of their stages is
+  missing past the sides.
+- **Hit boxes**: Fatal Fury Special's face the way the fighter does; Samurai Shodown IV's and Aero Fighters 3's show player 1's
+- **Early frame** keeps the frames run-ahead has already made, so it costs about a third less
 - **Frame time**, a gadget every game has (Display > Gadgets > Frame time graph): how long this machine works on each
   frame, as bars against the board's own frame time: green with time to spare, yellow, then red at the line where frames
   begin to drop, so how close a game is to that shows while it still runs at full speed.
@@ -185,8 +194,8 @@ action games more, and every game can show a frame time graph.
 - **Timing:** the waits of a cartridge's second program ROM (200000-2FFFFF) are counted for the code run from it, not only
   for what is read there: KOF '94: Team Edit Edition, whose own code is there, keeps step with the MiSTer core
 - **Metal Slug 5**: its text is shown again: the score, arms, bombs, time and credits
-- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 2, Sengoku 3, Eight Man, King of the Monsters, King of
-  the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey, Top Hunter and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
+- **Widescreen** in Burning Fight, Mutation Nation, Sengoku, Sengoku 3, Eight Man, King of the Monsters, King of
+  the Monsters 2, Magician Lord, Ninja Combat, Blue's Journey and Cyber-Lip: the scenery goes on past the old edges, from the games' own maps. Places drawn for one screen only stay 4:3
 - **Widescreen in every fighting game**: Ragnagard, Voltage Fighter Gowcaizer, 3 Count Bout and Fight Fever have it too (the
   picture only: their fighters keep the original walls). Fixed: The Last Blade's stages fill the wide picture, and there are no more
   black bands or wrong tiles at the sides of stages in Kizuna Encounter, KOF '95, KOF 2002, Fatal Fury 3 and Matrimelee

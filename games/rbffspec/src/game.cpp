@@ -152,6 +152,8 @@ namespace {
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.
+        f.selectClock = 0x102788; // (each side its own)
+        f.selectClockSpace = 0x200;
         f.chosen = [](const Board &b, int p) { return Word(b, kSelect + 2 * p) > 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return static_cast<int>(Byte(b, kRound)); };
@@ -206,7 +208,8 @@ namespace {
             AddHook(0x00D176, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
             AddHook(0x00D1AE, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd>);
             AddHook(0x00D1BA, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
-            AddHook(0x0030C4, "wide sprites", fight::FurySeen);
+            AddHook(0x0030C4, "wide sprites", fight::FurySeen<0x0030C4>);
+            AddHook(0x0113A0, "wide things", fight::FuryListed);
             AddHook(0x07298E, "collision test", fight::BoxesTested);
             AddHook(0x00D838, "object contact", fight::BoxesTested);
             AddHook(0x073E74, "ground throw", Throw);

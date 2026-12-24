@@ -771,6 +771,16 @@ bool Changed(const std::vector<int> &values) {
 void Choose(Board &b) {
     g_d.choose(b, g.character, g.stage);
 }
+bool ChooseMatch(Board &b, int character, int stage) {
+    if (!g_d.choose || g_d.ready(b)) {
+        return true;
+    }
+    g_d.choose(b, character, stage);
+    return false;
+}
+int StageCount() {
+    return static_cast<int>(g_d.stages.size());
+}
 bool Arrived(Board &b) {
     g.readyFor = g_d.ready(b) ? g.readyFor + 1 : 0;
     return g.readyFor > kArrivedFor;

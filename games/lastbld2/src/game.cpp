@@ -198,6 +198,7 @@ namespace {
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2030;
         // (the player select: a byte each, at 107CF0 and 107CF1, 1 once the side has chosen)
+        f.selectClock = 0x107D00;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x107CF0 + static_cast<uint32_t>(p)) != 0; };
         // (then the style, Power or Speed, both sides at once once both have their character: a byte each at 107CF4 and
         // 107CF5, 1 once the side has chosen)

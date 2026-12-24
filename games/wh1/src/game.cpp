@@ -206,6 +206,8 @@ namespace {
         // (its How to play, then the character select, shown 2345 frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2420;
         f.model = &Model();
+        f.selectClock = 0x10C209;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return Long(b, kCursors[p] + kRoutine) != kCursorRoutine; };
         f.round = [](const Board &b) { return static_cast<int>(fight::Byte(b, kRound)); };
         f.screenX = [](const Board &b, int p) { 

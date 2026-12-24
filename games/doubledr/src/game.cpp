@@ -267,7 +267,8 @@ namespace {
         fight::Facts f;
         f.model = &Model();
         f.fighting = Fighting;
-        f.selectAfterJoin = 2620; // (its How to play, then the select screen)
+        f.selectAfterJoin = 1480; // (its How to play, then the select screen)
+        f.selectClock = 0x105BA1;
         f.chosen = [](const Board &b, int p) { return fight::Word(b, kChosen + 2 * static_cast<uint32_t>(p)) == 1; };
         f.round = [](const Board &b) { return fight::Word(b, kRoundsBefore) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>(static_cast<float>(ScreenX(b, At(p)) - kMiddle) * Scale(b)) + kMiddle; };

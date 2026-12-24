@@ -90,6 +90,13 @@ struct Facts {
     // controls work player 1 alone; once it has and player 2 has not, they work player 2. None: player 2's own controls
     bool (*selecting)(const Board &b) = nullptr;
     bool (*chosen)(const Board &b, int player) = nullptr;
+    // The byte of work RAM the select screen's time is counted down in, a step at a time (binary or decimal digits): the
+    // Character select time switch holds it. 0: the game has none that can be held, and no such switch
+    uint32_t selectClock = 0;
+    int selectClockStep = -1; // (what a step adds to it)
+    uint32_t selectClockSpace = 0; // (a clock for each side: from player 1's to player 2's)
+    int selectClockFirst = 0; // (a clock that steps each frame: how many of its steps are let through first, 1 or more; 0:
+                              // one that steps now and then, its first let through)
     // What the game asks of each side once both have chosen (KOF 2002's team order, The Last Blade 2's Power or Speed,
     // Garou's T.O.P.), both sides choosing at once: whether that is under way, and whether a side has made its choice there.
     // While it is, these stand for `chosen`: player 1's controls work player 1 until it has chosen, then player 2 until it
@@ -119,9 +126,14 @@ struct Facts {
 Game MakeGame(const Facts &facts);
 // (the hook at the game's box test: Facts::start's)
 bool BoxesTested(M68K &c);
+// Which side player 1's controls choose for in a training session's select screen (1 or 2; 0 elsewhere)
+int ChoosingFor(const Board &b);
 // Whether the Secret characters switch is on (for a game's own hooks: Facts::secretHooks)
 bool SecretOn();
+// Whether the fighters have the wider picture's room (widescreen without its Invisible walls): for walls and cameras
 bool WideArena(const Board &b);
+// Whether a fight is shown wide, walls or not: for what the game takes off past the picture's sides
+bool WideShown(const Board &b);
 
 // Boxes as the KOF engine keeps them (5 bytes: id, x and y from the fighter's place, half width and half height, x as for
 // a fighter facing left), for the games built on it (games/kof97/src). After Dammit's KOF hit box viewer for MAME-rr

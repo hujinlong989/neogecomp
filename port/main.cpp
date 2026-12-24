@@ -158,7 +158,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 // The order a page's rows come in: those most often changed first (the rest after them, as the game lists them)
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
-        "free_play", "system_mode", "slowdown", "start_in", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
+        "free_play", "system_mode", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
         "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
@@ -5522,7 +5522,7 @@ int main(int argc, char **argv) {
     auto aheadKeepable = [&]() {
         const bool toolsOn = features[FeatureIndex(ToolkitFeature::PracticePoint)] || features[FeatureIndex(ToolkitFeature::Rewind)] ||
                              features[FeatureIndex(ToolkitFeature::FastForward)];
-        return aheadKeep && (aheadSet() == 1 || aheadSet() == 2) && !earlyFrameOn() && !checkVideo && !paused && !menu.IsOpen() &&
+        return aheadKeep && (aheadSet() == 1 || aheadSet() == 2) && !checkVideo && !paused && !menu.IsOpen() &&
                speed == recomp::layout::kFull && !toolsOn && !lag.look && !rollbackTest && !replaying && !net && !waitingHost &&
                !replayWanted && !replayRun.recording && !replayRun.playing &&
                !matches.recording && !(featureOn("match_replays") && matchFighting() && !matchWasFighting) && // (a match begins from the board as the game has it)
@@ -7715,7 +7715,7 @@ int main(int argc, char **argv) {
         next += fast ? frameTime / 6 : frameTime * rate.ticks / rate.frames;
         const auto now = std::chrono::steady_clock::now();
         if (next > now) {
-            if (earlyFrameOn() && !fast && speed == recomp::layout::kFull && !(net && net->Watching())) {
+            if (earlyFrameOn() && (early.pending || earlyMay()) && !fast && speed == recomp::layout::kFull && !(net && net->Watching())) {
                 // Early frame (port/early_frame.h): start the next frame as soon as the controls change (at most a
                 // frame early, keeping the board's clock), and run an early frame again if chords arrive before due
                 const auto earliest = next - frameTime;
@@ -7723,6 +7723,7 @@ int main(int argc, char **argv) {
                 for (auto at = now; at < next; at = std::chrono::steady_clock::now()) {
                     const bool due = at >= earliest;
                     if (due || early.pending) {
+                        scriptAt(frameCount); // (a check's presses, as the next frame has them)
                         uint32_t sampled[3] = {};
                         const bool sampledOk = controls.Sample(sampled);
                         const uint64_t heldPacked = sampledOk ? port::PackEarlyControls(sampled[0], sampled[1]) : early.read;
@@ -7743,6 +7744,7 @@ int main(int argc, char **argv) {
                                     net->Amend(netGame, netCtrl);
                                     hw.Sound().resize(soundBefore);
                                 } else {
+                                    aheadForget(); // (run-ahead's kept frames: of the frame as it was)
                                     hw.EarlyBack();
                                     const uint32_t *forcedWas = controls.forced;
                                     controls.forced = players;

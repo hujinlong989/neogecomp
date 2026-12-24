@@ -370,6 +370,8 @@ namespace {
         f.model = &Model();
         f.fighting = Fighting;
         f.selectAfterJoin = 2560; // (its How to play, then the select screen)
+        f.selectClock = 0x10F2F9;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChoosing + static_cast<uint32_t>(p)) != 7; };
         f.round = [](const Board &b) { return fight::Word(b, At(0) + kWon) + fight::Word(b, At(1) + kWon) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>((Place(b, At(p) + kX) - Place(b, kCameraX)) * Scale(b) + kMiddleX); };

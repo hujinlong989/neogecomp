@@ -101,6 +101,7 @@ namespace {
         };
         // (both sides choose at once, the team and then its order: a side's bit is cleared as it has chosen its team, and set
         // again for the order)
+        f.selectClock = 0x108654;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, kChoosing) >> p & 1) == 0; };
         // (bit 7 of the side's byte is set as a person joins and clear while the computer plays it: the later KOFs have it the
         // other way round. Joining, at 00278C and 0027BC, also points the side at its stick's controls, 10B9CA or 10B9E0, not

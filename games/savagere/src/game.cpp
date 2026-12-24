@@ -405,6 +405,7 @@ namespace {
         f.model = &Model();
         f.selectAfterJoin = 2480;
         f.selecting = Selecting;
+        f.selectClock = 0x102CC4;
         f.chosen = Chosen;
         f.fighting = Fighting;
         f.round = [](const Board &b) { return fight::Byte(b, kRoundsBefore) + 1; };
