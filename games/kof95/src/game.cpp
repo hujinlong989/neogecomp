@@ -178,6 +178,7 @@ namespace {
             return state >= 0x03E3F6 && state < 0x03F760;
         };
         // (both sides choose at once, three times: whether to edit the team, the team, whole or fighter by fighter, then its order)
+        f.selectClock = 0x1085D1;
         f.chosen = [](const Board &b, int p) {
             if (Long(b, kState) < 0x03E7B8) {
                 return (fight::Byte(b, kAnswered) >> p & 1) != 0;

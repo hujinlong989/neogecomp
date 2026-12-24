@@ -219,6 +219,8 @@ namespace {
         // to play first)
         f.selectAfterJoin = 1640;
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && fight::Word(b, kPhase) == 1; };
+        f.selectClock = 0x106732;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, Block(p) + kWho) & 0x02) != 0; };
         f.fighting = Fighting;
         f.round = [](const Board &b) { return fight::Word(b, kRoundsFought) + 1; };

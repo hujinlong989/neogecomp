@@ -430,6 +430,7 @@ namespace {
         // pressed)
         f.selectAfterJoin = 1440;
         f.selecting = [](const Board &b) { return Select(b) != 0; };
+        f.selectClock = 0x10046B;
         f.chosen = [](const Board &b, int p) {
             const uint32_t at = Select(b);
             return !at || fight::Word(b, at + 0x62 + 2 * static_cast<uint32_t>(p)) >= 2;

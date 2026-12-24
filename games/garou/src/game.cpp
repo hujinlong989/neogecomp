@@ -257,6 +257,7 @@ namespace {
         f.selectAfterJoin = 2740;
         f.model = &garou::Model(); // (model_facts.cpp)
         // (the player select: the byte at 100026 has a bit for each side that has chosen, 1 for player 1 and 2 for player 2)
+        f.selectClock = 0x103216;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, 0x100026) >> p & 1) != 0; };
         // (then the T.O.P. set, both sides at once once both have their character: the byte at 10AB8E has a bit for each
         // side that has set it, as 100026's)

@@ -165,6 +165,7 @@ namespace {
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 01F330 attaches the roster to a dynamically allocated select object.
         // Its mask changes after each pick. 100026 waits for both.
+        f.selectClock = 0x103B8A;
         f.chosen = [](const Board &b, int p) {
             for (uint32_t a = 0x100C00; a < 0x105600; a += 0x100) {
                 if (LongAt(b, a + 0x82) == 0x1FA6E) return (Byte(b, a + 0x80) & (1 << p)) != 0;
@@ -220,6 +221,7 @@ namespace {
             if (added) return;
             added = true;
             AddHook(0x00272C, "wide sprites", fight::FurySeen<0x00272C>);
+            AddHook(0x0179F4, "wide things", fight::FuryListed);
             AddHook(0x00EDE8, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);
             AddHook(0x00EDFC, "wide right wall", FuryWall<kCamera, true, kCameraEnd>);
             AddHook(0x00EE44, "wide left wall", FuryWall<kCamera, false, kCameraEnd>);

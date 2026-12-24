@@ -171,6 +171,7 @@ namespace {
         // some frames later)
         f.selectAfterJoin = 660;
         // (a side's choice is its fighter, the colour with it: the byte is FF from the select screen's start until then)
+        f.selectClock = 0x10CD6C;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kPick + static_cast<uint32_t>(p) * kPickSpace) != 0xFF; };
         // (bit 7 of the byte at +171 is set while the computer plays the fighter, as KOF 2002's)
         f.givenToPerson = [](Board &b, int p) {

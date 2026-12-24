@@ -127,6 +127,7 @@ namespace {
         f.fighting = Fighting;
         f.selectAfterJoin = 75; // (player 2 comes in only as the How to play ends, and the select screen follows)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
+        f.selectClock = 0x109EC4;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + kSide * static_cast<uint32_t>(p)) != 0; };
         f.round = [](const Board &b) { return fight::Word(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return (fight::Word(b, Fighter(p) + kX) - fight::Word(b, kCameraX)) * fight::Word(b, kZoom) / 256; };

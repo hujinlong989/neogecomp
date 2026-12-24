@@ -89,6 +89,7 @@ namespace {
         // (a side's choice is done once it has picked its three fighters, at the select screen: the count of each side's
         // team so far, 0x11 apart; the mode before it is a part of the same choice, player 1 chooses on after it for
         // player 2)
+        f.selectClock = 0x1085D3;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x10A84D + 0x11 * static_cast<uint32_t>(p)) >= 3; };
         // (bit 7 of the byte at +170 of a fighter's block is set while the computer plays it, as in KOF '97: the side's routine
         // calls the computer's input routine while it is set. The block is the one of the fighter now on, so a team's next

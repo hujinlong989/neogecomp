@@ -109,6 +109,7 @@ namespace {
         fight::Facts f;
         // (Start training: the How to play, then the select screen, some 2140 frames after both players joined)
         f.selectAfterJoin = 2200;
+        f.selectClock = 0x106BDE;
         f.chosen = [](const Board &b, int p) {
             const uint32_t at = kPicks + static_cast<uint32_t>(p) * kPickSpace;
             return fight::Byte(b, at) == 0xFF && fight::Byte(b, at + 4) == 0xFF;

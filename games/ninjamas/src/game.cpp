@@ -338,6 +338,8 @@ namespace {
         f.secretAt = 0x10C007;
         f.secretBits = 0x01;
         f.selectAfterJoin = 1140; // (its How to play, then the select screen)
+        f.selectClock = 0x1030F7;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, Side(p) + kChosen) != 0; };
         f.round = [](const Board &b) { return fight::Byte(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>(kMiddle) + fight::Word(b, kRows[p] + kScreenX) / 128; };

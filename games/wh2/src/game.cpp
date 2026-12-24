@@ -204,6 +204,8 @@ namespace {
         // (its How to play, then the character select, shown 2130 frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2210;
         // (its fighter, then the mode)
+        f.selectClock = 0x10C22D;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + static_cast<uint32_t>(p)) != 0; };
         f.laterBegun = [](const Board &b) { return fight::Byte(b, kChosen) && fight::Byte(b, kChosen + 1); };
         f.laterChosen = [](const Board &b, int p) { 

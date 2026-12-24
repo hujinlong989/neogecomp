@@ -446,6 +446,8 @@ namespace {
         f.model = &Model();
         f.fighting = Fighting;
         f.selectAfterJoin = 1100; // (its How to play, then the select screen)
+        f.selectClock = 0x105371;
+        f.selectClockFirst = 1;
         f.chosen = Chosen;
         f.round = [](const Board &b) { return fight::Byte(b, kRounds) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>(static_cast<float>(fight::Word(b, At(b, p) + kX)) + StageX(b)); };

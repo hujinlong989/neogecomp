@@ -25,7 +25,7 @@ namespace {
         kClock, kHealth, kPower, kCombo, kHistory, kFrameData, kFrameMeter,
         kDummyDoes, kCoinKeys, kDummySlot, kRecordStart,
         kReplayStart, kDummyGuard, kDummyReversal, kReversalRandom, kStartIn, kSecret,
-        kWide, kWalls, kFeatures
+        kWide, kWalls, kSelectTime, kFeatures
     };
     int g_at[kFeatures];
     int Value(const std::vector<int> &values, Feature f) {
@@ -66,7 +66,9 @@ namespace {
         kAt,            // where recording or playback is
         kSecretSet,     // the bits of Facts::secretAt the Secret characters switch set (the game had them clear; once a
                         //   recording's length: read masked by secretBits)
-        kSpare1, kSpare2, // (the recordings' lengths once; left, so that older save states still fit)
+        kSpare1,        // (a recording's length once; left, so that older save states still fit)
+        kSelectClock,   // the select screen's time as last seen (its byte, 100 above it, the frames it has stood from bit 9 and its
+                        //   steps let through from bit 16: Facts::selectClock)
         kGuardFor,      // frames the dummy still guards for (After a hit)
         kLifeBefore,    // each fighter's life last frame (16 bits each)
         kSinceHit1, kSinceHit2,          // frames since each fighter last took damage
@@ -322,6 +324,9 @@ namespace {
         const uint8_t one = b.ram[0xFDB6], two = b.ram[0xFDB7];
         if (g_run.joined || (one == 1 && two == 1)) {
             if (++g_run.joined > static_cast<uint32_t>(g_facts.selectAfterJoin)) {
+                if (getenv("NEOGECOMP_REPORT_SELECT")) {
+                    fprintf(stderr, "handed over: %llu\n", static_cast<unsigned long long>(b.frame)); // (the game handed over here)
+                }
                 if (g_run.view) {
                     return g_run.frames % 40 < 4 ? static_cast<int>(kInButton1) : 0;
                 }
@@ -450,6 +455,49 @@ namespace {
         model::BeforeFrame(b, values);
     }
 
+    bool Chosen(const Board &b, int p);
+    // (the BIOS's own: a side with a player in a game)
+    bool SidePlays(const Board &b, int p) {
+        return Byte(b, 0x10FDB6 + static_cast<uint32_t>(p)) == 1;
+    }
+    // The select screen's time held, while a side that plays has not chosen (Character select time): a step of its byte,
+    // binary or decimal, is taken back, from the second on (KOF '94 takes no button in the first half of the second its
+    // first number stands). Anything else the game does with it (set as the screen comes up, cleared as it goes) stands
+    void HoldSelectClock(Board &b, const std::vector<int> &values) {
+        uint32_t &seen = b.featureWords[kSelectClock];
+        const int set = Value(values, kSelectTime);
+        const bool held = g_facts.selectClock && (set == 1 || (set == 0 && Training(b))) && !g_run.on && !Viewing(b) &&
+                          g_facts.chosen && (!g_facts.selecting || g_facts.selecting(b)) && !Fighting(b) &&
+                          ((SidePlays(b, 0) && !Chosen(b, 0)) || (SidePlays(b, 1) && !Chosen(b, 1)));
+        if (!held) {
+            seen = 0;
+            return;
+        }
+        // (one clock, or a side's own: that of the first side still to choose, and the other's with it while they run together)
+        const bool second = g_facts.selectClockSpace && !(SidePlays(b, 0) && !Chosen(b, 0));
+        const uint32_t clock = g_facts.selectClock + (second ? g_facts.selectClockSpace : 0);
+        const uint8_t now = Byte(b, clock), was = static_cast<uint8_t>(seen);
+        const uint8_t next = static_cast<uint8_t>(was + g_facts.selectClockStep);
+        const bool tens = g_facts.selectClockStep == -1 && was && !(was & 15) && now == was - 7; // (decimal digits: 10 to 09)
+        const bool step = (seen & 0x100) && was && (now == next || tens);
+        const uint32_t stood = (seen >> 9) & 15, passed = seen >> 16;
+        if (!step) {
+            // (still, or set anew: how long it has stood)
+            seen = now == was && (seen & 0x100) ? (seen & ~0x1E00u) | std::min(stood + 1, 15u) << 9 : 0x100u | now;
+        } else if (!g_facts.selectClockFirst && stood < 10) {
+            seen = 0x100u | now; // (the same byte counts a wait down, a step a frame, before some select screens come up)
+        } else if (passed < static_cast<uint32_t>(std::max(g_facts.selectClockFirst, 1))) {
+            seen = 0x100u | now | (passed + 1) << 16;
+        } else {
+            const uint32_t other = g_facts.selectClock + g_facts.selectClockSpace;
+            if (other != clock && Byte(b, other) == now) {
+                SetByte(b, other, was);
+            }
+            SetByte(b, clock, was);
+            seen |= 0x1E00;
+        }
+    }
+
     void BeforeFrame(Board &b, const std::vector<int> &values) {
         if (g_facts.strip.first || g_facts.stageColumns) {
             b.video.strip = g_facts.strip;
@@ -486,6 +534,7 @@ namespace {
                 set = 0;
             }
         }
+        HoldSelectClock(b, values);
         if (g_facts.model) {
             BeforeViewer(b, values);
         }
@@ -545,7 +594,8 @@ namespace {
         return g_facts.chosen(b, p);
     }
     // (checks, tools/check_select.sh: NEOGECOMP_REPORT_SELECT=1 says the frame each side's choice is made: "select: 1 F"
-    // once player 1's controls go over to player 2, "select: 2 F" once both have chosen; run with run-ahead off)
+    // once player 1's controls go over to player 2, "select: 2 F" once both have chosen; "handed over: F" as Start training
+    // hands the game over; run with run-ahead off)
     void ReportSelect(const Board &b, bool at) {
         static const bool on = getenv("NEOGECOMP_REPORT_SELECT") != nullptr;
         static int before = 0;
@@ -1214,6 +1264,10 @@ bool GameRunning(const Board &b, uint32_t block) {
     return first != 0x5555 && first != 0xAAAA && first != static_cast<int>(block & 0xFFFF);
 }
 
+int ChoosingFor(const Board &b) {
+    return static_cast<int>(b.featureWords[kChoosing]);
+}
+
 bool SecretOn() {
     return g_values && Value(*g_values, kSecret) > 0;
 }
@@ -1374,6 +1428,12 @@ Game MakeGame(const Facts &facts) {
                       "hold Start while choosing Rugal. KOF 2002: behind the timer, down from the third face of the third row. SVC "
                       "Chaos: in the empty middle. Off: as the arcade has it. Online, the host's choice.",
                       0, {}});
+    }
+    if (facts.selectClock) {
+        add(kSelectTime, {"select_time", "Game", "Character select time",
+                          "Unlimited: the clock at the character select screen stands still. In training sessions it is unless "
+                          "this is Off. Off online.",
+                          0, {"Unlimited in training", "Always unlimited", "Off"}});
     }
     add(kClock, {"training_clock", kTrainingPage, "Clock runs",
                  "In a training session the round's clock counts down as in a match. Off: it stays full.", 0, {}});

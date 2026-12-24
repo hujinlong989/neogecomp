@@ -56,6 +56,18 @@ template<uint32_t Columns = 0> bool FurySeen(M68K &c) {
     return false;
 }
 
+// From Fatal Fury 3 on a thing in the stage is asked for its place first (D2 its left, D3 its right) and not put on the list
+// of what is drawn when that is past the picture
+inline bool FuryListed(M68K &c) {
+    const auto &b = static_cast<Board &>(c.bus);
+    const int left = static_cast<int16_t>(c.d[2]), right = static_cast<int16_t>(c.d[3]), from = b.video.viewLeft;
+    if (WideShown(b) && right > from - 16 && left < from + NeoVideo::kWideWidth + 16) {
+        c.d[2] &= 0xFFFF0000;
+        c.d[3] &= 0xFFFF0000;
+    }
+    return false;
+}
+
 // A plane's columns past both sides of the picture, drawn with its chain of 21 columns from sprite n: `word` gives the
 // map's words by column, `left` the column at x. ring: how many columns before it goes round (0: it does not). mirrored: past
 // its ends it goes on as in a mirror

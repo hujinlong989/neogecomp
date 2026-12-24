@@ -265,6 +265,7 @@ namespace {
         f.model = &Model();
         f.selectAfterJoin = 290;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 4; };
+        f.selectClock = 0x10A015;
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x10A02C + 2 * p) & 0x80) != 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return 1 + Byte(b, kRound); };
@@ -318,6 +319,22 @@ namespace {
             static bool added = false;
             if (added) return;
             added = true;
+            // A side's cursor passes over the other's (D4: the other is there; D1 its place). In a training session player 2's
+            // stands on Andy and nobody moves it until player 1 has chosen: player 1's goes there, and player 2's makes room
+            AddHook(0x01A80A, "select pass", [](M68K &c) {
+                if (fight::ChoosingFor(static_cast<Board &>(c.bus)) == 1) {
+                    c.d[4] &= 0xFFFFFF00;
+                }
+                return false;
+            });
+            AddHook(0x01A6BC, "select room", [](M68K &c) {
+                auto &b = static_cast<Board &>(c.bus);
+                const int one = fight::Word(b, 0x10A02C) & 3, two = fight::Word(b, 0x10A02E), was = fight::Word(b, 0x10A030) & 3;
+                if (fight::ChoosingFor(b) == 1 && !(two & 0x8000) && (two & 3) == one) {
+                    fight::SetWord(b, 0x10A02E, static_cast<uint16_t>((two & ~3) | (was != one ? was : (one + 1) % 3)));
+                }
+                return false;
+            });
             AddHook(0x003FBC, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd, 1, 1>);
             AddHook(0x003FD6, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd, 1, 1>);
             AddHook(0x005F72, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd, 1>);

@@ -358,6 +358,8 @@ namespace {
         f.fighting = Fighting;
         f.joinTogether = true;   // (a second player's Start as its How to play comes up counts only from the match)
         f.selectAfterJoin = 750; // (its How to play, then the select screen)
+        f.selectClock = 0x1045E3;
+        f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + static_cast<uint32_t>(p)) == 2; };
         f.round = [](const Board &b) { return fight::Word(b, kRoundsBefore) + 1; };
         f.screenX = [](const Board &b, int p) {

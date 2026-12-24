@@ -163,6 +163,7 @@ namespace {
         f.model = &Model();
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kStageId) == 0; };
+        f.selectClock = 0x10389C;
         f.chosen = [](const Board &b, int p) { return (Byte(b, 0x100037) & (1 << p)) != 0; };
         f.fighting = FightingNow;
         f.round = [](const Board &b) { return 1 + Byte(b, kRound); };

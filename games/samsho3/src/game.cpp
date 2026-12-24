@@ -326,6 +326,7 @@ namespace {
         f.selectAfterJoin = 830;
         f.fighting = Fighting;
         f.selecting = [](const Board &b) { return Choices(b) >= 0; };
+        f.selectClock = 0x107BCA;
         f.chosen = [](const Board &b, int p) { return (Choices(b) & 0x04 << p) != 0; };
         // (then each side's technique, Slash or Bust, and its level, both sides at once)
         f.laterBegun = [](const Board &b) { return (Choices(b) & 0x0C) == 0x0C; };

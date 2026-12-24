@@ -102,6 +102,7 @@ namespace {
         f.selectAfterJoin = 2230;
         // (a side's choice is done once it has picked its three fighters, at the select screen, or its one in a home
         // console's Single play and Single VS: bit 0 of the byte at 10A7E1, set for a team, as the game tests it at 00CBA4)
+        f.selectClock = 0x100FD2;
         f.chosen = [](const Board &b, int p) {
             return fight::Byte(b, Team(p) + (fight::Byte(b, 0x10A7E1) & 1 ? 6 : 4)) != 0xFF;
         };

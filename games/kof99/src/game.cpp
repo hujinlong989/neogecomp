@@ -90,6 +90,7 @@ namespace {
         f.selectAfterJoin = 3305;
         // (a side's choice is done once it has picked its four, at the select screen: each side's block, 15 bytes apart,
         // has the picks at +4 to +7, FF until made)
+        f.selectClock = 0x1085D3;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, Team(p) + 7) != 0xFF; };
         // (then the order the four fight in, the last of them the striker, at the order screen, both sides at once: +0C to +0F,
         // FF from its start until placed)

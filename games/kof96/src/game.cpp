@@ -89,6 +89,7 @@ namespace {
         f.selectAfterJoin = 1845;
         // (a side's choice is done once it has picked its three fighters, at the select screen, and then their order: the
         // count of each side's picks so far, 0x11 apart, which begins again for the order)
+        f.selectClock = 0x1085D3;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x10A845 + 0x11 * static_cast<uint32_t>(p)) >= Picks(b); };
         // (bit 7 of the byte at +170 of a fighter's block is set while the computer plays it; a person has it clear)
         f.givenToPerson = [](Board &b, int p) {
