@@ -85,6 +85,64 @@ namespace {
         }
     }
 
+    // Hit boxes, as 00738E and 0076BC test two objects (80 bytes each: the first monster's parts, the second's, the others,
+    // and the city's things), in three directions: +1C across, +20 deep, +24 up. +4E: its attack, +5A: its body, six words
+    // each: left, right, near, far, down, up, turned over when +4A (u8) is not 0. +4B (u8): bits 0 to 3 = what its attack
+    // is tested against, bit 7 = it is not to be hit; the attack is out while bit 5 of +16 is set (its picture's)
+    constexpr uint32_t kObjects = 0x102DE4, kObjectSize = 0x80, kObjectCount = 80, kCameraX = 0x1080EC, kCameraY = 0x1080F0;
+    constexpr uint32_t kAcross = 0x1C, kDeep = 0x20, kUp = 0x24, kTurned = 0x4A, kFlags = 0x4B, kAttackBox = 0x4E, kBodyBox = 0x5A;
+    constexpr uint32_t kBlowPc = 0x006F68; // a part of a player's monster (A0) is tested against all it may hit
+    constexpr uint32_t kHitPc = 0x0073E6;  // an object's attack (A0) is tested against one other
+    HitBox BoxOf(const Board &b, uint32_t object, uint32_t box, HitBox::Kind kind) {
+        const auto word = [&](uint32_t at) { return static_cast<int16_t>(Word(b, object + at)); };
+        const int x = static_cast<int16_t>(Word(b, object + kAcross) - Word(b, kCameraX));
+        const int y = 240 - static_cast<int16_t>(Word(b, object + kDeep) + Word(b, object + kUp) - Word(b, kCameraY));
+        const bool turned = Byte(b, object + kTurned) != 0;
+        HitBox out{};
+        out.x0 = static_cast<float>(x + (turned ? -word(box + 2) : word(box)));
+        out.x1 = static_cast<float>(x + (turned ? -word(box) : word(box + 2)) + 1);
+        out.y0 = static_cast<float>(y - word(box + 10));
+        out.y1 = static_cast<float>(y - word(box + 8) + 1);
+        out.kind = kind;
+        out.owner = Byte(b, object + 1) == 1 ? 0 : 1;
+        return out;
+    }
+    bool IsMonster(const Board &b, uint32_t object) { // (a player's, or one of the others)
+        return (Byte(b, object + 1) & 0x0B) != 0;
+    }
+    bool AttackOut(const Board &b, uint32_t object) {
+        return (Byte(b, object + kFlags) & 0x0F) != 0 && (Byte(b, object + 0x16) & 0x20) != 0;
+    }
+    bool Blow(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        if (IsMonster(b, c.a[0]) && AttackOut(b, c.a[0])) {
+            beat::Strike(b, c.a[0], BoxOf(b, c.a[0], kAttackBox, HitBox::Attack));
+        }
+        return false;
+    }
+    void ReadBoxes(const Board &b, std::vector<HitBox> &out) {
+        if (!InGame(b) || Word(b, kMode) != kPlays) {
+            return;
+        }
+        for (uint32_t i = 0; i < kObjectCount; i++) {
+            const uint32_t one = kObjects + i * kObjectSize;
+            if (Byte(b, one) == 0 || (Byte(b, one + 0x4C) & 0x80) != 0) { // (or it is off the picture)
+                continue;
+            }
+            if (IsMonster(b, one)) {
+                const uint32_t monster = beat::Long(b, one + 0x7C);
+                if ((Byte(b, one + kFlags) & 0x80) == 0 && (Byte(b, one + 0x4C) & 0x0E) == 0 && (Byte(b, monster + 0x3F) & 0xF0) == 0) {
+                    out.push_back(BoxOf(b, one, kBodyBox, HitBox::Hurt));
+                }
+            } else if (AttackOut(b, one)) {
+                out.push_back(BoxOf(b, one, kAttackBox, HitBox::ShotAttack));
+            } else if ((Byte(b, one + kFlags) & 0x80) == 0) {
+                out.push_back(BoxOf(b, one, kBodyBox, HitBox::Touch));
+            }
+        }
+        beat::AddStrikes(b, out);
+    }
+
     // Widescreen: the ground is sprites 33-96, a column of tiles each, all there from the stage's beginning, and what is
     // behind it sprites 1-32
     void PlaceColumns(Board &b) {
@@ -147,6 +205,8 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBeginPc, "new game", Begin);
+                AddHook(kBlowPc, "blow tested", Blow);
+                AddHook(kHitPc, "hit tested", Blow);
             }
         };
         f.stage = CurrentStage;
@@ -158,6 +218,8 @@ namespace {
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
         f.scenery = Scenery;
+        f.boxes = ReadBoxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack | 1u << HitBox::Touch;
         return f;
     }
 } // namespace
