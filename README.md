@@ -40,7 +40,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 
 ![The title screens of the 156 games](docs/screenshots/titles.png)
 
-> **Status: early beta.** All 156 games boot and play with sound and online play, the fighting games each with the
+> **Status: 1.0.** All 156 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and

@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.5.0-beta.1
+## 1.0.0
 
-109 more games, 156 in all, each with a custom soundtrack, rewind, save states and online play, and with the training
-aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and eleven
+The first release that is not a beta. 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and
+online play, and with the training aids that suit its genre. The fighting games gain a model viewer, widescreen reaches every fighting game and eleven
 action games more, and every game can show a frame time graph.
 
 - **The sticks can be given to any action**: each way of the right stick, and of the left one, in the launcher's

@@ -90,7 +90,7 @@ itself; you don't need them.
 
 ## Update
 
-From this release on, the launcher updates itself to the next ones. It checks for a new version when it opens (the
+The launcher updates itself. It checks for a new version when it opens (the
 **Check when the launcher opens** switch on its update card turns that off) and offers it on the update card at the
 top of the **Games** page: **Update** downloads it, checks it and starts the new version. On Android, **Update**
 downloads the new APK, checks it and opens Android's installer, which asks you to confirm.
