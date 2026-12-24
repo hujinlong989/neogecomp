@@ -35,8 +35,11 @@ public:
     // A frame of a fight, the game's hit boxes as its picture has them (none: no fight is on): whose each palette is
     void Watch(const neogecomp::NeoVideo &video, const std::vector<neogecomp::HitBox> &boxes) {
         Bounds of[2];
-        if (!BoundsOf(boxes, of)) {
-            if (++m_without > kForget) {
+        const bool both = BoundsOf(boxes, of);
+        m_now[0] = of[0];
+        m_now[1] = of[1];
+        if (!both) { // (one of them with none for now, knocked down: nothing learnt, nothing forgotten)
+            if (boxes.empty() && ++m_without > kForget) {
                 m_owned = {};
             }
             return;
@@ -98,7 +101,7 @@ public:
         }
         made.back().name = "fix";
         made.back().tile = 8;
-        const bool fight = FindParts();
+        const bool fight = FindParts(video);
         if (fight) {
             static const char *const kNames[kParts] = {"part-stage-behind", "part-player1", "part-player2", "part-other", "part-stage-front", "part-panel"};
             parts.resize(kParts);
@@ -205,6 +208,7 @@ private:
         bool on = false, plane = false;
         int left = 0, right = 0, top = 0, bottom = 0; // (its left and right on the first line it is on)
         uint32_t area = 0;
+        int whole = -1; // (all of it a fighter's, whatever its palettes)
         std::array<uint32_t, 2> own{}; // (how much of it is in each fighter's palettes)
         int layer = 0;
         Part part = Other;
@@ -226,6 +230,7 @@ private:
     std::vector<int> m_order; // (the chains there are, in the list's order)
     std::vector<bool> m_layerIsPlane;
     std::array<Owned, 256> m_owned{};
+    Bounds m_now[2]; // (where the fighters are in the frame last watched)
     int m_without = 0;
     int m_partAt[kParts] = {0, 1, 2, 3, 4, 5}; // (where each part is, back to front)
 
@@ -295,18 +300,26 @@ private:
                 m_order.push_back(n);
             }
         }
-        // Chains side by side in the list and on the screen, crossing the picture together (or all but a tenth of it)
+        // Chains side by side in the list and on the screen, crossing the picture together (or all but a tenth of it). A
+        // game that scrolls by giving the column that went off one side the place past the other has its columns in two
+        // rows, the end of the second against the beginning of the first
         for (size_t from = 0; from < m_order.size();) {
             size_t to = from + 1;
             const Chain &first = At(from);
             int least = first.left, most = first.right;
             uint32_t area = first.area, own = first.own[0] + first.own[1];
-            for (; to < m_order.size(); to++) {
+            for (bool turned = false; to < m_order.size(); to++) {
                 const Chain &a = At(to - 1), &b = At(to);
                 const int shared = std::min(a.bottom, b.bottom) - std::max(a.top, b.top);
                 const bool after = Near(b.left, a.right), before = Near(b.right, a.left);
-                if ((!after && !before) || shared * 2 < std::min(a.bottom - a.top, b.bottom - b.top)) {
+                if (shared * 2 < std::min(a.bottom - a.top, b.bottom - b.top)) {
                     break;
+                }
+                if (!after && !before) {
+                    if (turned || !Turns(to, first)) {
+                        break;
+                    }
+                    turned = true;
                 }
                 least = std::min(least, b.left);
                 most = std::max(most, b.right);
@@ -326,6 +339,15 @@ private:
             }
             from = to;
         }
+    }
+    // Whether the chains from place `at` on go side by side up to where `first` begins
+    bool Turns(size_t at, const Chain &first) {
+        for (; !Near(At(at).right, first.left); at++) {
+            if (at + 1 >= m_order.size() || !Near(At(at + 1).left, At(at).right) || At(at).top != At(at + 1).top) {
+                return false;
+            }
+        }
+        return true;
     }
     Chain &At(size_t n) {
         return m_chains[static_cast<size_t>(m_order[n])];
@@ -382,8 +404,95 @@ private:
         return Near(b.left, a.right) || Near(b.right, a.left);
     }
 
+    // A fighter in palettes the scenery has too, next to nothing found by them: the chain with the most to be seen where the
+    // fighter is now and little outside it, and those beside it in the list that are there too
+    void FindByPlace(const Video &video, size_t p) {
+        const Bounds &b = m_now[p];
+        float own = 0;
+        for (const int n : m_order) {
+            own += static_cast<float>(m_chains[static_cast<size_t>(n)].own[p]);
+        }
+        if (b.x1 <= b.x0 || own > (b.x1 - b.x0) * (b.y1 - b.y0) * 0.1f) {
+            return;
+        }
+        std::array<uint32_t, 512> all{}, in{};
+        for (int y = 0; y < Video::kHeight; y++) {
+            const Shown::Line &line = video.shown.lines[y];
+            for (uint32_t n = line.first; n < line.first + line.count; n++) {
+                const Shown::Column &c = video.shown.columns[n];
+                if (c.x == Shown::kNowhere || m_chains[c.head].plane) {
+                    continue;
+                }
+                uint8_t pens[16];
+                const int count = video.ColumnPens(c, pens);
+                for (int i = 0; i < count; i++) {
+                    all[c.head] += pens[i] != 0;
+                    in[c.head] += pens[i] != 0 && b.Has(static_cast<float>(OnBoard(c.x) + i), static_cast<float>(y));
+                }
+            }
+        }
+        const auto there = [&](size_t n) {
+            const size_t c = static_cast<size_t>(m_order[n]);
+            return !m_chains[c].plane && m_chains[c].own[1 - p] == 0 && in[c] > 0 && in[c] * 4 >= all[c] * 3;
+        };
+        size_t best = m_order.size();
+        for (size_t n = 0; n < m_order.size(); n++) {
+            if (there(n) && (best == m_order.size() || in[static_cast<size_t>(m_order[n])] >= in[static_cast<size_t>(m_order[best])])) {
+                best = n;
+            }
+        }
+        if (best == m_order.size()) {
+            return;
+        }
+        size_t from = best, to = best;
+        while (from > 0 && there(from - 1)) {
+            from--;
+        }
+        while (to + 1 < m_order.size() && there(to + 1)) {
+            to++;
+        }
+        for (const int n : m_order) {
+            m_chains[static_cast<size_t>(n)].own[p] = 0;
+        }
+        for (size_t n = from; n <= to; n++) {
+            At(n).whole = static_cast<int>(p);
+            At(n).own[p] = all[static_cast<size_t>(m_order[n])];
+        }
+    }
+
     // What each chain is in a fight, and the parts' order; false: no fighter found
-    bool FindParts() {
+    bool FindParts(const Video &video) {
+        // (a fighter's sprites are together in the list; a piece of scenery that happens to stand by one is elsewhere: the
+        // most of its chains with no more than two others between them are the fighter)
+        for (size_t p = 0; p < 2; p++) {
+            size_t from = 0, last = 0, bestFrom = 0, bestTo = 0;
+            uint32_t sum = 0, best = 0;
+            for (size_t n = 0; n < m_order.size(); n++) {
+                const uint32_t own = At(n).plane ? 0 : At(n).own[p];
+                if (own == 0) {
+                    continue;
+                }
+                if (sum == 0 || n - last > 3) {
+                    from = n;
+                    sum = 0;
+                }
+                last = n;
+                sum += own;
+                if (sum > best) {
+                    best = sum;
+                    bestFrom = from;
+                    bestTo = n;
+                }
+            }
+            for (size_t n = 0; n < m_order.size(); n++) {
+                if (n < bestFrom || n > bestTo) {
+                    At(n).own[p] = 0;
+                }
+            }
+        }
+        for (size_t p = 0; p < 2; p++) {
+            FindByPlace(video, p);
+        }
         // (where in the list each fighter is, on the whole)
         double place[2] = {}, weight[2] = {};
         for (size_t n = 0; n < m_order.size(); n++) {
@@ -392,21 +501,26 @@ private:
                 weight[p] += At(n).own[p];
             }
         }
-        if (weight[0] <= 0 || weight[1] <= 0) {
+        if (weight[0] <= 0 && weight[1] <= 0) {
             return false;
         }
-        place[0] /= weight[0];
-        place[1] /= weight[1];
+        double at[2];
+        for (size_t p = 0; p < 2; p++) { // (one of them not to be seen: the other's place for both)
+            const size_t of = weight[p] > 0 ? p : 1 - p;
+            at[p] = place[of] / weight[of];
+        }
+        place[0] = at[0];
+        place[1] = at[1];
         const double first = std::min(place[0], place[1]), last = std::max(place[0], place[1]);
         for (size_t n = 0; n < m_order.size(); n++) {
             Chain &c = At(n);
-            const double at = static_cast<double>(n);
+            const double here = static_cast<double>(n);
             if (c.plane) {
-                c.part = at > last ? Front : Behind;
-            } else if (at < first) {
+                c.part = here > last ? Front : Behind;
+            } else if (here < first) {
                 c.part = Behind;
             } else {
-                c.part = at > last && c.bottom <= 48 ? Panel : Other;
+                c.part = here > last && c.bottom <= 48 ? Panel : Other;
             }
         }
         const bool turned = place[0] > place[1];
@@ -415,8 +529,8 @@ private:
         return true;
     }
     int PartOf(const Chain &chain, const Shown::Column &c) const {
-        const int owner = chain.plane ? -1 : OwnerOf(c.palette);
-        return owner < 0 ? chain.part : owner == 0 ? Player1 : Player2;
+        const int owner = chain.plane ? -1 : chain.whole >= 0 ? chain.whole : OwnerOf(c.palette);
+        return owner < 0 || chain.own[static_cast<size_t>(owner)] == 0 ? chain.part : owner == 0 ? Player1 : Player2;
     }
 };
 
