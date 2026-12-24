@@ -89,7 +89,7 @@ translate_games() {
         echo "translating $game"
         (cd "$ROOT" && W="work/$game" &&
             python3 tools/m68k/recomp.py --program $W/program.bin --entries $W/entries.txt --out $W/gen \
-                --guess $W/guesses.txt --hook-sources "games/$game/src" --list $W/program.lst &&
+                --guess $W/guesses.txt $(tools/hook_sources.sh "$game") --list $W/program.lst &&
             python3 tools/m68k/recomp.py --program $W/bios.bin --base C00000 --name bios --entries $W/entries.txt \
                 --out $W/gen --guess $W/guesses_bios.txt --list $W/bios.lst &&
             python3 tools/z80/recompz80.py --program $W/z80_sm1.bin --name sm1 --limit 8000 --entries $W/entries_z80.txt \

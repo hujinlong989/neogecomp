@@ -10,6 +10,7 @@
 // routine that tests the boxes (0024E6).
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -55,17 +56,17 @@ namespace {
     const model::Description &Model() {
         static const model::Description d = [] {
             fight::KofModel k;
-            k.lists = 0x0C4356; // (68E8)
+            k.lists = At(0x0C4356); // (68E8)
             k.records = 0x200002;
             k.pictures = {0x200002, 0x400000}; // (67B2)
             k.pieces = {0x007624, 0x200000}; // (6908)
             k.piecesTables = true;
             k.bank = 0x300000;
             k.twoSets = 39; // (May Lee)
-            k.stand = 0x03293E;
-            k.step = 0x01D926;
+            k.stand = At(0x03293E);
+            k.step = At(0x01D926);
             k.nothing = 0x0066F8;
-            k.shadows = {0x01D95C};
+            k.shadows = {At(0x01D95C)};
             k.screenLeft = kScreenLeft;
             k.teams[0] = Team(0) + 4;
             k.teams[1] = Team(1) + 4;
@@ -193,10 +194,10 @@ namespace {
             static bool added = false;
             if (!added) {
                 added = true;
-                AddHook(0x09F530, "wide walls", fight::KofWalls);
-                AddHook(0x09F710, "wide camera", fight::KofCamera);
+                AddHook(At(0x09F530), "wide walls", fight::KofWalls);
+                AddHook(At(0x09F710), "wide camera", fight::KofCamera);
                 AddHook(0x0024E6, "boxes tested", fight::BoxesTested);
-                AddHook(0x01D926, "the model viewer's frame", fight::KofModelStep);
+                AddHook(At(0x01D926), "the model viewer's frame", fight::KofModelStep);
             }
         };
         f.model = &Model();

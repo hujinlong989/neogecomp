@@ -4,7 +4,7 @@
 #
 # Writes dat/neogecomp.dat: a ROM manager's list (Logiqx XML, as clrmamepro and ROMVault read it) of every ROM set the
 # games play and of each file in it the port reads, with its size, CRC32 and SHA-1. games/*/game.cfg gives the sets
-# (rom_set, rom_base, rom_changed, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
+# (rom_set, rom_base, rom_changed, rom_layout, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
 # program, sprite and sample ROMs, and runtime/romset.cpp gives the board ROMs read from MAME's neogeo BIOS set. The
 # sizes and SHA-1s come from the list as it is (a file it has already), else from MAME's own list (`mame -listxml`),
 # else from the files themselves in a folder of ROM sets. A clone names its parent (cloneof, romof), and a file it
@@ -123,8 +123,16 @@ def sets():
         rom_set = cfg.get("rom_set", "")
         if not rom_set:
             continue
-        # (a hack's set: the files of the game it is made from, rom_base, but for those it has its own of, rom_changed)
+        # (a hack's set: the files of the game it is made from, rom_base, but for those it has its own of, rom_changed;
+        # or a set whose layout is game.cfg's own, rom_layout: region:place:file:crc[:from:length] ...)
         base = cfg.get("rom_base", rom_set)
+        if cfg.get("rom_layout"):
+            layouts[rom_set] = []
+            for word in cfg["rom_layout"].split():
+                part = word.split(":")
+                if (part[2], part[3].lower()) not in layouts[rom_set]:
+                    layouts[rom_set].append((part[2], part[3].lower()))
+            base = rom_set
         if base not in layouts:
             sys.exit("romdat.py: %s names %s, which is not in cart_layouts.inc" % (path, base))
         changed = {}

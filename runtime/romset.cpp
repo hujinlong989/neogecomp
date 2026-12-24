@@ -80,6 +80,28 @@ namespace {
         return nullptr;
     }
 
+    // game.cfg's `rom_layout`: "region:place:file:crc" for each file, or with ":from:length" after it for a part of one, the
+    // numbers in hex. The regions: p the program, c the sprites (a pair's second file at an odd place), a and b the samples
+    template <typename Add> bool ParseLayout(const std::string &text, Add add) {
+        std::istringstream list(text);
+        std::string one;
+        while (list >> one) {
+            std::vector<std::string> part;
+            std::istringstream in(one);
+            for (std::string p; std::getline(in, p, ':');) {
+                part.push_back(p);
+            }
+            const size_t region = part.empty() || part[0].size() != 1 ? std::string::npos : std::string("pcab").find(part[0]);
+            if (region == std::string::npos || (part.size() != 4 && part.size() != 6)) {
+                return false;
+            }
+            const auto hex = [&](size_t i) { return static_cast<uint32_t>(std::strtoul(part[i].c_str(), nullptr, 16)); };
+            const bool some = part.size() == 6;
+            add(part[2], static_cast<uint32_t>(region), some ? hex(4) : 0, hex(1), some ? hex(5) : 0, hex(3));
+        }
+        return true;
+    }
+
     // The board's own ROMs, from MAME's neogeo set (every game's parent): the MVS BIOS (Asia/Europe version 6, one slot:
     // the one FBNeo and Fightcade start with), the board's fix tiles and sound driver, and the sprites' zoom table
     struct BoardRom {
@@ -102,10 +124,32 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
     };
     const std::string set = value("rom_set");
     // (a hack's set loads as the game it is made from does, game.cfg's `rom_base`, with the files it changed in their places)
-    const CartLayout *layout = FindLayout(value("rom_base").empty() ? set : value("rom_base"));
-    if (!layout) {
-        error = "this build does not know how the " + set + " set loads";
-        return false;
+    // (or it says itself where each of its files loads, `rom_layout`: a set that is in no table and is not another's with
+    // files changed)
+    struct Load {
+        std::string file;
+        uint32_t region, src, dst, len, crc; // (len 0: the whole file)
+    };
+    std::vector<Load> loads;
+    uint32_t sizes[4] = {};
+    if (!value("rom_layout").empty()) {
+        if (!ParseLayout(value("rom_layout"), [&](const std::string &file, uint32_t region, uint32_t src, uint32_t dst, uint32_t len, uint32_t crc) {
+                loads.push_back({file, region, src, dst, len, crc});
+            })) {
+            error = "game.cfg's rom_layout is not region:place:file:crc[:from:length] ...";
+            return false;
+        }
+    } else {
+        const CartLayout *layout = FindLayout(value("rom_base").empty() ? set : value("rom_base"));
+        if (!layout) {
+            error = "this build does not know how the " + set + " set loads";
+            return false;
+        }
+        std::copy(layout->size, layout->size + 4, sizes);
+        for (int i = 0; i < layout->count; i++) {
+            const CartLoad &e = cart_loads[layout->first + i];
+            loads.push_back({e.file, e.region, e.src, e.dst, e.len, e.crc});
+        }
     }
     const std::string parents = value("rom_parent").empty() ? "neogeo" : value("rom_parent");
     // game.cfg's `rom_changed`: "basefile:crc=file:crc" for each of the base game's files the hack's set has its own of
@@ -140,13 +184,12 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         }
         missing.clear();
         // The cartridge's program, sprites and samples, each file where MAME loads it
-        board.program.assign(layout->size[0], 0);
-        board.sprites.assign(layout->size[1], 0);
-        board.adpcmA.assign(layout->size[2], 0);
-        board.adpcmB.assign(layout->size[3], 0);
+        board.program.assign(sizes[0], 0);
+        board.sprites.assign(sizes[1], 0);
+        board.adpcmA.assign(sizes[2], 0);
+        board.adpcmB.assign(sizes[3], 0);
         std::vector<uint8_t> data;
-        for (int i = 0; i < layout->count && missing.empty(); i++) {
-            const CartLoad &e = cart_loads[layout->first + i];
+        for (Load e : loads) {
             std::string name = e.file;
             uint32_t crc = e.crc;
             for (const Changed &c : changed) {
@@ -158,6 +201,17 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
             if (!source.FindAny(crc, data) || e.src + e.len > data.size()) {
                 missing = name;
                 break;
+            }
+            if (e.len == 0) {
+                e.len = static_cast<uint32_t>(data.size()) - e.src;
+            }
+            if (!value("rom_layout").empty()) {
+                // (game.cfg's own layout: each region is as long as its files reach)
+                std::vector<uint8_t> &into = e.region == 0 ? board.program : e.region == 1 ? board.sprites : e.region == 2 ? board.adpcmA : board.adpcmB;
+                const size_t end = e.region == 1 ? (e.dst & ~1u) + 2 * static_cast<size_t>(e.len) : e.dst + static_cast<size_t>(e.len);
+                if (into.size() < end) {
+                    into.resize(end, 0);
+                }
             }
             const uint8_t *d = data.data() + e.src;
             switch (e.region) {
@@ -208,6 +262,7 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
             }
             return true;
         };
+        board.fix.clear();
         if (!value("fix").empty() && !one("fix", board.fix)) {
             continue;
         }
