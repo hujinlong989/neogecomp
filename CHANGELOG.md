@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
+  their own, where all the sprites were one. A fight's scene has its parts too: the stage, each fighter, the panel. It is
+  the wide picture's in widescreen.
+
 ## 1.0.0
 
 The first release that is not a beta. 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and

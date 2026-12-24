@@ -14,6 +14,7 @@
 #include "hud.h"
 #include "png_write.h"
 #include "scene.h"
+#include "scene_split.h"
 
 #include <SDL3/SDL.h>
 
@@ -169,36 +170,14 @@ struct Hw {
     // The Neo Geo's picture is the backdrop colour, the sprites over it (all 381 in their own order: one layer) and the
     // fix layer over them: two layers, drawn by the video as it makes each line (machine/neogeo_video.h). Its sprites
     // are not given each by itself (no entries)
-    bool TakeScene(Scene &scene, int) {
-        const std::vector<uint32_t> &picture = board->PictureData();
-        const size_t size = static_cast<size_t>(kWidth) * kHeight;
-        if (picture.size() < size || board->video.sceneSprites.size() < size) {
-            return false;
-        }
-        scene.width = kWidth;
-        scene.height = kHeight;
+    // (`wide`: the wide picture's, as it is shown)
+    bool TakeScene(Scene &scene, bool wide) {
         scene.frame = board->frame;
-        scene.backdrop = board->video.sceneBackdrop;
-        scene.picture.assign(picture.begin(), picture.begin() + size);
-        scene.layers.clear();
         scene.entries.clear();
         scene.entryMap.clear();
-        const std::vector<uint32_t> *sources[2] = {&board->video.sceneSprites, &board->video.sceneFix};
-        for (int n = 0; n < 2; n++) {
-            SceneLayer layer;
-            layer.name = n == 0 ? "sprites" : "fix";
-            layer.kind = n == 0 ? "objects" : "scroll";
-            layer.tile = n == 0 ? 0 : 8;
-            layer.Clear(size);
-            for (size_t i = 0; i < size; i++) {
-                if ((*sources[n])[i] >> 24) {
-                    layer.Set(i, (*sources[n])[i] & 0xFFFFFFu);
-                }
-            }
-            scene.layers.push_back(std::move(layer));
-        }
-        return true;
+        return split.Take(board->video, wide ? board->video.widePicture : board->PictureData(), wide, scene);
     }
+    SceneSplit split; // (told of a fight's hit boxes as it goes on: port/main.cpp)
 
     // ---- The training tools: the practice point and rewind, each moment the whole board ----
     void MakeTools() {}
