@@ -334,6 +334,8 @@ namespace {
         };
         f.fighting = Fighting;
         f.selectAfterJoin = 2430; // (its How to play, then the select screen)
+        f.selectClock = 0x100731; // (the frames left of its second)
+        f.selectClockFirst = 1;
         f.selecting = [](const Board &b) { return Running(b, "selpl1c") || Running(b, "selpl2c"); };
         f.chosen = [](const Board &b, int p) { return !Running(b, p ? "selpl2c" : "selpl1c"); };
         f.round = [](const Board &b) { return fight::Byte(b, kWon) + fight::Byte(b, kWon + 1) + 1; };
