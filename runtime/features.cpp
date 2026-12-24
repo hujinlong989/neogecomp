@@ -243,6 +243,11 @@ namespace {
              "How loud your own music plays beside the game's sound effects and voices, on top of any volume in "
              "soundtrack.ini.",
              recomp::kFeatureSlider, {"100%", "90%", "80%", "70%", "60%", "50%", "40%", "30%", "20%", "10%", "Off"}},
+            // (port/mono_sound.h, in the frontend: only what is heard, so it is each player's own online)
+            {"mono_sound", "Sound", "Mono sound",
+             "Left and right played together, the same in both ears, so that with one earbud in you hear everything (many "
+             "games send some sounds to one side only). Off: stereo, as the board plays it.",
+             0, {}},
             // (sound_filter: port/sound_filter.h, in the frontend; only what is heard, so it is each player's own online)
             {"sound_filter", "Sound", "Sound filter",
              "Softens the board's sound: what the sound chips hand over can be harsh in the treble, a hiss and grit that "

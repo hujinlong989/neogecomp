@@ -58,6 +58,7 @@
 #include "png_write.h"
 #include "replay_file.h"
 #include "shading.h"
+#include "mono_sound.h"
 #include "sound_filter.h"
 #include "soundtrack.h"
 #include "state_file.h"
@@ -160,7 +161,7 @@ int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
         "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
-        "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                          // Sound
+        "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
         "dummy_does", "dummy_coin_keys", "dummy_slot", "dummy_record_start", "dummy_replay_start", "dummy_guard", "dummy_reversal",
@@ -2151,6 +2152,8 @@ int main(int argc, char **argv) {
     const bool audioLog = getenv("NEOGECOMP_AUDIO_LOG") != nullptr;
     // (the Sound page's Sound filter, port/sound_filter.h: on what is played only, as it is handed to SDL)
     port::SoundFilter soundFilter;
+    const size_t monoAt = FeatureIndex("mono_sound"); // (port/mono_sound.h)
+    std::vector<float> musicHeard;
     const size_t soundFilterAt = FeatureIndex("sound_filter");
     // The custom soundtrack (port/soundtrack.h): a stream of its own, at its files' rate, opened when it first plays
     port::SoundtrackPlayer soundtrack;
@@ -7441,6 +7444,9 @@ int main(int argc, char **argv) {
                 const double trim = std::clamp((waiting - kAudioWaiting) * 0.5, -0.005, 0.005);
                 SDL_SetAudioStreamFrequencyRatio(audio, static_cast<float>((1.0 + trim) * pace));
                 soundFilter.Apply(hw.Sound().data(), hw.Sound().size(), features[soundFilterAt], audioRate, Hw::kSoundChannels);
+                if (features[monoAt] && Hw::kSoundChannels == 2) {
+                    port::MixToMono(hw.Sound().data(), hw.Sound().size() / 2);
+                }
                 SDL_PutAudioStreamData(audio, hw.Sound().data(), static_cast<int>(hw.Sound().size() * 2));
             }
             audioSeen.least = std::min(audioSeen.least, waiting);
@@ -7481,7 +7487,13 @@ int main(int argc, char **argv) {
                 }
                 const double ratio = (1.0 + std::clamp((waiting - kAudioWaiting) * 0.5, -0.02, 0.02)) * pace;
                 SDL_SetAudioStreamFrequencyRatio(music, static_cast<float>(ratio));
-                SDL_PutAudioStreamData(music, musicMade.data(), static_cast<int>(musicMade.size() * sizeof(float)));
+                const bool mono = features[monoAt] != 0;
+                if (mono) {
+                    musicHeard.assign(musicMade.begin(), musicMade.end());
+                    port::MixToMono(musicHeard.data(), musicHeard.size() / 2);
+                }
+                const std::vector<float> &out = mono ? musicHeard : musicMade;
+                SDL_PutAudioStreamData(music, out.data(), static_cast<int>(out.size() * sizeof(float)));
             }
         }
         if (!soundLog.empty()) {
