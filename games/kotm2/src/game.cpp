@@ -16,7 +16,10 @@
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/ring.h"
+#include "../../../runtime/script_model.h"
 #include "songs.h"
+
+#include <algorithm>
 
 namespace neogecomp {
 
@@ -29,7 +32,8 @@ namespace {
     constexpr uint32_t kScore = 0x10000E, kMonsters[2] = {0x1013DA, 0x1014DA}, kSize = 0x08, kStrength = 0x3C;
     constexpr uint32_t kFullStrengths = 0x04CE06;
     constexpr uint32_t kBiosMode = 0x10FDAF, kBiosPlayers = 0x10FDB6;
-    constexpr uint16_t kPlays = 11;
+    constexpr uint32_t kSubStep = 0x101016;
+    constexpr uint16_t kPlays = 11, kFightOn = 8;
     constexpr uint8_t kLivesKept = 3, kSecondsFull = 0x70;
     constexpr uint64_t kBooted = 300;
     // The step each stage begins at, and the ending's
@@ -63,11 +67,15 @@ namespace {
         return false;
     }
 
+    // (one player against the other, the fight under way: +16 of the step's own steps)
+    bool FightsEachOther(const Board &b) {
+        return InGame(b) && Word(b, kMode) == kPlays && Byte(b, kVersus) != 0 && (Word(b, kPart) & 1) != 0 && Word(b, kSubStep) == kFightOn;
+    }
     void InfiniteHealth(Board &b) {
         for (const uint32_t monster : kMonsters) {
             const uint32_t at = kFullStrengths + (Word(b, monster + kSize) & 3u) * 2;
             const uint16_t strength = Word(b, monster + kStrength), full = static_cast<uint16_t>(b.program[at] << 8 | b.program[at + 1]);
-            if (CurrentStage(b) >= 0 && strength > 0 && strength < full) {
+            if ((CurrentStage(b) >= 0 || FightsEachOther(b)) && strength > 0 && strength < full) {
                 SetWord(b, monster + kStrength, full);
             }
         }
@@ -80,7 +88,7 @@ namespace {
         }
     }
     void InfiniteTime(Board &b) {
-        if (CurrentStage(b) >= 0 && Byte(b, kSeconds) > 0 && Byte(b, kSeconds) < kSecondsFull) {
+        if ((CurrentStage(b) >= 0 || FightsEachOther(b)) && Byte(b, kSeconds) > 0 && Byte(b, kSeconds) < kSecondsFull) {
             beat::SetByte(b, kSeconds, kSecondsFull);
         }
     }
@@ -141,6 +149,203 @@ namespace {
             }
         }
         beat::AddStrikes(b, out);
+    }
+
+    // --- The model viewer (runtime/model.h) ---
+    // What an object does (+04, u16) is an animation of its kind's (+02, u8): the word by it at the kind's own table (the
+    // longs at 055358). An animation's pictures go by at one speed, the frames each is shown for at 054D28 (a byte, 7F of
+    // it), and begin at 0F5000 + 16 times its word at 086000, four bytes each: a word of the picture's number (0FFF), its
+    // attack out (2000), the last one (1000) or round again (4000), and one of its size, columns and rows less one. The
+    // size says by 0549AC and 054AAC, 054B80 where such pictures are (006E1E), a tile's two words for each place
+    constexpr uint32_t kKinds = 0x055358, kSpeeds = 0x054D28, kBegins = 0x086000, kPictures = 0x0F5000;
+    constexpr uint32_t kSizes = 0x0549AC, kSizeWords = 0x054AAC, kSizePictures = 0x054B80;
+    constexpr int kActions = 0x71, kMostPictures = 64;
+    constexpr uint8_t kPalettes[] = {0x13, 0x52, 0x10}, kSparks = 0x4B;
+    constexpr uint32_t kGameMode = 0x101272, kWho[2] = {0x101275, 0x101277}, kStage = 0x107CE6, kVariant = 0x101010;
+    constexpr uint32_t kKind = 0x02, kAction = 0x04, kStepNow = 0x0C, kShownFor = 0x0E, kEach = 0x10, kFlagsNow = 0x16, kAgain = 0x4D;
+    constexpr uint32_t kX = 0x0A, kDepth = 0x0E, kHeight = 0x12, kActAgain = 0x26, kSafe = 0x3F;
+    constexpr uint32_t kPartsEnd = 0x1031E4; // the first monster's parts: its body, its shadow, what it lets go
+    constexpr uint32_t kChosenPc = 0x002EE8; // a new game's mode and monsters are taken over from the menu's
+    constexpr uint32_t kRoundPc = 0x0029DA;  // a round about to be set up, its city's number just written
+    constexpr uint32_t kAnimatePc = 0x006B70, kNextPicturePc = 0x006B96; // an object's (A0) animation: begun again if asked; its next picture
+    constexpr uint32_t kPlacePc = 0x006268;  // an object (A0) about to be given its place on the picture
+    // What the viewer wants, for the hooks: good only until the frame after the one it was asked in
+    struct Wanted {
+        uint64_t chosen = 0, viewed = 0;
+        int stage = 0, character = 0;
+        uint16_t depth = 0; // (where it stood as the viewer took it over)
+        uint32_t frame = 0;
+        bool shadow = true;
+    } g_wanted;
+
+    struct Shot {
+        int action = 0, step = -1, time = 0;
+        bool Same(const Shot &o) const { return action == o.action && step == o.step; }
+    };
+    using Shown = model::Shown<Shot>;
+    uint32_t AnimationOf(const Board &b, int character, int action) {
+        return model::RomWord(b, model::RomLong(b, kKinds + 4u * static_cast<uint32_t>(character)) + 2u * static_cast<uint32_t>(action));
+    }
+    uint32_t PicturesOf(const Board &b, uint32_t animation) {
+        return kPictures + 16 * model::RomWord(b, kBegins + 2 * animation);
+    }
+    bool DrawnIn(const Board &b, uint32_t at, uint8_t palette) {
+        const uint32_t number = model::RomWord(b, at) & 0xFFF, size = model::RomWord(b, at + 2);
+        const uint32_t n = b.program[kSizes + ((size & 0xF) | (size & 0xF00) >> 4)], tiles = ((size >> 8) + 1) * ((size & 0xFF) + 1);
+        const uint32_t from = model::RomLong(b, kSizePictures + 4 * n) + model::RomWord(b, kSizeWords + 2 * n) * number;
+        for (uint32_t i = 0; i < tiles; i++) {
+            const uint32_t how = model::RomWord(b, from + 4 * i + 2);
+            if (how >> 8 == palette && (model::RomWord(b, from + 4 * i) != 0 || (how & 0xF0) != 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Where an action's animation begins, + 1 for its number: 0 if it has none of its own (another action's, or not in the
+    // monster's own colours: what it throws, dust, shadows)
+    uint32_t ScriptOf(const Board &b, int character, int, int index) {
+        const uint32_t animation = AnimationOf(b, character, index);
+        for (int before = 0; before < index; before++) {
+            if (AnimationOf(b, character, before) == animation) {
+                return 0;
+            }
+        }
+        for (uint32_t at = PicturesOf(b, animation), n = 0; n < kMostPictures; at += 4, n++) {
+            if (DrawnIn(b, at, kPalettes[character])) {
+                return static_cast<uint32_t>(index) + 1;
+            }
+            if (model::RomWord(b, at) & 0x5000) {
+                break;
+            }
+        }
+        return 0;
+    }
+    Shown Expand(const Board &b, int character, uint32_t script) {
+        Shown s;
+        const int action = static_cast<int>(script) - 1;
+        const uint32_t animation = AnimationOf(b, character, action);
+        for (uint32_t at = PicturesOf(b, animation); s.steps.size() < kMostPictures; at += 4) {
+            s.steps.push_back({action, static_cast<int>(s.steps.size()), b.program[kSpeeds + animation] & 0x7F});
+            if (const uint32_t flags = model::RomWord(b, at); flags & 0x5000) {
+                s.round = flags & 0x1000 ? -1 : 0;
+                break;
+            }
+        }
+        return s;
+    }
+    using States = model::Scripts<Shot, ScriptOf, Expand, 1, kActions>;
+
+    bool Views(const Board &b) {
+        return b.frame <= g_wanted.viewed;
+    }
+    Shot WantedShot(const Board &b, uint32_t object) {
+        return Views(b) && g_wanted.frame && (object & 0xFFFFFF) == kObjects ? States::StepOf(b, g_wanted.character, g_wanted.frame) : Shot{};
+    }
+    // The monster's body does what the viewer wants
+    bool Animate(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (const Shot shot = WantedShot(b, c.a[0]); shot.step >= 0) {
+            beat::SetByte(b, c.a[0] + kAgain, Word(b, c.a[0] + kAction) != shot.action ? 0xFF : 0);
+            SetWord(b, c.a[0] + kAction, static_cast<uint16_t>(shot.action));
+        }
+        return false;
+    }
+    // and its next picture is the one wanted, now (as round again for the first, as the one before's next for another)
+    bool NextPicture(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (const Shot shot = WantedShot(b, c.a[0]); shot.step >= 0) {
+            SetWord(b, c.a[0] + kFlagsNow, shot.step ? 0 : 0x4000);
+            SetWord(b, c.a[0] + kStepNow, static_cast<uint16_t>(std::max(shot.step - 1, 0)));
+            SetWord(b, c.a[0] + kShownFor, Word(b, c.a[0] + kEach));
+        }
+        return false;
+    }
+    // Only the first monster is on the picture (what is not is far beside it), its shadow if wanted, and the city's own things
+    bool Place(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const uint32_t object = c.a[0] & 0xFFFFFF;
+        if (Views(b) && Byte(b, object + 1) != 0x10 && object != kObjects && (object >= kPartsEnd || !g_wanted.shadow)) {
+            SetWord(b, object + kAcross, static_cast<uint16_t>(Word(b, kCameraX) + 0x2000));
+        }
+        return false;
+    }
+    bool ModeChosen(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (b.frame <= g_wanted.chosen) {
+            SetWord(b, kGameMode, 2);
+            beat::SetByte(b, kWho[0], static_cast<uint8_t>(g_wanted.character));
+            beat::SetByte(b, kWho[1], static_cast<uint8_t>((g_wanted.character + 1) % 3));
+        }
+        return false;
+    }
+    bool RoundSetUp(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        if (b.frame <= g_wanted.chosen && Byte(b, kVersus) != 0) {
+            // (the versus city's three, then the game's first five by the numbers they go by. Not its last two: the Lava
+            // Zone burns who stands in it, and the Hide-Out is a long fall first)
+            constexpr uint16_t kCities[] = {0, 2, 3, 4, 1};
+            const int city = g_wanted.stage - 3;
+            SetWord(b, kStage, city < 0 ? 7 : kCities[city]);
+            SetWord(b, kVariant, static_cast<uint16_t>(city < 0 ? g_wanted.stage : 0));
+        }
+        return false;
+    }
+    void ShowFrame(Board &b, int character, uint32_t frame) {
+        if (!frame != !g_wanted.frame) {
+            // (standing, from its beginning, before and after)
+            const uint32_t at = kMonsters[0];
+            SetWord(b, at + kAction, 0);
+            beat::SetByte(b, at + kActAgain, 0xFF);
+            SetWord(b, at + kHeight, 0);
+            SetWord(b, at + kHeight + 2, 0);
+        }
+        g_wanted.frame = frame;
+        g_wanted.character = character;
+    }
+    void Keep(Board &b, bool shadow) {
+        g_wanted.viewed = b.frame + 1;
+        g_wanted.shadow = shadow;
+        const uint32_t one = kMonsters[0], two = kMonsters[1];
+        SetWord(b, one + kX, static_cast<uint16_t>(Word(b, kCameraX) + 160)); // (the desert's sand would draw it in)
+        SetWord(b, one + kDepth, g_wanted.depth);
+        SetWord(b, two + kX, Word(b, one + kX));
+        SetWord(b, two + kDepth, Word(b, one + kDepth));
+        SetWord(b, two + kHeight, 0x180); // (far above it)
+        beat::SetByte(b, one + kSafe, 0xFF); // (nothing hits either)
+        beat::SetByte(b, two + kSafe, 0xFF);
+    }
+    const model::Description &Model() {
+        static const model::Description d = [] {
+            model::Description m;
+            m.characters = {"Super Geon", "Atomic Guy", "Cyber Woo"};
+            m.stages = {"Battle match 1", "Battle match 2", "Battle match 3", "American City", "French City", "Grand Canyon", "Desert",
+                        "Sea Bed"};
+            m.choose = [](Board &b, int character, int stage) {
+                g_wanted.chosen = b.frame + 1;
+                g_wanted.stage = stage;
+                g_wanted.character = character;
+            };
+            m.ready = FightsEachOther;
+            m.begin = [](Board &b) {
+                g_wanted.frame = 0;
+                g_wanted.depth = Word(b, kMonsters[0] + kDepth);
+            };
+            m.keep = Keep;
+            States::Fill(m);
+            m.showFrame = ShowFrame;
+            m.kind = [](uint8_t palette) {
+                return std::find(std::begin(kPalettes), std::end(kPalettes), palette) != std::end(kPalettes) || palette == kSparks
+                           ? NeoVideo::Parts::Model
+                           : NeoVideo::Parts::Stage;
+            };
+            m.anchor = [](const Board &b, int &x, int &y) {
+                const uint32_t at = kMonsters[0];
+                x = static_cast<int16_t>(Word(b, at + kX) - Word(b, kCameraX));
+                y = 240 - static_cast<int16_t>(Word(b, at + kDepth) + Word(b, at + kHeight) - Word(b, kCameraY));
+            };
+            return m;
+        }();
+        return d;
     }
 
     // Widescreen: the ground is sprites 33-96, a column of tiles each, all there from the stage's beginning, and what is
@@ -205,6 +410,11 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kBeginPc, "new game", Begin);
+                AddHook(kChosenPc, "mode chosen", ModeChosen);
+                AddHook(kRoundPc, "round set up", RoundSetUp);
+                AddHook(kAnimatePc, "animation", Animate);
+                AddHook(kNextPicturePc, "next picture", NextPicture);
+                AddHook(kPlacePc, "placed or not", Place);
                 AddHook(kBlowPc, "blow tested", Blow);
                 AddHook(kHitPc, "hit tested", Blow);
             }
@@ -218,6 +428,7 @@ namespace {
         f.infiniteTime = InfiniteTime;
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
         f.scenery = Scenery;
+        f.model = &Model();
         f.boxes = ReadBoxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack | 1u << HitBox::Touch;
         return f;
