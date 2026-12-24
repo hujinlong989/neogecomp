@@ -217,6 +217,7 @@ namespace {
             static bool added = false;
             if (added) return;
             added = true;
+            AddHook(0x007BB8, "wide sprites", fight::FurySeen<>);
             AddHook(0x018FF0, "wide left wall", fight::FuryWall<kCamera, false, 320, 1>);
             AddHook(0x01901A, "wide right wall", fight::FuryWall<kCamera, true, 320, 1>);
             AddHook(0x028904, "collision test", fight::BoxesTested);

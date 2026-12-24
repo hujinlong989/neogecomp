@@ -212,6 +212,7 @@ namespace {
             if (added) return;
             added = true;
             // Each fighter is kept from 28 to 118 across the picture: once walking, once pushed
+            AddHook(0x01B834, "wide sprites", fight::FurySeen<>);
             AddHook(0x00674C, "wide left wall", FuryWall<kCamera, false>);
             AddHook(0x006760, "wide right wall", FuryWall<kCamera, true>);
             AddHook(0x0067EE, "wide left wall", FuryWall<kCamera, false>);

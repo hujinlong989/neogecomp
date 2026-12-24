@@ -219,7 +219,7 @@ namespace {
             AddHook(0x01203C, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
             AddHook(0x012074, "wide left wall", fight::FuryWall<kCamera, false, kCameraEnd>);
             AddHook(0x012080, "wide right wall", fight::FuryWall<kCamera, true, kCameraEnd>);
-            AddHook(0x0042F8, "wide sprites", fight::FurySeen);
+            AddHook(0x0042F8, "wide sprites", fight::FurySeen<0x0042F8>);
             AddHook(0x05C2DA, "collision test", fight::BoxesTested);
             AddHook(0x012B9E, "object contact", fight::BoxesTested);
             AddHook(0x05D804, "ground throw", Throw);

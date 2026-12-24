@@ -77,6 +77,11 @@ bool IsStart(int which);
 int StartCommand();
 bool Command(Board &b, int which); // (one done to the board as it is: Game::commandNow)
 std::string CommandFolder(int which);
+// (checks: a match of any character on any stage: neogecomp-headless --match) What the match is to be, written each frame
+// from the select screen on until the fighters may move, which it says
+bool ChooseMatch(Board &b, int character, int stage);
+int StageCount();
+
 // What the viewer that is on shows (its character and background), to tell it from one a state was saved in
 uint32_t Key();
 
