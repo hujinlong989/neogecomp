@@ -418,6 +418,7 @@ int main(int argc, char **argv) {
         };
         board->onInputReadContext = &pressedFor;
     }
+    board->video.keepShown = !splits.empty();
     while (board->frame - first < frames) {
         const uint64_t f = board->frame;
         pressedFor.Set(f);

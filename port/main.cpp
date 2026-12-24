@@ -3709,7 +3709,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "replay video: %s %s (%.1f s)\n", saved ? "saved" : "NOT saved", path.c_str(), seconds);
         say(saved ? "REPLAY SAVED  videos/" + leafName(path) : std::string("REPLAY NOT SAVED"));
     };
-    auto takeScene = [&](port::Scene &scene) {
+    // The frame shown taken apart (a clip's, its lines kept as it was drawn: NeoVideo::keepShown)
+    auto takeShown = [&](port::Scene &scene) {
         const bool wide = wideNow();
         if (!hw.TakeScene(scene, wide)) {
             return false;
@@ -3783,6 +3784,62 @@ int main(int argc, char **argv) {
             }
         }
         return true;
+    };
+    // A scene when one is asked for. Nothing is kept for it as the game is played: the board is set aside, its next frame
+    // run unseen and unheard with the controls as they are and that one taken apart, and the board put back as it was. In
+    // a fight some frames more are run first, the same way, to learn whose each palette is
+    auto takeScene = [&](port::Scene &scene) {
+        const uint32_t held[3] = {board->inputs[0], board->inputs[1], board->system};
+        const uint32_t *forcedBefore = controls.forced;
+        const bool soundHeld = board->sound.held, readBefore = controls.readThisFrame, lateBefore = board->frameLate;
+        const size_t sound = hw.Sound().size();
+        hw.split = {};
+        const auto unseen = [&](int frames, const auto &each) {
+            Hw::Look now;
+            board->SetAside(now.board);
+            hw.Trade(now, true);
+            board->video.keepShown = true;
+            controls.forced = held;
+            for (int n = 0; n < frames; n++) {
+                controls.readThisFrame = false;
+                beforeFrame();
+                board->RunFrame();
+                hw.Sound().resize(sound);
+                if (board->aheadPending) {
+                    board->RedrawAhead();
+                }
+                if (!each()) {
+                    break;
+                }
+            }
+            board->video.keepShown = false;
+            hw.Trade(now, soundHeld);
+            board->video.shown = {};
+            controls.forced = forcedBefore;
+            controls.readThisFrame = readBefore;
+            board->inputs[0] = held[0];
+            board->inputs[1] = held[1];
+            board->system = held[2];
+            board->frameLate = lateBefore;
+        };
+        const auto look = [&]() {
+            const std::vector<HitBox> &boxes = ShownHitBoxes(*board);
+            hw.split.Watch(board->video, boxes);
+            return !boxes.empty();
+        };
+        const bool fight = ThisGame().round && ThisGame().hitBoxes;
+        if (fight) {
+            unseen(24, look);
+        }
+        bool taken = false;
+        unseen(1, [&]() {
+            if (fight) {
+                look();
+            }
+            taken = takeShown(scene);
+            return false;
+        });
+        return taken;
     };
     auto saveScene = [&]() {
         port::Scene scene;
@@ -7211,10 +7268,6 @@ int main(int argc, char **argv) {
                 snprintf(words, sizeof words, "%.0f FPS", fpsRate);
                 hud.Text(0.985f, 0.015f, 1, words);
             }
-            // (whose each palette is, for the scene export's parts: a look now and then as a fight goes on)
-            if (ThisGame().round && ThisGame().hitBoxes && board->frame % 4 == 0) {
-                hw.split.Watch(board->video, ShownHitBoxes(*board));
-            }
             if (hitBoxesAt < features.size() && hooked()[hitBoxesAt] != 0 && boxesAllowed() && ThisGame().hitBoxes) {
                 MarkHitBoxes(hud, *board, turnNow(), hooked(), wideNow() ? -NeoVideo::kMargin : cropNow());
             }
@@ -7302,12 +7355,20 @@ int main(int argc, char **argv) {
 
         // (a scene clip's frame: the picture as shown, run-ahead's too, taken apart; and what the clip's writers say)
         if (sceneExport.Recording()) {
+            if (ThisGame().round && ThisGame().hitBoxes) {
+                hw.split.Watch(board->video, ShownHitBoxes(*board));
+            }
             port::Scene scene;
-            if (takeScene(scene)) {
+            if (takeShown(scene)) {
                 sceneExport.Frame(std::move(scene));
             } else {
                 sceneExport.Missed();
             }
+        }
+        if (board->video.keepShown != sceneExport.Recording()) { // (what a clip needs kept: only while one is recorded)
+            board->video.keepShown = sceneExport.Recording();
+            board->video.shown = {};
+            hw.split = {};
         }
         if (std::string said; sceneExport.TakeSaid(said)) {
             say(said);

@@ -125,8 +125,6 @@ NeoVideo::NeoVideo() {
     std::memset(&s, 0, sizeof s);
     s.line = 0;
     m_stamp.assign(0x8800, 0);
-    sceneSprites.assign(static_cast<size_t>(kWidth) * kHeight, 0);
-    sceneFix.assign(static_cast<size_t>(kWidth) * kHeight, 0);
     m_writes.reserve(1024);
     m_paletteWrites.reserve(1024);
     // (no 000-lo.lo: an even choice of lines)
@@ -320,7 +318,9 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         std::memset(part, 0, sizeof m_partBuffer[0]);
     }
     std::vector<Shown::Column> &kept = m_lineColumns[line & 1];
-    kept.clear();
+    if (keepShown) {
+        kept.clear();
+    }
     const uint16_t *list = s.active[line & 3];
     if (!sprites || !spriteBytes) {
         return;
@@ -384,9 +384,11 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
         }
         const uint16_t base = static_cast<uint16_t>((attr >> 8) << 4);
         const bool flip = attr & 1;
-        kept.push_back({tile, static_cast<uint16_t>(n), static_cast<uint16_t>(track ? head : n), track ? static_cast<int16_t>(x & 511) : Shown::kNowhere,
-                        wide ? static_cast<int16_t>(track ? sceneX : x) : Shown::kNowhere, static_cast<uint8_t>(zoomXv), static_cast<uint8_t>(pixelRow),
-                        static_cast<uint8_t>(attr >> 8), flip});
+        if (keepShown) {
+            kept.push_back({tile, static_cast<uint16_t>(n), static_cast<uint16_t>(track ? head : n), track ? static_cast<int16_t>(x & 511) : Shown::kNowhere,
+                            wide ? static_cast<int16_t>(track ? sceneX : x) : Shown::kNowhere, static_cast<uint8_t>(zoomXv), static_cast<uint8_t>(pixelRow),
+                            static_cast<uint8_t>(attr >> 8), flip});
+        }
         const Parts::Kind kind = part && track ? parts.kind(static_cast<uint8_t>(attr >> 8)) : Parts::Neither;
         int ox = x;
         for (int i = 0; i < 16; i++) {
@@ -628,10 +630,9 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     const uint16_t *pal = s.palette[s.paletteBank];
     uint16_t pix[kWidth];
     const uint16_t *buffer = s.lineBuffer[line & 1];
-    // (the scene export's layers: each pixel's palette entry by layer, 0 where the layer has nothing)
-    uint16_t spriteIdx[kWidth], fixIdx[kWidth] = {};
+    // (the fix layer's pixels' palette entries, 0 where it has nothing)
+    uint16_t fixIdx[kWidth] = {};
     for (int i = 0; i < kWidth; i++) {
-        spriteIdx[i] = buffer[i] ? (buffer[i] & 0xFFF) : 0;
         pix[i] = buffer[i] ? (buffer[i] & 0xFFF) : 0xFFF;
     }
     const uint8_t *board = s.useBoardFix ? boardFix : nullptr;
@@ -711,11 +712,11 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
             dst[i] = colours[m_paletteWrites.empty() ? pal[idx] : PaletteAt(s.paletteBank, idx, 14 + std::clamp(sx, 0, kWidth - 1))];
         }
     }
-    if (row >= 0 && row < kHeight && sceneSprites.size() == static_cast<size_t>(kWidth) * kHeight) {
+    if (row >= 0 && row < kHeight && keepShown) {
+        sceneFix.resize(static_cast<size_t>(kWidth) * kHeight);
         const bool late = !m_paletteWrites.empty();
         const auto colourOf = [&](int idx, int x) { return (late ? colours[PaletteAt(s.paletteBank, idx, 14 + x)] : colours[pal[idx]]) | 0xFF000000u; };
         for (int x = 0; x < kWidth; x++) {
-            sceneSprites[static_cast<size_t>(row) * kWidth + x] = spriteIdx[x] ? colourOf(spriteIdx[x], x) : 0;
             sceneFix[static_cast<size_t>(row) * kWidth + x] = fixIdx[x] ? colourOf(fixIdx[x], x) : 0;
         }
         sceneBackdrop = colourOf(0xFFF, 0) & 0xFFFFFFu;

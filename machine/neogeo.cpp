@@ -748,7 +748,6 @@ void NeoGeo::Redraw() {
         video.parts.made(video.parts.of, m_picture.data());
     }
     video.widePicture.swap(copy.widePicture);
-    video.sceneSprites.swap(copy.sceneSprites);
     video.sceneFix.swap(copy.sceneFix);
     video.sceneBackdrop = copy.sceneBackdrop;
     std::swap(video.shown, copy.shown);

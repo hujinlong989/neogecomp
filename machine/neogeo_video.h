@@ -78,9 +78,11 @@ public:
     void FrameEnd();
     // The interrupt acknowledge register's bits written this line (the board takes the interrupts)
     uint16_t acknowledged = 0;
-    // The scene export's layers of the last picture shown, 320 x 224 (red in the low byte, alpha 0xFF where the layer
-    // has a pixel): the sprites by themselves, and the fix layer; and the backdrop's colour (not state)
-    std::vector<uint32_t> sceneSprites, sceneFix;
+    // For the scene export (port/scene_split.h), kept only while a scene is being taken or a clip recorded (keepShown), so
+    // that nothing of it is done as a game is played; not state. The fix layer of the last picture shown, 320 x 224 (red in
+    // the low byte, alpha 0xFF where it has a pixel), and the backdrop's colour
+    std::vector<uint32_t> sceneFix;
+    bool keepShown = false;
     uint32_t sceneBackdrop = 0;
     // What the last picture shown was drawn from, for the scene export to take its sprites apart (port/scene_split.h): each
     // line's columns of sprites, in the order they were drawn, and the colours they were shown in (not state)
