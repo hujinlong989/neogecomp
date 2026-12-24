@@ -149,6 +149,7 @@ namespace {
         fight::Facts f;
         f.model = &Model();
         f.fighting = Fighting;
+        f.selectClock = 0x109EB4;
         f.selectAfterJoin = 60; // (player 2 comes in during the How to play, which gives way to the select screen)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kChosen + 2 * static_cast<uint32_t>(p)) != 0; };
