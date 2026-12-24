@@ -2,8 +2,7 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, with `-beta.N` or `-rc.N` while a version is not final, one for the whole
 repository: the toolkit, the launcher and every game. A tag is `v` and the version (`v0.1.0-beta.1`). A release
-with a `-` in its version is marked as a pre-release on GitHub. Versions stay beta until every platform's download
-has been played by hand.
+with a `-` in its version is marked as a pre-release on GitHub. Versions were beta until 1.0.0.
 
 ## What a release is
 
