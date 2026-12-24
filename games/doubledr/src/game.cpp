@@ -19,7 +19,8 @@
 //   10226A           the routine the game runs each frame: 11310 Round 1, 11344 the fight, from 1140C its end
 //   105AC8           the zoom (a word: 100 less this is the scale's 1/256ths)
 //   105AD6           the stage's place at the middle of the picture; 105AEA, 105AEC how far up the picture is moved
-//   1003CA, 1003CC   1 once player 1 and player 2 has chosen
+//   102282, 102283   bit 6 set once player 1 and player 2 has chosen, whoever they chose (1003CA, 1003CC only say that
+//                    Billy and Jimmy are taken)
 // A picture's boxes (2E0002, a word each to its list) are ten bytes each: 00 another follows, 01 bit 6 where it can be
 // hit, bit 7 its attack, then the middle across, the middle down, half the width and half the height. The first also
 // pushes.
@@ -34,7 +35,7 @@ namespace neogecomp {
 
 namespace {
     constexpr uint32_t kFighters = 0x10042A, kThrown = 0x10062A, kObjectSize = 0x100, kThrownCount = 19;
-    constexpr uint32_t kClock = 0x102242, kRoundsBefore = 0x102268, kRoutine = 0x10226A, kChosen = 0x1003CA;
+    constexpr uint32_t kClock = 0x102242, kRoundsBefore = 0x102268, kRoutine = 0x10226A, kChosen = 0x102282;
     constexpr uint32_t kZoom = 0x105AC8, kCamera = 0x105AD6, kUp = 0x105AEA, kUpToo = 0x105AEC;
     constexpr uint32_t kPlayerIn = 0x10FDB6, kUserMode = 0x10FDAF;
     // In an object's block
@@ -235,7 +236,7 @@ namespace {
             // (whose each is: 011800)
             m.stages = {"Billy's", "Marian's", "Amon's", "Jimmy's", "Duke's", "Rebecca's", "Cheng-Fu's", "Abobo's", "Eddie's", "Shuko's", "Dulton's", "Burnov's"};
             m.choose = [](Board &b, int character, int stage) {
-                if (fight::Word(b, kChosen) == 1 && fight::Word(b, kChosen + 2) == 1) {
+                if ((fight::Byte(b, kChosen) & fight::Byte(b, kChosen + 1) & 0x40) != 0) {
                     fight::SetByte(b, At(0) + kWho, static_cast<uint8_t>(character));
                     g_wanted.stage = stage;
                     g_wanted.chosen = b.frame + 1;
@@ -269,7 +270,7 @@ namespace {
         f.fighting = Fighting;
         f.selectAfterJoin = 1480; // (its How to play, then the select screen)
         f.selectClock = 0x105BA1;
-        f.chosen = [](const Board &b, int p) { return fight::Word(b, kChosen + 2 * static_cast<uint32_t>(p)) == 1; };
+        f.chosen = [](const Board &b, int p) { return (fight::Byte(b, kChosen + static_cast<uint32_t>(p)) & 0x40) != 0; };
         f.round = [](const Board &b) { return fight::Word(b, kRoundsBefore) + 1; };
         f.screenX = [](const Board &b, int p) { return static_cast<int>(static_cast<float>(ScreenX(b, At(p)) - kMiddle) * Scale(b)) + kMiddle; };
         f.airborne = [](const Board &b, int p) { return fight::Word(b, At(p) + kY) < kGround; };
