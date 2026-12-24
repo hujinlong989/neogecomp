@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
+  (softer, the colours bleeding) and with scanlines.
+
 ## 1.0.0
 
 The first release that is not a beta. 109 more games, 156 in all, each with a custom soundtrack, rewind, save states and
