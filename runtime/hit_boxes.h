@@ -45,7 +45,7 @@ inline const KindInfo &Kind(HitBox::Kind kind) {
         {"hit_box_shot_attack", "Projectile attacks", "A projectile's attack.", 2},
         {"hit_box_ship", "Player", "The ship's true hit box: what a bullet or enemy body must touch.", 0},
         {"hit_box_bullet", "Enemy bullets", "Each enemy bullet's hit box.", 1},
-        {"hit_box_body", "Enemies", "Enemy bodies that hurt the ship and take player shots.", 2},
+        {"hit_box_body", "Enemies", "Enemy bodies that hurt you to touch, and that you can hit.", 2},
         {"hit_box_shot", "Player shots", "The player's shots, as the game tests them against enemies.", 5},
         {"hit_box_ground", "Ground enemies", "Ground enemies that take player shots without colliding with the ship.", 4},
         {"hit_box_touch", "Touch boxes", "The bodies that push or hold up one another.", 6},

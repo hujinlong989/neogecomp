@@ -11,7 +11,12 @@ for cfg in games/*/game.cfg; do
     g=$(basename "$(dirname "$cfg")")
     name=$(sed -n 's/^cover = //p' "$cfg")
     [ -n "$name" ] || { echo "$g: no cover named"; fail=1; continue; }
-    code=$(curl -s -o /dev/null -I -w '%{http_code}' "$URL$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name").png")
+    # (one named by its whole address is from there, as the launcher takes it: recomp-common's covers.cpp)
+    case "$name" in
+    http*) url="${name%/*}/" file="${name##*/}" ;;
+    *) url="$URL" file="$name.png" ;;
+    esac
+    code=$(curl -s -o /dev/null -I -w '%{http_code}' "$url$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$file")")
     if [ "$code" = 200 ]; then echo "$g: ok: $name"; else echo "$g: FAIL ($code): $name"; fail=1; fi
 done
 exit $fail

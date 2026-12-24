@@ -65,6 +65,71 @@ namespace {
         }
     }
 
+    // Hit boxes: a blow is tested only by how far along the scene the two stand from one another (01CC6C, a spell 01D540, a
+    // hold 01DBBC), 128 of the game's units a point of the picture, and that they are near or far alike; how high they are is
+    // not, so a box is as high as its fighter's picture. +3A, +3E (s32) where its feet are, +42 (s8) its picture's top, in
+    // 256s; +2A (u8) who it is, +2B (u8) 1 = an enemy, +4F (u8) the blow's reach
+    constexpr uint32_t kReach = 0x01CDE2, kWidth = 0x01CE62, kSpellReach = 0x01D65A, kHoldReach = 0x01DC92, kCannotBeHit = 0x01CDDC;
+    constexpr uint32_t kEnemies = 0x103500, kViewUp = 0x1070E8, kViewAcross = 0x1070EC;
+    constexpr int kEnemyCount = 4;
+    constexpr uint32_t kBlowPc = 0x01CBB0;  // a blow (A5's) is tested
+    constexpr uint32_t kSpellPc = 0x01D568; // a spell (A5's) against A0
+    constexpr uint32_t kHoldPc = 0x01DBE4;  // an enemy (A5) reaches for a player
+
+    HitBox BoxAt(const Board &b, uint32_t fighter, int left, int right, HitBox::Kind kind) {
+        const auto place = [&](uint32_t at, uint32_t view, int from) {
+            return static_cast<float>(static_cast<uint16_t>(static_cast<int>(Long(b, fighter + at) + Long(b, view)) + from)) / 128;
+        };
+        const float x = place(0x3E, kViewAcross, 0x9000) - 128, foot = 352 - place(0x3A, kViewUp, 0x5400);
+        HitBox out{};
+        out.x0 = x - static_cast<float>(left) / 128, out.x1 = x + static_cast<float>(right) / 128;
+        // (one at the back is drawn smaller, +27 (u8) of 255, and lower for it: its feet are on the same ground)
+        const float smaller = static_cast<float>(255 - Byte(b, fighter + 0x27));
+        out.y0 = foot - static_cast<float>(static_cast<int8_t>(Byte(b, fighter + 0x42)) * 2) + smaller * 144 / 256, out.y1 = foot + smaller;
+        out.kind = kind;
+        return out;
+    }
+    int Rom(const Board &b, uint32_t at) {
+        return b.program[at] << 8 | b.program[at + 1];
+    }
+    bool Blow(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        const uint32_t reach = kReach + Byte(b, c.a[5] + 0x2B) * 64u + (Byte(b, c.a[5] + 0x4F) & 0xF) * 4u;
+        beat::Strike(b, c.a[5], BoxAt(b, c.a[5], Rom(b, reach), Rom(b, reach + 2), HitBox::Attack));
+        return false;
+    }
+    bool Spell(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        const int reach = Rom(b, kSpellReach + Byte(b, c.a[5] + 0x2B) * 32u + (Byte(b, c.a[5] + 0x4F) & 0xF) * 2u);
+        beat::Strike(b, c.a[5], BoxAt(b, c.a[5], reach, reach, HitBox::ShotAttack));
+        return false;
+    }
+    bool Hold(M68K &c) {
+        const Board &b = static_cast<const Board &>(c.bus);
+        const int reach = Rom(b, kHoldReach + Byte(b, c.a[5] + 0x2A) * 2u);
+        beat::Strike(b, c.a[5], BoxAt(b, c.a[5], reach, reach, HitBox::Throw));
+        return false;
+    }
+    void ReadBoxes(const Board &b, std::vector<HitBox> &out) {
+        if (CurrentStage(b) < 0) {
+            return;
+        }
+        for (uint32_t i = 0; i < 2 + kEnemyCount; i++) {
+            const uint32_t fighter = i < 2 ? kPlayers + i * kPlayerSize : kEnemies + (i - 2) * kPlayerSize;
+            bool can = Byte(b, fighter + 0x28) != 0 && Word(b, fighter + 0x5C) == 0 && Word(b, fighter + kHealth) != 0;
+            for (uint32_t at = kCannotBeHit; can && b.program[at] != 0xFF; at++) { // (what it does now, +2F: down, held...)
+                can = b.program[at] != Byte(b, fighter + 0x2F);
+            }
+            if (can) {
+                const int wide = Rom(b, kWidth + Byte(b, fighter + 0x2A) * 2u);
+                HitBox one = BoxAt(b, fighter, wide, wide, HitBox::Hurt);
+                one.owner = static_cast<uint8_t>(i < 2 ? i : 2);
+                out.push_back(one);
+            }
+        }
+        beat::AddStrikes(b, out);
+    }
+
     // A coin, Start, and A through the opening; score attack is player 1's from Start
     int UnseenTo(Board &b, int stage) {
         if (b.frame >= 6000 || (stage < 0 ? InGame(b) : CurrentStage(b) >= 0)) {
@@ -90,6 +155,9 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kStoryPc, "story", Story);
+                AddHook(kBlowPc, "blow tested", Blow);
+                AddHook(kSpellPc, "spell tested", Spell);
+                AddHook(kHoldPc, "hold tested", Hold);
             }
         };
         f.stage = CurrentStage;
@@ -97,6 +165,8 @@ namespace {
         f.inGame = InGame;
         f.unseenTo = UnseenTo;
         f.infiniteHealth = InfiniteHealth;
+        f.boxes = ReadBoxes;
+        f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Throw | 1u << HitBox::ShotAttack;
         return f;
     }
 } // namespace
