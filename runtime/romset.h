@@ -30,10 +30,15 @@ const std::vector<GameEntry> &AllGames();
 std::string GameConfigValueIn(const char *text, const char *key);
 const char *BuiltInGameConfigText();
 // Whether the set at `path` is the one the game.cfg `text` asks for (read and checked as the game does)
-bool CheckSetFor(const char *text, const std::string &path, std::string &message);
+// What a set that is not usable lacks, for a message that says what to do about it
+struct SetLacks {
+    std::string file; // the first file missing (empty: something else is wrong, the error says what)
+    bool board = false; // the game's own files are all there: only the board's (neogeo.zip) are missing
+};
+bool CheckSetFor(const char *text, const std::string &path, std::string &message, SetLacks *lacks = nullptr);
 
 // Loads the set from `where`: a folder holding the set's files, a folder holding <rom_set>.zip or a <rom_set>
 // folder, or the zip itself
-bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, std::string &error);
+bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, std::string &error, SetLacks *lacks = nullptr);
 
 } // namespace neogecomp
