@@ -235,7 +235,7 @@ function(neogecomp_game id prefix program)
     endforeach()
   endif()
   file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/${id}/guests.inc CONTENT "${guests_inc}" @ONLY)
-  add_library(${prefix}game_config STATIC runtime/game_config.cpp runtime/guest_list.cpp)
+  add_library(${prefix}game_config STATIC runtime/game_config.cpp)
   target_include_directories(${prefix}game_config PRIVATE ${CMAKE_BINARY_DIR}/generated/${id} ${CMAKE_BINARY_DIR}/generated)
   target_link_libraries(${prefix}game_config PUBLIC ${prefix}machine)
 
@@ -246,7 +246,8 @@ function(neogecomp_game id prefix program)
   add_library(${prefix}game_own OBJECT ${game_sources})
   target_link_libraries(${prefix}game_own PRIVATE ${prefix}machine ${prefix}game_config)
   add_library(${prefix}game STATIC $<TARGET_OBJECTS:${prefix}game_own> $<TARGET_OBJECTS:neogecomp_common_objects>
-              ${guest_objects})
+              runtime/guest_list.cpp ${guest_objects}) # (the list beside the guests it names: a library asks only those after it)
+  target_include_directories(${prefix}game PRIVATE ${CMAKE_BINARY_DIR}/generated/${id})
   set_target_properties(${prefix}game PROPERTIES LINKER_LANGUAGE CXX)
   target_link_libraries(${prefix}game PUBLIC ${prefix}machine ${prefix}game_config) # (runtime/board_settings.cpp: game.cfg)
 
