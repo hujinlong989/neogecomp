@@ -193,7 +193,7 @@ namespace {
                 return false;
             }
             uint32_t held = 0;
-            if (!ready && !d.ready(b)) {
+            if (!ready && (!d.ready(b) || (f.stages->begun && !f.stages->begun(b)))) {
                 d.choose(b, 0, r.making.number);
                 const int at = n % 40;
                 held = at < d.press ? static_cast<uint32_t>(kInButton1) : d.walk && at >= 20 && at < 26 ? static_cast<uint32_t>(kInDown) : 0u;
@@ -213,10 +213,15 @@ namespace {
     // The first of its fighters' sprites in the list, as the picture about to be drawn has them
     int FirstFighter(const Stages &s, const Board &b) {
         const uint16_t *v = b.video.s.vram;
-        bool on = false;
+        bool on = false, mirrored = false;
         for (int n = 1; s.fighter && n < 381; n++) {
             on = (v[0x8200 + n] & 0x40) ? on : (v[0x8200 + n] & 0x3F) != 0;
-            if (on && s.fighter(n, static_cast<uint8_t>(v[n * 64 + 1] >> 8)) && !s.scenery(n, static_cast<uint8_t>(v[n * 64 + 1] >> 8))) {
+            if (!(v[0x8200 + n] & 0x40)) {
+                // (from under the ground's line on: their reflection in a wet floor, between the stage's planes)
+                const int top = (496 - (v[0x8200 + n] >> 7)) & 511;
+                mirrored = top > 204 && top < 400;
+            }
+            if (on && !mirrored && s.fighter(n, static_cast<uint8_t>(v[n * 64 + 1] >> 8)) && !s.scenery(n, static_cast<uint8_t>(v[n * 64 + 1] >> 8))) {
                 return n;
             }
         }

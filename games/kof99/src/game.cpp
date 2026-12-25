@@ -184,6 +184,8 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = fight::KofStages({0x90, 0xEF, {{0x22, 0x2A}, {0x2C, 0x2E}}});
+        f.stages = &stages;
         return f;
     }
 } // namespace

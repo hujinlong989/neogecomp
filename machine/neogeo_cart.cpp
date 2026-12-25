@@ -1012,6 +1012,9 @@ void NeoGeo::PvcWrite(uint32_t a, uint16_t value, bool high, bool low) {
     default: break;
     }
     l.bankBase = 0x100000 + bank;
+    if ((a == 0x2FFFF0 || a == 0x2FFFF2) && banks.size() < 512 && std::find(banks.begin(), banks.end(), l.bankBase) == banks.end()) {
+        banks.push_back(l.bankBase);
+    }
     if (pvcByte) {
         CartOverlay();
     }
@@ -1023,6 +1026,24 @@ uint32_t NeoGeo::SmaBank(uint16_t select) const {
                           : sma == Sma::Mslug3  ? Mslug3Bank(select)
                                                 : GarouBank(select);
     return base < program.size() ? base : 0x100000;
+}
+
+const std::vector<uint32_t> &NeoGeo::ProgramBanks() const {
+    if (cart == Cart::Pvc || !banks.empty()) {
+        return banks; // (a PVC board's can be at any offset: those its program has asked for)
+    }
+    if (cart == Cart::Sma) {
+        for (uint32_t select = 0; select < 0x10000; select++) {
+            banks.push_back(SmaBank(static_cast<uint16_t>(select)));
+        }
+        std::sort(banks.begin(), banks.end());
+        banks.erase(std::unique(banks.begin(), banks.end()), banks.end());
+        return banks;
+    }
+    for (uint32_t base = 0x100000; base < program.size() && base <= 0x800000; base += 0x100000) {
+        banks.push_back(base);
+    }
+    return banks;
 }
 
 bool NeoGeo::CartRead(uint32_t a, uint16_t &value) {

@@ -54,6 +54,8 @@ struct Stages {
     int floor = 200; // the line of the picture the fighters' feet are on, the camera at its lowest
     // The pieces of music it plays in a fight, not heard while another game's stage is shown with its own
     std::vector<uint16_t> tunes;
+    // Whether a guest's round is under way, where the model viewer's is ready before it (none: it is then)
+    bool (*begun)(const Board &b) = nullptr;
     // Whether the stage is on show (none: while Facts::fighting says so)
     bool (*shown)(const Board &b) = nullptr;
 };
