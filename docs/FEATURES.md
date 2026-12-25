@@ -9,6 +9,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Game | Free play, Secret characters, Start in (Training), Run-ahead, Processor between frames, Countdown after the menu, Start (straight to the title) |
 | Training mode | Clock runs, Health refills, Power refills, Combo readout, Input history, Frame data, Frame meter, Practice point, Rewind, Fast forward, Input display |
 | Dummy | Dummy does, Coin records and replays, Recording slot, Recording starts, Replays start, Guards, Answers with the recording, Answers now and then |
+| Stage | Stages from (another game, or any at random), Stage, Stage music |
 | Hit boxes | Hurt, attack, guard, push, throw and throwable boxes, projectiles' hurt boxes and attacks |
 | Cheats | Those of your own files, MAME's and FinalBurn Neo's: [CHEATS.md](CHEATS.md) (and the game's own, in the games that are not fighting games) |
 | Replays | Keep my matches; the replay viewer's controls bar, hit boxes, input display and history, frame data and meter, combo readout |
@@ -53,6 +54,19 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
   in a few seconds while you play on. Not online.
 - **Export** a kept match from the launcher's **Tools** tab: the match made into an MP4 of the game alone, with none of
   the replay viewer's bar or readouts in it.
+
+## Stages from other games
+
+The in-game menu's **Stage** tab: fight on a stage of another Neo Geo fighting game, moving as it moves there, its people and
+its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 have each other's so far.
+
+- It needs that game's own ROM set. The launcher passes on the sets you have chosen for its other games; a set in the same
+  folder as this game's is found too. A game whose set is not there is not in the list.
+- The other game is made ready while you play, a few seconds the first time. Until it is, the match is on its own stage.
+- **Stage music**: the stage's own, or this game's as ever. A change in the middle of a fight may be heard only from the next
+  piece of music.
+- Only the picture and the music change. The walls, the fight, replays and save states are the game's own, and online each
+  player sees the stage they chose. Where the other stage is lower than this game's camera goes, its top is mirrored.
 
 ## Model viewer
 

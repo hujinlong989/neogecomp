@@ -20,6 +20,7 @@
 #pragma once
 
 #include "game.h"
+#include "guest.h"
 #include "model.h"
 
 #include <cstdint>
@@ -113,6 +114,9 @@ struct Facts {
     // The model viewer (model.h): what it needs of the game, or none. Its match is reached as Start training's select
     // screen is, then player 1's first button pressed for both sides while Description::choose says what is chosen
     const model::Description *model = nullptr;
+    // Which of its picture is its stage and where its camera is, for other games' stages in it and its own in other games
+    // (guest.h, the Stage page), or none
+    const guest::Stages *stages = nullptr;
     // Secret characters (the Game page's switch, every fighting game's that has some: one row on the launcher's page for
     // every game): the byte of work RAM where the game keeps which of its hidden characters its select-screen code has
     // let in, and the bits that code sets there. Kept set while the switch is on; switched off, the bits it set are

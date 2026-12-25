@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
+#include "one_game.h"
 
 // Widescreen in games that keep the picture's edges in the stage, or the walls made from them, as words in work RAM: moved
 // out in the wider arena as the game has just made them.
@@ -11,6 +12,7 @@
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // How much further the wider picture shows each side, in the stage's own pixels, `scale` 256 where it is shown whole
 struct EdgeRoom {
@@ -49,4 +51,5 @@ template<uint32_t Words, uint32_t Zoom, int End> bool WideWalls(M68K &c) {
     return false;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

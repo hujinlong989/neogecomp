@@ -2,12 +2,14 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "native68k.h"
 
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // Both games test the distance between the outside edges of the players,
 // then split the excess around the camera centre. The stage limits are separate.
@@ -89,4 +91,5 @@ inline void BreakersStage(Board &b) {
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

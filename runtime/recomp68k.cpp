@@ -128,7 +128,7 @@ void ClearHooks() {
 }
 
 bool RunHook(M68K &c, uint32_t address) {
-    if (address / 2 >= g_hooked.size() || (address & 1) || !g_hooked[address / 2]) {
+    if (!c.hooks || address / 2 >= g_hooked.size() || (address & 1) || !g_hooked[address / 2]) {
         return false;
     }
 #ifdef NEOGECOMP_CHECK68K

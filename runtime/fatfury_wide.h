@@ -2,12 +2,14 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "native68k.h"
 
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // How much further than the board's picture the wider one shows on a side: none past the end of the stage. End: how far
 // the camera goes, or where the game keeps that, or (kColumns and the address) how many columns the stage has
@@ -220,4 +222,5 @@ template<uint32_t Planes, uint32_t Camera, uint32_t End = 320, uint32_t Bank = 0
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

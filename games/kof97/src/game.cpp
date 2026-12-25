@@ -165,6 +165,19 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            // (the stages' palettes are 90 to EF)
+            guest::Stages s = fight::KofStages();
+            s.scenery = [](int, uint8_t palette) { return palette >= 0x90 && palette < 0xF0; };
+            s.fighter = [](int, uint8_t palette) { return palette >= 0xF0 && palette < 0xFE; };
+            for (uint16_t song = 0x30; song <= 0x4B; song++) {
+                if (song <= 0x36 || song >= 0x40) {
+                    s.tunes.push_back(song);
+                }
+            }
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

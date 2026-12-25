@@ -436,8 +436,30 @@ namespace {
         return d;
     }
 
+    // Its stage in other games, and theirs in it (runtime/guest.h). The stages' palettes are B0 to CF; 10 and 30 on are the
+    // fighters', 50 their shadows, 78 and 79 the two faces of the panel
+    const guest::Stages &TheStages() {
+        static const guest::Stages stages = [] {
+            guest::Stages s;
+            s.scenery = [](int, uint8_t palette) { return palette >= 0xB0 && palette < 0xD0; };
+            s.panel = [](int, uint8_t palette) { return palette == 0x78 || palette == 0x79; };
+            s.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x50; };
+            s.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kScreenLeft), -8, 328, fight::Word(b, kScreenLeft + 4)}; };
+            s.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kScreenLeft), x, 70, 250);
+                SetLong(b, Block(0) + 0x04, static_cast<uint32_t>(at.one * 256));
+                SetLong(b, Block(1) + 0x04, static_cast<uint32_t>(at.two * 256));
+            };
+            s.floor = kGround;
+            s.tunes = {0x24, 0x25, 0x2B, 0x2C, 0x31, 0x32, 0x38, 0x39, 0x3E, 0x3F, 0x45, 0x46, 0x49, 0x4A, 0x4E, 0x50, 0x51, 0x52};
+            return s;
+        }();
+        return stages;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
+        f.stages = &TheStages();
         f.model = &Model();
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2620;

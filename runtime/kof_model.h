@@ -13,6 +13,7 @@
 // (a box, a sound, a move, an object) are gone past.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -20,6 +21,7 @@
 #include <vector>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 struct KofModel {
     uint32_t lists = 0;      // the characters' tables of words, a long each, in the program
@@ -424,6 +426,25 @@ inline bool KofModelStep(M68K &c) {
     return false;
 }
 
+// The stages in other games, and theirs in it (runtime/guest.h): the camera and the fighters; the palettes and the tunes are
+// the game's
+inline guest::Stages KofStages() {
+    guest::Stages s;
+    s.camera = [](const Board &b, guest::Camera &c) {
+        const uint32_t at = TheKofModel().screenLeft;
+        c = {Word(b, at), Word(b, at + 0x8C), Word(b, at + 0x90), Word(b, at + 8)};
+    };
+    s.aim = [](Board &b, int x, int up) {
+        const KofModel &k = TheKofModel();
+        SetWord(b, k.screenLeft, static_cast<uint16_t>(x));
+        SetWord(b, k.screenLeft + 8, static_cast<uint16_t>(up));
+        SetWord(b, k.player1 + 0x18, static_cast<uint16_t>(x + 130));
+        SetWord(b, k.player1 + k.playerSpace + 0x18, static_cast<uint16_t>(x + 190));
+    };
+    s.floor = 200;
+    return s;
+}
+
 // What is the same in all of them; the names are the game's
 inline model::Description KofDescription(const KofModel &k) {
     TheKofModel() = k;
@@ -448,4 +469,5 @@ inline model::Description KofDescription(const KofModel &k) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

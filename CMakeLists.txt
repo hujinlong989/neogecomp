@@ -96,9 +96,30 @@ file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/all_games.inc CONTENT "${ALL
 
 # (runtime/fight.cpp: fighting games; runtime/beat.cpp: beat-'em-ups; runtime/shmup.cpp: shoot-'em-ups; runtime/runngun.cpp: run-and-guns; runtime/sports.cpp: arcade sports)
 add_library(neogecomp_common_objects OBJECT runtime/features.cpp runtime/board_settings.cpp runtime/fight.cpp
-    runtime/beat.cpp runtime/shmup.cpp runtime/runngun.cpp runtime/sports.cpp runtime/model.cpp
+    runtime/beat.cpp runtime/shmup.cpp runtime/runngun.cpp runtime/sports.cpp runtime/model.cpp runtime/guest.cpp
             recomp-common/settings.cpp recomp-common/menu.cpp)
 target_link_libraries(neogecomp_common_objects PRIVATE neogecomp_machine_objects)
+
+# The fighting games whose stages the others can be fought on (runtime/guest.h: those that say their fight::Facts::stages):
+# each one's own sources compiled a second time, once for all the programs, with their names made the game's own
+# (runtime/one_game.h) and its facts kept in place of a game made of them
+file(GLOB _facts CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/*/src/game.cpp)
+set(GUESTS "")
+foreach(file ${_facts})
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+  file(STRINGS ${file} _stages REGEX "guest::Stages" LIMIT_COUNT 1)
+  if(_stages)
+    get_filename_component(dir ${file} DIRECTORY)
+    get_filename_component(dir ${dir} DIRECTORY)
+    get_filename_component(id ${dir} NAME)
+    list(APPEND GUESTS ${id})
+    file(GLOB guest_sources CONFIGURE_DEPENDS ${dir}/src/*.cpp)
+    add_library(neogecomp_guest_${id} OBJECT EXCLUDE_FROM_ALL ${guest_sources})
+    target_link_libraries(neogecomp_guest_${id} PRIVATE neogecomp_machine_objects)
+    target_compile_definitions(neogecomp_guest_${id} PRIVATE NEOGECOMP_ONE_GAME=guest_${id} ThisGame=ThisGame_${id}
+                               GameSongs=GameSongs_${id} MakeGame=GuestFacts)
+  endif()
+endforeach()
 
 # The game program and the launcher need SDL3; without it only the board, the headless runner and the checks are built
 find_package(SDL3 CONFIG)
@@ -202,7 +223,19 @@ function(neogecomp_game id prefix program)
   target_link_libraries(${prefix}gen PUBLIC ${prefix}machine)
 
   file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/${id}/game_cfg.inc CONTENT "R\"cfg(${cfg_text})cfg\"\n" @ONLY)
-  add_library(${prefix}game_config STATIC runtime/game_config.cpp)
+  # (the other games' stages it can be fought on: every guest's but its own)
+  set(guests_inc "")
+  set(guest_objects "")
+  if(id IN_LIST GUESTS)
+    foreach(guest ${GUESTS})
+      if(NOT guest STREQUAL id)
+        string(APPEND guests_inc "GUEST(${guest})\n")
+        list(APPEND guest_objects $<TARGET_OBJECTS:neogecomp_guest_${guest}>)
+      endif()
+    endforeach()
+  endif()
+  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/${id}/guests.inc CONTENT "${guests_inc}" @ONLY)
+  add_library(${prefix}game_config STATIC runtime/game_config.cpp runtime/guest_list.cpp)
   target_include_directories(${prefix}game_config PRIVATE ${CMAKE_BINARY_DIR}/generated/${id} ${CMAKE_BINARY_DIR}/generated)
   target_link_libraries(${prefix}game_config PUBLIC ${prefix}machine)
 
@@ -212,7 +245,8 @@ function(neogecomp_game id prefix program)
   # target's own sources after the objects it is given; the order decides the program's layout)
   add_library(${prefix}game_own OBJECT ${game_sources})
   target_link_libraries(${prefix}game_own PRIVATE ${prefix}machine ${prefix}game_config)
-  add_library(${prefix}game STATIC $<TARGET_OBJECTS:${prefix}game_own> $<TARGET_OBJECTS:neogecomp_common_objects>)
+  add_library(${prefix}game STATIC $<TARGET_OBJECTS:${prefix}game_own> $<TARGET_OBJECTS:neogecomp_common_objects>
+              ${guest_objects})
   set_target_properties(${prefix}game PROPERTIES LINKER_LANGUAGE CXX)
   target_link_libraries(${prefix}game PUBLIC ${prefix}machine ${prefix}game_config) # (runtime/board_settings.cpp: game.cfg)
 
@@ -344,6 +378,9 @@ else()
 endif()
 set(LAUNCHER_PORT_SOURCES ${CMAKE_SOURCE_DIR}/launcher/src/description.cpp)
 include(recomp-common/launcher/launcher.cmake)
+# (the games whose stages the others may show, runtime/guest.h: a game is given the sets the player chose for them)
+string(REPLACE ";" " " guest_names "${GUESTS}")
+set_source_files_properties(launcher/src/description.cpp PROPERTIES COMPILE_DEFINITIONS "LAUNCHER_GUESTS=\"${guest_names}\"")
 target_link_libraries(launcher PRIVATE ${P}game_config ${P}machine ${P}gen)
 set_target_properties(launcher PROPERTIES CXX_STANDARD 17)
 recomp_icon(launcher)

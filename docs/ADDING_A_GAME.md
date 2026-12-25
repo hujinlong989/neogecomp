@@ -51,6 +51,15 @@ a thing (no throw boxes, no power gauge), say so in a comment and in the README'
 A feature added to one fighting game later (a new training tool, a new replay control) is added to all of them, in
 the toolkit, with each game's facts.
 
+**Stages for the other games** (`Facts::stages`, `guest::Stages` in `runtime/guest.h`): which sprites are the stage's, the
+panel's and the fighters' (by palette, as widescreen has them), the camera and the ends it goes between, how the fighters
+are stood to bring it to a place, the line their feet are on, and the fights' tunes. The same facts make the game a host
+(its fighters on the others' stages) and a guest (its stages in the others); the build finds the games that have them.
+It needs the model viewer's facts (its stages, and the way to a match on one). A game that shares an engine has most of it in
+the engine's header (`fight::KofStages`, `breakers::TheStages`, `lastblade::TheStages`). Check it both ways with
+`tools/check_guest_stages.sh`, and look at its pictures: every stage of the game as a guest, and each of its own stages with
+another's shown (nothing of its own left, nothing of the fighters', sparks' or supers' gone).
+
 ### Every beat-'em-up: the common feature set
 
 A beat-'em-up gives `runtime/beat.h`'s `Facts` and returns `beat::MakeGame(Facts())` from `ThisGame()` (as
