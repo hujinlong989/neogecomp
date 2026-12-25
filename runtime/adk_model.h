@@ -17,6 +17,7 @@
 // cycle (standing, walking: pictures and their own times), one a row of pictures by how fast the fighter rises or falls.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -24,6 +25,7 @@
 #include <vector>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 struct AdkModel {
     uint32_t actions = 0;    // every action's list, a long each
@@ -428,4 +430,5 @@ inline model::Description AdkDescription(const AdkModel &k) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

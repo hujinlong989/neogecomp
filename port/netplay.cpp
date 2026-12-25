@@ -172,7 +172,7 @@ namespace {
         if (Netplay::PlayersOwn(name)) {
             return Share::Own; // (each player's own, and the other side told of them: Netplay::TheirFeatures)
         }
-        if (category == "Display" || category == "Arcade monitor" || category == "Online" || category == "Hit boxes" || category == "Sound" ||
+        if (category == "Display" || category == "Arcade monitor" || category == "Online" || category == "Stage" || category == "Hit boxes" || category == "Sound" ||
             name == "input_display" || name == "speed_readout") {
             return Share::Own;
         }

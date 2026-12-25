@@ -208,9 +208,25 @@ launcher::Description describe_game(const char *config) {
         }
         return places;
     };
-    d.arguments = [](const launcher::Launch &launch) {
+#ifdef LAUNCHER_GUESTS
+    const std::string own = get("id");
+    const bool stages = std::string(" " LAUNCHER_GUESTS " ").find(" " + own + " ") != std::string::npos;
+#endif
+    d.arguments = [=](const launcher::Launch &launch) {
         std::vector<std::string> args = {"--roms", launch.file, "--settings", (launch.folder / "settings.ini").string(),
                                          "--saves", (launch.folder / "saves").string()};
+#ifdef LAUNCHER_GUESTS
+        // (the other games whose stages it may show, runtime/guest.h: each one's set, where the player chose it)
+        std::istringstream guests(LAUNCHER_GUESTS);
+        std::string id;
+        while (launch.file_of && stages && guests >> id) {
+            const std::string file = id == own ? std::string() : launch.file_of(id.c_str());
+            if (!file.empty()) {
+                args.push_back("--guest");
+                args.push_back(id + "=" + file);
+            }
+        }
+#endif
         if (launch.on("fullscreen")) {
             args.push_back("--fullscreen");
         }

@@ -14,6 +14,7 @@
 // the character's own code and lists name is tried, and those that read as a list to its end are its animations.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -21,6 +22,7 @@
 #include <vector>
 
 namespace neogecomp::breakers {
+inline namespace NEOGECOMP_ONE_GAME {
 
 using fight::Byte;
 using fight::SetByte;
@@ -271,6 +273,26 @@ namespace engine {
     }
 } // namespace engine
 
+// The stages in other games, and theirs in it (runtime/guest.h), but for the tunes: the stages' palettes are below 5F, 5F the
+// shadows', 80 to BF the fighters'
+inline guest::Stages TheStages() {
+    using namespace engine;
+    guest::Stages s;
+    s.scenery = [](int, uint8_t palette) { return palette < 0x5F; };
+    s.fighter = [](int, uint8_t palette) { return palette >= 0x80 && palette < 0xC0; };
+    s.camera = [](const Board &b, guest::Camera &c) {
+        // (the ground is at a height of the stage's own, and on the picture's line 204 with the camera at rest)
+        c = {Word(b, kCameraX), Word(b, kCameraX + 0x14), Word(b, kCameraX + 0x16) - NeoVideo::kWidth, Word(b, kFloor) - 204 - Word(b, kCameraY)};
+    };
+    s.aim = [](Board &b, int x, int) {
+        const guest::Stand at = guest::StandFor(Word(b, kCameraX), x, 90, 222);
+        SetWord(b, Block(0) + kX, static_cast<uint16_t>(at.one));
+        SetWord(b, Block(1) + kX, static_cast<uint16_t>(at.two));
+    };
+    s.floor = 204;
+    return s;
+}
+
 // The description but for its names
 inline model::Description Describe(const Places &places) {
     using namespace engine;
@@ -315,4 +337,5 @@ inline model::Description Describe(const Places &places) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::breakers

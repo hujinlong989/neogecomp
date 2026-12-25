@@ -210,6 +210,9 @@ public:
     uint32_t LastTail() const {
         return m_lastTail;
     }
+    // The game's hooks (runtime/native68k.h) are the program's own game's: another game's board run beside it
+    // (runtime/guest.h) stops by at none
+    bool hooks = true;
     // Which translated code may run: bit 0 the cartridge's (kNativeCode), bit 1 the BIOS's (kNativeCode_bios), each
     // only if the program loaded is the one it was made from (UseNativeCode checks their CRCs: runtime/recomp68k.cpp)
     uint32_t nativeImages = 0;

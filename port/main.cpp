@@ -42,6 +42,7 @@
 #include "../assets/icon/icon_png.h"
 #include "../runtime/board_settings.h"
 #include "../runtime/game.h"
+#include "../runtime/guest.h"
 #include "../runtime/model_panel.h"
 #include "../runtime/hit_boxes.h"
 #include "../runtime/romset.h"
@@ -775,6 +776,11 @@ int main(int argc, char **argv) {
             configPath = argv[++i];
         } else if (a == "--roms" && i + 1 < argc) {
             romFolder = argv[++i];
+        } else if (a == "--guest" && i + 1 < argc) { // (another game's ROM set, for its stages: ID=PATH, runtime/guest.h)
+            const std::string set = argv[++i];
+            if (const size_t eq = set.find('='); eq != std::string::npos) {
+                guest::SetFor(set.substr(0, eq), set.substr(eq + 1));
+            }
         } else if (a == "--settings" && i + 1 < argc) {
             settingsPath = argv[++i];
         } else if (a == "--saves" && i + 1 < argc) {
@@ -949,6 +955,8 @@ int main(int argc, char **argv) {
         printf("Made the Neo Geo CD soundtrack in %s\n", cdFolder.c_str());
         return 0;
     }
+    guest::SetsIn(romFolder);
+    guest::Look();
     if (!ok || !LoadSet(romFolder, config, *board, error)) {
         fprintf(stderr, "%s\n", error.c_str());
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "neogecomp", error.c_str(), nullptr);
@@ -2853,6 +2861,9 @@ int main(int argc, char **argv) {
                 }
             } else {
                 setFeature(menuFeature(at), v);
+                if (const size_t with = guest::ResetWith(menuFeature(at)); with < features.size()) {
+                    setFeature(with, 0);
+                }
             }
             // (the Shader, or Your own's preset: drawn with at once, and a preset that won't load said here, in the menu)
             if (at == ownAt || menuFeature(at) == shaderAt) {
@@ -2877,8 +2888,11 @@ int main(int argc, char **argv) {
                     offered.back().assign(std::max<size_t>(f.choices.size(), 2), false);
                 }
             }
-            mc.offered = [offered, ownAt, menuFeature](size_t at, int choice) {
+            mc.offered = [offered, ownAt, menuFeature, &features](size_t at, int choice) {
                 const size_t feature = menuFeature(at);
+                if (at != ownAt && !guest::Offered(features, feature, choice)) {
+                    return false;
+                }
                 return at == ownAt || feature >= offered.size() || choice < 0 || choice >= static_cast<int>(offered[feature].size()) ||
                        offered[feature][static_cast<size_t>(choice)];
             };
@@ -7494,6 +7508,7 @@ int main(int argc, char **argv) {
         // faster (the Speed row) it is played slower or faster by as much, as cps2recomp does; stopped, a frame on plays
         // its own frame's.
         soundtrackFollow();
+        guest::MixSound(*board, hw.Sound());
         musicMade.clear();
         recomp::layout::Speed rate = recomp::layout::SpeedOf(speed);
         rate.ticks *= slowedBy; // (the model viewer's Speed: Game::slowedBy)
@@ -7526,7 +7541,11 @@ int main(int argc, char **argv) {
         }
         if (soundtrackOn && soundtrack.Any()) {
             const bool heard = !fast && !unseen && !booting && !paused && !menu.IsOpen();
-            soundtrack.Make(board->soundtrack.state, heard, musicMade);
+            Soundtrack::State playing = board->soundtrack.state;
+            if (board->soundtrack.Quiet(playing.song)) {
+                playing.song = -1; // (another game's stage, with its own music)
+            }
+            soundtrack.Make(playing, heard, musicMade);
             if (!musicMade.empty() && !mute && (!stopAfter || realTime)) {
                 const int mrate = soundtrack.Rate();
                 if (!music) {

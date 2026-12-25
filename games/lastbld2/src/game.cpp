@@ -22,6 +22,7 @@
 //   10E57F           the match's rounds before this one (0 in its first)
 //   10E594, 10E596   the round's clock (seconds in BCD, 60 at the start) and its state (1 stopped, 2 counting)
 #include "../../../runtime/fight.h"
+#include "../../../runtime/lastblade_model.h"
 #include "../../../runtime/native68k.h"
 #include "model_facts.h"
 #include "songs.h"
@@ -308,6 +309,12 @@ namespace {
             }
         };
         f.model = &lastbld2::Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = lastblade::TheStages();
+            s.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2D, 0x34, 0x35, 0x36, 0x37, 0x39, 0x3A};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace
