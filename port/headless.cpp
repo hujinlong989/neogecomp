@@ -519,7 +519,7 @@ int main(int argc, char **argv) {
                     frames = f + 1 - first;
                 }
             } else {
-                readyFor = 0;
+                readyFor = std::max(0, readyFor - 30); // (one frame a second not ready, as Savage Reign's held clock has it, is no matter)
                 if (f + 1 - first == frames) { // (a clock that stands still never says so: the last frame asked for, then)
                     printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
                     saveStates[f + 1] = matchFile;

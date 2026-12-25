@@ -377,6 +377,25 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (50 to 8F, and what stands in front of them in 91, 92 and FF; the partners who wait are the fighters' own)
+            t.scenery = [](int, uint8_t palette) { return (palette >= 0x50 && palette < 0x90) || palette == 0x91 || palette == 0x92 || palette == 0xFF; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x40; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCameraX), 0, 320, std::max<int>(0, fight::Word(b, kCameraY))}; };
+            // (the camera goes after the middle of the two, a part of the way a frame)
+            t.aim = [](Board &b, int x, int) {
+                const int middle = x + 160 + (x - fight::Word(b, kCameraX)) * 6;
+                for (int p = 0; p < 2; p++) {
+                    fight::SetWord(b, Block(p) + kX, static_cast<uint16_t>(middle + (p ? 30 : -30)));
+                }
+            };
+            t.floor = kBottom - 32; // (they stand 64 towards the back, half of it up the picture)
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x2B, 0x2C};
+            return t;
+        }();
+        f.stages = &stages;
         // (Start training: How to play, then the team select, on 3328 frames after both players joined, nothing pressed, and lit by these)
         f.selectAfterJoin = 3350;
         f.selecting = Selecting;
