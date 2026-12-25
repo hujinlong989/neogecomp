@@ -42,6 +42,9 @@ struct Stages {
     // Whether a sprite is the stage's (by its number in the list and its palette): the stage's own people and things too,
     // not the fighters, what they throw, sparks, shadows, or the panel
     bool (*scenery)(int sprite, uint8_t palette) = nullptr;
+    // Whether a sprite is one that is only for the stage it is on, and shown with no other game's: what a wet ground shows of
+    // the fighters (none: nothing is)
+    bool (*onlyThere)(int sprite, uint8_t palette) = nullptr;
     // Whether a sprite is the panel's (the life bars, the faces): over what of a stage is in front of the fighters
     bool (*panel)(int sprite, uint8_t palette) = nullptr;
     // Whether a sprite is a fighter's own: a guest's scenery after the first of them in the list is in front of them (none:

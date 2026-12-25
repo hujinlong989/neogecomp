@@ -263,6 +263,25 @@ namespace {
     fight::Facts GameFacts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's planes are the sprites up to 160; its people after them are of palettes from 4A on, the fighters of 30 to
+            // 41, 48 and 49, the marks of rounds won of 43)
+            t.scenery = [](int sprite, uint8_t palette) { return sprite <= 160 || palette >= 0x4A; };
+            t.panel = [](int, uint8_t palette) { return palette == 0x43; };
+            t.fighter = [](int sprite, uint8_t palette) { return sprite > 160 && palette >= 0x30 && palette < 0x4A && palette != 0x43; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {Word(b, kCamera), 0, kCameraEnd, -8 - Word(b, kStage + 0x28)}; };
+            t.aim = [](Board &b, int x, int up) {
+                SetWord(b, kCamera, static_cast<uint16_t>(x));
+                SetWord(b, kStage + 0x28, static_cast<uint16_t>(-8 - up));
+                SetWord(b, Block(b, 0) + 0x20, static_cast<uint16_t>(x + 130));
+                SetWord(b, Block(b, 1) + 0x20, static_cast<uint16_t>(x + 190));
+            };
+            t.floor = 216;
+            t.tunes = {0x30, 0x32, 0x34, 0x36, 0x37, 0x38, 0x3A, 0x3C, 0x3F};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 290;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 4; };
         f.selectClock = 0x10A015;

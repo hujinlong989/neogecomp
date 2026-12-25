@@ -4,6 +4,7 @@
 
 #include "fight.h"
 #include "model.h"
+#include "native68k.h"
 #include "romset.h"
 
 #include <algorithm>
@@ -39,6 +40,7 @@ namespace {
         std::string config; // (its game.cfg)
         std::string set;    // (its ROM set's name)
         fight::Facts facts;
+        HookTable hooks{}; // (what its game's own sources do for the wider picture)
     };
     std::vector<Known> g_known;
     std::vector<Stage> g_stages; // the Stage row's, from 1 on (0: any of the game's)
@@ -148,6 +150,12 @@ namespace {
                 return false;
             }
             board->cpu.hooks = false;
+            HookTable &hooks = g_known[static_cast<size_t>(r.making.game)].hooks;
+            if (f.start && hooks.hooks.empty()) {
+                PictureHooks(hooks, [&] { f.start(*board); });
+            }
+            board->cpu.otherHooks = &hooks;
+            board->guest = true;
             board->cpu.nativeImages &= ~1u; // (the program's translated code is the game's own, not this one's)
             board->mode = M68K::Mode::Native; // (the BIOS's code is translated, if the program's is; the cartridge's is not)
             board->sound.z80Mode = Z80::Mode::Interpreter;
@@ -612,7 +620,9 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
         r.Ask(Runner::Job::Frame);
     }
     NeoVideo::Stage &s = b.video.stage;
-    s.is = g_host.stages->scenery;
+    s.is = !g_host.stages->onlyThere ? g_host.stages->scenery : [](int sprite, uint8_t palette) {
+        return g_host.stages->scenery(sprite, palette) || g_host.stages->onlyThere(sprite, palette);
+    };
     s.panel = g_host.stages->panel;
     s.only = false;
     s.ready = Ready;

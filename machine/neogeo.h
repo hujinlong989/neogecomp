@@ -208,6 +208,7 @@ public:
         return m_picture;
     }
     bool noPicture = false;
+    bool guest = false; // (another game's, run beside the program's for its stage: runtime/guest.h)
     // One frame less (Input latency): the next frame's picture shown a frame sooner (RedrawAhead), without changing
     // any board state (CPU, RAM, VRAM, audio).
     bool oneFrameLess = false;

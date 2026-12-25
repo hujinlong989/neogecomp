@@ -7,6 +7,7 @@
 #include "../../../runtime/fury2_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_guest.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -161,6 +162,18 @@ namespace {
     fight::Facts GameFacts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::FuryStages<kP1, kStage, kCamera, 80, 240>();
+            // (the stage's palettes are from 60 on; the fighters' and what they throw below, 22 their shadows')
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x60; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x60 && palette != 0x22; };
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {Word(b, kCamera), 0, 320, Word(b, kStage + 0x28)};
+            };
+            t.tunes = {0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3D, 0x42, 0x43, 0x44, 0x45};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 1550;
         f.selecting = [](const Board &b) { return Byte(b, kStageId) == 0; };
         f.selectClock = 0x10389C;

@@ -1404,10 +1404,13 @@ unsigned KofBoxKinds(const KofBoxes &k) {
 }
 
 bool WideArena(const Board &b) {
-    return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
+    return !b.guest && g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
 }
 
 bool WideShown(const Board &b) {
+    if (b.guest) {
+        return !b.noPicture;
+    }
     return g_values && Value(*g_values, kWide) && Fighting(b);
 }
 

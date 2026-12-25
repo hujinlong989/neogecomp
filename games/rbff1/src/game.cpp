@@ -7,6 +7,7 @@
 #include "../../../runtime/fury_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_guest.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -156,6 +157,21 @@ namespace {
     fight::Facts GameFacts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::FuryStages<kP1, kStage, kCamera, 112, 208, 0x100A20>();
+            // (the stage's palettes are from 90 on; the fighters' below, FF their shadows')
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x90 && palette < 0xF0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x90; };
+            t.camera = [](const Board &b, guest::Camera &c) {
+                // (between the walls the fighters break at a stage's two ends, 200 from each; Geese's tower goes round, its end far off:
+                // a stage's width about its middle)
+                const int end = Word(b, kCameraEnd), middle = end / 2, half = std::min(middle, 480) - 200;
+                c = {Word(b, kCamera), middle - half, middle + half, Word(b, kStage + 0x28)};
+            };
+            t.tunes = {0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x5A, 0x5B, 0x5C};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 1590;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 100026 changes only once both have picked. The roster slots start at -1.

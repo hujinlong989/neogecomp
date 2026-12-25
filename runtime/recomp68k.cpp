@@ -77,19 +77,13 @@ namespace {
         return tables;
     }
 
-    struct Hook {
-        uint32_t address;
-        const char *name;
-        HookFn fn;
-    };
-    std::vector<Hook> g_hooks;
-    std::vector<uint16_t> g_hooked; // by address / 2: the hook's number + 1
+    HookTable g_own;
     bool g_hooksChecked = false;
 
     // Translated code only stops by at the hooks the translator knew of
     void CheckHooks() {
         g_hooksChecked = true;
-        for (const Hook &hook : g_hooks) {
+        for (const HookTable::Hook &hook : g_own.hooks) {
             bool known = false;
             for (size_t n = 0; n < kNativeCode.hookCount; n++) {
                 known = known || kNativeCode.hooks[n] == hook.address;
@@ -113,22 +107,36 @@ namespace native {
     }
 } // namespace native
 
-void AddHook(uint32_t address, const char *name, HookFn fn) {
-    g_hooks.push_back({address, name, fn});
-    if (g_hooked.size() <= address / 2) {
-        g_hooked.resize(address / 2 + 1, 0);
+thread_local HookTable *g_adding = nullptr; // (none: the program's own game's: PictureHooks)
+
+void HookTable::Add(uint32_t address, const char *name, HookFn fn) {
+    hooks.push_back({address, name, fn});
+    if (at.size() <= address / 2) {
+        at.resize(address / 2 + 1, 0);
     }
-    g_hooked[address / 2] = static_cast<uint16_t>(g_hooks.size());
+    at[address / 2] = static_cast<uint16_t>(hooks.size());
+}
+
+void AddHook(uint32_t address, const char *name, HookFn fn) {
+    if (g_adding) {
+        for (const char *of : {"wide picture", "wide sprite", "wide thing", "wide column", "wide object"}) {
+            if (!std::strncmp(name, of, std::strlen(of))) {
+                g_adding->Add(address, name, fn);
+            }
+        }
+        return;
+    }
+    g_own.Add(address, name, fn);
     g_hooksChecked = false;
 }
 
 void ClearHooks() {
-    g_hooks.clear();
-    g_hooked.clear();
+    g_own = {};
 }
 
 bool RunHook(M68K &c, uint32_t address) {
-    if (!c.hooks || address / 2 >= g_hooked.size() || (address & 1) || !g_hooked[address / 2]) {
+    const HookTable *table = c.hooks ? &g_own : c.otherHooks;
+    if (!table || address / 2 >= table->at.size() || (address & 1) || !table->at[address / 2]) {
         return false;
     }
 #ifdef NEOGECOMP_CHECK68K
@@ -137,7 +145,7 @@ bool RunHook(M68K &c, uint32_t address) {
     }
 #endif
     c.pc = address; // (translated code does not keep it as it goes: a hook sees where it is)
-    return g_hooks[g_hooked[address / 2] - 1].fn(c);
+    return table->hooks[table->at[address / 2] - 1].fn(c);
 }
 
 // The game's routine at `address`, called from C++: run until it returns to a place that is nowhere
@@ -154,7 +162,7 @@ void M68K::CallGuest(uint32_t address) {
             fprintf(stderr, "the game's routine at %06X, called from C++, did not come back (it must not wait for anything)\n", address);
             exit(1);
         }
-        if (!g_hooked.empty() && RunHook(*this, pc)) {
+        if ((otherHooks || !g_own.at.empty()) && RunHook(*this, pc)) {
             continue;
         }
 #ifndef NEOGECOMP_CHECK68K
@@ -265,7 +273,7 @@ void M68K::Run(uint64_t until, Mode mode, bool exact) {
                 continue;
             }
         }
-        if (!g_hooked.empty() && RunHook(*this, pc)) {
+        if ((otherHooks || !g_own.at.empty()) && RunHook(*this, pc)) {
             m_lastTail = 4;
             continue;
         }
@@ -454,7 +462,7 @@ void M68K::RunChecked(uint64_t until, bool exact) {
         }
         const bool single = InterruptWaiting(); // (as Run)
         (void)exact;
-        if (!g_hooked.empty() && RunHook(*this, pc)) {
+        if ((otherHooks || !g_own.at.empty()) && RunHook(*this, pc)) {
             m_lastTail = 4;
             continue;
         }
