@@ -209,6 +209,12 @@ namespace {
             } else {
                 ready++;
                 HoldRound(f, b);
+                // (its fighters stood where its camera is to be when it is first shown: one that moves out as they part is in)
+                if (ready > 1) {
+                    Camera c;
+                    f.stages->camera(b, c);
+                    f.stages->aim(b, c.x + std::clamp((c.left + c.right) / 2 - c.x, -kStep, kStep), 0);
+                }
             }
             run(held, held, 0);
         }

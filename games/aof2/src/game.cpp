@@ -21,6 +21,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
 #include "../../../runtime/samsho_wide.h"
+#include "../../../runtime/aof_guest.h"
 #include "../../../runtime/aof_model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
@@ -124,6 +125,15 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::AofStages<0x10, 0x109790, 0x109794, 0x1097E4, 56>();
+            // (the shadows have the stage's first palette; the planes are before them)
+            t.scenery = [](int sprite, uint8_t palette) { return (palette < 0x80 && !(palette == 0x20 && sprite >= 129)) || palette == 0xF2; };
+            t.fighter = [](int sprite, uint8_t palette) { return (palette >= 0x80 && palette != 0xF2) || (palette == 0x20 && sprite >= 129); };
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x30, 0x31, 0x50, 0x51, 0x52};
+            return t;
+        }();
+        f.stages = &stages;
         f.fighting = Fighting;
         f.selectAfterJoin = 75; // (player 2 comes in only as the How to play ends, and the select screen follows)
         f.selecting = [](const Board &b) { return fight::Byte(b, kUserMode) == 2 && (fight::Byte(b, kRunning) & 0x0F) == 2; };
