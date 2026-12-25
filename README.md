@@ -38,9 +38,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 166 games](docs/screenshots/titles.png)
+![The title screens of the 172 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 166 games boot and play with sound and online play, the fighting games each with the
+> **Status: 1.0.** All 172 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -92,6 +92,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown** | 1993 | SNK | `samsho` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Shin Samurai Spirits 2 X** (a hack by nasprich) | 2026 | SNK, nasprich | `samsho2x` |
 | **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
 | **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
@@ -131,7 +132,9 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Stakes Winner 2** | 1996 | Saurus | `stakwin2` |
 | **Sengoku** | 1991 | SNK | `sengoku` |
 | **Sengoku 2** | 1993 | SNK | `sengoku2` |
+| **Sengoku 2: Let There Be Blood** (a hack by Boomchil) | 2026 | SNK, Boomchil | `sengoku2ltbb` |
 | **Sengoku 3** | 2001 | Noise Factory, SNK | `sengoku3` |
+| **Golden Axe Neo Geo** (homebrew, after Sega's game) | 2025 | h0ffman | `goldnaxeng` |
 | **Robo Army** | 1991 | SNK | `roboarmy` |
 | **Mutation Nation** | 1992 | SNK | `mutnat` |
 | **Burning Fight** | 1991 | SNK | `burningf` |
@@ -150,6 +153,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Last Resort** | 1992 | SNK | `lresort` |
 | **Prehistoric Isle 2** | 1999 | Yumekobo | `preisle2` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
+| **Pulstar Aegis** (a hack by Boomchil) | 2026 | Aicom, SNK, Boomchil | `pulstarae` |
 | **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
 | **Zed Blade** | 1994 | NMK | `zedblade` |
 | **Alpha Mission II** | 1991 | SNK | `alpham2` |
@@ -160,6 +164,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Shock Troopers: 2nd Squad** | 1998 | Saurus | `shocktr2` |
 | **Top Hunter: Roddy & Cathy** | 1994 | SNK | `tophuntr` |
 | **Magician Lord** | 1990 | ADK, SNK | `maglord` |
+| **Magician Lord: Again Changes from Hell** (a hack by Boomchil) | 2025 | ADK, SNK, Boomchil | `maglordacfh` |
 | **Ganryu** | 1999 | Visco, SNK | `ganryu` |
 | **Spin Master** | 1993 | Data East, SNK | `spinmast` |
 | **NAM-1975** | 1990 | SNK | `nam1975` |
@@ -177,6 +182,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Metal Slug 4** | 2002 | Mega, Noise Factory, Playmore | `mslug4` |
 | **Metal Slug 5** | 2003 | SNK Playmore | `mslug5` |
 | **Windjammers** | 1994 | Data East | `wjammers` |
+| **Windjammers: Endless Breeze** (a hack by Boomchil) | 2026 | Data East, Boomchil | `wjammeb` |
 | **Street Hoop** | 1994 | Data East | `strhoop` |
 | **Super Dodge Ball** | 1996 | Technos Japan | `sdodgeb` |
 | **Magical Drop III** | 1997 | Data East | `magdrop3` |
@@ -338,9 +344,11 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   split, merged and non-merged sets work and why files may be missing.
 - Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
-- Eleven of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
+- Sixteen of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
   name, beside the set of the game it is made from: KOF '94: Team Edit Edition is the version 1.4.2 (the one with KOF '95
-  style portraits), Neo Turf Masters Plus the version 3. None of them is shipped here.
+  style portraits), Neo Turf Masters Plus the version 3. Boomchil's four and Shin Samurai Spirits 2 X are not in FBNeo: apply
+  the patches on their authors' pages to your own set, and put what they make in a folder of the name in the table.
+- Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set. None of these is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).
 

@@ -7,6 +7,11 @@
   Super Plus, King of Gladiator (KOF '97), KOF 2000 Plus, KOF 2001 Plus, KOF 2002 Magic Plus II, KOF 2004 Ultra Plus (KOF
   2003), and Neo Turf Masters Plus (TheEnemy's: Scotland as a fifth course, with D on the course screen). Each is played from
   its own set, by FBNeo's name, beside the set of its game.
+- **Five hacks more**, kept the same way: Shin Samurai Spirits 2 X (Samurai Shodown II), Windjammers: Endless Breeze (longer
+  rounds, more points to win), Pulstar Aegis (armor, autofire), Sengoku 2: Let There Be Blood and Magician Lord: Again
+  Changes from Hell.
+- **Golden Axe Neo Geo**, h0ffman's homebrew port of Sega's game: start at any of its five stages, infinite health and lives,
+  a custom soundtrack, online play.
 - **Widescreen in Samurai Shodown V and V Special** reaches the picture's sides in every fight: in some, the scenery stopped
   where the board's picture does.
 - **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
