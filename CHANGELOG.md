@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
+  left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
+
 ## 1.1.0
 
 Sixteen more games, 172 in all: fifteen romhacks and bootlegs, among them Neo Turf Masters Plus with the Scotland course, and

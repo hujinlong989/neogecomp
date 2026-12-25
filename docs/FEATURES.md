@@ -127,6 +127,10 @@ The smaller things the README leaves out:
   want for it on your own stick, whatever it is labelled. Online it is in the match's menu too.
 - **A + B** and **C + D** on one button each: give them a key or a gamepad button on the launcher's Controllers page.
 - **Autofire** per button and **Rapid shot** (the Controls page).
+- **Twin stick** (the Controls page; Shock Troopers and Shock Troopers: 2nd Squad): a gamepad's right stick shoots in any of the
+  eight ways while the left stick or the d-pad moves, with every weapon, at the game's own fastest rate. A grenade asked for in
+  the middle of a burst is thrown as soon as it ends. It is for a soldier on foot: a vehicle's gun fires its own way. Off
+  unless chosen; online, each player's own choice. (For another game: `Facts::twinStick`, runtime/runngun.h.)
 - **Screen**: the picture turned for a monitor on its side, and the menu and readouts turned with it (Menu orientation).
 - **Processor between frames**: the processor kept busy between frames (Full) for the most speed, busy only just
   before each frame (Light) to give back battery life on a Steam Deck, or left to rest (Off).
