@@ -209,7 +209,7 @@ namespace {
         };
         const bool fast = number > 0;
         bool written = Png(path("picture"), scene.picture, scene.width, scene.height, fast);
-        for (const auto *list : {&scene.layers, &scene.overlays}) {
+        for (const auto *list : {&scene.layers, &scene.parts, &scene.overlays}) {
             for (const SceneLayer &layer : *list) {
                 if (!layer.empty) {
                     written = Png(path(layer.name), layer.pixels, layer.width ? layer.width : scene.width, layer.height ? layer.height : scene.height,
@@ -241,6 +241,9 @@ void TurnScene(Scene &scene, int degrees) {
     turn(scene.picture);
     for (SceneLayer &layer : scene.layers) {
         turn(layer.pixels);
+    }
+    for (SceneLayer &part : scene.parts) {
+        turn(part.pixels);
     }
     turn(scene.entryMap);
     for (SceneEntry &e : scene.entries) {
@@ -284,6 +287,13 @@ std::string SceneExport::Save(const Scene &scene, const std::string &under, cons
         json += "    " + LayerJson(scene.layers[n], true) + (n + 1 < scene.layers.size() ? ",\n" : "\n");
     }
     json += "  ]" + entriesJson;
+    if (!scene.parts.empty()) {
+        json += ",\n  \"parts\": [\n";
+        for (size_t n = 0; n < scene.parts.size(); n++) {
+            json += "    " + LayerJson(scene.parts[n], true) + (n + 1 < scene.parts.size() ? ",\n" : "\n");
+        }
+        json += "  ]";
+    }
     if (!scene.overlays.empty()) {
         json += ",\n  \"overlays\": [\n";
         for (size_t n = 0; n < scene.overlays.size(); n++) {
@@ -318,6 +328,8 @@ std::string SceneExport::StartClip(const std::string &under, const std::string &
     m_clip.fps = fps;
     m_clip.names.clear();
     m_clip.json.clear();
+    m_clip.partNames.clear();
+    m_clip.partsJson.clear();
     m_clip.entries = false;
     m_clip.overlayNames.clear();
     m_clip.overlaysJson.clear();
@@ -355,6 +367,16 @@ void SceneExport::Frame(Scene &&scene) {
             order += std::string(order.empty() ? "" : ", ") + Quoted(layer.name);
         }
     }
+    std::string parts;
+    for (const SceneLayer &part : s.parts) {
+        if (std::find(m_clip.partNames.begin(), m_clip.partNames.end(), part.name) == m_clip.partNames.end()) {
+            m_clip.partNames.push_back(part.name);
+            m_clip.partsJson += std::string(m_clip.partsJson.empty() ? "" : "\x1F") + LayerJson(part, false);
+        }
+        if (!part.empty) {
+            parts += std::string(parts.empty() ? "" : ", ") + Quoted(part.name);
+        }
+    }
     std::string overlays;
     for (const SceneLayer &overlay : s.overlays) {
         if (std::find(m_clip.overlayNames.begin(), m_clip.overlayNames.end(), overlay.name) == m_clip.overlayNames.end()) {
@@ -370,6 +392,7 @@ void SceneExport::Frame(Scene &&scene) {
     job.number = m_clip.taken;
     m_frameJson += std::string(m_frameJson.empty() ? "" : ",\n") + "    {\"number\": " + std::to_string(job.number) + ", \"frame\": " +
                    std::to_string(s.frame) + ", \"backdrop\": " + Quoted(Hex(s.backdrop)) + ", \"layers\": [" + order + "]" +
+                   (s.parts.empty() ? "" : ", \"parts\": [" + parts + "]") +
                    (s.overlays.empty() ? "" : ", \"overlays\": [" + overlays + "], \"boxes\": " + BoxesJson(s)) +
                    ", \"entries\": " + std::to_string(s.entries.size()) + "}";
     m_clip.entries = m_clip.entries || !s.entries.empty();
@@ -403,11 +426,12 @@ void SceneExport::StopClip(bool cutShort) {
         }
         return out;
     };
+    const std::string parts = m_clip.partsJson.empty() ? "" : ",\n  \"parts\": [\n" + list(m_clip.partsJson) + "  ]";
     const std::string overlays = m_clip.overlaysJson.empty() ? "" : ",\n  \"overlays\": [\n" + list(m_clip.overlaysJson) + "  ]";
     std::string json = "{\n  \"kind\": \"clip\",\n  \"width\": " + std::to_string(m_width) + ",\n  \"height\": " + std::to_string(m_height) +
                        ",\n  \"pixelAspect\": " + Number(m_pixelAspect) + ",\n  \"fps\": " + Number(m_clip.fps) + ",\n  \"frames\": " +
                        std::to_string(m_clip.taken) + ",\n  \"picture\": \"picture\",\n  \"layers\": [\n" +
-                       (m_clip.taken ? list(m_clip.json) : "") + "  ]" + overlays +
+                       (m_clip.taken ? list(m_clip.json) : "") + "  ]" + parts + overlays +
                        (m_clip.entries ? ",\n  \"entryMap\": \"entry-map\",\n  \"entries\": \"entries\"" : "") + ",\n  \"frameList\": [\n" +
                        m_frameJson + "\n  ]\n}\n";
     m_frameJson.clear();

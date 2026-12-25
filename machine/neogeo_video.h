@@ -78,10 +78,36 @@ public:
     void FrameEnd();
     // The interrupt acknowledge register's bits written this line (the board takes the interrupts)
     uint16_t acknowledged = 0;
-    // The scene export's layers of the last picture shown, 320 x 224 (red in the low byte, alpha 0xFF where the layer
-    // has a pixel): the sprites by themselves, and the fix layer; and the backdrop's colour (not state)
-    std::vector<uint32_t> sceneSprites, sceneFix;
+    // For the scene export (port/scene_split.h), kept only while a scene is being taken or a clip recorded (keepShown), so
+    // that nothing of it is done as a game is played; not state. The fix layer of the last picture shown, 320 x 224 (red in
+    // the low byte, alpha 0xFF where it has a pixel), and the backdrop's colour
+    std::vector<uint32_t> sceneFix;
+    bool keepShown = false;
     uint32_t sceneBackdrop = 0;
+    // What the last picture shown was drawn from, for the scene export to take its sprites apart (port/scene_split.h): each
+    // line's columns of sprites, in the order they were drawn, and the colours they were shown in (not state)
+    struct Shown {
+        struct Column {
+            uint32_t tile;
+            uint16_t sprite, head; // (its number, and the first of the chain it is in)
+            int16_t x, wideX;      // on the board (0 to 511), and in the wide picture's scene; kNowhere: not there
+            uint8_t zoom, row, palette, flip;
+        };
+        static constexpr int16_t kNowhere = -0x4000;
+        struct Line {
+            uint32_t first = 0, count = 0;
+            uint32_t colours = 0; // (which of `palettes`)
+            int viewLeft = 0;     // (the wide picture's first pixel in the scene)
+            bool shadow = false;
+        };
+        Line lines[kHeight];
+        std::vector<Column> columns;
+        std::vector<uint16_t> palettes; // (0x1000 colours each)
+    } shown;
+    // A column's 16 pixels or fewer as they are shown from its left, each a colour of its palette (0: nothing); how many
+    int ColumnPens(const Shown::Column &c, uint8_t (&pens)[16]) const;
+    // Entry `colour` of a palette as a line of the picture showed it (red in the low byte, no alpha)
+    uint32_t ShownColour(const Shown::Line &line, int palette, int colour) const;
     // The checks' map of the last picture shown, 320 x 224 when it is that size (empty: not kept): the sprite each pixel
     // is from, 0 where none is (the fix layer over it or not), so a fighter's own pixels can be found (tools/check_zoom_boxes.py)
     std::vector<uint16_t> spriteOwners;
@@ -175,6 +201,9 @@ private:
     uint32_t m_lineStamp = 1;
     uint16_t m_partBuffer[2][2][512] = {}; // (parts on: the line buffers' stage and model; not state)
     void ShowParts(int line);
+    std::vector<Shown::Column> m_lineColumns[2]; // (the line buffers' columns, for `shown`; not state)
+    bool m_coloursKept = false;                  // (the colours as they are now are the last of shown.palettes)
+    uint8_t m_bankKept = 0;
     uint16_t m_ownerBuffer[2][512] = {}; // (spriteOwners kept: the sprite each pixel of the line buffers is from; not state)
     // (a long write is two word writes: the first's time put right when the second comes, as the bus has them)
     int m_lastRegister = -1, m_lastPixel = 0, m_lastWrite = -1, m_lastLine = -1;

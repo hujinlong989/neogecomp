@@ -266,7 +266,7 @@ else()
   set(P neogecomp_)
 endif()
 
-add_executable(neogecomp-headless port/headless.cpp)
+add_executable(neogecomp-headless port/headless.cpp port/scene.cpp)
 target_link_libraries(neogecomp-headless ${P}machine ${P}gen ${P}game_config ${P}game)
 
 # The 68000 interpreter's self-test (tests/m68k_test.cpp: spelunkomp issue #198's cases): built only when asked for

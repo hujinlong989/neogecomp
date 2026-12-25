@@ -3709,8 +3709,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "replay video: %s %s (%.1f s)\n", saved ? "saved" : "NOT saved", path.c_str(), seconds);
         say(saved ? "REPLAY SAVED  videos/" + leafName(path) : std::string("REPLAY NOT SAVED"));
     };
-    auto takeScene = [&](port::Scene &scene, int entries) {
-        if (!hw.TakeScene(scene, entries)) {
+    // The frame shown taken apart (a clip's, its lines kept as it was drawn: NeoVideo::keepShown)
+    auto takeShown = [&](port::Scene &scene) {
+        const bool wide = wideNow();
+        if (!hw.TakeScene(scene, wide)) {
             return false;
         }
         for (uint32_t &pixel : scene.picture) {
@@ -3721,6 +3723,7 @@ int main(int argc, char **argv) {
         if (hitBoxesAt < features.size() && features[hitBoxesAt] && ThisGame().hitBoxes && boxesAllowed()) {
             static const char *const kKinds[HitBox::kKinds] = {"hurt", "attack", "guard", "push", "throw", "throwable", "shot-hurt", "shot-attack",
                                                                   "ship", "bullet", "body", "shot", "ground", "touch", "pickup", "zone"};
+            const int left = wide ? board->video.viewLeft : 0;
             for (const HitBox &b : ShownHitBoxes(*board)) {
                 uint32_t fill = 0, edge = 0;
                 const size_t at = b.kind < HitBox::kKinds ? FeatureIndex(hitboxes::Kind(b.kind).name) : features.size();
@@ -3729,11 +3732,11 @@ int main(int argc, char **argv) {
                 }
                 hitboxes::StyleOf(b, fill, edge);
                 port::SceneBox box;
-                box.player = -1;
+                box.player = b.owner < 2 ? b.owner : -1;
                 box.kind = kKinds[b.kind];
-                box.x = static_cast<int>(std::floor(b.x0));
+                box.x = static_cast<int>(std::floor(b.x0)) - left;
                 box.y = static_cast<int>(std::floor(b.y0));
-                box.width = std::max(1, static_cast<int>(std::ceil(b.x1)) - box.x);
+                box.width = std::max(1, static_cast<int>(std::ceil(b.x1)) - left - box.x);
                 box.height = std::max(1, static_cast<int>(std::ceil(b.y1)) - box.y);
                 if (box.x >= scene.width || box.y >= scene.height || box.x + box.width <= 0 || box.y + box.height <= 0) {
                     continue;
@@ -3782,9 +3785,65 @@ int main(int argc, char **argv) {
         }
         return true;
     };
+    // A scene when one is asked for. Nothing is kept for it as the game is played: the board is set aside, its next frame
+    // run unseen and unheard with the controls as they are and that one taken apart, and the board put back as it was. In
+    // a fight some frames more are run first, the same way, to learn whose each palette is
+    auto takeScene = [&](port::Scene &scene) {
+        const uint32_t held[3] = {board->inputs[0], board->inputs[1], board->system};
+        const uint32_t *forcedBefore = controls.forced;
+        const bool soundHeld = board->sound.held, readBefore = controls.readThisFrame, lateBefore = board->frameLate;
+        const size_t sound = hw.Sound().size();
+        hw.split = {};
+        const auto unseen = [&](int frames, const auto &each) {
+            Hw::Look now;
+            board->SetAside(now.board);
+            hw.Trade(now, true);
+            board->video.keepShown = true;
+            controls.forced = held;
+            for (int n = 0; n < frames; n++) {
+                controls.readThisFrame = false;
+                beforeFrame();
+                board->RunFrame();
+                hw.Sound().resize(sound);
+                if (board->aheadPending) {
+                    board->RedrawAhead();
+                }
+                if (!each()) {
+                    break;
+                }
+            }
+            board->video.keepShown = false;
+            hw.Trade(now, soundHeld);
+            board->video.shown = {};
+            controls.forced = forcedBefore;
+            controls.readThisFrame = readBefore;
+            board->inputs[0] = held[0];
+            board->inputs[1] = held[1];
+            board->system = held[2];
+            board->frameLate = lateBefore;
+        };
+        const auto look = [&]() {
+            const std::vector<HitBox> &boxes = ShownHitBoxes(*board);
+            hw.split.Watch(board->video, boxes);
+            return !boxes.empty();
+        };
+        const bool fight = ThisGame().round && ThisGame().hitBoxes;
+        if (fight) {
+            unseen(24, look);
+        }
+        bool taken = false;
+        unseen(1, [&]() {
+            if (fight) {
+                look();
+            }
+            taken = takeShown(scene);
+            return false;
+        });
+        return taken;
+    };
     auto saveScene = [&]() {
         port::Scene scene;
-        if (!takeScene(scene, port::kSceneEntryPictures)) {
+        if (!takeScene(scene)) {
             say("NO SCENE TO SAVE YET");
             return;
         }
@@ -7296,12 +7355,20 @@ int main(int argc, char **argv) {
 
         // (a scene clip's frame: the picture as shown, run-ahead's too, taken apart; and what the clip's writers say)
         if (sceneExport.Recording()) {
+            if (ThisGame().round && ThisGame().hitBoxes) {
+                hw.split.Watch(board->video, ShownHitBoxes(*board));
+            }
             port::Scene scene;
-            if (takeScene(scene, port::kSceneEntryMap)) {
+            if (takeShown(scene)) {
                 sceneExport.Frame(std::move(scene));
             } else {
                 sceneExport.Missed();
             }
+        }
+        if (board->video.keepShown != sceneExport.Recording()) { // (what a clip needs kept: only while one is recorded)
+            board->video.keepShown = sceneExport.Recording();
+            board->video.shown = {};
+            hw.split = {};
         }
         if (std::string said; sceneExport.TakeSaid(said)) {
             say(said);
