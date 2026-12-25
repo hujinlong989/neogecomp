@@ -11,6 +11,7 @@
 // apart) and the routine that tests the boxes (0024CE).
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -99,7 +100,7 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the select screen, frames after both players joined, nothing pressed: the
         // select screen's first frame is 2224 after)
-        f.selectAfterJoin = 2230;
+        f.selectAfterJoin = SelectAfterJoin(2230);
         // (a side's choice is done once it has picked its three fighters, at the select screen, or its one in a home
         // console's Single play and Single VS: bit 0 of the byte at 10A7E1, set for a team, as the game tests it at 00CBA4)
         f.selectClock = 0x100FD2;
@@ -168,7 +169,7 @@ namespace {
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
         // cleared, so after the frame it is gone)
         f.stageColumns = fight::KofStage<0x10B08E>;
-        f.secretHooks = true;
+        f.secretHooks = !kAlwaysSecret;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
@@ -176,8 +177,8 @@ namespace {
                 // Secret characters: the select screen's grid has one more place, Rugal's, in the table it uses where the
                 // BIOS says it is a home console (B9030; an arcade's is B8EE8). The two places that choose the table
                 static constexpr auto kHomeGrid = [](M68K &c) {
-                    if (fight::SecretOn()) {
-                        c.a[0] = 0x0B9030;
+                    if (kAlwaysSecret || fight::SecretOn()) {
+                        c.a[0] = At(0x0B9030);
                     }
                     return false;
                 };

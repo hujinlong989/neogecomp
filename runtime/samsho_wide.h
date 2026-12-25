@@ -6,6 +6,7 @@
 #include "native68k.h"
 
 #include <algorithm>
+#include <cstring>
 
 namespace neogecomp::fight {
 
@@ -67,16 +68,28 @@ inline void ViewOn(NeoVideo &video, PlaneSpan plane) {
     }
 }
 
+// V and V Special: how many columns the back plane has, from the object that draws it, "BACKSCRN" (128 objects of 100 from
+// 100000, the name at +10, the count at +68; it takes whichever is free, so its place is another from fight to fight). 0: none
+inline int SamshoBackColumns(const Board &b) {
+    for (uint32_t at = 0; at < 0x8000; at += 0x100) {
+        const int columns = Word(b, 0x100068 + at);
+        if ((columns == 30 || columns == 40) && !std::memcmp(&b.ram[at + 0x10], "BACKSCRN", 8)) {
+            return columns;
+        }
+    }
+    return 0;
+}
+
 // The back plane scrolls more slowly and the 640-pixel floor
 // shrinks with the fighters. Both retain all their strips in VRAM, the
-// floor's 40 right after the back plane's (Back of them, or as many as the word at BackAt says, 30 or 40 by the
-// stage; none in the first game). A plane may be a low one, and the second one in front of the floor's own.
-template<int Back, uint32_t BackAt = 0> void SamshoStage(Board &b) {
+// floor's 40 right after the back plane's (Back of them, or, ByStage, as many as the stage's own object says, 30 or 40;
+// none in the first game). A plane may be a low one, and the second one in front of the floor's own.
+template<int Back, bool ByStage = false> void SamshoStage(Board &b) {
     auto &video = b.video;
     video.shiftedScene = false;
     std::fill_n(video.sceneOffset, 381, 0);
     if constexpr (Back) {
-        const int back = BackAt ? Word(b, BackAt) : Back;
+        const int back = ByStage ? SamshoBackColumns(b) : Back;
         if (back == 30 || back == 40) {
             const PlaneSpan first = WholePlane(video, 1, back, 1), second = WholePlane(video, 1 + back, 40, 1);
             ViewOn(video, second.rows < 32 && first.rows >= 32 ? first : second);

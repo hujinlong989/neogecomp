@@ -78,13 +78,13 @@ if [ -n "$CUT" ]; then
         ! pair $g || PLAYERS=2
         [ -x $BUILDS/$g/$g ] || { echo "$g cut: not built"; continue; }
         # (the rounds a file lists are the times Game::playing began: Matrimelee's goes off and on in some moves)
-        case $g in kof*|wakuwak7|kizuna|goalx3) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac
+        case $g in kof*|kog|kf2k*|wakuwak7|kizuna|goalx3) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac
         # (the side that loses each round in turn, counted from the attract mode's fights too: in the team battles of KOF
         # '99, 2000 and 2001 (teams of three and a striker; 2001's may be one fighter and three strikers) and 2002 player 1
         # loses fewer, or wins too few to cut)
         # (3 Count Bout is won by a pin or on time, which made-up play only does with the other side always the weaker one;
         # its matches last up to three minutes: FRAMES=19000 PLAY_FRAMES=16000 CUT_FRAMES=45000 CUT_PLAY_FRAMES=20000)
-        case $g in kof99|kof2000|kof2001|kof2002) ko=1,2,2,2,2 ;; 3countb) ko=2 ;; *) ko=1,2,2 ;; esac
+        case $g in kof99|kof2000|kof2kpls|kof2001|kf2k1pls|kof2002|kf2k2mp2) ko=1,2,2,2,2 ;; 3countb) ko=2 ;; *) ko=1,2,2 ;; esac
         # (how many player 1 wins at least: made-up play seldom pins anybody in 3 Count Bout)
         case $g in 3countb) least=1 ;; *) least=2 ;; esac
         out=work/$g/match-cut

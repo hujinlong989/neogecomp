@@ -26,7 +26,9 @@ for cfg in games/*/game.cfg; do
     declared=$(grep -c '^board_option_' "$cfg" || true)
     listed=$(echo "$features" | grep -c "^[^$(printf '\t')]*$(printf '\t')Board$(printf '\t')" || true)
     [ "$declared" = "$listed" ] || { echo "$id: game.cfg declares $declared board options, the program lists $listed"; exit 1; }
-    if grep -q 'fight::MakeGame' games/$id/src/*.cpp; then
+    # (a hack's sources take in those of the game it is made from)
+    base=$(sed -n 's|^#include "../../\([a-z0-9]*\)/src/game.cpp"$|\1|p' games/$id/src/game.cpp)
+    if grep -q 'fight::MakeGame' games/$id/src/*.cpp ${base:+games/$base/src/game.cpp}; then
         echo "$features" | grep -q "^show_boxes$(printf '\t')\|^training_clock$(printf '\t')" || { echo "$id: the program's features have no training mode"; exit 1; }
     fi
     started=$((started + 1))

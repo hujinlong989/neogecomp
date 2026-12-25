@@ -48,6 +48,9 @@ What comes from [MAME](https://github.com/mamedev/mame) (each file `license:BSD-
   from the player's set), prot_kof98.cpp and prot_mslugx.cpp (how Metal Slug X's protection chip answers: its
   behaviour only, written anew; the table it reads is in the player's own program); copyright-holders S. Smith, David Haywood, Fabio Priuli, Razoola, Mr.K (and
   iq_132, as the Neo Geo Launcher credits).
+- `machine/neogeo_bootleg.cpp`: how the bootleg cartridges of the KOF '97, 2002 and 2003 and SVC Chaos hacks order their
+  programs, sprites and fix tiles, after prot_misc.cpp and prot_kof2k3bl.cpp, written anew (copyright-holders S. Smith,
+  David Haywood, Fabio Priuli).
 - `machine/neogeo.cpp` and `machine/neogeo.h`: the memory map, the latches and the watchdog after src/mame/snk/neogeo.cpp
   (copyright-holders Bryan McPhail, Ernesto Corvi, Andrew Prime, Zsolt Vasvari); the colour (the resistor network in
   `machine/neogeo_video.cpp`) with its values from the same file.

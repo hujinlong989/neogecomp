@@ -292,6 +292,7 @@ inline const model::Description &Model(uint32_t (*fighter)(const Board &b, int p
         m.stages = {"Temple, autumn", "Railway", "Clock square", "Clock square, dark", "Egypt, night", "Shanghai",
                     "City at night", "Ruins", "Airship", "Stone hall", "Red cavern", "Egypt, dusk",
                     "Shanghai, evening", "City at night, green", "Ruins, mist"};
+        m.walk = kWalkSelect;
         m.choose = [](Board &b, int character, int stage) {
             // (once the player has picked all three: FF is none yet)
             for (uint32_t at : {kTeamPicks, kTeamOrder}) {

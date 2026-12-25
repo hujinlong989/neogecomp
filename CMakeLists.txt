@@ -45,6 +45,7 @@ add_library(neogecomp_machine_objects OBJECT
   machine/m68k.cpp
   machine/neogeo.cpp
   machine/neogeo_cart.cpp
+  machine/neogeo_bootleg.cpp
   machine/neogeo_video.cpp
   machine/neogeo_sound.cpp
   machine/soundtrack.cpp

@@ -9,6 +9,7 @@
 // memory as it runs here; the fbneo-training-mode scripts' addresses were a guide to where life and the boxes are.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -134,9 +135,9 @@ namespace {
             fight::KofModel k;
             k.lists = 0x0A17E4; // (7464)
             k.records = 0x0A24D2;
-            k.pictures = {0x200002, 0x500000}; // (7252)
-            k.pieces = {0x0A172C, 0x300000}; // (7480, 7868)
-            k.bank = 0x400000;
+            k.pictures = {0x200002, BankAt(0x500000)}; // (7252)
+            k.pieces = {0x0A172C, BankAt(0x300000)}; // (7480, 7868)
+            k.bank = BankAt(0x400000);
             k.stand = 0x028C94;
             k.step = 0x012276;
             k.nothing = 0x012274;
@@ -169,7 +170,7 @@ namespace {
         fight::Facts f;
         // (Start training: the How to play, then the select screen, 626 frames after both players joined; its cursors take a press
         // some frames later)
-        f.selectAfterJoin = 660;
+        f.selectAfterJoin = SelectAfterJoin(660);
         // (a side's choice is its fighter, the colour with it: the byte is FF from the select screen's start until then)
         f.selectClock = 0x10CD6C;
         f.chosen = [](const Board &b, int p) { return fight::Byte(b, kPick + static_cast<uint32_t>(p) * kPickSpace) != 0xFF; };
@@ -269,7 +270,7 @@ namespace {
                 }
             }
         };
-        f.secretHooks = true;
+        f.secretHooks = !kAlwaysSecret; // (a hack that has them at its own select screen: no switch, no hooks' work)
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {

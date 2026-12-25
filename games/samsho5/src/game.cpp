@@ -24,6 +24,7 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at the end of 043A42)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
@@ -35,7 +36,7 @@ namespace neogecomp {
 namespace {
     constexpr uint32_t kRoundOn = 0x108317, kPeople = 0x108320;
     // (the objects: 128 blocks of 100 from 100000; the routine that ends one, its first long)
-    constexpr uint32_t kObjectSpace = 0x100, kEndObject = 0x01215A;
+    constexpr uint32_t kObjectSpace = 0x100, kEndObject = At(0x01215A);
     constexpr uint32_t kBlocks = 0x108332;
     constexpr uint32_t kClock = 0x10836A, kRoundsDecided = 0x10836D;
     constexpr uint32_t kInfo1 = 0x108414, kInfoStride = 0x210;
@@ -44,7 +45,7 @@ namespace {
     constexpr uint32_t kZoomX = 0x108B5C, kZoomY = 0x108B5E;
     constexpr uint32_t kBoxObjCount = 0x10923A, kBoxObjList = 0x10923C;
     constexpr uint32_t kUserMode = 0x10FDAF;
-    constexpr uint32_t kBoxTestHook = 0x043A42;
+    constexpr uint32_t kBoxTestHook = At(0x043A42);
     // In a fighter / projectile object block
     constexpr uint32_t kFlagsF = 0x0F, kTag = 0x10, kSide = 0x1C, kChar = 0x1E, kState = 0x20;
     constexpr uint32_t kX = 0x2E, kHeight = 0x32, kDepth = 0x36, kScaleX = 0x3A, kScaleY = 0x3C;
@@ -56,9 +57,9 @@ namespace {
     constexpr uint32_t kSword = 0x1E4, kSwordMax = 0x1E6, kTimeSlow = 0x1EA;
     // Box type tables in fixed ROM: each type as the one testing (043D5E) and as the one tested against (043D9C), and
     // each character's own for types E0 on (043D80)
-    constexpr uint32_t kTypeTable = 0x0B6CA6, kTargetTable = 0x0B70A6, kCharTypeTable = 0x0B74A6;
+    constexpr uint32_t kTypeTable = At(0x0B6CA6), kTargetTable = At(0x0B70A6), kCharTypeTable = At(0x0B74A6);
     // Each character's rage time (057A00: a word each, times 256)
-    constexpr uint32_t kRageTimes = 0x070B28;
+    constexpr uint32_t kRageTimes = At(0x070B28);
 
     uint32_t Long(const Board &b, uint32_t address) {
         return static_cast<uint32_t>(fight::Word(b, address) & 0xFFFF) << 16 |
@@ -217,10 +218,10 @@ namespace {
             k.places = 0x002F9E;
             k.movements = 0x00416A;
             k.blank = 0xD000;
-            k.stand = 0x05DB58;
-            k.shadow = 0x040EA4;
-            k.step = 0x015D9A;
-            k.nothing = 0x0121BE;
+            k.stand = At(0x05DB58);
+            k.shadow = At(0x040EA4);
+            k.step = At(0x015D9A);
+            k.nothing = At(0x0121BE);
             k.shadowPalette = 0x30;
             k.blocks = kBlocks;
             k.characters = kCharacters;
@@ -246,7 +247,7 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 2436 frames after both players joined, nothing pressed)
-        f.selectAfterJoin = 2440;
+        f.selectAfterJoin = SelectAfterJoin(2440);
         f.fighting = Fighting;
         f.selectClock = 0x1003C6;
         f.chosen = [](const Board &b, int p) {
@@ -351,13 +352,13 @@ namespace {
             z.y = 208.0f;
             return true;
         };
-        f.stageColumns = fight::SamshoStage<40, 0x103368>;
+        f.stageColumns = fight::SamshoStage<40, true>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
-                AddHook(0x060C66, "wide left wall", fight::SamshoWall<kZoomX, false>);
-                AddHook(0x060C74, "wide right wall", fight::SamshoWall<kZoomX, true>);
+                AddHook(At(0x060C66), "wide left wall", fight::SamshoWall<kZoomX, false>);
+                AddHook(At(0x060C74), "wide right wall", fight::SamshoWall<kZoomX, true>);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };

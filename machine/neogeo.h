@@ -77,6 +77,10 @@ public:
     Sma sma = Sma::Garou;
     // (KOF '98's: the program's words at 000100 and 000102 as its ROM has them, which its overlay covers; neogeo_cart.cpp)
     uint16_t overlaidRom[2] = {};
+    // (The King of Fighters 2004 Ultra Plus's: its board shows the byte last written to 2FFFF3 in the program at 058197, and
+    // the game writes one and reads it there, over and over: it stops itself if the two differ; neogeo_cart.cpp)
+    static constexpr uint32_t kPvcByte = 0x058197;
+    bool pvcByte = false;
     bool overlayOff = false; // (as the MiSTer core, which has no overlay: neogecomp-headless --no-overlay)
     // The cartridge's PWAIT: the clock cycles NEO-C1 holds the 68000 for each word read or written in 200000-2FFFFF
     // (game.cfg's `port_wait`, as the MiSTer core's romsets.xml has it: KOF '97 1, most 0)
@@ -246,7 +250,14 @@ public:
     uint16_t Fetch16(uint32_t address) override;
     bool IsMemory(uint32_t address) const override {
         const uint32_t a = address & 0xFFFFFF;
+        if (pvcByte && a == kPvcByte) {
+            return false; // (the bank register's own byte, seen in the program)
+        }
         return a < 0x300000 || (a >= 0x400000 && a < 0x800000) || a >= 0xC00000;
+    }
+
+    bool SameChip(uint32_t written, uint32_t read) const override {
+        return (pvcByte && (read & 0xFFFFFF) == kPvcByte && (written & 0xFFFFF0) == 0x2FFFF0) || M68KBus::SameChip(written, read);
     }
 
     // The machine's own state (what a save state keeps beside the chips and the memories)
@@ -366,7 +377,8 @@ private:
 
 public:
     // (machine/neogeo_cart.cpp: decrypts a cartridge's ROMs at load: "" plain, "cmc42", "cmc50", "garou", "kof99", "kof2000", "kof98", "matrim", "kof2002",
-    // "brezza" (RAM and ports of its own), "jockeygp" (brezza with CMC50), "samsh5sp", "samsho5" (as samsh5sp, its program in another order), "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read);
+    // "brezza" (RAM and ports of its own), "jockeygp" (brezza with CMC50), "samsh5sp", "samsho5" (as samsh5sp, its program in another order), "kof2003", "svc" (as kof2003), "mslug3", "mslug4" (CMC50 + the NEO-PCM2 of 1999), "rotd" (as mslug4), "mslug5" (NEO-PVC + CMC50 + NEO-PCM2, as kof2003), "mslugx" (no decryption: the protection chip Metal Slug X reads, answered by MslugxRead), "ct0" (no decryption: the PRO-CT0 security chip, answered by Ct0Read),
+    // and the bootlegs' "svcplus", "svcsplus", "kog", "kf2k2mp2", "kf2k3upl" (machine/neogeo_bootleg.cpp);
     // spriteCheck: game.cfg's sprite_check, the CRC-32 of a slice of the decrypted sprites by which the sprite key is
     // found (CRC@place: the slice that far from the end, where 64 KB before it is blank); sampleCheck: its sample_check, two CRC-32s of the samples as heard, by which the NEO-PCM2's values are. False: not known, or no key found)
     bool Protect(const std::string &kind, const std::string &spriteCheck = "", const std::string &sampleCheck = "");
