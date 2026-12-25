@@ -29,6 +29,7 @@
 #include <algorithm>
 
 #include "../../../runtime/fight.h"
+#include "../../../runtime/guest.h"
 #include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
@@ -41,7 +42,7 @@ namespace neogecomp {
 namespace {
     constexpr uint32_t kBlocks = 0x104E28, kUserMode = 0x10FDAF;
     constexpr uint32_t kCameraX = 0x104A4E, kCameraY = 0x104A52, kLift = 0x104A5C;
-    constexpr uint32_t kZoomMiddle = 0x104A60, kZoomEdge = 0x104A5A, kZoomHeight = 0x104A62, kZoom = 0x104A64;
+    constexpr uint32_t kZoomMiddle = 0x104A60, kZoomEdge = 0x104A5A, kZoomHeight = 0x104A62, kZoom = 0x104A64, kStageEnd = 0x104A88;
     constexpr uint32_t kAttacks = 0x104AAE, kHurts = 0x104B34;
     constexpr uint32_t kPeople = 0x104BD6, kStageNext = 0x104BE8, kStage = 0x104BEA, kRoundsDecided = 0x104BEC;
     constexpr uint32_t kChosen = 0x104C0C, kClockFlags = 0x10DF0E, kClock = 0x10DF0F, kClockFrames = 0x10DF11;
@@ -426,6 +427,29 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's palettes are from 80 on; below them the fighters', what is theirs and the shadows')
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x80; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x80; };
+            // (from the stage's left end, 4096, to the end it has)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {fight::Word(b, kCameraX) + kScreenLeft, 4096, std::max(4096, fight::Word(b, kStageEnd) - 320), std::max(0, fight::Word(b, kCameraY))};
+            };
+            // (the camera goes after the middle of the two, a sixth of the way a frame)
+            t.aim = [](Board &b, int x, int) {
+                const int camera = fight::Word(b, kCameraX) + kScreenLeft, middle = x + 160 + (x - camera) * 5;
+                for (int p = 0; p < 2; p++) {
+                    if (const uint32_t at = Block(b, p); IsObject(at)) {
+                        fight::SetWord(b, at + kX, static_cast<uint16_t>(middle + (p ? 30 : -30)));
+                    }
+                }
+            };
+            t.floor = 216;
+            t.tunes = {0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E};
+            return t;
+        }();
+        f.stages = &stages;
         // (Start training: its How to play, then the player select, first shown 1427 frames after both players joined, nothing
         // pressed)
         f.selectAfterJoin = 1440;
