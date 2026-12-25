@@ -51,6 +51,8 @@ struct Stages {
     // nothing is)
     bool (*fighter)(int sprite, uint8_t palette) = nullptr;
     void (*camera)(const Board &b, Camera &c) = nullptr;
+    // Whether its stages go round and have no ends (what `camera` says of them is not looked at in its own fights)
+    bool endless = false;
     // Each frame of a guest, before its game runs it: its fighters, and its camera where it does not only follow them, put
     // so that the picture's left edge goes to `x`, and the camera `up` pixels above its lowest
     void (*aim)(Board &b, int x, int up) = nullptr;

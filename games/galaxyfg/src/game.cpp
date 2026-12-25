@@ -368,6 +368,34 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's palettes are from 80 on, what is in front of the fighters after them in the list)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x80; };
+            t.fighter = [](int sprite, uint8_t palette) { return sprite >= 236 && palette >= 0x10 && palette < 0x50; };
+            // (what a wet ground shows of the fighters, under the stage's planes)
+            t.onlyThere = [](int sprite, uint8_t palette) { return sprite < 52 && palette >= 0x10 && palette < 0x50; };
+            t.endless = true;
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {static_cast<int>(Place(b, kCameraX) - kMiddleX), -4096, 4096, std::max(0, static_cast<int>(Place(b, kCameraY)) - 80)};
+            };
+            // (the camera goes by as much as the two are past its limits at their side, 10123C and 101240, halved (2508F4): one
+            // twice as far past it as the camera is to go, the other in the middle)
+            t.aim = [](Board &b, int x, int) {
+                const float camera = Place(b, kCameraX), far = static_cast<float>(x) + kMiddleX - camera;
+                const float side = far >= 1 ? Place(b, 0x10123C) : far <= -1 ? Place(b, 0x101240) : 0;
+                for (int p = 0; p < 2; p++) {
+                    const uint32_t at = static_cast<uint32_t>(static_cast<int32_t>((camera + (side == 0 ? (p ? 40.0f : -40.0f) : (p == 0) == (far < 0) ? side + 2 * far : 0.0f)) * 256.0f));
+                    fight::SetWord(b, At(p) + kX, static_cast<uint16_t>(at >> 16));
+                    fight::SetWord(b, At(p) + kX + 2, static_cast<uint16_t>(at));
+                }
+            };
+            t.floor = 192;
+            t.tunes = {0x22, 0x27, 0x29, 0x2B, 0x2E, 0x31, 0x34, 0x36, 0x38, 0x3B, 0x3D, 0x3F};
+            return t;
+        }();
+        f.stages = &stages;
         f.fighting = Fighting;
         f.selectAfterJoin = 2560; // (its How to play, then the select screen)
         f.selectClock = 0x10F2F9;

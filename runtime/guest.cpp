@@ -337,6 +337,7 @@ namespace {
         int again = 0;          // (frames in a row that were run before: the game went back)
         Camera camera;          // (the game's, of the picture about to be drawn)
         uint64_t cameraOf = 0;  // (the board's frame count as it was read)
+        int slid = 0;           // (a stage without ends: the middle of the way its camera has, wherever that is by now)
         int viewLeft = -NeoVideo::kMargin; // (NeoVideo::viewLeft, as the last picture had it)
         bool outside = true;    // (no stage has been on show since the last)
         int from = 0;           // (the Stages from row, as the one picked was picked for it)
@@ -371,6 +372,19 @@ namespace {
         return g_stages[static_cast<size_t>(wanted - 1)];
     }
 
+    // The game's camera. Where its stages have no ends its way is given some, a stage's width of them, and they go along with
+    // it as it comes to one: the other stage stands at its own end there, and moves again as soon as the game's goes back
+    void LookFrom(const Board &b, bool first) {
+        g_host.stages->camera(b, g.camera);
+        g.cameraOf = b.frame;
+        if (g_host.stages->endless) {
+            constexpr int kHalf = 200;
+            g.slid = first ? g.camera.x : std::clamp(g.slid, g.camera.x - kHalf, g.camera.x + kHalf);
+            g.camera.left = g.slid - kHalf;
+            g.camera.right = g.slid + kHalf;
+        }
+    }
+
     // Where the guest's camera is to be for the game's: moved as far as the game's is (the ground goes by under the feet at
     // their own pace), the middles of the two stages at one another; a stage with less room than the game's goes at a pace
     // that brings both to their ends together
@@ -403,8 +417,7 @@ namespace {
         }
         const Stages &there = *g_known[static_cast<size_t>(r.game)].facts.stages;
         if (b.frame != g.cameraOf) { // (One frame less: the picture of a frame ahead, RedrawAhead)
-            g_host.stages->camera(b, g.camera);
-            g.cameraOf = b.frame;
+            LookFrom(b, false);
         }
         const NeoVideo &from = r.board->video;
         NeoVideo::Stage &s = b.video.stage;
@@ -628,8 +641,7 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
         Off(b);
         return;
     }
-    g_host.stages->camera(b, g.camera);
-    g.cameraOf = b.frame;
+    LookFrom(b, !g.shown);
     // A frame of the guest's for each new one of the game's (run-ahead's, run again and again, count once; so does a frame
     // online play runs again; after going back, by a state loaded or rewind, on from there)
     // (nor is one the input lag's measure looks at)

@@ -32,6 +32,7 @@ namespace {
     constexpr int kFull = 0x48, kRing = 56;
     // The line of the picture that depth 0, height 0 is on
     constexpr int kBottom = 240;
+    constexpr uint32_t kStreet = 0x107742; // (1: the match is on a street, 2: in the ring with the electricity)
     constexpr uint32_t kBoxTest = 0x00C4F4, kStands = 0x025C3E;
 
     uint32_t Long(const Board &b, uint32_t address) {
@@ -350,6 +351,39 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the wrestlers' palettes are 10 to 1F; 3A is their shadows', 3F and 76 the marks under them, 29 and 3E what lies
+            // about to be picked up)
+            t.scenery = [](int, uint8_t palette) {
+                return palette >= 0x20 && palette != 0x29 && palette != 0x3A && palette != 0x3E && palette != 0x3F && palette != 0x76;
+            };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x20; };
+            // (as much of the way as is in the ring, its floor 56 high, or on a street between what is parked and piled up at its
+            // ends: from 0 to 05C0, and to 02C0, it goes on to the public and over the cars)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                const int place = fight::Word(b, kStreet), up = fight::Word(b, kCameraY);
+                c = place == 1   ? guest::Camera{0, 192, 512, up}
+                    : place == 2 ? guest::Camera{0, 220, 460, up - 48}
+                                 : guest::Camera{0, 592, 880, up - 48};
+                c.x = fight::Word(b, kCameraX);
+                c.up = std::max(0, c.up);
+            };
+            // (the camera is at the middle of the two, as fast as +2D of 10A030 lets it, below 0 at once: 02EA84)
+            t.aim = [](Board &b, int x, int) {
+                fight::SetByte(b, 0x10A05D, 0x80);
+                for (int p = 0; p < 2; p++) {
+                    if (const uint32_t at = Block(b, p); IsBlock(at)) {
+                        fight::SetWord(b, at + kX, static_cast<uint16_t>(x + 160 + (p ? 24 : -24)));
+                    }
+                }
+            };
+            t.floor = 192;
+            t.tunes = {0x22, 0x23, 0x26, 0x32};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectClock = 0x100AB0;
         f.selectAfterJoin = 760;
         f.selecting = Selecting;
