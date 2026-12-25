@@ -13,7 +13,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Hit boxes | Hurt, attack, guard, push, throw and throwable boxes, projectiles' hurt boxes and attacks |
 | Cheats | Those of your own files, MAME's and FinalBurn Neo's: [CHEATS.md](CHEATS.md) (and the game's own, in the games that are not fighting games) |
 | Replays | Keep my matches; the replay viewer's controls bar, hit boxes, input display and history, frame data and meter, combo readout |
-| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity |
+| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity, Overlay text |
 | Arcade monitor | CRT output and CRT screen (a 15 kHz monitor at the board's own rate) |
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
@@ -58,7 +58,10 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
 ## Stages from other games
 
 The in-game menu's **Stage** tab: fight on a stage of another Neo Geo fighting game, moving as it moves there, its people and
-its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 have each other's so far.
+its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Every
+fighting game has it and gives its stages to the others; the hacks have it too, with the stages
+of every game but the one they are made from, whose stages they have already. (Not Legend of Success Joe:
+its chapters are fought one player at a time, with no match on a stage of one's choosing.)
 
 - It needs that game's own ROM set. The launcher passes on the sets you have chosen for its other games; a set in the same
   folder as this game's is found too. A game whose set is not there is not in the list.
@@ -93,9 +96,10 @@ in `exports/` beside your saves. The menu's **Export** page has their size (1x t
 
 ## Network stats
 
-In an online match, **Network stats** (the Online page) puts small text at the top right, as Fightcade has it: the ping
-and its jitter (how much the time there and back varies), each player's input delay, and the last second's rollbacks
-(how many, and the most frames one went back). Off unless chosen.
+In an online match, **Network stats** (the Online page) puts the match's numbers at the bottom, in place of Ping and
+Input delay. Simple: the ping and JIT, its jitter (how much the time there and back varies). Detailed adds the last second's
+rollbacks (the most frames one went back, and how many) and each player's input delay. Off unless chosen. **Overlay text**
+(Display) is the size of all an online match writes over the game: Small, Medium, Large or Extra large.
 
 ## Everything else
 

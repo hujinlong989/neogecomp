@@ -162,7 +162,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "twin_stick", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "overlay_text", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -357,7 +357,10 @@ void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::ve
 // choice is kept by name (kShaderIds there), so this order is free.
 const char *const kShaderPresets[] = {
     "crt/crt-geom-mini.slangp", "crt/crt-lottes.slangp", "crt/crt-royale.slangp", "crt/crt-guest-advanced-fast.slangp",
-    "crt/zfast-crt.slangp", "crt/newpixie-crt.slangp", "scanlines/scanline-fract.slangp",
+    "crt/zfast-crt.slangp", "crt/newpixie-crt.slangp",
+    "retro-crisis/crt-dos-clean.slangp", "retro-crisis/crt-dos-dirty.slangp",
+    "retro-crisis/crt-dos-scanlines.slangp",
+    "scanlines/scanline-fract.slangp",
     "pixel-art-scaling/sharp-bilinear-scanlines.slangp", "scanlines/ossc.slangp",
     "scanlines/integer-scaling-scanlines.slangp", "edge-smoothing/xbrz/xbrz-freescale-multipass.slangp",
     "edge-smoothing/scalefx/scalefx.slangp",
@@ -2347,6 +2350,14 @@ int main(int argc, char **argv) {
     auto overlayOpacity = [&]() -> const port::OverlayOpacity & {
         const size_t at = FeatureIndex("overlay_opacity");
         return port::OverlayOpacityOf(at < features.size() ? features[at] : 0);
+    };
+
+    // (Overlay text, as the menu has it now: the online match's names, readings and chat; the first choice the usual)
+    auto overlaySize = [&]() {
+        using recomp::overlay::Size;
+        static constexpr Size kSizes[] = {Size::Medium, Size::Large, Size::ExtraLarge, Size::Small};
+        const size_t at = FeatureIndex("overlay_text");
+        return kSizes[at < features.size() ? std::clamp(features[at], 0, 3) : 0];
     };
 
     std::string note;
@@ -5896,7 +5907,7 @@ int main(int argc, char **argv) {
             }
             own.push_back(std::move(row));
         }
-        for (const char *name : {"online_stats", "online_ping", "online_delay"}) {
+        for (const char *name : {"online_stats", "online_ping", "online_delay", "overlay_text"}) {
             const size_t i = FeatureIndex(name);
             if (i >= features.size()) {
                 continue;
@@ -7349,8 +7360,8 @@ int main(int argc, char **argv) {
             }
             if (netOn) {
                 auto on = [&](const char *name) { return FeatureIndex(name) < features.size() && features[FeatureIndex(name)] != 0; };
-                netScreen.Match(hud, *net, localIn, on("online_ping"), on("online_delay"), on("online_stats"), on("online_hide_names"), on("online_hide_streak"), tick,
-                                overlayOpacity());
+                netScreen.Match(hud, *net, localIn, on("online_ping"), on("online_delay"), features[FeatureIndex("online_stats")], on("online_hide_names"), on("online_hide_streak"), tick,
+                                overlayOpacity(), overlaySize(), static_cast<bool>(ThisGame().inTraining));
             }
             // (the gadgets beside the picture: port/gadgets.h)
             if (AnyGadget(features)) {

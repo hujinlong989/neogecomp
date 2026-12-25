@@ -4,6 +4,16 @@
 
 - **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
+- **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
+  own copies of those games.
+- **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
+- **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
+  (softer, the colours bleeding) and with scanlines.
+- **The online text is larger, and you choose its size**: names, the score, network stats, notices and chat were in tiny
+  letters. **Overlay text** (Display) has Small, Medium (the usual), Large and Extra large, all made of the game's own
+  pixels, so they read on a CRT too, each letter with a dark outline.
+- **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
+  the rollbacks and the input delay. The spectator count shows for a few seconds as someone comes or goes.
 - **The King of Fighters '99's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
   soundtrack from your own disc, as in the fourteen games that had it. The fights' songs loop without a break.
 

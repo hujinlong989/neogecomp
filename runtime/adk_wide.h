@@ -79,7 +79,8 @@ inline void AdkColumns(Board &b, uint32_t object) {
     }
     const int x = ((v[0x8400 + first + lead] >> 7) + 15) % 512 - 15;
     const int behind = (lead - ring / 16 + 31) % 21 - 10;
-    const int rows = v[0x8200 + first] & 63, bottom = Word(b, object + 0x20A) & 0xF0, turn = (Word(b, object + 0x222) & 511) / 16;
+    // (a plane of fewer rows moves with all of them, over or under the picture's edge: a ship at sea's)
+    const int rows = v[0x8200 + first] & 63, bottom = rows < 32 ? 0 : Word(b, object + 0x20A) & 0xF0, turn = (Word(b, object + 0x222) & 511) / 16;
     for (int dx = -6; dx <= 26; ++dx) {
         if (dx >= 0 && dx <= 20) {
             continue;

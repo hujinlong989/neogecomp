@@ -42,6 +42,8 @@ namespace {
              "Lottes and CRT Guest: flat monitors, sharp and bright. CRT Royale: the closest to a real "
              "monitor's glass and the slowest. CRT Light: lines and a faint mask, for a slow computer. "
              "CRT Newpixie: a light CRT look with chromatic aberration, ghosting, a little curvature and scanlines. "
+             "CRT DOS (by Retro Crisis, for a 4K screen): a sharp computer monitor, "
+             "clean, dirty (softer, the colours bleeding) or with scanlines. "
              "Scanlines: the lines alone, light, strong, as an OSSC draws them, or dark (a black line "
              "between each two, best with Whole pixels). xBRZ and ScaleFX: the pixels' edges made smooth "
              "lines and curves. Your own: a .slangp preset of yours, chosen under Your own preset, from the "
@@ -49,7 +51,8 @@ namespace {
              "own. The launcher chooses which of these the menu goes through. The picture's "
              "shape and size stay as set; the shader draws its pixels in place of Scaling.",
              recomp::kFeatureMenuChoices,
-             {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "CRT Newpixie", "Scanlines: light",
+             {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "CRT Newpixie",
+              "CRT DOS: clean", "CRT DOS: dirty", "CRT DOS: scanlines", "Scanlines: light",
               "Scanlines: strong", "Scanlines: OSSC", "Scanlines: dark", "xBRZ", "ScaleFX", "Your own"},
              {kShaderIds, kShaderIds + kShaderCount},
              {kShaderNumbered, kShaderNumbered + sizeof kShaderNumbered / sizeof kShaderNumbered[0]}},
@@ -134,6 +137,10 @@ namespace {
              "input display, the speed, FPS and input lag readouts, the hit boxes and online play's names and notes. Soft is the default, Faint shows "
              "more of the picture, High contrast the most solid. The game's own graphics and the menu are as they are.",
              0, {"Soft", "Faint", "High contrast"}},
+            {"overlay_text", "Display", "Overlay text",
+             "The size of what the port writes over an online match: names, the score, network stats, notices and chat. A line "
+             "that doesn't fit is drawn smaller.",
+             0, {"Medium", "Large", "Extra large", "Small"}},
 #ifdef __ANDROID__
             // (port/touch.h)
             {"touch_controls", "Controls", "Touch controls",
@@ -194,10 +201,10 @@ namespace {
              "which keeps the guesses rollback has to make few.",
              0, {}},
             {"online_stats", "Online", "Network stats",
-             "In an online match, small text at the top right, as Fightcade has it: the ping and its jitter (how much the "
-             "time there and back varies), each player's input delay, and the last second's rollbacks (how many, and the most "
-             "frames one went back).",
-             0, {}},
+             "In an online match, at the bottom of the picture. Simple: the ping and JIT, how much it varies, in ms. Detailed "
+             "adds the last second's rollbacks (the most frames one went back, and how many) and each player's input delay. "
+             "Shown in place of Ping and Input delay.",
+             0, {"Off", "Simple", "Detailed"}},
             {"online_hide_names", "Online", "Hide names",
              "In an online match, the two players' names are not shown at the bottom of the picture.", 0, {}},
             // (by name, after the ToolkitFeature list's: port/main.cpp)

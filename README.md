@@ -17,8 +17,9 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
   Sengoku, King of the Monsters, Magician Lord and Robo Army. Fight farther apart in 16:9 or turn on
   Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
   and disabled online.
-- **Stages from other games** in Garou, Waku Waku 7, Breakers Revenge, KOF '97 and The Last Blade 2, with more to come: fight on
-  a stage of any of the others, with its music, from your own copy of that game ([how](docs/FEATURES.md#stages-from-other-games)).
+- **Stages from other games** in every fighting game: fight on a stage of any of the others, with its music, from your own
+  copy of that game
+  ([how](docs/FEATURES.md#stages-from-other-games)).
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to
   take over from any moment.
 - **Custom soundtracks** in every game: play your own `.ogg`, `.flac`, `.mp3` or `.wav` music in place of the board's
@@ -280,7 +281,7 @@ each other.
   own fighter, the clock stops, life and power refill, and the host's training displays (frame data, the frame meter,
   combo damage, input history) show on both screens. T again goes back to versus.
 - **Your own input delay**, as on Fightcade, a **ping** readout, **network stats** (ping, jitter, each player's delay
-  and rollbacks, at the top right) and **chat** during a match.
+  and rollbacks, at the bottom) and **chat** during a match.
 - It connects as Fightcade does: hole punching, the home router's port forward made by the game, and a relay as the
   last resort. Nothing needs setting up on either router. A dropped connection waits for the other player to come back.
 

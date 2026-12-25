@@ -42,6 +42,9 @@ public:
     M68K cpu;
     // The program's offset an SMA board shows at 200000 once `select` is written to its bank register
     uint32_t SmaBank(uint16_t select) const;
+    // Every offset the cartridge's board can show there (found as it is first asked for; no part of the board's state)
+    const std::vector<uint32_t> &ProgramBanks() const;
+    mutable std::vector<uint32_t> banks;
     NeoVideo video;
     NeoSound sound;
     Upd4990a rtc;
@@ -205,6 +208,7 @@ public:
         return m_picture;
     }
     bool noPicture = false;
+    bool guest = false; // (another game's, run beside the program's for its stage: runtime/guest.h)
     // One frame less (Input latency): the next frame's picture shown a frame sooner (RedrawAhead), without changing
     // any board state (CPU, RAM, VRAM, audio).
     bool oneFrameLess = false;

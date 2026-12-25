@@ -11,6 +11,7 @@
 #include "netplay.h"
 
 #include "../recomp-common/menu_sdl.h"
+#include "../recomp-common/overlay_text.h"
 
 #include <SDL3/SDL.h>
 
@@ -216,11 +217,13 @@ struct BoardCanvas {
     void Fill(float x, float y, float w, float h, recomp::text::Color c) const {
         canvas.Fill(x * s, y * s, w * s, h * s, c);
     }
-    void Small(float x, float y, recomp::text::Color c, const std::string &text) const {
-        canvas.SmallText(std::floor(x) * s, y * s, static_cast<float>(s), c, text.c_str());
+    // A line of the port's own (recomp-common's overlay_text.h) with its box: x of its letters, y of the box's top
+    void Line(float x, float y, recomp::overlay::Size size, recomp::text::Color box, recomp::text::Color ink, const std::string &text) const {
+        Fill(x - 3, y, static_cast<float>(recomp::overlay::Width(text, size) + 6), static_cast<float>(recomp::overlay::LineHeight(size)), box);
+        Words(x, y, size, ink, text);
     }
-    static float SmallWidth(const std::string &text) {
-        return recomp::text::SmallTextWidth(text.c_str(), 1);
+    void Words(float x, float y, recomp::overlay::Size size, recomp::text::Color ink, const std::string &text) const {
+        recomp::overlay::Draw(canvas, std::floor(x) * s, y * s, size, ink, text, s);
     }
 };
 
@@ -484,11 +487,11 @@ public:
 
     // Over the match, as cps2recomp has it (its small letters on see-through boxes): along the top in the middle the set's
     // score with each player's name beside it ("ANN  2  FT3  1  BOB"; TRAINING in a session, the names alone in Casual
-    // without a count), a win streak of two or more at the player's side; the network readout at the top right; at the
-    // bottom in the middle the ping and the delay, PRESS START TO JOIN, the set's winner, SPECTATING for a viewer; the chat
+    // without a count), a win streak of two or more at the player's side; at the bottom in the middle the network readout
+    // (or the ping and the delay), PRESS START TO JOIN, the set's winner, SPECTATING for a viewer; the chat
     // at the left above that; and the match's menu over it all while open
-    void Match(Hud &hud, Netplay &net, bool localIn, bool showPing, bool showDelay, bool showStats, bool hideNames, bool hideStreak,
-               uint64_t tick, const OverlayOpacity &opacity) {
+    void Match(Hud &hud, Netplay &net, bool localIn, bool showPing, bool showDelay, int showStats, bool hideNames, bool hideStreak,
+               uint64_t tick, const OverlayOpacity &opacity, recomp::overlay::Size textSize, bool fighting) {
         if (net.Rematches() != rematchesSeen) {
             // (both asked: the set from 0-0 again, on both sides at the same frame)
             rematchesSeen = net.Rematches();
@@ -504,9 +507,6 @@ public:
             if (names[side].empty()) {
                 names[side] = side == net.Local() && !watching ? "YOU" : "PLAYER " + std::to_string(side + 1);
             }
-            for (char &c : names[side]) {
-                c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
-            }
         }
         const int streak[2] = {hideStreak ? 0 : net.Streak(0), hideStreak ? 0 : net.Streak(1)};
         std::string middle; // (the strip's middle: the set's format, or TRAINING)
@@ -518,7 +518,6 @@ public:
             scores = true;
         }
         std::vector<std::pair<std::string, recomp::text::Color>> bottom; // (from the lowest up)
-        std::vector<std::string> stats;
         if (watching) {
             bottom.push_back({"SPECTATING", {200, 200, 210, 255}});
         } else {
@@ -537,6 +536,9 @@ public:
             } else if (net.Relayed()) {
                 text = "RELAY";
             }
+            if (showStats && net.Silent() <= 1000) {
+                text.clear(); // (the network readout, below, says these)
+            }
             if (!text.empty()) {
                 bottom.push_back({text, {255, 255, 255, 255}});
             }
@@ -546,18 +548,31 @@ public:
             if (!localIn) {
                 bottom.push_back({"PRESS START TO JOIN", (tick / 30) % 2 ? recomp::text::Color{255, 255, 255, 255} : recomp::text::Color{255, 210, 80, 255}});
             }
-            if (showStats) {
-                int count = 0, most = 0;
-                net.Rollbacks(count, most);
+            // (the network readout: Detailed's second line, lowest, then the ping and its jitter, with Detailed's rollbacks:
+            // the most frames one of the last second went back, and how many)
+            if (showStats && net.Silent() <= 1000) {
                 const int local = net.Local();
-                stats = {"PING " + std::to_string(net.Ping()) + " MS  JITTER " + std::to_string(net.Jitter()) + " MS" + (net.Relayed() ? "  RELAY" : ""),
-                         "P1" + std::string(local == 0 ? " YOU" : "") + "  DELAY " + std::to_string(local == 0 ? net.Delay() : net.TheirDelay()),
-                         "P2" + std::string(local == 1 ? " YOU" : "") + "  DELAY " + std::to_string(local == 1 ? net.Delay() : net.TheirDelay()),
-                         "ROLLBACK " + std::to_string(most) + "F  " + std::to_string(count) + "/S"};
+                if (showStats > 1) {
+                    bottom.push_back({"P1 DELAY " + std::to_string(local == 0 ? net.Delay() : net.TheirDelay()) + "   P2 DELAY " +
+                                          std::to_string(local == 1 ? net.Delay() : net.TheirDelay()),
+                                      {255, 255, 255, 255}});
+                }
+                std::string first = "PING " + std::to_string(net.Ping()) + "  JIT " + std::to_string(net.Jitter());
+                if (showStats > 1) {
+                    int count = 0, most = 0;
+                    net.Rollbacks(count, most);
+                    first += "  ROLLBACK " + std::to_string(most) + "F x" + std::to_string(count);
+                }
+                bottom.push_back({first + relay, {255, 255, 255, 255}});
             }
-            if (net.SpectatorCount() > 0) {
-                // (the host's own count, or as the host said it: the players both see it)
-                stats.insert(stats.begin(), std::to_string(net.SpectatorCount()) + (net.SpectatorCount() == 1 ? " SPECTATOR" : " SPECTATORS"));
+            // (the spectators, for five seconds as one comes or goes: the host's own count, or as the host said it)
+            if (net.SpectatorCount() != spectatorsLast) {
+                spectatorsLast = net.SpectatorCount();
+                spectatorsUntil = tick + 300;
+            }
+            if (tick < spectatorsUntil) {
+                bottom.push_back({spectatorsLast > 0 ? std::to_string(spectatorsLast) + (spectatorsLast == 1 ? " SPECTATOR" : " SPECTATORS") : "NO SPECTATORS",
+                                  {255, 210, 80, 255}});
             }
         }
         if (net.Set().Winner() >= 0) {
@@ -590,25 +605,30 @@ public:
         for (const auto &l : bottom) {
             key += "|b" + l.first + std::to_string(l.second.b);
         }
-        for (const auto &l : stats) {
-            key += "|s" + l;
-        }
         for (const auto &l : chatLines) {
             key += "|c" + l.first;
         }
-        key += "|p" + pausedBy;
+        key += "|p" + pausedBy + "|" + std::to_string(static_cast<int>(textSize));
         const recomp::text::Color panel{20, 22, 30, opacity.panel};
         hud.Layer(key, [=, &net](uint32_t *px, int w, int h, float) {
+            namespace overlay = recomp::overlay;
             const BoardCanvas c(px, w, h);
-            constexpr int kNamesHeight = 7; // (the names' line: the small letters, clear of the life bars under it)
+            const auto wide = [](const std::string &text, overlay::Size size) { return static_cast<float>(text.empty() ? 0 : overlay::Width(text, size)); };
+            // (the strip along the top: in the size chosen, or the largest under it both names fit beside the score in)
+            overlay::Size topSize = textSize;
             int room[2] = {c.W / 2, c.W - c.W / 2};
             // (the strip in the middle of the top: the score with the names beside it, kept in the middle whatever their
             // lengths)
             if (!middle.empty() || !hideNames) {
                 const std::string left = scores ? std::to_string(net.Set().Score(0)) : "", right = scores ? std::to_string(net.Set().Score(1)) : "";
-                const float leftWidth = BoardCanvas::SmallWidth(left), middleWidth = BoardCanvas::SmallWidth(middle),
-                            rightWidth = BoardCanvas::SmallWidth(right);
-                const float centre = (c.W - middleWidth) / 2.0f;
+                const auto beside = [&](overlay::Size size) {
+                    return (static_cast<float>(c.W) - wide(middle, size)) / 2.0f - 6 - wide(left, size) - 12;
+                };
+                while (!hideNames && topSize != overlay::Size::Small && std::max(wide(names[0], topSize), wide(names[1], topSize)) > beside(topSize)) {
+                    topSize = static_cast<overlay::Size>(static_cast<int>(topSize) - 1);
+                }
+                const float leftWidth = wide(left, topSize), middleWidth = wide(middle, topSize), rightWidth = wide(right, topSize);
+                const float centre = std::floor((c.W - middleWidth) / 2.0f);
                 const float leftAt = centre - (middle.empty() ? 3 : 6) - leftWidth, rightAt = centre + middleWidth + (middle.empty() ? 3 : 6);
                 float stripLeft = middle.empty() ? centre : leftAt, stripRight = middle.empty() ? centre : rightAt + rightWidth;
                 std::string shownNames[2];
@@ -617,9 +637,11 @@ public:
                     for (int side = 0; side < 2; ++side) {
                         shownNames[side] = names[side];
                         const float space = side == 0 ? leftAt - 12 : c.W - rightAt - rightWidth - 12;
-                        shownNames[side].resize(recomp::text::Bytes(shownNames[side].data(), shownNames[side].size(),
-                                                                    static_cast<size_t>(std::max(0.0f, space) / recomp::text::kSmallCharWidth)));
-                        const float width = BoardCanvas::SmallWidth(shownNames[side]);
+                        if (wide(shownNames[side], topSize) > space) {
+                            shownNames[side].resize(recomp::text::Bytes(shownNames[side].data(), shownNames[side].size(),
+                                                                        static_cast<size_t>(std::max(0.0f, space) / overlay::CharWidth(topSize))));
+                        }
+                        const float width = wide(shownNames[side], topSize);
                         nameX[side] = side == 0 ? leftAt - (left.empty() ? 3 : 9) - width : rightAt + rightWidth + (right.empty() ? 3 : 9);
                         stripLeft = std::min(stripLeft, nameX[side]);
                         stripRight = std::max(stripRight, nameX[side] + width);
@@ -629,17 +651,17 @@ public:
                 const int x1 = std::min(c.W, static_cast<int>(std::ceil(stripRight)) + 3);
                 room[0] = x0;
                 room[1] = c.W - x1;
-                c.Fill(static_cast<float>(x0), 0, static_cast<float>(x1 - x0), kNamesHeight, panel);
+                c.Fill(static_cast<float>(x0), 0, static_cast<float>(x1 - x0), static_cast<float>(overlay::LineHeight(topSize)), panel);
                 if (scores) {
-                    c.Small(leftAt, 1, {0, 220, 220, 255}, left);
-                    c.Small(rightAt, 1, {0, 220, 220, 255}, right);
+                    c.Words(leftAt, 0, topSize, {0, 220, 220, 255}, left);
+                    c.Words(rightAt, 0, topSize, {0, 220, 220, 255}, right);
                 }
                 if (!middle.empty()) {
-                    c.Small(centre, 1, {255, 210, 80, 255}, middle);
+                    c.Words(centre, 0, topSize, {255, 210, 80, 255}, middle);
                 }
                 for (int side = 0; side < 2; ++side) {
                     if (!shownNames[side].empty()) {
-                        c.Small(nameX[side], 1, {255, 255, 255, 255}, shownNames[side]);
+                        c.Words(nameX[side], 0, topSize, {255, 255, 255, 255}, shownNames[side]);
                     }
                 }
             }
@@ -649,56 +671,34 @@ public:
                     continue;
                 }
                 std::string text = "STREAK " + std::to_string(streak[side]);
-                if (BoardCanvas::SmallWidth(text) > room[side] - 14) {
+                if (wide(text, topSize) > static_cast<float>(room[side]) - 14) {
                     text = "W" + std::to_string(streak[side]);
                 }
-                const float width = BoardCanvas::SmallWidth(text);
-                const float x = side == 0 ? 10.0f : c.W - 10.0f - width;
-                c.Fill(x - 3, 0, width + 6, kNamesHeight, panel);
-                c.Small(x, 1, {255, 210, 80, 255}, text);
-            }
-            // (the network readout, at the top right under the strip)
-            float y = kNamesHeight + 1;
-            for (const std::string &text : stats) {
-                const float width = BoardCanvas::SmallWidth(text) - 1;
-                const float x = c.W - 3 - width;
-                c.Fill(x - 2, y, width + 4, 7, panel);
-                c.Small(x, y + 1, {255, 255, 255, 255}, text);
-                y += 7;
+                c.Line(side == 0 ? 10.0f : c.W - 10.0f - wide(text, topSize), 0, topSize, panel, {255, 210, 80, 255}, text);
             }
             // (the lines at the bottom in the middle, going up)
-            int up = 0;
+            // (Detailed's two lines above a fighting game's power gauges)
+            constexpr int kGauges = 22;
+            float up = static_cast<float>(c.H - 1 - (fighting && !watching && showStats > 1 ? kGauges : 0));
             for (const auto &[text, colour] : bottom) {
-                const float width = BoardCanvas::SmallWidth(text) - 1;
-                const float x = (c.W - width) / 2, top = static_cast<float>(c.H - 11 - up);
-                c.Fill(x - 2, top + 3, width + 4, 7, panel);
-                c.Small(x, top + 4, colour, text);
-                up += 8;
+                const overlay::Size size = overlay::Fitting(text, textSize, c.W - 10);
+                const std::vector<std::string> parts = overlay::Lines(text, size, c.W - 10);
+                for (auto it = parts.rbegin(); it != parts.rend(); ++it) {
+                    up -= static_cast<float>(overlay::LineHeight(size));
+                    c.Line(std::floor((static_cast<float>(c.W) - wide(*it, size)) / 2), up, size, panel, colour, *it);
+                }
+                up -= 1;
             }
             // (the chat at the left, above those, the newest lowest; a line too long goes on to the next at a word)
-            float chatY = c.H - 44.0f;
-            const float chatRoom = static_cast<float>(c.W) - 26;
+            const float chatTall = static_cast<float>(overlay::LineHeight(textSize));
+            float chatY = std::min(static_cast<float>(c.H) - 37.0f, up - 2) - chatTall;
+            const int chatRoom = c.W - 26;
             for (const auto &[text, colour] : chatLines) {
-                std::vector<std::string> parts;
-                std::string rest = text;
-                while (BoardCanvas::SmallWidth(rest) > chatRoom && rest.size() > 1) {
-                    size_t cut = rest.size();
-                    while (cut > 1 && BoardCanvas::SmallWidth(rest.substr(0, cut)) > chatRoom) {
-                        cut--;
-                    }
-                    const size_t space = rest.rfind(' ', cut);
-                    if (space != std::string::npos && space > cut / 2) {
-                        cut = space;
-                    }
-                    parts.push_back(rest.substr(0, cut));
-                    rest = "  " + rest.substr(cut < rest.size() && rest[cut] == ' ' ? cut + 1 : cut);
-                }
-                parts.push_back(rest);
-                for (auto it = parts.rbegin(); it != parts.rend(); ++it) {
-                    const float width = BoardCanvas::SmallWidth(*it);
-                    c.Fill(7, chatY - 2, width + 6, 9, panel);
-                    c.Small(10, chatY, colour, *it);
-                    chatY -= 9;
+                const std::vector<std::string> parts =
+                    overlay::Lines(text, textSize, overlay::Width(text, textSize) <= chatRoom ? chatRoom : chatRoom - 2 * overlay::CharWidth(textSize));
+                for (size_t n = parts.size(); n-- > 0;) {
+                    c.Line(10, chatY, textSize, panel, colour, (n ? "  " : "") + parts[n]);
+                    chatY -= chatTall;
                 }
             }
             if (!pausedBy.empty()) {
@@ -730,6 +730,8 @@ private:
     std::vector<ChatLine> chat;
     bool typing = false;
     uint64_t hintUntil = 600;
+    int spectatorsLast = 0; // (how many watch, as last said, and till when it is said)
+    uint64_t spectatorsUntil = 0;
     uint64_t askUntil = 0; // (a tick: the menu's key pressed once, and pressed again before this opens it)
     int rematchesSeen = 0;
     std::string line;

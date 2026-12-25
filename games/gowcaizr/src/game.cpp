@@ -346,6 +346,26 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (from C0 on, but for the shadows' FC; the fighters' are 30 to 3F)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0xC0 && palette != 0xFC; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x30 && palette < 0x40; };
+            // (the middle of the picture, from the middle of the stage: 240 pixels of it to a side)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {(UWord(b, kCameraX) - kZero) / 64, -240, 240, std::max(0, (UWord(b, kCameraY) - kZero) / 64)};
+            };
+            t.aim = [](Board &b, int x, int) {
+                for (int p = 0; p < 2; p++) {
+                    fight::SetWord(b, At(p) + kX, static_cast<uint16_t>(kZero + 16 * (x + (p ? 30 : -30))));
+                }
+            };
+            t.floor = kGroundOnScreen;
+            t.tunes = {0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2D, 0x2E, 0x2F, 0x30, 0x31};
+            return t;
+        }();
+        f.stages = &stages;
         // (the whole stage is loaded into the sprites after 103FA4, as many as 103FA6 says)
         f.stageAtPicture = true;
         f.boardsWalls = true;
