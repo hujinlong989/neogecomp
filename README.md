@@ -17,7 +17,7 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
   Sengoku, King of the Monsters, Magician Lord and Robo Army. Fight farther apart in 16:9 or turn on
   Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
   and disabled online.
-- **Stages from other games** in Garou, Waku Waku 7, Breakers Revenge, The Last Blade 2, KOF '94 to 2002 and SVC Chaos, with
+- **Stages from other games** in Garou, Waku Waku 7, Breakers Revenge, The Last Blade 2, KOF '94 to 2003 and SVC Chaos, with
   more to come: fight on a stage of any of the others, with its music, from your own copy of that game
   ([how](docs/FEATURES.md#stages-from-other-games)).
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to

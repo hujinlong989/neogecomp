@@ -280,30 +280,42 @@ namespace {
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Guard | 1u << HitBox::Push | 1u << HitBox::Throw |
                      1u << HitBox::ShotHurt | 1u << HitBox::ShotAttack;
         // (the routine that tests every throw and attack of the frame)
-        // The stage keeps both 48-column planes in VRAM, activating a
-        // sliding chain of 20 or 21 columns on each scanline.
+        // The stage keeps its planes whole in VRAM, the columns on the picture chained to the first of them there: the main
+        // plane, which goes as the camera does, in 48 columns from 49, 73 or 93 on by the stage, and what is in front of it
+        // (or behind) in the columns from 1 on, of any height; a few stages have a low piece of the ground more, before the
+        // main plane or after it. A chain that reaches an edge of the picture goes on past it.
         f.stageColumns = [](Board &b) {
             auto &video = b.video;
             const auto &v = video.s.vram;
             const int camera = fight::Word(b, kCameraX);
             video.viewLeft = std::clamp(-NeoVideo::kMargin, -camera, 768 - camera - NeoVideo::kWideWidth);
-            for (int first : {1, 73}) {
-                for (int n = first; n < first + 48; ++n) {
-                    if ((v[0x8200 + n] & 127) != 32 || !(v[0x8201 + n] & 64)) {
-                        continue;
-                    }
-                    const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
-                    for (int j = first; j < first + 48; ++j) {
-                        const int px = x + (j - n) * 16;
-                        if ((px >= x && px < 320) || px + 16 <= video.viewLeft || px >= video.viewLeft + NeoVideo::kWideWidth) {
-                            continue;
-                        }
+            constexpr int kNear = 49, kLow = 57, kAfter = 97, kFighters = 121, kLast = 141;
+            int main = 0;
+            for (int n = kLast - 1; n >= 1; --n) { // (the main plane's first, before the others are gone through)
+                const int rows = v[0x8200 + n] & 63;
+                if ((v[0x8200 + n] & 64) || rows < 4 || (n >= kFighters && rows != 32) || !(v[0x8201 + n] & 64)) {
+                    continue;
+                }
+                int count = 1;
+                while (n + count < kLast && (v[0x8200 + n + count] & 64)) {
+                    ++count;
+                }
+                const int x = ((v[0x8400 + n] >> 7) + 128) % 512 - 128;
+                if (n >= kNear && rows == 32) {
+                    main = n - (camera + x) / 16;
+                }
+                const int first = rows == 32 && n >= kNear && main ? main : n < kNear ? 1 : n >= kAfter ? kAfter : kLow;
+                const int end = first == main ? main + 48 : n < kNear ? kNear : n >= kAfter ? kFighters : main;
+                for (int j = first; j < end; ++j) {
+                    const int px = x + (j - n) * 16;
+                    const bool left = j < n && x <= 0 && px + 16 > video.viewLeft;
+                    const bool right = j >= n + count && x + 16 * count >= NeoVideo::kWidth && px < video.viewLeft + NeoVideo::kWideWidth;
+                    if (left || right) {
                         auto &col = video.extra.emplace_back();
                         col.anchor = n;
                         col.x = px;
                         std::copy_n(&v[64 * j], 64, col.words);
                     }
-                    break;
                 }
             }
         };
@@ -330,6 +342,27 @@ namespace {
             }
         };
         f.model = &kof2003::Model(Fighter); // (model_facts.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the panel's words are in the fix layer; the first palettes are the fighters', 7F their shadows)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0xC0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x70; };
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {fight::Word(b, kCameraX), 0, 768 - NeoVideo::kWidth, fight::Word(b, kCameraY)};
+            };
+            t.aim = [](Board &b, int x, int up) {
+                fight::SetWord(b, kCameraX, static_cast<uint16_t>(x));
+                fight::SetWord(b, kCameraY, static_cast<uint16_t>(up));
+                fight::SetWord(b, Fighter(b, 0) + 0x24, static_cast<uint16_t>(x + 130));
+                fight::SetWord(b, Fighter(b, 1) + 0x24, static_cast<uint16_t>(x + 190));
+            };
+            t.floor = 204;
+            for (uint16_t song = 0x21; song <= 0x34; song++) {
+                t.tunes.push_back(song);
+            }
+            return t;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace
