@@ -30,6 +30,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/adk_model.h"
+#include "../../../runtime/adk_guest.h"
 #include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
@@ -235,6 +236,12 @@ namespace {
             fight::SetByte(b, At(p) + kPerson, 0xFF);
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::AdkStages<0x10821A, -160, 160, 0x01A556, 0x01A5C4>();
+            t.tunes = {0x04, 0x06, 0x0A, 0x0B, 0x0C, 0x10, 0x17, 0x18};
+            return t;
+        }();
+        f.stages = &stages;
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests them: projectiles, then the fighters' attacks)

@@ -31,6 +31,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/adk_model.h"
+#include "../../../runtime/adk_guest.h"
 #include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
@@ -243,6 +244,17 @@ namespace {
             fight::SetByte(b, At(p) + kPerson, 0xFF);
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::AdkStages<0x10821A, -160, 160, 0x010740, 0x01079C>();
+            // (in the cage of the last stage the camera stays where it is)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                const int most = fight::Byte(b, kStage) == 28 ? 0 : 160;
+                c = {fight::Word(b, 0x10821A), -most, most, 0};
+            };
+            t.tunes = {0x04, 0x0F, 0x11, 0x13, 0x14, 0x16, 0x18, 0x20, 0x21, 0x22, 0x26, 0x27, 0x29, 0x2A, 0x2F, 0x4E, 0x4F, 0x50};
+            return t;
+        }();
+        f.stages = &stages;
         f.boxes = Boxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::Push | 1u << HitBox::ShotAttack;
         // (where the game tests them: projectiles, then the fighters' attacks)
