@@ -281,7 +281,7 @@ each other.
   own fighter, the clock stops, life and power refill, and the host's training displays (frame data, the frame meter,
   combo damage, input history) show on both screens. T again goes back to versus.
 - **Your own input delay**, as on Fightcade, a **ping** readout, **network stats** (ping, jitter, each player's delay
-  and rollbacks, at the top right) and **chat** during a match.
+  and rollbacks, at the bottom) and **chat** during a match.
 - It connects as Fightcade does: hole punching, the home router's port forward made by the game, and a relay as the
   last resort. Nothing needs setting up on either router. A dropped connection waits for the other player to come back.
 

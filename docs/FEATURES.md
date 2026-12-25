@@ -13,7 +13,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Hit boxes | Hurt, attack, guard, push, throw and throwable boxes, projectiles' hurt boxes and attacks |
 | Cheats | Those of your own files, MAME's and FinalBurn Neo's: [CHEATS.md](CHEATS.md) (and the game's own, in the games that are not fighting games) |
 | Replays | Keep my matches; the replay viewer's controls bar, hit boxes, input display and history, frame data and meter, combo readout |
-| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity |
+| Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity, Overlay text |
 | Arcade monitor | CRT output and CRT screen (a 15 kHz monitor at the board's own rate) |
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
@@ -96,9 +96,10 @@ in `exports/` beside your saves. The menu's **Export** page has their size (1x t
 
 ## Network stats
 
-In an online match, **Network stats** (the Online page) puts small text at the top right, as Fightcade has it: the ping
-and its jitter (how much the time there and back varies), each player's input delay, and the last second's rollbacks
-(how many, and the most frames one went back). Off unless chosen.
+In an online match, **Network stats** (the Online page) puts the match's numbers at the bottom, in place of Ping and
+Input delay. Simple: the ping and JIT, its jitter (how much the time there and back varies). Detailed adds the last second's
+rollbacks (the most frames one went back, and how many) and each player's input delay. Off unless chosen. **Overlay text**
+(Display) is the size of all an online match writes over the game: Small, Medium, Large or Extra large.
 
 ## Everything else
 

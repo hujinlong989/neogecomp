@@ -137,6 +137,10 @@ namespace {
              "input display, the speed, FPS and input lag readouts, the hit boxes and online play's names and notes. Soft is the default, Faint shows "
              "more of the picture, High contrast the most solid. The game's own graphics and the menu are as they are.",
              0, {"Soft", "Faint", "High contrast"}},
+            {"overlay_text", "Display", "Overlay text",
+             "The size of what the port writes over an online match: names, the score, network stats, notices and chat. A line "
+             "that doesn't fit is drawn smaller.",
+             0, {"Medium", "Large", "Extra large", "Small"}},
 #ifdef __ANDROID__
             // (port/touch.h)
             {"touch_controls", "Controls", "Touch controls",
@@ -197,10 +201,10 @@ namespace {
              "which keeps the guesses rollback has to make few.",
              0, {}},
             {"online_stats", "Online", "Network stats",
-             "In an online match, small text at the top right, as Fightcade has it: the ping and its jitter (how much the "
-             "time there and back varies), each player's input delay, and the last second's rollbacks (how many, and the most "
-             "frames one went back).",
-             0, {}},
+             "In an online match, at the bottom of the picture. Simple: the ping and JIT, how much it varies, in ms. Detailed "
+             "adds the last second's rollbacks (the most frames one went back, and how many) and each player's input delay. "
+             "Shown in place of Ping and Input delay.",
+             0, {"Off", "Simple", "Detailed"}},
             {"online_hide_names", "Online", "Hide names",
              "In an online match, the two players' names are not shown at the bottom of the picture.", 0, {}},
             // (by name, after the ToolkitFeature list's: port/main.cpp)
