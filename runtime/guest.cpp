@@ -422,6 +422,11 @@ namespace {
         // (up and down: its ground's line under the fighters' feet, or up to a few pixels lower: they stand further in)
         const int feet = g_host.stages->floor + g.camera.up, ground = there.floor + r.before.up;
         s.down = std::min(ground - feet - std::max(0, there.floor - g_host.stages->floor), 0);
+        // (with the ground's line gone under the picture nothing stands on it that is seen: from there on the stage goes down a
+        // third as far, and less is shown of what it has none of, over its top)
+        if (const int gone = std::max(0, NeoVideo::kHeight + 8 - there.floor); -s.down > gone) {
+            s.down = -gone - (-s.down - gone) / 3;
+        }
         if (g_checking) {
             // (the camera itself: a picture may stop short of it, where a layer of the stage does)
             const int off = std::abs((r.allTheWay ? CameraFor(r.before, wanted) : wanted + NeoVideo::kMargin) - r.before.x);

@@ -119,7 +119,7 @@ void HookTable::Add(uint32_t address, const char *name, HookFn fn) {
 
 void AddHook(uint32_t address, const char *name, HookFn fn) {
     if (g_adding) {
-        for (const char *of : {"wide picture", "wide sprite", "wide thing", "wide column", "wide object"}) {
+        for (const char *of : {"wide picture", "wide sprite", "wide thing", "wide column", "wide object", "stage chosen", "match chosen"}) {
             if (!std::strncmp(name, of, std::strlen(of))) {
                 g_adding->Add(address, name, fn);
             }

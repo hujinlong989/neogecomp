@@ -51,7 +51,8 @@ using HookFn = bool (*)(M68K &c);
 void AddHook(uint32_t address, const char *name, HookFn fn);
 void ClearHooks();
 // The hooks of a game whose board is run beside the program's own (runtime/guest.h; M68K::otherHooks): those `add` puts there
-// whose names say that they are about what the wider picture shows (its walls and camera are none of a guest's)
+// whose names say that they are about what the wider picture shows (its walls and camera are none of a guest's), or that they
+// set the stage chosen for a match
 struct HookTable {
     struct Hook {
         uint32_t address;
