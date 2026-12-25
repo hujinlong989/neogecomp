@@ -352,7 +352,7 @@ namespace {
             z.y = 208.0f;
             return true;
         };
-        f.stageColumns = fight::SamshoStage<40, 0x103368>;
+        f.stageColumns = fight::SamshoStage<40, true>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
