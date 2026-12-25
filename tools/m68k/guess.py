@@ -20,6 +20,9 @@ import m68k
 
 MIN_INSTRUCTIONS = 3
 MAX_TRIAL = 400
+# (A list of sprites whose attribute words are small, 0005 say, decodes as thousands of ori.b #n,d5 in a row, more than a
+# compiler gets through in minutes: Magician Lord's hack. No routine has this many one after another)
+MAX_ORI = 64
 
 
 class Guesser:
@@ -33,6 +36,7 @@ class Guesser:
     def trial(self, start):
         """The instructions reached from start that are not known yet; None if it does not decode as code"""
         trial = {}
+        oris = 0
         stack = [start]
         while stack:
             a = stack.pop()
@@ -43,8 +47,12 @@ class Guesser:
                 if insn.text == "?":
                     return None
                 trial[a] = insn
+                if self.mem[a] == 0 and self.mem[a + 1] < 8:
+                    oris += 1
+                else:
+                    oris = 0
                 if len(trial) > MAX_TRIAL:
-                    return trial
+                    return trial if oris <= MAX_ORI else None
                 if insn.flow in ("next", "cond", "dbcc", "call", "calli", "end"):
                     if insn.flow in ("cond", "dbcc", "call"):
                         stack.append(insn.target)
