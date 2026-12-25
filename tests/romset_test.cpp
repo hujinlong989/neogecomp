@@ -18,7 +18,11 @@ int main(int argc, char **argv) {
     std::stringstream text;
     text << in.rdbuf();
     std::string message;
-    const bool ok = neogecomp::CheckSetFor(text.str().c_str(), argv[2], message);
+    neogecomp::SetLacks lacks;
+    const bool ok = neogecomp::CheckSetFor(text.str().c_str(), argv[2], message, &lacks);
     printf("%s\n", ok ? "usable" : message.c_str());
+    if (!ok && lacks.board) {
+        printf("only the board's files are missing: %s\n", lacks.file.c_str());
+    }
     return ok ? 0 : 1;
 }
