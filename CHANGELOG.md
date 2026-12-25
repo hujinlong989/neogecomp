@@ -14,6 +14,8 @@
   pixels, so they read on a CRT too, each letter with a dark outline.
 - **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
   the rollbacks and the input delay. The spectator count shows for a few seconds as someone comes or goes.
+- **The King of Fighters '99's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
+  soundtrack from your own disc, as in the fourteen games that had it. The fights' songs loop without a break.
 
 ## 1.1.0
 
