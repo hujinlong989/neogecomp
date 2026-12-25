@@ -56,6 +56,8 @@ struct Facts {
     // Hit boxes (all kinds the game reports, with bitmask `boxKinds` of 1u << HitBox::Kind)
     void (*boxes)(const Board &b, std::vector<HitBox> &out) = nullptr;
     unsigned boxKinds = 0;
+    // The game's hooks shoot the way Aim(b, side) says while the player goes another (offers Twin stick)
+    bool twinStick = false;
     // Score attack: player 1's score as shown on screen (decimal)
     uint32_t (*score)(const Board &b) = nullptr;
     // Widescreen (offered when set): what a frame of a stage needs of it, or false for the board's own picture
@@ -78,6 +80,13 @@ bool Protected(const Board &b);
 int SkippingTo(const Board &b);
 bool PointAhead(const Board &b);
 int StartWeapon(const Board &b);
+//   AimShoots(...)  : called where the game reads a player's pad, with the bytes it is about to read (the pad the frame
+//                     before and now) and the buttons it last took as held: takes the second stick's way for the frame
+//                     (Aim), and while there is one taps Shot, as fast as the games fire. `grenade`: the button that
+//                     throws one, pressed for the player once a burst is over (`shooting`: the player is in one)
+//   Aim(b, side)    : the way `side` (0, 1) aims, 0 for none or 1 to 8 clockwise from up
+void AimShoots(Board &b, int side, uint8_t &before, uint8_t &now, uint8_t taken, uint8_t grenade, bool shooting);
+uint32_t Aim(const Board &b, int side);
 // The place chosen in Start in the stage at (Facts::points, 0-based), or -1: for a game that sets a stage up at the place
 // itself, as it begins (games/mslug3)
 int ChosenPoint(const Board &b);
