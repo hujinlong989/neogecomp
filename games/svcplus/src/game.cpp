@@ -4,5 +4,7 @@
 // keeps and whose code is where it was.
 // (it is at its select screen 2 frames later)
 #define NEOGECOMP_SELECT_AFTER_JOIN 662
+// (its program is without the 1 MB that comes before SVC's banks)
+#define NEOGECOMP_BANKS_SOONER 0x100000
 
 #include "../../svc/src/game.cpp"

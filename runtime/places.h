@@ -41,6 +41,17 @@ constexpr int PressFrames(int frames) {
 }
 #endif
 
+// Where a bank of the program is in the ROM, in a hack whose banks are so many bytes sooner than its game's
+#ifdef NEOGECOMP_BANKS_SOONER
+constexpr uint32_t BankAt(uint32_t place) {
+    return place - NEOGECOMP_BANKS_SOONER;
+}
+#else
+constexpr uint32_t BankAt(uint32_t place) {
+    return place;
+}
+#endif
+
 // model::Description::walk in a hack whose cursor stays on a fighter once picked
 #ifdef NEOGECOMP_WALK_SELECT
 constexpr bool kWalkSelect = true;
