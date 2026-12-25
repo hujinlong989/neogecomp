@@ -177,7 +177,8 @@ checked against their SHA-256: `port/libchdr.cmake`, `port/vorbis.cmake`) and co
 release carries their licences in `licenses/`.
 
 Which track of each disc a game's music commands play, the tracks' loop points and how each loop is joined, and the
-discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`) are from the titles of strygo's
+discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`; not The King of Fighters '99's, worked out
+from its disc) are from the titles of strygo's
 **[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the
 cartridge games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
 

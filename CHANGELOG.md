@@ -4,6 +4,8 @@
 
 - **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
+- **The King of Fighters '99's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
+  soundtrack from your own disc, as in the fourteen games that had it. The fights' songs loop without a break.
 
 ## 1.1.0
 

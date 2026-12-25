@@ -189,7 +189,11 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
         looped[song.track] = looped[song.track] || !song.once;
     }
     const std::string which = std::string("It needs the Neo Geo CD disc ") + cd.disc + " (or another region's with the same music).";
-    for (int number : wanted) {
+    std::set<int> needed = wanted; // (and the second tracks of the songs in two)
+    for (const auto &next : cd.next) {
+        needed.insert(next.with);
+    }
+    for (int number : needed) {
         const auto expected = std::find_if(cd.tracks.begin(), cd.tracks.end(), [&](const auto &t) { return t.number == number; });
         const CdAudio::Track *track = image.Find(number);
         if (!track || !track->audio) {
@@ -224,9 +228,26 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
                 failed = "This disc's track " + std::to_string(number) + " can't be read.";
                 return;
             }
-            const auto expected = std::find_if(cd.tracks.begin(), cd.tracks.end(), [&](const auto &t) { return t.number == number; });
-            const uint32_t crc = static_cast<uint32_t>(crc32(0, reinterpret_cast<const Bytef *>(pcm.data()),
-                                                             static_cast<uInt>(pcm.size() * sizeof(int16_t))));
+            // (whether a track's samples are the ones listed)
+            const auto listed = [&](int track, const std::vector<int16_t> &data) {
+                const auto expected = std::find_if(cd.tracks.begin(), cd.tracks.end(), [&](const auto &t) { return t.number == track; });
+                return expected == cd.tracks.end() ||
+                       expected->crc == static_cast<uint32_t>(crc32(0, reinterpret_cast<const Bytef *>(data.data()),
+                                                                    static_cast<uInt>(data.size() * sizeof(int16_t))));
+            };
+            bool alike = listed(number, pcm);
+            const auto second = std::find_if(cd.next.begin(), cd.next.end(), [&](const auto &n) { return n.track == number; });
+            if (second != cd.next.end()) {
+                std::vector<int16_t> rest;
+                if (!image.Read(second->with, rest) || 2 * size_t{second->at} > pcm.size() || 2 * size_t{second->from} > rest.size()) {
+                    std::lock_guard<std::mutex> hold(lock);
+                    failed = "This disc's track " + std::to_string(second->with) + " can't be read.";
+                    return;
+                }
+                alike = listed(second->with, rest) && alike;
+                pcm.resize(2 * size_t{second->at});
+                pcm.insert(pcm.end(), rest.begin() + static_cast<std::ptrdiff_t>(2 * size_t{second->from}), rest.end());
+            }
             const size_t samples = pcm.size() / 2;
             const auto loop = std::find_if(cd.loops.begin(), cd.loops.end(), [&](const auto &l) { return l.track == number; });
             std::vector<std::pair<std::string, std::string>> tags;
@@ -266,7 +287,7 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
                 failed = "The file " + TrackFile(number) + " can't be written in " + folder + ".";
                 return;
             }
-            if (expected != cd.tracks.end() && crc != expected->crc) {
+            if (!alike) {
                 unlike.push_back(number);
             }
             say("Made " + TrackFile(number) + " (" + std::to_string(++done) + " of " + std::to_string(tracks.size()) + ")");

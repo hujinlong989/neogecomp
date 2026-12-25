@@ -48,9 +48,9 @@ music is on or off.
 
 ## The Neo Geo CD version's soundtrack, from your own disc
 
-Fourteen of the games came out on the Neo Geo CD with arranged music played from the disc's audio tracks: Art of
+Fifteen of the games came out on the Neo Geo CD with arranged music played from the disc's audio tracks: Art of
 Fighting 3, Breakers, Fatal Fury, Fatal Fury 2, Fatal Fury Special, Fatal Fury 3, Real Bout Fatal Fury, The King of
-Fighters '94 (and its Team Edit), The King of Fighters '95, Samurai Shodown II and Super Sidekicks 1 to 3. For these,
+Fighters '94 (and its Team Edit), The King of Fighters '95 and '99, Samurai Shodown II and Super Sidekicks 1 to 3. For these,
 the game's page has **From a Neo Geo CD…** under Sound. Choose your dump of the disc: its `.cue` sheet (the `.bin`
 files beside it), a `.zip` or `.7z` holding them, or a `.chd`. The launcher has the game read the music tracks,
 check them against the disc's checksums and write them as Ogg Vorbis files into a `Neo Geo CD soundtrack` folder in
@@ -69,6 +69,6 @@ works too. A dump whose tracks are the right length but don't match the checksum
 loops may be a little off.
 
 Which track each command plays, and the loops, come from strygo's [NG+](https://arcadepatches.com/ng-plus/), which
-does the same for these games on the MiSTer.
+does the same for these games on the MiSTer. The King of Fighters '99's were worked out from its disc.
 
 No music is included, and this project can't help you get any: use files you made from discs you own.

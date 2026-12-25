@@ -131,10 +131,17 @@ struct CdSoundtrack {
         Join join;
         int16_t shift;
     };
+    // A song in two tracks (KOF '99's fights): at sample `at` of `track` it goes on at sample `from` of `with`, the same
+    // music there; the loop's places count on into it.
+    struct Next {
+        uint8_t track, with;
+        uint32_t at, from;
+    };
     const char *disc = nullptr; // the disc's name, as Redump has it
     std::vector<Track> tracks;
     std::vector<Song> songs;
     std::vector<Loop> loops;
+    std::vector<Next> next;
     int volume = 100;   // (percent) every song, against the board's sound effects
     float blend = 1.0f; // (seconds)
 };
