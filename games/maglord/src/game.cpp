@@ -20,6 +20,7 @@
 // from its end back: bit 1 it harms, bit 2 or 3 it
 // can be shot, bit 5 a thing to take (02E894). The player and its shots are tested by the box around them.
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "../../../runtime/screens.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
@@ -33,15 +34,15 @@ namespace {
     using runngun::Word;
 
     constexpr uint32_t kMode = 0x100C04, kStage = 0x100C05, kLevel = 0x100C63, kScores = 0x100CA0, kTurn = 0x103820;
-    constexpr uint32_t kPlayers[2] = {0x103B00, 0x103C00}, kHealth = 0x07, kSafe = 0x09;
+    constexpr uint32_t kPlayers[2] = {At(0x103B00), At(0x103C00)}, kHealth = 0x07, kSafe = 0x09;
     constexpr uint32_t kObjects = 0x104000, kObjectSize = 0x80, kShots = 0x104100, kEnemies = 0x104A00, kEnemyCount = 59;
-    constexpr uint32_t kHealthTable = 0x014D5E, kBoxTable = 0x03F4FC;
+    constexpr uint32_t kHealthTable = At(0x014D5E), kBoxTable = At(0x03F4FC);
     constexpr uint32_t kBiosMode = 0x10FDAF, kBiosPlayers = 0x10FDB6;
     constexpr uint8_t kPlaying = 1;
     constexpr uint64_t kBooted = 300;
     constexpr int kStages = 8;
 
-    constexpr uint32_t kNewGamePc = 0x00C07A; // a new game's stage read: the first shows How to play before it
+    constexpr uint32_t kNewGamePc = At(0x00C07A); // a new game's stage read: the first shows How to play before it
 
     bool InGame(const Board &b) {
         return b.l.cartVectors && b.frame >= kBooted && Byte(b, kBiosMode) == 2 &&
