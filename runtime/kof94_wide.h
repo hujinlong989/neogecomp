@@ -2,12 +2,14 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "native68k.h"
 
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // Both '94 editions use the same 43..277 test and separate stores for
 // walking and forced movement. Leave the physical ends of the map intact.
@@ -93,4 +95,5 @@ inline void Kof94Stage(Board &b) {
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

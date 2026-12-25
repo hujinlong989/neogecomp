@@ -21,6 +21,7 @@
 //   109EC5, 109EC7   1 once each side's character is chosen at the select screen
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
+#include "../../../runtime/aof_guest.h"
 #include "../../../runtime/aof_model.h"
 #include "../../../runtime/native68k.h"
 #include "songs.h"
@@ -148,6 +149,12 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::AofStages<0x04, 0x109784, 0x109788, 0x1097D0, 48>();
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28};
+            return t;
+        }();
+        f.stages = &stages;
         f.fighting = Fighting;
         f.selectClock = 0x109EB4;
         f.selectAfterJoin = 60; // (player 2 comes in during the How to play, which gives way to the select screen)

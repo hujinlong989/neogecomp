@@ -16,6 +16,8 @@
 //                                      file.program the program it had mapped (sm1 or m1)
 //   --state-log FILE                   each frame's hash of the whole board's saved state (every chip, every register)
 //   --dump FRAME:file                  work RAM after that frame
+//   --dump-video FRAME:file            video RAM after that frame (68 KB, words with the high byte first), then the
+//                                      palettes in use: for finding what a game's sprites are
 //   --ramlog FILE F1-F2                work RAM after each frame F1..F2, 64 KB a frame (as the MiSTer core's simulation writes it)
 //   --save-state FRAME:file / --load-state file
 //   --match CHARACTER:STAGE:FILE       in a fighting game, after --training: player 1 made that character and the match
@@ -28,6 +30,7 @@
 //                                      the board run to its select screen with the controls the game gives (--features)
 //   --command FRAME:WHICH              the menu's command WHICH of the game's (Game::commands), before that frame; at frame
 //                                      0 one that begins a mode, in place of --training's (--training)
+//   --begin                            as Begin now: the board begins at the stage --feature start_stage chose (--features)
 //   --saves DIR                        the folder the game's own files go under (the model viewer's exports)
 //   --give-person FRAME:SIDE           before that frame, a side the computer plays (0 or 1) made a person's as Coin does
 //                                      in a match replay (Game::givenToPerson): that side's --press must then move it
@@ -36,6 +39,10 @@
 //                                      as at full size (Game::hitBoxesUnzoomed; none for a game that does not zoom),
 //                                      work RAM, all of VRAM and the picture's sprite by pixel
 //                                      (NeoVideo::spriteOwners: the checks' tools/check_zoom_boxes.py)
+//   --stage NAME                       fight on another game's stage (runtime/guest.h): its name in the settings file, as
+//                                      wakuwak7-1, "random", with --guest ID=PATH a guest's ROM set (none: --rom's folder)
+//   --stage-check                      the other stage waited for, and at the end how well its camera kept with the
+//                                      game's; fails if it was not shown or did not
 //   --no-overlay                       KOF '98's cartridge as the MiSTer core has it: no overlay at 000100
 //   --dump-program FILE / --dump-bios FILE   the translators' images (the program's first MB; the BIOS): then quits
 //   --z80-ramlog FILE F1-F2            after each frame F1..F2: the Z80's RAM (F800-FFFF, 2 KB), for timing songs
@@ -47,6 +54,7 @@
 #include "../machine/neogeo.h"
 #include "../machine/read_file.h"
 #include "../runtime/game.h"
+#include "../runtime/guest.h"
 #include "../runtime/model.h"
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
@@ -77,11 +85,11 @@ int main(int argc, char **argv) {
     bool features = false, noOverlay = false, aesMode = false;
     std::string programPath, biosPath, setFolder, ramLogPath, boxLogPath, z80LogPath;
     uint64_t ramFrom = 0, ramTo = 0, boxFrom = 0, boxTo = 0, z80From = 0, z80To = 0;
-    bool training = false;
+    bool training = false, begin = false;
     int onlySong = -1;
     uint32_t autoSeed = 0;
     std::vector<std::pair<std::string, int>> setFeatures;
-    std::map<uint64_t, std::string> shots, splits, dumps, saveStates, given;
+    std::map<uint64_t, std::string> shots, splits, dumps, videoDumps, saveStates, given;
     struct Press {
         uint64_t from, count;
         uint32_t p1, p2, system;
@@ -94,7 +102,8 @@ int main(int argc, char **argv) {
     };
     std::vector<Poke> pokes;
     int matchCharacter = 0, matchStage = 0;
-    std::string matchFile;
+    std::string matchFile, stageName;
+    bool stageCheck = false;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         auto next = [&]() -> std::string {
@@ -109,7 +118,15 @@ int main(int argc, char **argv) {
             const size_t colon = v.find(':');
             into[strtoull(v.c_str(), nullptr, 10)] = v.substr(colon + 1);
         };
-        if (a == "--rom" || a == "--roms") {
+        if (a == "--stage") {
+            stageName = next();
+            features = true;
+        } else if (a == "--stage-check") {
+            stageCheck = true;
+        } else if (a == "--guest") {
+            const std::string v = next();
+            guest::SetFor(v.substr(0, v.find('=')), v.substr(v.find('=') + 1));
+        } else if (a == "--rom" || a == "--roms") {
             romFolder = next();
         } else if (a == "--ramlog") {
             ramLogPath = next();
@@ -129,6 +146,8 @@ int main(int argc, char **argv) {
         } else if (a == "--training") {
             training = true;
             features = true;
+        } else if (a == "--begin") {
+            begin = features = true;
         } else if (a == "--saves") {
             SetSavesDir(next());
         } else if (a == "--command") {
@@ -167,6 +186,8 @@ int main(int argc, char **argv) {
             frameAnd(splits);
         } else if (a == "--dump") {
             frameAnd(dumps);
+        } else if (a == "--dump-video") {
+            frameAnd(videoDumps);
         } else if (a == "--save-state") {
             frameAnd(saveStates);
         } else if (a == "--give-person") {
@@ -231,6 +252,32 @@ int main(int argc, char **argv) {
         }
     }
 
+    guest::SetsIn(romFolder);
+    guest::Look();
+    guest::Check(stageCheck);
+    // (random, or a game's id: any of its; or one of its stages)
+    if (const size_t of = FeatureIndex("guest_game"); !stageName.empty() && of < AllFeatures().size()) {
+        const std::vector<std::string> &games = AllFeatures()[of].ids;
+        const auto game = std::find(games.begin(), games.end(), stageName.substr(0, stageName.find('-')));
+        if (game != games.end()) {
+            setFeatures.push_back({"guest_game", static_cast<int>(game - games.begin())});
+            stageName = stageName.find('-') == std::string::npos ? "" : stageName;
+        }
+    }
+    if (!stageName.empty()) {
+        const size_t at = FeatureIndex("guest_stage");
+        const std::vector<std::string> ids = at < AllFeatures().size() ? AllFeatures()[at].ids : std::vector<std::string>{};
+        const auto it = std::find(ids.begin(), ids.end(), stageName);
+        if (it == ids.end()) {
+            fprintf(stderr, "no stage %s; there are:", stageName.c_str());
+            for (const std::string &id : ids) {
+                fprintf(stderr, " %s", id.c_str());
+            }
+            fprintf(stderr, "\n");
+            return 2;
+        }
+        setFeatures.push_back({"guest_stage", static_cast<int>(it - ids.begin())});
+    }
     GameConfig config;
     std::string error;
     if (configPath.empty()) {
@@ -350,6 +397,9 @@ int main(int argc, char **argv) {
             const auto first = std::find_if(commands.begin(), commands.end(), [](const auto &c) { return c.first == 0; });
             ThisGame().command(first == commands.end() ? 0 : first->second);
         }
+        if (begin && ThisGame().beginNow) {
+            ThisGame().beginNow();
+        }
         if (ThisGame().start) {
             ThisGame().start(*board);
         }
@@ -458,7 +508,7 @@ int main(int argc, char **argv) {
         }
         // (a run unseen to where a mode begins: the game's controls, as the port gives them)
         bool onTheWay = false;
-        if (training && ThisGame().unseen) {
+        if ((training || begin) && ThisGame().unseen) {
             if (const int bits = ThisGame().unseen(*board, values); bits >= 0) {
                 onTheWay = true;
                 board->inputs[0] = static_cast<uint32_t>(bits) & 0xFFFFu;
@@ -475,7 +525,7 @@ int main(int argc, char **argv) {
                     frames = f + 1 - first;
                 }
             } else {
-                readyFor = 0;
+                readyFor = std::max(0, readyFor - 30); // (one frame a second not ready, as Savage Reign's held clock has it, is no matter)
                 if (f + 1 - first == frames) { // (a clock that stands still never says so: the last frame asked for, then)
                     printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
                     saveStates[f + 1] = matchFile;
@@ -509,6 +559,7 @@ int main(int argc, char **argv) {
         if (const char *every = getenv("NEOGECOMP_PC_EVERY"); every && done % strtoull(every, nullptr, 10) == 0) {
             printf("frame %llu pc %06X\n", static_cast<unsigned long long>(done), board->cpu.pc);
         }
+        guest::MixSound(*board, board->SoundOut());
         if (!wavPath.empty()) {
             wav.insert(wav.end(), board->SoundOut().begin(), board->SoundOut().end());
         }
@@ -634,6 +685,19 @@ int main(int argc, char **argv) {
                 fclose(out);
             }
         }
+        if (const auto it = videoDumps.find(done); it != videoDumps.end()) {
+            if (FILE *out = fopen(it->second.c_str(), "wb")) {
+                const auto words = [out](const uint16_t *from, size_t count) {
+                    for (size_t n = 0; n < count; n++) {
+                        fputc(from[n] >> 8, out);
+                        fputc(from[n] & 0xFF, out);
+                    }
+                };
+                words(board->video.s.vram, 0x8800);
+                words(board->video.s.palette[board->video.s.paletteBank], 0x1000);
+                fclose(out);
+            }
+        }
         if (const auto it = saveStates.find(done); it != saveStates.end()) {
             std::vector<uint8_t> bytes, packed;
             Archive ar(bytes, true);
@@ -753,6 +817,9 @@ int main(int argc, char **argv) {
             fwrite(board->backup.data(), 1, board->backup.size(), f);
             fclose(f);
         }
+    }
+    if (stageCheck && !guest::Report(stdout)) {
+        return 1;
     }
     return 0;
 }

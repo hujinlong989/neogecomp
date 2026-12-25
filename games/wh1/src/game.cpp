@@ -29,6 +29,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/adk_model.h"
+#include "../../../runtime/adk_guest.h"
 #include "../../../runtime/adk_wide.h"
 #include "songs.h"
 
@@ -206,6 +207,12 @@ namespace {
         // (its How to play, then the character select, shown 2345 frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2420;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::AdkStages<0x10821A, -96, 96, 0x00C966, 0x00C9EC, 0x80, true>();
+            t.tunes = {0x04, 0x05, 0x06, 0x0A, 0x0B, 0x0C, 0x0F, 0x10, 0x11, 0x12};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectClock = 0x10C209;
         f.selectClockFirst = 1;
         f.chosen = [](const Board &b, int p) { return Long(b, kCursors[p] + kRoutine) != kCursorRoutine; };

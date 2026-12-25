@@ -27,6 +27,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/places.h"
+#include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
@@ -364,6 +365,12 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = fight::SamshoStages<kBlocks, kCameraLeft, kCameraY, kZoomX>();
+            s.tunes = {0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x41, 0x42, 0x43};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

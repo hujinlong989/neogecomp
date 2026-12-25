@@ -6,6 +6,7 @@
 // (games/breakrev/src/game.cpp), verified in this game's own code and memory: its box test (1D536, run for both
 // fighters from 1D376), its projectiles' test (254C8), its round loop (1BD52, intro 1F748, fight 1F9CC, after a KO
 // 2010E) and its fighter blocks (107140 and 1076A0, 560 bytes apart).
+#include "../../../runtime/breakers_model.h"
 #include "../../../runtime/breakers_wide.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
@@ -218,6 +219,12 @@ namespace {
             }
         };
         f.model = &breakers::Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = breakers::TheStages();
+            s.tunes = {0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

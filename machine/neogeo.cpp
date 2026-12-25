@@ -733,10 +733,14 @@ void NeoGeo::Redraw() {
     if (noPicture) {
         return;
     }
+    if (video.stage.ready) {
+        video.stage.ready(video.stage.of); // (another game's stage: its picture done, and where it goes now)
+    }
     static NeoVideo copy;
     copy = video;
     copy.beforeScene = nullptr; // (its scenery is made already)
     copy.parts.made = nullptr;
+    copy.stage.ready = nullptr;
     for (int line = 0; line < NeoVideo::kLines; line++) {
         copy.s.line = line;
         copy.LineBegin();

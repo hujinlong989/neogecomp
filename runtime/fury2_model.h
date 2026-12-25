@@ -14,10 +14,12 @@
 // action's frames are, a word each.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "fury_model.h"
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 struct Fury2Model {
     uint32_t rows = 0;  // the characters' tables of rows, a long each
@@ -179,4 +181,5 @@ inline model::Description Fury2Description(const Fury2Model &f) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

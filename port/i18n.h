@@ -8,6 +8,7 @@
 
 #include "../recomp-common/i18n.h"
 #include "i18n_es.h"
+#include "i18n_ko.h"
 #include "i18n_pt_br.h"
 
 namespace port {
@@ -16,6 +17,7 @@ inline void AddTranslations() {
     static const bool added = [] {
         recomp::i18n::Add("pt-BR", kPortuguese);
         recomp::i18n::Add("es", kSpanish);
+        recomp::i18n::Add("ko", kKorean);
         return true;
     }();
     (void)added;

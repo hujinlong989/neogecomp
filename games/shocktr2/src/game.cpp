@@ -46,6 +46,7 @@ namespace {
     constexpr uint32_t kListEBullets = 0x108A8A;
 
     constexpr uint32_t kBiosP1Active = 0x10FDB6, kBiosP2Active = 0x10FDB7;
+    constexpr uint32_t kBiosPads = 0x10FD94; // (the BIOS's reading of the pads, 6 bytes a player: +1 the frame before's, +2 now's)
 
     // A stage's load: its script by kStage from the table at 0C0000
     constexpr uint32_t kLoadStagePc = 0x01B526;
@@ -257,6 +258,97 @@ namespace {
         return 0;
     }
 
+    // ---- Twin stick: the second stick's aim (runngun::Aim) ----
+    // The game has the way a soldier goes (+0xA6 of its object) and the way it shoots (+0x1A6, turning to +0x1A8; its
+    // shots' at +0x56 of the player's) apart already: Shot tapped while walking keeps the aim and lets the feet go
+    // where they will. An aim is Shot tapped (runngun::AimShoots), its way set by the second stick instead of the first.
+    constexpr uint32_t kReadPad = 0x00FD56;      // a player's pad copied from the BIOS's bytes (a1) to the game's (a0)
+    constexpr uint32_t kShootStanding = 0x00D72A; // a soldier on foot shooting, standing (a3 its player, a4 its object)
+    constexpr uint32_t kShootWalking = 0x00D750;  // ... and walking
+    constexpr uint32_t kHoldStanding = 0x00D792, kHoldWalking = 0x00D7A0; // ... and between two shots, the aim held (+0x1A6 as it was)
+    constexpr uint32_t kStanding = 0x00D6C6, kWalking = 0x00D6E4;         // ... and not shooting (the aim the feet's way)
+    constexpr uint32_t kShootStandingOn = 0x00D748, kShootWalkingOn = 0x00D768; // (past where each takes the feet's way)
+    constexpr uint32_t kButtonsSetting = 0x10FD91; // (a board setting: B the grenade and C the roll, or the other way)
+    constexpr uint32_t kSlantStage = 0x108F96; // (negative: the stage's diagonals are the second set)
+
+    // The game's own angles for the eight ways, clockwise from up (its table at 00D566)
+    uint16_t AimAngle(const Board &b, uint32_t aim) {
+        static constexpr uint16_t kWays[2][8] = {{0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70},
+                                                 {0x00, 0x09, 0x20, 0x37, 0x40, 0x49, 0x60, 0x77}};
+        return kWays[SWord(b, kSlantStage) < 0 ? 1 : 0][(aim - 1) & 7];
+    }
+
+    int SideOf(const M68K &c) {
+        return (c.a[4] & 0xFFFFFFu) == kP1Obj ? 0 : (c.a[4] & 0xFFFFFFu) == kP2Obj ? 1 : -1;
+    }
+
+    bool ReadPadHook(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const uint32_t pad = c.a[1] & 0xFFFFFFu;
+        const int side = pad == kBiosPads ? 0 : pad == kBiosPads + 6 ? 1 : -1;
+        if (side >= 0 && InStage(b)) {
+            // (both the BIOS's bytes, of the frame before and of now; the game's player at a0: +4 what it last took as
+            // held, +0x4E what it is doing, 8 to F shooting, and +0x58 whether another thing may begin)
+            const uint32_t player = c.a[0];
+            const bool shooting = (Word(b, player + 0x4E) & 0xF8u) == 8 && Byte(b, player + 0x58) == 0;
+            const uint8_t grenade = Byte(b, kButtonsSetting) ? kInButton2 : kInButton3;
+            runngun::AimShoots(b, side, b.ram[(pad + 1) & 0xFFFF], b.ram[(pad + 2) & 0xFFFF], Byte(b, player + 4), grenade, shooting);
+        }
+        return false;
+    }
+
+    // The way shot set as the game's code here sets it from the feet's, then on in that code past it
+    bool ShootHook(M68K &c, uint32_t pose, uint32_t on, bool standing) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = SideOf(c);
+        const uint32_t aim = side < 0 ? 0 : runngun::Aim(b, side);
+        if (!aim) {
+            return false;
+        }
+        const uint16_t angle = AimAngle(b, aim);
+        const uint32_t object = c.a[4], player = c.a[3];
+        if (standing) {
+            SetWord(b, object + 0xA6, angle); // (the feet too: nothing else turns them)
+            SetWord(b, object + 0x1A6, angle);
+        }
+        SetWord(b, object + 0x1A8, angle);
+        SetWord(b, player + 0x56, angle);
+        c.d[0] = (c.d[0] & 0xFFFF0000u) | pose;
+        c.pc = on;
+        return true;
+    }
+    bool ShootStandingHook(M68K &c) {
+        return ShootHook(c, 0x26, kShootStandingOn, true);
+    }
+    bool ShootWalkingHook(M68K &c) {
+        return ShootHook(c, 0x28, kShootWalkingOn, false);
+    }
+
+    bool HoldHook(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = SideOf(c);
+        if (const uint32_t aim = side < 0 ? 0 : runngun::Aim(b, side)) {
+            SetWord(b, c.a[4] + 0x1A6, AimAngle(b, aim)); // (which the game's code here reads)
+        }
+        return false;
+    }
+
+    // (a slow weapon's next shot not ready: the aim held meanwhile, not the feet's way again)
+    bool RestHook(M68K &c, uint32_t held) {
+        const int side = SideOf(c);
+        if (side < 0 || !runngun::Aim(static_cast<Board &>(c.bus), side)) {
+            return false;
+        }
+        c.pc = held;
+        return true;
+    }
+    bool StandingHook(M68K &c) {
+        return RestHook(c, kHoldStanding);
+    }
+    bool WalkingHook(M68K &c) {
+        return RestHook(c, kHoldWalking);
+    }
+
     runngun::Facts Facts() {
         runngun::Facts f;
         f.stages = {"Stage 1", "Stage 2 (quarry)", "Stage 2 (riverside)", "Stage 3 (convoy)", "Stage 3 (street)", "Stage 4", "Stage 5", "Last stage"};
@@ -265,11 +357,19 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kLoadStagePc, "load stage", LoadStageHook);
+                AddHook(kReadPad, "read pad", ReadPadHook);
+                AddHook(kShootStanding, "shoot standing", ShootStandingHook);
+                AddHook(kShootWalking, "shoot walking", ShootWalkingHook);
+                AddHook(kHoldStanding, "aim held standing", HoldHook);
+                AddHook(kHoldWalking, "aim held walking", HoldHook);
+                AddHook(kStanding, "standing", StandingHook);
+                AddHook(kWalking, "walking", WalkingHook);
                 AddHook(kPlayerTestPc, "player hit test", PlayerTestHook);
             }
         };
         f.stage = CurrentStage;
         f.inStage = InStage;
+        f.twinStick = true;
         f.inGame = InGame;
         f.unseenTo = UnseenTo;
         f.invincible = [](Board &, bool) {}; // (PlayerTestHook)

@@ -13,6 +13,7 @@
 // does all the fighters do only draws them so.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -20,6 +21,7 @@
 #include <vector>
 
 namespace neogecomp::lastblade {
+inline namespace NEOGECOMP_ONE_GAME {
 
 using fight::Byte;
 using fight::SetByte;
@@ -280,6 +282,24 @@ namespace engine {
     }
 } // namespace engine
 
+// The stages in other games, and theirs in it (runtime/guest.h), but for the tunes: the stages' palettes are below 60, D0 the
+// shadows', 60 to C0 the fighters'
+inline guest::Stages TheStages() {
+    using namespace engine;
+    guest::Stages s;
+    s.scenery = [](int, uint8_t palette) { return palette < 0x60; };
+    s.fighter = [](int, uint8_t palette) { return palette >= 0x60 && palette <= 0xC0; };
+    s.camera = [](const Board &b, guest::Camera &c) { c = {Word(b, At().cameraX), 0, 2 * kMiddle - NeoVideo::kWidth, Word(b, At().cameraY)}; };
+    s.aim = [](Board &b, int x, int up) {
+        SetWord(b, At().cameraX, static_cast<uint16_t>(x));
+        SetWord(b, At().cameraY, static_cast<uint16_t>(up));
+        SetWord(b, Block(b, 0) + At().x, static_cast<uint16_t>(x + 130));
+        SetWord(b, Block(b, 1) + At().x, static_cast<uint16_t>(x + 190));
+    };
+    s.floor = kGround;
+    return s;
+}
+
 // The description but for its names and how the select has chosen (the last asks whether both sides have, their characters
 // and their styles: the select screen's own pictures follow the cursors until then)
 inline model::Description Describe(const Places &places, bool (*chosen)(const Board &)) {
@@ -328,4 +348,5 @@ inline model::Description Describe(const Places &places, bool (*chosen)(const Bo
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::lastblade

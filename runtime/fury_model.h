@@ -14,12 +14,14 @@
 // frame. Either way a frame's flags say whether the action ends with it or goes round to its beginning.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
 #include <vector>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 struct FuryModel {
     uint32_t rows = 0;  // the characters' tables of rows, a long each
@@ -290,4 +292,5 @@ inline model::Description FuryDescription(const FuryModel &f) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

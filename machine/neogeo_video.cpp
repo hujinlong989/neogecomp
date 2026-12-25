@@ -317,6 +317,10 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
     if (part) {
         std::memset(part, 0, sizeof m_partBuffer[0]);
     }
+    uint16_t *staged = stage.is ? m_stageBuffer[line & 1] : nullptr;
+    if (staged) {
+        std::memset(staged, 0, sizeof m_stageBuffer[0]);
+    }
     std::vector<Shown::Column> &kept = m_lineColumns[line & 1];
     if (keepShown) {
         kept.clear();
@@ -378,6 +382,13 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                 return;
             }
         }
+        // (another game's stage: runtime/guest.h)
+        const bool scenery = staged && stage.is(n, static_cast<uint8_t>(attr >> 8));
+        const bool front = scenery && stage.only && n >= stage.frontFrom;
+        if (staged && stage.only && !scenery) {
+            return;
+        }
+        const uint16_t over = staged && !stage.only && stage.panel && stage.panel(n, static_cast<uint8_t>(attr >> 8)) ? 0x4000 : 0;
         const uint8_t *data = sprites + static_cast<size_t>(tile) * 128;
         if (attr & 2) {
             pixelRow ^= 0xF;
@@ -404,8 +415,16 @@ template<bool wide> void NeoVideo::DrawSprites(int line) {
                     // board buffer wraps; keep continuous X for the wider view.
                     const int sx = track ? sceneX + ox - x : ox;
                     if (sx >= kSceneLeft && sx < kSceneRight) {
-                        scene[sx & 511] = colour;
+                        if (!staged) {
+                            scene[sx & 511] = colour;
+                        } else if (stage.only) {
+                            (front ? staged : scene)[sx & 511] = colour;
+                        } else if (!scenery) {
+                            scene[sx & 511] = colour | over;
+                        }
                     }
+                } else if (staged && !scenery) {
+                    staged[ox & 511] = colour | over;
                 }
                 if (track) {
                     buffer[ox & 511] = colour;
@@ -632,11 +651,16 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     const uint16_t *buffer = s.lineBuffer[line & 1];
     // (the fix layer's pixels' palette entries, 0 where it has nothing)
     uint16_t fixIdx[kWidth] = {};
+    // (another game's stage behind: the sprites but the stage's; the wide picture's own are in m_scene)
+    const bool staged = stage.is && !stage.only && stage.behind;
+    if (staged && widePicture.empty()) {
+        buffer = m_stageBuffer[line & 1];
+    }
     for (int i = 0; i < kWidth; i++) {
         pix[i] = buffer[i] ? (buffer[i] & 0xFFF) : 0xFFF;
     }
     const uint8_t *board = s.useBoardFix ? boardFix : nullptr;
-    if (board || fix) {
+    if ((board || fix) && !stage.only) {
         const int row = (line >> 3) & 31, py = line & 7;
         const bool banked = !board && fixBytes > 0x20000 && fixBankType;
         int bankOf[34] = {};
@@ -690,11 +714,18 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     }
     // The layers by themselves (alpha 0xFF where the layer has a pixel), and the backdrop's colour
     const int row = line - kFirstLine;
+    if (staged && widePicture.empty()) {
+        for (int x = 0; x < kWidth; x++) {
+            if (!fixIdx[x]) {
+                OnStage(x + kMargin, row, buffer[x], out[x]);
+            }
+        }
+    }
     if (!widePicture.empty()) {
         uint32_t *dst = widePicture.data() + row * kWideWidth;
         for (int i = 0; i < kWideWidth; ++i) {
             const int fixed = i - kMargin;
-            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (viewLeft == -kMargin && !strip.first && !shiftedScene && columns.empty()))) {
+            if (fixed >= 8 && fixed < kWidth - 8 && (fixIdx[fixed] || (!stage.is && viewLeft == -kMargin && !strip.first && !shiftedScene && columns.empty()))) {
                 dst[i] = out[fixed];
                 continue;
             }
@@ -704,12 +735,25 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
             }
             const int sx = viewLeft + i;
             const uint16_t c = m_scene[line & 1][sx & 511];
+            if (staged && !(c && (c & 0x4000)) && OnStage(i, row, c, dst[i])) {
+                continue;
+            }
             if (!c && (sx < m_firstX[line & 1] || sx >= m_endX[line & 1])) {
                 dst[i] = 0xff000000u;
                 continue;
             }
             const int idx = c ? c & 4095 : 4095;
             dst[i] = colours[m_paletteWrites.empty() ? pal[idx] : PaletteAt(s.paletteBank, idx, 14 + std::clamp(sx, 0, kWidth - 1))];
+        }
+    }
+    if (stage.only && !widePicture.empty()) {
+        // (what of the stage is in front of the fighters)
+        stage.frontPicture.resize(static_cast<size_t>(kWideWidth) * kHeight);
+        uint32_t *dst = stage.frontPicture.data() + row * kWideWidth;
+        for (int i = 0; i < kWideWidth; i++) {
+            const int sx = viewLeft + i;
+            const uint16_t c = sx >= kSceneLeft && sx < kSceneRight ? m_stageBuffer[line & 1][sx & 511] : uint16_t{0};
+            dst[i] = c ? colours[m_paletteWrites.empty() ? pal[c & 4095] : PaletteAt(s.paletteBank, c & 4095, 14 + std::clamp(sx, 0, kWidth - 1))] | 0xFF000000u : 0;
         }
     }
     if (row >= 0 && row < kHeight && keepShown) {
@@ -740,6 +784,26 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
     }
 }
 
+// Another game's stage at a pixel of the wide picture, where the game has `c` (0: nothing but its own stage): false, the
+// game's own is on show
+bool NeoVideo::OnStage(int column, int row, uint16_t c, uint32_t &pixel) const {
+    // (past its top, where that game's camera does not go as high: as in a mirror)
+    const int down = row + stage.down;
+    const size_t at = static_cast<size_t>(std::clamp(down < 0 ? -1 - down : down, 0, kHeight - 1)) * kWideWidth +
+                      static_cast<size_t>(std::clamp(column + stage.across, 0, kWideWidth - 1));
+    if (stage.front && !(c & 0x4000) && (stage.front[at] >> 24)) {
+        pixel = stage.front[at];
+    } else if (!c) {
+        pixel = stage.behind[at] | 0xFF000000u;
+    } else {
+        return false;
+    }
+    if (s.shadow) { // (the game darkens its picture: the stage with it)
+        pixel = 0xFF000000u | ((pixel >> 1) & 0x7F7F7Fu);
+    }
+    return true;
+}
+
 void NeoVideo::ShowParts(int line) {
     const size_t size = static_cast<size_t>(kWidth) * kHeight;
     const uint32_t *colours = s.shadow ? T().shadowed : T().colour;
@@ -755,6 +819,9 @@ void NeoVideo::ShowParts(int line) {
 }
 
 void NeoVideo::LineEnd(int line, uint32_t *picture, bool draw) {
+    if (draw && line == kFirstLine && stage.ready) {
+        stage.ready(stage.of);
+    }
     if (draw && line >= kFirstLine && line < kFirstLine + kHeight) {
         ShowLine(line, &picture[(line - kFirstLine) * kWidth]);
         if (parts.on) {

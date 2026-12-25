@@ -12,6 +12,7 @@
 // a block of its own, whose state's routine changes the animation of its body, the piece at 109000 (10A000 player 2's).
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -20,6 +21,7 @@
 #include <vector>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 struct AofModel {
     // In a piece
@@ -238,4 +240,5 @@ inline model::Description AofDescription(const AofModel &f) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

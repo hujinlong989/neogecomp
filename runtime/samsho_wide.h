@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "native68k.h"
 
@@ -9,6 +10,7 @@
 #include <cstring>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // The Samurai Shodowns' walls and scenery.
 
@@ -99,4 +101,5 @@ template<int Back, bool ByStage = false> void SamshoStage(Board &b) {
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

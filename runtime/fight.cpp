@@ -538,6 +538,9 @@ namespace {
         if (g_facts.model) {
             BeforeViewer(b, values);
         }
+        if (g_facts.stages) {
+            guest::BeforeFrame(b, values, Fighting(b) && !Viewing(b) && !g_run.on);
+        }
     }
 
     // The tools' controls put in over the players': worked out the first time the game reads the controls in a frame
@@ -1401,10 +1404,13 @@ unsigned KofBoxKinds(const KofBoxes &k) {
 }
 
 bool WideArena(const Board &b) {
-    return g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
+    return !b.guest && g_values && Value(*g_values, kWide) && !Value(*g_values, kWalls) && Fighting(b);
 }
 
 bool WideShown(const Board &b) {
+    if (b.guest) {
+        return !b.noPicture;
+    }
     return g_values && Value(*g_values, kWide) && Fighting(b);
 }
 
@@ -1581,6 +1587,9 @@ Game MakeGame(const Facts &facts) {
         game.slowedBy = [](const Board &b, const std::vector<int> &values) { return Viewing(b) && !g_run.on ? model::SlowedBy(values) : 1; };
         game.noAhead = [](const Board &b) { return Viewing(b); };
         model::Register(*facts.model, game);
+    }
+    if (facts.stages) {
+        guest::Register(facts, game);
     }
     game.round = facts.round;
     game.roundIsMatch = facts.roundIsMatch;

@@ -16,6 +16,7 @@
 // save states, run-ahead, rewind and rollback leave it where the game is.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -82,7 +83,28 @@ public:
         m_replaced = std::move(songs);
     }
     bool Replaced(uint16_t song) const {
-        return song < m_replaced.size() && m_replaced[song];
+        return (song < m_replaced.size() && m_replaced[song]) || Quiet(song);
+    }
+    // Another game's stage is shown with its own music (runtime/guest.h): the game's stage tunes are not to be heard, from
+    // the board or a file. While one of them is what the game plays (state.song), the other game's music is
+    std::vector<uint16_t> stageTunes;
+    bool quiet = false;
+    bool Quiet(int song) const {
+        return quiet && song >= 0 && std::find(stageTunes.begin(), stageTunes.end(), song) != stageTunes.end();
+    }
+    // The other game's music is over while the tune goes on (its stage turned off in the fight): the tune asked for again,
+    // for the board to play, where a song is one byte to the driver (the rest: from the next piece of music on). One the
+    // player has a file for plays from that
+    void Loud() {
+        const bool was = Quiet(state.song);
+        quiet = false;
+        if (!was || Replaced(static_cast<uint16_t>(state.song))) {
+            return;
+        }
+        if (state.song < 0x100 && (m_config.driver == Driver::SnkTable || m_config.driver == Driver::Range)) {
+            state.owed = static_cast<uint8_t>(state.song);
+        }
+        state.song = -1;
     }
     bool AnyReplaced() const {
         for (bool b : m_replaced) {

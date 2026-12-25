@@ -7,6 +7,7 @@
 // fbneo-training-mode (games/breakrev: a description of addresses; no code taken from it); the rest is the game's: its
 // box test (1F68A, run for both fighters from 1F4CA), its projectiles' test (28112), its own box display (2F762, turned
 // on by the debug byte 10007D) and its round loop (1DE6A).
+#include "../../../runtime/breakers_model.h"
 #include "../../../runtime/breakers_wide.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
@@ -218,6 +219,12 @@ namespace {
             }
         };
         f.model = &breakrev::Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = breakers::TheStages();
+            s.tunes = {0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x37};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

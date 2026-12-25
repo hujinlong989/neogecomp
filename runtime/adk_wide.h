@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
+#include "one_game.h"
 
 // Widescreen in ADK's World Heroes games. Their stages are blocks of 256 by 256 pixels with a table of neighbours for each
 // side, their cells packed in runs, four quarters of 8 by 8 cells to a block.
@@ -12,6 +13,7 @@
 #include <array>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 using AdkQuarter = std::array<std::array<uint16_t, 2>, 64>;
 
@@ -77,7 +79,8 @@ inline void AdkColumns(Board &b, uint32_t object) {
     }
     const int x = ((v[0x8400 + first + lead] >> 7) + 15) % 512 - 15;
     const int behind = (lead - ring / 16 + 31) % 21 - 10;
-    const int rows = v[0x8200 + first] & 63, bottom = Word(b, object + 0x20A) & 0xF0, turn = (Word(b, object + 0x222) & 511) / 16;
+    // (a plane of fewer rows moves with all of them, over or under the picture's edge: a ship at sea's)
+    const int rows = v[0x8200 + first] & 63, bottom = rows < 32 ? 0 : Word(b, object + 0x20A) & 0xF0, turn = (Word(b, object + 0x222) & 511) / 16;
     for (int dx = -6; dx <= 26; ++dx) {
         if (dx >= 0 && dx <= 20) {
             continue;
@@ -151,4 +154,5 @@ template<uint32_t Walls, int Left, int Right, uint32_t Camera, int Low, int High
     return false;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight
