@@ -778,6 +778,10 @@ bool ChooseMatch(Board &b, int character, int stage) {
     g_d.choose(b, character, stage);
     return false;
 }
+uint32_t Presses(uint64_t frame) {
+    const int at = static_cast<int>(frame % 40);
+    return at < g_d.press ? static_cast<uint32_t>(kInButton1) : g_d.walk && at >= 20 && at < 26 ? static_cast<uint32_t>(kInDown) : 0u;
+}
 int StageCount() {
     return static_cast<int>(g_d.stages.size());
 }

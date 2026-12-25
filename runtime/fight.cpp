@@ -328,7 +328,7 @@ namespace {
                     fprintf(stderr, "handed over: %llu\n", static_cast<unsigned long long>(b.frame)); // (the game handed over here)
                 }
                 if (g_run.view) {
-                    return g_run.frames % 40 < 4 ? static_cast<int>(kInButton1) : 0;
+                    return static_cast<int>(model::Presses(g_run.frames));
                 }
                 g_run.on = false;
                 return -1;

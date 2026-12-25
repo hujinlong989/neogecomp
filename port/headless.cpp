@@ -476,7 +476,7 @@ int main(int argc, char **argv) {
                     printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
                     saveStates[f + 1] = matchFile;
                 }
-                board->inputs[0] |= f % 40 < 4 ? static_cast<uint32_t>(kInButton1) : 0u;
+                board->inputs[0] |= model::Presses(f);
             }
         }
         for (const Poke &p : pokes) {

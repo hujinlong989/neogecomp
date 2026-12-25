@@ -67,6 +67,7 @@ namespace {
             k.own = {{0x10, 0x2F}, {0xFA, 0xFA, 30}}; // (Orochi's own)
             k.phase = kPhase;
             model::Description m = fight::KofDescription(k);
+            m.press = PressFrames(m.press);
             m.characters = {"Kyo Kusanagi", "Benimaru Nikaido", "Goro Daimon", "Terry Bogard", "Andy Bogard", "Joe Higashi",
                             "Ryo Sakazaki", "Robert Garcia", "Yuri Sakazaki", "Leona", "Ralf", "Clark", "Athena Asamiya",
                             "Sie Kensou", "Chin Gentsai", "Chizuru Kagura", "Mai Shiranui", "King", "Kim Kaphwan",

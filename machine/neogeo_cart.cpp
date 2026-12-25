@@ -888,6 +888,7 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
             Cmc50M1Decrypt(m1);
         }
         cart = Cart::Pvc;
+        pvcByte = ultra;
         PvcReset();
         return true;
     }
@@ -1011,6 +1012,9 @@ void NeoGeo::PvcWrite(uint32_t a, uint16_t value, bool high, bool low) {
     default: break;
     }
     l.bankBase = 0x100000 + bank;
+    if (pvcByte) {
+        CartOverlay();
+    }
 }
 
 uint32_t NeoGeo::SmaBank(uint16_t select) const {
@@ -1198,6 +1202,11 @@ bool NeoGeo::CartWrite(uint32_t a, uint16_t value) {
 }
 
 void NeoGeo::CartOverlay() {
+    if (pvcByte) {
+        // (MAME's prot_kof2k3bl.cpp, overlay_r: the low byte of the word at 058196)
+        program[kPvcByte] = pvc.ram[0x1FF3];
+        return;
+    }
     if (cart != Cart::Kof98 || program.size() < 0x104) {
         return;
     }

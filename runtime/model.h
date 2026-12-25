@@ -41,6 +41,11 @@ struct Description {
     void (*choose)(Board &b, int character, int stage) = nullptr;
     // The round is under way and the fighters may move
     bool (*ready)(const Board &b) = nullptr;
+    // How long button A is held for each press on the way from the select screen (a hack whose select screen reads the
+    // controls only now and then needs longer)
+    int press = 4;
+    // Down pressed between them (a hack whose cursor stays on a fighter once picked, and cannot pick it twice)
+    bool walk = false;
     // As the round is under way, and at the viewer's Centre: the character and the camera put in the middle of the stage
     void (*begin)(Board &b) = nullptr;
     // Each frame of the viewer, before the game runs it: the second player kept out of the way (the camera on the first
@@ -81,6 +86,8 @@ std::string CommandFolder(int which);
 // from the select screen on until the fighters may move, which it says
 bool ChooseMatch(Board &b, int character, int stage);
 int StageCount();
+// What is held on frame `frame` of the way there: A pressed every 40 frames (Description::press, walk)
+uint32_t Presses(uint64_t frame);
 
 // What the viewer that is on shows (its character and background), to tell it from one a state was saved in
 uint32_t Key();

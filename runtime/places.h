@@ -30,6 +30,24 @@ constexpr bool kAlwaysSecret = true;
 constexpr bool kAlwaysSecret = false;
 #endif
 
+// model::Description::press in a hack whose select screen is slower to read the controls than its game's
+#ifdef NEOGECOMP_PRESS_FRAMES
+constexpr int PressFrames(int) {
+    return NEOGECOMP_PRESS_FRAMES;
+}
+#else
+constexpr int PressFrames(int frames) {
+    return frames;
+}
+#endif
+
+// model::Description::walk in a hack whose cursor stays on a fighter once picked
+#ifdef NEOGECOMP_WALK_SELECT
+constexpr bool kWalkSelect = true;
+#else
+constexpr bool kWalkSelect = false;
+#endif
+
 // Facts::selectAfterJoin in a hack that comes to its select screen sooner or later than its game does
 #ifdef NEOGECOMP_SELECT_AFTER_JOIN
 constexpr int SelectAfterJoin(int) {
