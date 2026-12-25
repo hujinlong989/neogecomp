@@ -4,9 +4,9 @@
 
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
-- **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The Last Blade 2, The King of Fighters '94 to 2003 and
-  SVC Chaos can be fought on each other's stages, with their music, from your own copies of those games: Stage in the in-game menu. Only the
-  picture and the music change, so replays, save states and online play are as they were.
+- **Stages from other games**: every fighting game can be fought on the stages of any other, with their music, from your own
+  copies of those games: Stage in the in-game menu. Only the picture and the music change, so replays, save states and online
+  play are as they were.
 - **Widescreen in the King of Fighters games** shows the right scenery at the picture's edges as the camera moves: a column or
   two there could be of another part of the stage, or black, most of all in KOF '98 to 2003.
 - **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting
