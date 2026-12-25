@@ -187,9 +187,19 @@ launcher::Description describe_game(const char *config) {
             return check;
         }
         std::string message;
-        if (neogecomp::CheckSetFor(config, path, message)) {
+        neogecomp::SetLacks lacks;
+        if (neogecomp::CheckSetFor(config, path, message, &lacks)) {
             check.result = launcher::FileCheck::Result::Good;
             check.message = name;
+        } else if (lacks.board) {
+            // (the game itself is right: say the one thing to do)
+#ifdef __ANDROID__
+            check.message = recomp::i18n::TrFormat("This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Choose neogeo.zip and "
+                                                   "{}.zip together.", {lacks.file, set});
+#else
+            check.message = recomp::i18n::TrFormat("This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Put neogeo.zip in the "
+                                                   "same folder as {}.", {lacks.file, std::filesystem::path(path).filename().string()});
+#endif
         } else {
             check.message = "Not usable: " + message + ". This port needs the set " + set + " (" + name +
                             ")" + beside + ". Other versions of the game will not work.";
@@ -208,9 +218,25 @@ launcher::Description describe_game(const char *config) {
         }
         return places;
     };
-    d.arguments = [](const launcher::Launch &launch) {
+#ifdef LAUNCHER_GUESTS
+    const std::string own = get("id");
+    const bool stages = std::string(" " LAUNCHER_GUESTS " ").find(" " + own + " ") != std::string::npos;
+#endif
+    d.arguments = [=](const launcher::Launch &launch) {
         std::vector<std::string> args = {"--roms", launch.file, "--settings", (launch.folder / "settings.ini").string(),
                                          "--saves", (launch.folder / "saves").string()};
+#ifdef LAUNCHER_GUESTS
+        // (the other games whose stages it may show, runtime/guest.h: each one's set, where the player chose it)
+        std::istringstream guests(LAUNCHER_GUESTS);
+        std::string id;
+        while (launch.file_of && stages && guests >> id) {
+            const std::string file = id == own ? std::string() : launch.file_of(id.c_str());
+            if (!file.empty()) {
+                args.push_back("--guest");
+                args.push_back(id + "=" + file);
+            }
+        }
+#endif
         if (launch.on("fullscreen")) {
             args.push_back("--fullscreen");
         }

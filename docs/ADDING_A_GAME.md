@@ -51,6 +51,15 @@ a thing (no throw boxes, no power gauge), say so in a comment and in the README'
 A feature added to one fighting game later (a new training tool, a new replay control) is added to all of them, in
 the toolkit, with each game's facts.
 
+**Stages for the other games** (`Facts::stages`, `guest::Stages` in `runtime/guest.h`): which sprites are the stage's, the
+panel's and the fighters' (by palette, as widescreen has them), the camera and the ends it goes between, how the fighters
+are stood to bring it to a place, the line their feet are on, and the fights' tunes. The same facts make the game a host
+(its fighters on the others' stages) and a guest (its stages in the others); the build finds the games that have them.
+It needs the model viewer's facts (its stages, and the way to a match on one). A game that shares an engine has most of it in
+the engine's header (`fight::KofStages`, `breakers::TheStages`, `lastblade::TheStages`). Check it both ways with
+`tools/check_guest_stages.sh`, and look at its pictures: every stage of the game as a guest, and each of its own stages with
+another's shown (nothing of its own left, nothing of the fighters', sparks' or supers' gone).
+
 ### Every beat-'em-up: the common feature set
 
 A beat-'em-up gives `runtime/beat.h`'s `Facts` and returns `beat::MakeGame(Facts())` from `ThisGame()` (as
@@ -178,6 +187,22 @@ set_version = 1.4.2             the hack's version, kept in save states and repl
 rom_how = ...                   which version it is: what the launcher tells the player about the set
 ```
 
+A set that is laid out unlike its parent's (a bootleg cartridge's: `games/kog`, `games/svcplus`) gives the whole of it instead of
+`rom_base` and `rom_changed`:
+
+```
+rom_layout = <region>:<place>:<file>:<crc>[:<from>:<length>] ...   in hex; region p the program, c the sprites (a pair's
+                                second file at an odd place), a and b the samples; from and length: a part of the file
+```
+
+and its `cart` undoes the bootleg maker's own order (machine/neogeo_bootleg.cpp).
+
+A hack that keeps its game's code and work RAM takes in that game's facts: its `src/game.cpp` is `#include
+"../../<game>/src/game.cpp"` (on a line of its own: the translator's scripts read it, tools/hook_sources.sh). Where its program
+has a place elsewhere, the game's source names it `At(0x...)` and the hack's `src/places.h` says where it is
+(runtime/places.h; `games/samsho5x`), which also has the few other things a hack may differ in: when its select screen comes, and
+whether it has the secret characters without a switch.
+
 Files are found by checksum, so another version's are not taken for this one's. Everything else is as for any game: find
 again the addresses the hack moved, check each feature, and run the core comparison on the hack's set (`--dump-set` writes
 it). A hack's code may be timing-sensitive: check it with the cartridge's wait states first (`kof94te`'s version 1.2.4 did
@@ -215,6 +240,7 @@ cart               the chips undone at load: "cmc50" (the CMC50 alone: KOF 2001)
                    "mslug5" (PVC + CMC50 + PCM2, as kof2003, its fix tiles 128 KB and not banked; the first MB's XORs found by its commonest byte, 00),
                    "brezza" (BrezzaSoft's: battery RAM and two ports of its own; the game answers on them, Game::wire),
                    "jockeygp" (the same with CMC50),
+                   "svcplus", "svcsplus", "kog", "kf2k2mp2", "kf2k3upl" (bootleg cartridges: machine/neogeo_bootleg.cpp),
                    "mslugx" (its protection chip, answered as the game reads it), "ct0" (the PRO-CT0 security chip: Fatal Fury 2, Super Sidekicks)
 sprite_check       for CMC sprites: the CRC-32 of the decrypted 4 KB slice 64 KB before the sprites' end. The key
                    itself is never stored: it is found at load by trying all 256 (machine/neogeo_cart.cpp CmcSolveKey).

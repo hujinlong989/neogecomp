@@ -2,12 +2,14 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "native68k.h"
 
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // Noise Factory writes both wall positions from the same register. The
 // second store must also undo the adjustment made before the first.
@@ -123,4 +125,5 @@ template<uint32_t Stage, uint32_t Maps, int stride> void NoiseStage(Board &b) {
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

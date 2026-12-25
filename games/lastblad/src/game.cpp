@@ -28,6 +28,7 @@
 //   knocked out), 18D power (40 full), 1A6 the computer plays it
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/lastblade_model.h"
 #include "model_facts.h"
 #include "songs.h"
 
@@ -284,9 +285,13 @@ namespace {
         // The arena is an 800-pixel strip. Only columns crossing the
         // original viewport are enabled in SCB3.
         f.stageColumns = [](Board &b) {
-            const int first = fight::Word(b, 0x109E10 + 2 * 4); // (the layers' first sprites: the stage is the fourth)
-            if (first > 0 && first + 49 < 381) {
-                b.video.strip = {first, first + 49};
+            // (the layers' first sprites and how many columns each has: the stage's plane is the one of 50)
+            for (uint32_t layer = 0; layer < 16; ++layer) {
+                const int first = fight::Word(b, 0x109E14 + 2 * layer);
+                if (fight::Word(b, 0x10A75E + 2 * layer) == 50 && first > 0 && first + 49 < 381) {
+                    b.video.strip = {first, first + 49};
+                    break;
+                }
             }
         };
         f.fighting = Fighting;
@@ -355,6 +360,13 @@ namespace {
             return !Select(b) || (Selected(b, kCharacterChosen, 0) && Selected(b, kCharacterChosen, 1) && Selected(b, kStyleChosen, 0) &&
                                   Selected(b, kStyleChosen, 1));
         });
+        static const guest::Stages stages = [] {
+            guest::Stages s = lastblade::TheStages();
+            // (a fight's music, and the sounds of its stage's place that go with it)
+            s.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x46, 0x50, 0x53};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

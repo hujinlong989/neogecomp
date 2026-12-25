@@ -12,6 +12,7 @@
 
 #include "../machine/m68k.h"
 
+#include <vector>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -49,6 +50,25 @@ bool HasNativeCode();
 using HookFn = bool (*)(M68K &c);
 void AddHook(uint32_t address, const char *name, HookFn fn);
 void ClearHooks();
+// The hooks of a game whose board is run beside the program's own (runtime/guest.h; M68K::otherHooks): those `add` puts there
+// whose names say that they are about what the wider picture shows (its walls and camera are none of a guest's), or that they
+// set the stage chosen for a match
+struct HookTable {
+    struct Hook {
+        uint32_t address;
+        const char *name;
+        HookFn fn;
+    };
+    std::vector<Hook> hooks;
+    std::vector<uint16_t> at; // by address / 2: the hook's number + 1
+    void Add(uint32_t address, const char *name, HookFn fn);
+};
+extern thread_local HookTable *g_adding; // (a guest is made on a thread of its own)
+template<class Adds> void PictureHooks(HookTable &table, Adds add) {
+    g_adding = &table;
+    add();
+    g_adding = nullptr;
+}
 bool RunHook(M68K &c, uint32_t address);
 inline void Return(M68K &c) {
     c.pc = c.Pop32();

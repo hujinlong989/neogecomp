@@ -6,6 +6,7 @@
 // numbers the steps as the viewer's frames and leaves out a script met twice.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -13,6 +14,7 @@
 #include <vector>
 
 namespace neogecomp::model {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // What a script shows, a step a picture
 template <class Step> struct Shown {
@@ -109,4 +111,5 @@ template <class Step> void EndIfHeld(Shown<Step> &s) {
     s.round = -1;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::model

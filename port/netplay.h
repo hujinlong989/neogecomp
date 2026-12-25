@@ -209,7 +209,7 @@ public:
     static constexpr int kDefaultPort = 7845;
     // The packets' layout (2: each player's own autofire in the hello and the welcome); two copies must have the same
     // to play, and the lobby shows only matches of this one (the launcher asks with it too)
-    static constexpr int kProtocol = 9; // (3: each packet of controls says the sender's Reset game, and how many have been done;
+    static constexpr int kProtocol = 10; // (3: each packet of controls says the sender's Reset game, and how many have been done;
                                         // 4: sets (the host's online_first_to), kRematchBit, kRelay, and each side's own
                                         // input delay, the joining side's in the hello;
                                         // 5: spectators: kWatchHello, kWatchAck, kWatchControls, and a welcome that says
@@ -217,7 +217,8 @@ public:
                                         // 6: a Reset game's kind, the host's training session;
                                         // 7: events with the controls (the host's training options), kPauseBit;
                                         // 8: the host's spectators counted in its controls;
-                                        // 9: Preferred side: the side wanted in the hello, the host's player in the welcome)
+                                        // 9: Preferred side: the side wanted in the hello, the host's player in the welcome;
+                                        // 10: Twin stick's aim in the controls: port/twin_stick.h)
     // The number said to the introduction service for kProtocol, which lists a lobby's matches and a waiting room's
     // players by it (4000 and up, as the other toolkits' ranges: cps2recomp's under 100). The service is neogecomp's own
     // (kService), so its lobby and waiting room are its games' alone either way

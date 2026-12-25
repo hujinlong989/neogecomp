@@ -250,12 +250,40 @@ namespace {
                static_cast<int8_t>(ProgramByte(b, at + 3, 0)), static_cast<int8_t>(ProgramByte(b, at + 4, 0)), HitBox::Push, owner, out);
     }
 
+    // Its stage in other games, and theirs in it (runtime/guest.h). The stages' palettes are 80 on; 60 to 7F are the
+    // fighters', 57 their shadows. The camera follows only what nears its edges, so it is put where it is wanted as well
+    const guest::Stages &TheStages() {
+        static const guest::Stages stages = [] {
+            guest::Stages s;
+            s.scenery = [](int, uint8_t palette) { return palette >= 0x80; };
+            s.fighter = [](int, uint8_t palette) { return palette >= 0x60 && palette < 0x80; };
+            s.camera = [](const Board &b, guest::Camera &c) {
+                c = {ScreenLeft(b), 0, fight::Word(b, 0x10A164), fight::Word(b, kStage + 0x28)};
+            };
+            s.aim = [](Board &b, int x, int up) {
+                fight::SetWord(b, kStage + 0x20, static_cast<uint16_t>(x));
+                fight::SetWord(b, kStage + 0x28, static_cast<uint16_t>(up));
+                fight::SetWord(b, Block(0) + 0x20, static_cast<uint16_t>(x + 130));
+                fight::SetWord(b, Block(1) + 0x20, static_cast<uint16_t>(x + 190));
+            };
+            s.floor = 200;
+            for (uint16_t song = 0x2A; song <= 0x62; song++) {
+                if (song != 0x2E && song != 0x3F && song != 0x40 && !(song >= 0x4E && song <= 0x4F) && song != 0x5D && song != 0x5E) {
+                    s.tunes.push_back(song);
+                }
+            }
+            return s;
+        }();
+        return stages;
+    }
+
     // ---- The facts ----
     fight::Facts Facts() {
         fight::Facts f;
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2740;
         f.model = &garou::Model(); // (model_facts.cpp)
+        f.stages = &TheStages();
         // (the player select: the byte at 100026 has a bit for each side that has chosen, 1 for player 1 and 2 for player 2)
         f.selectClock = 0x103216;
         f.chosen = [](const Board &b, int p) { return (fight::Byte(b, 0x100026) >> p & 1) != 0; };

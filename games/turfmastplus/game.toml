@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "turfmastplus"
+title = "Neo Turf Masters Plus"
+released = "2026-11-30"
+developer = ["Nazca"]
+publisher = ["SNK"]
+board = "neogeo"
+genre = "sports"
+subgenre = ["golf"]
+players = { max = 2, simultaneous = false, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way" }
+status = "beta"
+features = ["training", "online", "rollback", "soundtrack", "side-art", "crt", "save-states"]
+mod_of = "turfmast"

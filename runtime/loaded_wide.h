@@ -4,11 +4,13 @@
 // a column, and then show only the columns on the screen: one chain, begun at the first of them.
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 
 #include <algorithm>
 
 namespace neogecomp::fight {
+inline namespace NEOGECOMP_ONE_GAME {
 
 // What the planes reach, across the board's picture
 struct Reach {
@@ -45,4 +47,5 @@ inline void ViewWithin(Board &b, const Reach &reach) {
     }
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::fight

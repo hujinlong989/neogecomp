@@ -42,12 +42,14 @@
 #include "../assets/icon/icon_png.h"
 #include "../runtime/board_settings.h"
 #include "../runtime/game.h"
+#include "../runtime/guest.h"
 #include "../runtime/model_panel.h"
 #include "../runtime/hit_boxes.h"
 #include "../runtime/romset.h"
 #include "../runtime/score_table.h"
 #include "../runtime/state.h"
 #include "bindings.h"
+#include "twin_stick.h"
 #include "build_note.h"
 #include "crash_log.h"
 #include "host_time.h"
@@ -118,7 +120,7 @@ void SetWindowIcon(SDL_Window *window) {
 
 // A player's controls as the board's input is made from them: its stick and buttons, and Rapid shot (made into
 // presses of the first button by Autofire, never given to the board as itself)
-constexpr uint32_t kBoardBits = 0xFFu | port::kRapidBit;
+constexpr uint32_t kBoardBits = 0xFFu | port::kRapidBit | kInAim;
 static_assert(port::kRapidBit == kInRapidShot, "Rapid shot's bit, the same in the port and in Autofire");
 
 // (the Game page's Scene export page: port/scene.h; its Clip length is a toolkit feature, runtime/features.cpp)
@@ -159,7 +161,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 // The order a page's rows come in: those most often changed first (the rest after them, as the game lists them)
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
-        "free_play", "system_mode", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
+        "free_play", "system_mode", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "twin_stick", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
         "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
@@ -512,13 +514,18 @@ struct Controls {
     // (the shot held ready, the menu then closed with Esc), are the game's at once. Start and the coin are kept back
     // either way (Start and Select together close the menu)
     uint32_t heldOver[2] = {0, 0}, menuHeld[2] = {0, 0};
+    // (Twin stick, the Controls page: the right stick as the way to shoot, port/twin_stick.h)
+    uint32_t Aim(int player) const {
+        static const size_t at = FeatureIndex("twin_stick");
+        return features && at < features->size() && (*features)[at] ? port::AimHeld(pads[player]) : 0u;
+    }
     uint32_t HostBits(int player) const {
-        return port::BoundBits(*table, *bindings, player, SDL_GetKeyboardState(nullptr), pads[player]);
+        return port::BoundBits(*table, *bindings, player, SDL_GetKeyboardState(nullptr), pads[player]) | Aim(player);
     }
     uint32_t HeldNow(int player) const { return HostBits(player) | (player == 0 && touch ? touch->Held() : 0u); }
     void MenuClosed() {
         for (int player = 0; player < 2; player++) {
-            const uint32_t ready = (menuHeld[player] & ~(port::kStartBit | port::kCoinBit)) | kInUp | kInDown | kInLeft | kInRight;
+            const uint32_t ready = (menuHeld[player] & ~(port::kStartBit | port::kCoinBit)) | kInUp | kInDown | kInLeft | kInRight | kInAim;
             heldOver[player] = HeldNow(player) & ~ready;
         }
     }
@@ -546,8 +553,8 @@ struct Controls {
         if (touch && touch->Shown()) {
             return false; // (the touch screen's controls are read once a frame, a tap lasting some frames: not asked twice)
         }
-        const uint32_t p1 = port::BoundBits(*table, *bindings, 0, keys, pads[0]) & ~heldOver[0];
-        const uint32_t p2 = port::BoundBits(*table, *bindings, 1, keys, pads[1]) & ~heldOver[1];
+        const uint32_t p1 = (port::BoundBits(*table, *bindings, 0, keys, pads[0]) & ~heldOver[0]) | Aim(0);
+        const uint32_t p2 = (port::BoundBits(*table, *bindings, 1, keys, pads[1]) & ~heldOver[1]) | Aim(1);
         out[0] = (p1 & kBoardBits) | scripted[0];
         out[1] = (p2 & kBoardBits) | scripted[1];
         out[2] = scriptedSystem;
@@ -586,8 +593,8 @@ struct Controls {
         uint32_t p2 = port::BoundBits(*table, *bindings, 1, keys, pads[1]);
         heldOver[0] &= p1;
         heldOver[1] &= p2;
-        p1 &= ~heldOver[0];
-        p2 &= ~heldOver[1];
+        p1 = (p1 & ~heldOver[0]) | Aim(0);
+        p2 = (p2 & ~heldOver[1]) | Aim(1);
         board->inputs[0] = (p1 & kBoardBits) | scripted[0];
         board->inputs[1] = (p2 & kBoardBits) | scripted[1];
         if (!features) {
@@ -778,6 +785,11 @@ int main(int argc, char **argv) {
             configPath = argv[++i];
         } else if (a == "--roms" && i + 1 < argc) {
             romFolder = argv[++i];
+        } else if (a == "--guest" && i + 1 < argc) { // (another game's ROM set, for its stages: ID=PATH, runtime/guest.h)
+            const std::string set = argv[++i];
+            if (const size_t eq = set.find('='); eq != std::string::npos) {
+                guest::SetFor(set.substr(0, eq), set.substr(eq + 1));
+            }
         } else if (a == "--settings" && i + 1 < argc) {
             settingsPath = argv[++i];
         } else if (a == "--saves" && i + 1 < argc) {
@@ -952,6 +964,8 @@ int main(int argc, char **argv) {
         printf("Made the Neo Geo CD soundtrack in %s\n", cdFolder.c_str());
         return 0;
     }
+    guest::SetsIn(romFolder);
+    guest::Look();
     if (!ok || !LoadSet(romFolder, config, *board, error)) {
         fprintf(stderr, "%s\n", error.c_str());
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "neogecomp", error.c_str(), nullptr);
@@ -2856,6 +2870,9 @@ int main(int argc, char **argv) {
                 }
             } else {
                 setFeature(menuFeature(at), v);
+                if (const size_t with = guest::ResetWith(menuFeature(at)); with < features.size()) {
+                    setFeature(with, 0);
+                }
             }
             // (the Shader, or Your own's preset: drawn with at once, and a preset that won't load said here, in the menu)
             if (at == ownAt || menuFeature(at) == shaderAt) {
@@ -2880,8 +2897,11 @@ int main(int argc, char **argv) {
                     offered.back().assign(std::max<size_t>(f.choices.size(), 2), false);
                 }
             }
-            mc.offered = [offered, ownAt, menuFeature](size_t at, int choice) {
+            mc.offered = [offered, ownAt, menuFeature, &features](size_t at, int choice) {
                 const size_t feature = menuFeature(at);
+                if (at != ownAt && !guest::Offered(features, feature, choice)) {
+                    return false;
+                }
                 return at == ownAt || feature >= offered.size() || choice < 0 || choice >= static_cast<int>(offered[feature].size()) ||
                        offered[feature][static_cast<size_t>(choice)];
             };
@@ -4572,8 +4592,9 @@ int main(int argc, char **argv) {
         const int me = net ? net->Local() : 0;
         static const std::vector<int> none;
         const std::vector<int> &theirs = net ? net->TheirFeatures() : none;
-        forced[0] = Autofire(players[0] & kBoardBits, boardFrame, me == 0 ? features : theirs);
-        forced[1] = Autofire(players[1] & kBoardBits, boardFrame, me == 1 ? features : theirs);
+        const uint32_t held[2] = {port::UnpackAim(players[0]), port::UnpackAim(players[1])};
+        forced[0] = Autofire(held[0] & kBoardBits, boardFrame, me == 0 ? features : theirs);
+        forced[1] = Autofire(held[1] & kBoardBits, boardFrame, me == 1 ? features : theirs);
         const uint32_t coin1 = board->aes ? NeoGeo::kSelect1 : NeoGeo::kCoin1;
         const uint32_t coin2 = board->aes ? NeoGeo::kSelect2 : NeoGeo::kCoin2;
         forced[2] = ((players[0] & port::kStartBit) ? kSysStart1 : 0u) | ((players[1] & port::kStartBit) ? kSysStart2 : 0u) |
@@ -5137,7 +5158,7 @@ int main(int argc, char **argv) {
         // (the chat being typed, or the match's menu open: the keys are theirs; the menu has the gamepad too)
         const bool menuOpen = netScreen.MenuOpen();
         const bool *keys = netScreen.Typing() || menuOpen ? none : SDL_GetKeyboardState(nullptr);
-        uint32_t bits = port::BoundBits(table, bindings, 0, keys, menuOpen ? nullptr : controls.pads[0]) | controls.scripted[0];
+        uint32_t bits = port::BoundBits(table, bindings, 0, keys, menuOpen ? nullptr : controls.pads[0]) | (menuOpen ? 0u : controls.Aim(0)) | controls.scripted[0];
         bits |= (controls.scriptedSystem & (kSysStart1 | kSysStart2)) ? port::kStartBit : 0;
         bits |= (controls.scriptedSystem & (kSysCoin1 | kSysCoin2)) ? port::kCoinBit : 0;
         const bool coin = (bits & port::kCoinBit) != 0;
@@ -5156,7 +5177,7 @@ int main(int argc, char **argv) {
         if (menuOpen) {
             return static_cast<uint16_t>(port::Netplay::kPauseBit | rematch); // (the game stands still for both meanwhile)
         }
-        return static_cast<uint16_t>((bits & (0x3FFu | port::kRapidBit)) | rematch);
+        return static_cast<uint16_t>(port::PackAim(bits & (0x3FFu | port::kRapidBit | kInAim)) | rematch);
     };
     FILE *netHashes = online.hashes.empty() ? nullptr : fopen(online.hashes.c_str(), "w");
     FILE *netLog = online.log.empty() ? nullptr : fopen(online.log.c_str(), "w");
@@ -7497,6 +7518,7 @@ int main(int argc, char **argv) {
         // faster (the Speed row) it is played slower or faster by as much, as cps2recomp does; stopped, a frame on plays
         // its own frame's.
         soundtrackFollow();
+        guest::MixSound(*board, hw.Sound());
         musicMade.clear();
         recomp::layout::Speed rate = recomp::layout::SpeedOf(speed);
         rate.ticks *= slowedBy; // (the model viewer's Speed: Game::slowedBy)
@@ -7529,7 +7551,11 @@ int main(int argc, char **argv) {
         }
         if (soundtrackOn && soundtrack.Any()) {
             const bool heard = !fast && !unseen && !booting && !paused && !menu.IsOpen();
-            soundtrack.Make(board->soundtrack.state, heard, musicMade);
+            Soundtrack::State playing = board->soundtrack.state;
+            if (board->soundtrack.Quiet(playing.song)) {
+                playing.song = -1; // (another game's stage, with its own music)
+            }
+            soundtrack.Make(playing, heard, musicMade);
             if (!musicMade.empty() && !mute && (!stopAfter || realTime)) {
                 const int mrate = soundtrack.Rate();
                 if (!music) {
@@ -7813,15 +7839,17 @@ int main(int argc, char **argv) {
                         if (step == port::EarlyStep::Again) {
                             const uint64_t amended = port::EarlyAmendedAll(early.before, early.read, heldPacked);
                             if (amended != early.read) {
-                                uint32_t players[3] = {static_cast<uint32_t>(amended & 0xFFu),
-                                                       static_cast<uint32_t>((amended >> 16) & 0xFFu), early.readPads[2]};
+                                uint32_t players[3] = {static_cast<uint32_t>(amended & 0xFFu) | (early.readPads[0] & kInAim),
+                                                       static_cast<uint32_t>((amended >> 16) & 0xFFu) | (early.readPads[1] & kInAim), early.readPads[2]};
                                 early.read = amended;
                                 early.readPads[0] = players[0];
                                 early.readPads[1] = players[1];
                                 early.agains++;
                                 const size_t soundBefore = hw.Sound().size();
                                 if (netOn) {
-                                    const uint16_t netCtrl = static_cast<uint16_t>((early.netRead & ~0xFFu) | (players[net->Local()] & 0xFFu));
+                                    // (an aim is sent with the first button's bit: port/twin_stick.h)
+                                    const uint32_t aimSent = port::UnpackAim(early.netRead) != early.netRead ? port::kAimSent : 0u;
+                                    const uint16_t netCtrl = static_cast<uint16_t>((early.netRead & ~0xFFu) | (players[net->Local()] & 0xFFu) | aimSent);
                                     early.netRead = netCtrl;
                                     net->Amend(netGame, netCtrl);
                                     hw.Sound().resize(soundBefore);

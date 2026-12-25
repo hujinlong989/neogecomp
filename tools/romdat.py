@@ -4,7 +4,7 @@
 #
 # Writes dat/neogecomp.dat: a ROM manager's list (Logiqx XML, as clrmamepro and ROMVault read it) of every ROM set the
 # games play and of each file in it the port reads, with its size, CRC32 and SHA-1. games/*/game.cfg gives the sets
-# (rom_set, rom_base, rom_changed, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
+# (rom_set, rom_base, rom_changed, rom_layout, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
 # program, sprite and sample ROMs, and runtime/romset.cpp gives the board ROMs read from MAME's neogeo BIOS set. The
 # sizes and SHA-1s come from the list as it is (a file it has already), else from MAME's own list (`mame -listxml`),
 # else from the files themselves in a folder of ROM sets. A clone names its parent (cloneof, romof), and a file it
@@ -96,17 +96,19 @@ def sets():
             "description": "Neo Geo BIOS",
             "parent": "",
             "author": "",
+            "mod": False,
             "released": "",
             "bios": "yes",
             "files": bios_files(),
         }
     }
 
-    def add(name, description, parent, listed, author="", released=""):
+    def add(name, description, parent, listed, author="", released="", mod=False):
         one = found.setdefault(name, {
             "description": description,
             "parent": parent,
             "author": author,
+            "mod": mod,
             "released": released,
             "bios": "",
             "files": [],
@@ -123,8 +125,16 @@ def sets():
         rom_set = cfg.get("rom_set", "")
         if not rom_set:
             continue
-        # (a hack's set: the files of the game it is made from, rom_base, but for those it has its own of, rom_changed)
+        # (a hack's set: the files of the game it is made from, rom_base, but for those it has its own of, rom_changed;
+        # or a set whose layout is game.cfg's own, rom_layout: region:place:file:crc[:from:length] ...)
         base = cfg.get("rom_base", rom_set)
+        if cfg.get("rom_layout"):
+            layouts[rom_set] = []
+            for word in cfg["rom_layout"].split():
+                part = word.split(":")
+                if (part[2], part[3].lower()) not in layouts[rom_set]:
+                    layouts[rom_set].append((part[2], part[3].lower()))
+            base = rom_set
         if base not in layouts:
             sys.exit("romdat.py: %s names %s, which is not in cart_layouts.inc" % (path, base))
         changed = {}
@@ -136,7 +146,7 @@ def sets():
             if cfg.get(key):
                 listed += name_crc(cfg[key])
         parent = cfg.get("rom_parent", "neogeo")
-        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, author=cfg.get("mod_author", ""),
+        add(rom_set, cfg.get("rom_name", cfg.get("name", "")), parent, listed, mod=bool(cfg.get("mod_of")), author=cfg.get("mod_author", ""),
             released=cfg.get("released", ""))
     return found
 
@@ -235,7 +245,7 @@ def build(check, roms, version):
             one["romof"] = ""
             continue
         # (a hack, which MAME does not list: a clone of the game it is made from, its set's first parent)
-        if one["author"]:
+        if one["mod"]:
             one["cloneof"] = one["romof"] = one["parent"].split()[0]
             continue
         machine = listed.get(name, {})
@@ -263,6 +273,7 @@ def build(check, roms, version):
             "cloneof": "",
             "romof": "neogeo",
             "author": "",
+            "mod": False,
             "released": "",
             "bios": "",
             "files": [(attrs["name"], attrs["crc"]) for attrs in machine["roms"] if attrs["crc"] in shared],
@@ -272,7 +283,7 @@ def build(check, roms, version):
                 hashes.setdefault(attrs["crc"], (attrs["size"], attrs["sha1"]))
     # (a file is named as MAME names it in that set, where cart_layouts.inc or game.cfg differs)
     for name, one in found.items():
-        if one["author"]:
+        if one["mod"]:
             continue
         named = {}
         for attrs in listed.get(name, {}).get("roms", []):
@@ -314,7 +325,7 @@ def build(check, roms, version):
         if one["romof"]:
             head += ' romof="%s"' % esc(one["romof"])
         lines.append(head + ">")
-        description = one["description"] if one["author"] else machine.get("description") or one["description"]
+        description = one["description"] if one["mod"] else machine.get("description") or one["description"]
         lines.append("\t\t<description>%s</description>" % esc(description))
         year = machine.get("year", "") or one["released"][:4]
         maker = machine.get("manufacturer") or one["author"]

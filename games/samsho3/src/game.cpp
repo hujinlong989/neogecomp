@@ -6,6 +6,7 @@
 // found in this game's own 68000 code by the routine that uses it, and checked in its RAM as it plays.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
 #include "songs.h"
 
@@ -184,7 +185,7 @@ namespace {
 
     // The stage is 40 columns, 640 pixels; some go round, twice over, and the camera from -320 to 960 (the scroll task's
     // own flag, 016A90)
-    constexpr uint32_t kGoesRound = 0x1005B0, kLowPlane = 0x10105E;
+    constexpr uint32_t kGoesRound = 0x1005B0;
     int StageLeft(const Board &b) { return fight::Word(b, kGoesRound) ? -320 : 0; }
     int StageRight(const Board &b) { return fight::Word(b, kGoesRound) ? 960 : 640; }
 
@@ -252,7 +253,12 @@ namespace {
         auto &video = b.video;
         const auto &v = video.s.vram;
         // (behind some stages a low plane that goes round, 30 columns of sprites before the stage's own)
-        const int before = fight::Word(b, kLowPlane) == 30 ? 30 : 0;
+        // (told by the sprites themselves: the object that draws it takes whichever block is free)
+        int before = 0;
+        for (int n = 1; n <= 30; ++n) {
+            const int rows = v[0x8200 + n] & 63;
+            before = !(v[0x8200 + n] & 64) && rows && rows < 14 ? 30 : before;
+        }
         for (int n = 1; n <= before; ++n) {
             const int pos = v[0x8200 + n];
             if ((pos & 64) || !(pos & 63)) {
@@ -471,6 +477,18 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = fight::SamshoStages<kBlocks, kCameraLeft, kCameraY, kZoomX, kX, true>();
+            // (as the camera moves out the stage shrinks around a place of its own: 014546)
+            s.camera = [](const Board &b, guest::Camera &c) {
+                const int scale = fight::Byte(b, kZoomX) + 1, left = StageLeft(b), right = StageRight(b) - 320;
+                const int middle = (160 + fight::Word(b, kCameraLeft)) * 256 - fight::Word(b, kZoomCentre) * (256 - scale);
+                c = {std::clamp(middle / scale - 160, left, right), left, right, std::max(0, fight::Word(b, kCameraY))};
+            };
+            s.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2D, 0x2E, 0x2F};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

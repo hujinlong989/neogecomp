@@ -22,14 +22,24 @@ def picture(path, width):
     return [data[y + 1:y + stride] for y in range(0, len(data), stride)]
 
 
+def made_from(game):
+    # (a hack is checked as the game it is made from)
+    for line in Path(f"games/{game}/game.cfg").read_text().splitlines():
+        if line.startswith("mod_of = "):
+            return line.split(" = ")[1].strip()
+    return game
+
+
 def check(game, frame, choose, folder, args):
     runner = [args.builds / (args.prefix + game) / "neogecomp-headless", "--rom", args.roms]
-    state = folder / "fight.state"
+    program, game = game, made_from(game)
+    state = args.state or folder / "fight.state"
     presses = [item for f in choose for item in ("--press", f"{f}:4:10")]
     if game == "kizuna":
         presses += [item for f in (4500, 4620, 4740) for item in ("--press", f"{f}:4:8")]
-    subprocess.run(runner + ["--training", "--frames", str(frame), *presses,
-                              "--save-state", f"{frame}:{state}"], check=True)
+    if not args.state:
+        subprocess.run(runner + ["--training", "--frames", str(frame), *presses,
+                                  "--save-state", f"{frame}:{state}"], check=True)
     hashes, pictures = [], []
     for mode in range(3):
         log, shot = folder / "state.log", folder / "fight.png"
@@ -124,7 +134,7 @@ def check(game, frame, choose, folder, args):
             # The fighters' red clothing reaches past the old clipping line.
             assert sum(corner[y][3*x] > 150 and corner[y][3*x+1] < 70
                        for y in range(112, 202) for x in xs) > 5, "Clipped fighter"
-    print(game, "passed")
+    print(program, "passed")
 
 
 if __name__ == "__main__":
@@ -134,6 +144,8 @@ if __name__ == "__main__":
     parser.add_argument("--prefix", default="")
     parser.add_argument("--game", "--kof", help="check a single fighter, e.g. kof97")
     parser.add_argument("--fight-frame", type=int, help="override training start frame for --game")
+    parser.add_argument("--state", type=Path, help="a save state in a fight (neogecomp-headless --match), for --game, "
+                        "in place of the presses to one; --fight-frame is then its frame")
     options = parser.parse_args()
     cases = {
         "garou": (5600, range(1600, 3901, 40)),

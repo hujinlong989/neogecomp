@@ -26,6 +26,8 @@
 //   10923A, 10923C   active collidable objects list (count word, then 16-bit offsets into 100000; cleared at end of 0301BE)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
+#include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
@@ -37,7 +39,7 @@ namespace neogecomp {
 namespace {
     constexpr uint32_t kRoundOn = 0x108317, kPeople = 0x108320;
     // (the objects: 128 blocks of 100 from 100000; the routine that ends one, its first long)
-    constexpr uint32_t kObjectSpace = 0x100, kEndObject = 0x0122F8;
+    constexpr uint32_t kObjectSpace = 0x100, kEndObject = At(0x0122F8);
     constexpr uint32_t kBlocks = 0x108332;
     constexpr uint32_t kClock = 0x10836A, kRoundsDecided = 0x10836D;
     constexpr uint32_t kInfo1 = 0x108414, kInfoStride = 0x210;
@@ -46,7 +48,7 @@ namespace {
     constexpr uint32_t kZoomX = 0x108B5C, kZoomY = 0x108B5E;
     constexpr uint32_t kBoxObjCount = 0x10923A, kBoxObjList = 0x10923C;
     constexpr uint32_t kUserMode = 0x10FDAF;
-    constexpr uint32_t kBoxTestHook = 0x0301BE;
+    constexpr uint32_t kBoxTestHook = At(0x0301BE);
     // In a fighter / projectile object block
     constexpr uint32_t kFlagsF = 0x0F, kTag = 0x10, kSide = 0x1C, kChar = 0x1E, kState = 0x20;
     constexpr uint32_t kX = 0x2E, kHeight = 0x32, kDepth = 0x36, kScaleX = 0x3A, kScaleY = 0x3C;
@@ -60,7 +62,7 @@ namespace {
     // each character's own for types E0 on (0304FC)
     constexpr uint32_t kTypeTable = 0x0AEEE2, kTargetTable = 0x0AF2E2, kCharTypeTable = 0x0AF6E2;
     // Each character's rage time (043C6C: a word each, times 256)
-    constexpr uint32_t kRageTimes = 0x05D0D6;
+    constexpr uint32_t kRageTimes = At(0x05D0D6);
 
     uint32_t Long(const Board &b, uint32_t address) {
         return static_cast<uint32_t>(fight::Word(b, address) & 0xFFFF) << 16 |
@@ -220,10 +222,10 @@ namespace {
             k.movements = 0x004142;
             k.blank = 0xD000;
             k.stages = {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 18, 19}; // (the others have no picture, or part of one)
-            k.stand = 0x04A07A;
-            k.shadow = 0x02D594;
-            k.step = 0x015E84;
-            k.nothing = 0x01235C;
+            k.stand = At(0x04A07A);
+            k.shadow = At(0x02D594);
+            k.step = At(0x015E84);
+            k.nothing = At(0x01235C);
             k.shadowPalette = 0x30;
             k.blocks = kBlocks;
             k.characters = kCharacters;
@@ -247,7 +249,7 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         // (its How to play, then the character select, shown 2436 frames after both players joined, nothing pressed)
-        f.selectAfterJoin = 2440;
+        f.selectAfterJoin = SelectAfterJoin(2440);
         f.fighting = Fighting;
         f.selectClock = 0x1003C6;
         f.chosen = [](const Board &b, int p) {
@@ -352,17 +354,23 @@ namespace {
             z.y = 208.0f;
             return true;
         };
-        f.stageColumns = fight::SamshoStage<40, 0x103768>;
+        f.stageColumns = fight::SamshoStage<40, true>;
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
                 added = true;
-                AddHook(0x04D2C0, "wide left wall", fight::SamshoWall<kZoomX, false>);
-                AddHook(0x04D2CE, "wide right wall", fight::SamshoWall<kZoomX, true>);
+                AddHook(At(0x04D2C0), "wide left wall", fight::SamshoWall<kZoomX, false>);
+                AddHook(At(0x04D2CE), "wide right wall", fight::SamshoWall<kZoomX, true>);
                 AddHook(kBoxTestHook, "boxes tested", fight::BoxesTested);
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = fight::SamshoStages<kBlocks, kCameraLeft, kCameraY, kZoomX>();
+            s.tunes = {0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x41, 0x42, 0x43};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

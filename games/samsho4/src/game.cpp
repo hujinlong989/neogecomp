@@ -25,6 +25,7 @@
 //   109198, 10919A   active collidable objects list (count word, then 16-bit offsets into 100000: 02F21C)
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
 #include "songs.h"
@@ -364,6 +365,12 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = fight::SamshoStages<kBlocks, kCameraLeft, kCameraY, kZoomX>();
+            s.tunes = {0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x30, 0x31, 0x32, 0x33};
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

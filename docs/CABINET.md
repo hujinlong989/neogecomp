@@ -97,6 +97,7 @@ the in-game menu.
 | Garou: Mark of the Wolves | `garou` |
 | Ghost Pilots | `gpilots` |
 | Ghostlop | `ghostlop` |
+| Golden Axe Neo Geo | `goldnaxeng` |
 | Gururin | `gururin` |
 | Idol Mahjong Final Romance 2 | `froman2b` |
 | Ironclad | `ironclad` |
@@ -112,6 +113,7 @@ the in-game menu.
 | Magical Drop II | `magdrop2` |
 | Magical Drop III | `magdrop3` |
 | Magician Lord | `maglord` |
+| Magician Lord: Again Changes from Hell | `maglordacfh` |
 | Mahjong Kyo Retsuden | `mahretsu` |
 | Metal Slug | `mslug` |
 | Metal Slug 2 | `mslug2` |
@@ -127,6 +129,7 @@ the in-game menu.
 | Neo Drift Out: New Technology | `neodrift` |
 | Neo Mr. Do! | `neomrdo` |
 | Neo Turf Masters | `turfmast` |
+| Neo Turf Masters Plus | `turfmastplus` |
 | Neo-Geo Cup '98: The Road to the Victory | `neocup98` |
 | Nightmare in the Dark | `nitd` |
 | Ninja Combat | `ncombat` |
@@ -141,6 +144,7 @@ the in-game menu.
 | Power Spikes II | `pspikes2` |
 | Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
+| Pulstar Aegis | `pulstarae` |
 | Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
@@ -153,13 +157,17 @@ the in-game menu.
 | Robo Army | `roboarmy` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
+| Shin Samurai Spirits 2 X | `samsho2x` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
+| Samurai Shodown V (X) | `samsho5x` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Samurai Shodown V Perfect | `samsh5pf` |
 | Savage Reign | `savagere` |
 | Sengoku | `sengoku` |
 | Sengoku 2 | `sengoku2` |
+| Sengoku 2: Let There Be Blood | `sengoku2ltbb` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
 | Shock Troopers: 2nd Squad | `shocktr2` |
@@ -182,13 +190,20 @@ the in-game menu.
 | The King of Fighters '95 | `kof95` |
 | The King of Fighters '96 | `kof96` |
 | The King of Fighters '97 | `kof97` |
+| King of Gladiator | `kog` |
 | The King of Fighters '98 | `kof98` |
 | The King of Fighters '99 | `kof99` |
 | The King of Fighters 2000 | `kof2000` |
+| The King of Fighters 2000 Plus | `kof2kpls` |
 | The King of Fighters 2001 | `kof2001` |
+| The King of Fighters 2001 Plus | `kf2k1pls` |
 | The King of Fighters 2002 | `kof2002` |
+| The King of Fighters 2002 Magic Plus II | `kf2k2mp2` |
 | The King of Fighters 2003 | `kof2003` |
+| The King of Fighters 2004 Ultra Plus | `kf2k3upl` |
 | SNK vs. Capcom: SVC Chaos | `svc` |
+| SNK vs. Capcom: SVC Chaos Plus | `svcplus` |
+| SNK vs. Capcom: SVC Chaos Super Plus | `svcsplus` |
 | Rage of the Dragons | `rotd` |
 | The Last Blade | `lastblad` |
 | The Last Blade 2 | `lastbld2` |
@@ -202,6 +217,7 @@ the in-game menu.
 | Voltage Fighter Gowcaizer | `gowcaizr` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| Windjammers: Endless Breeze | `wjammeb` |
 | World Heroes 2 | `wh2` |
 | World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |

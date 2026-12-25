@@ -124,6 +124,24 @@ public:
         void *of = nullptr;
         std::vector<uint32_t> stage, model; // (stage: the backdrop's colour where no sprite is)
     } parts;
+    // A fight on another game's stage (runtime/guest.h; not state). That game's board draws nothing but its stage (`only`):
+    // the sprites that are not are left out, the fix layer too. The game's own board draws all but its stage (`behind`):
+    // where nothing else is, the picture shows `behind`'s, the wide picture of that board (kWideWidth x kHeight), and over
+    // the fighters what of that stage is in front of them (`front`: alpha 0xFF where there is something). The board's own
+    // line buffers have every sprite as ever.
+    struct Stage {
+        bool (*is)(int sprite, uint8_t palette) = nullptr; // whether a sprite is the game's stage (none: all as ever)
+        bool only = false;
+        const uint32_t *behind = nullptr, *front = nullptr;
+        int across = 0, down = 0; // (the place in `behind` of the wide picture's first pixel)
+        bool (*panel)(int sprite, uint8_t palette) = nullptr; // (its sprites that are over the stage's front: the life bars)
+        // `only`: the sprites from this one on are in front of the fighters, drawn into frontPicture and not the picture
+        int frontFrom = 0;
+        std::vector<uint32_t> frontPicture;
+        // Called as the picture's first line is about to be shown: `behind` and the rest are to be right by then
+        void (*ready)(void *of) = nullptr;
+        void *of = nullptr;
+    } stage;
     // Optional presentation data. Never part of the board's saved line buffers.
     static constexpr int kWideWidth = 406, kMargin = (kWideWidth - kWidth) / 2;
     struct StageStrip {
@@ -199,6 +217,10 @@ private:
     std::vector<uint32_t> m_stamp;
     uint32_t m_paletteStamp[2][0x1000] = {};
     uint32_t m_lineStamp = 1;
+    // (stage: the line buffers without the stage, the board's and the wide one's; or, `only`, the stage's front. Bit 14: the
+    // panel's. Not state)
+    uint16_t m_stageBuffer[2][512] = {};
+    bool OnStage(int column, int row, uint16_t c, uint32_t &pixel) const;
     uint16_t m_partBuffer[2][2][512] = {}; // (parts on: the line buffers' stage and model; not state)
     void ShowParts(int line);
     std::vector<Shown::Column> m_lineColumns[2]; // (the line buffers' columns, for `shown`; not state)

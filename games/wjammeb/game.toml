@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "wjammeb"
+title = "Windjammers: Endless Breeze"
+released = "2026-10-13"
+developer = ["Data East"]
+board = "neogeo"
+genre = "sports"
+subgenre = ["disc"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 2 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "replays", "hit-boxes", "stages", "crt", "save-states"]
+mod_of = "wjammers"

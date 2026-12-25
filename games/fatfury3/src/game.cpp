@@ -7,6 +7,7 @@
 #include "../../../runtime/fury_model.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_guest.h"
 #include "ngcd.h"
 
 #include <algorithm>
@@ -161,6 +162,18 @@ namespace {
     fight::Facts GameFacts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::FuryStages<kP1, kStage, kCamera, 80, 240, 0x100A20>();
+            // (the stage's palettes are 70 to DF; the fighters' below, EA their shadows', ED and EE their dust's)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x70 && palette < 0xE0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x70; };
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {Word(b, kCamera), 0, std::max(Word(b, kStage + 0x48) * 16 - NeoVideo::kWidth, 0), Word(b, kStage + 0x28)};
+            };
+            t.tunes = {0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x4A};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 1190;
         f.selecting = [](const Board &b) { return Byte(b, kPhase) == 0; };
         // 01F330 attaches the roster to a dynamically allocated select object.

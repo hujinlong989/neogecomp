@@ -26,6 +26,7 @@
 // each six columns; KOF 2002 and Samurai Shodown V Special none: not banked), which the video does as video.fixBankType (machine/neogeo_video.cpp).
 // It has no KOF '98 overlay.
 #include "neogeo.h"
+#include "neogeo_bootleg.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -656,6 +657,31 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         cart = Cart::Plain;
         return true;
     }
+    if (kind == "svcplus" || kind == "svcsplus") {
+        // SVC Chaos Plus and Super Plus: no SNK chips, the ROMs' lines out of order (machine/neogeo_bootleg.cpp). The
+        // Super Plus has the NEO-PVC's RAM and registers; the Plus banks at 2FFFF0 as any plain cartridge
+        const bool super = kind == "svcsplus";
+        if (sprites.size() != 0x4000000 || fix.size() != 0x20000 || !bootleg::Program(kind, program)) {
+            return false;
+        }
+        bootleg::SpriteTiles(sprites);
+        super ? bootleg::FixBits(fix) : bootleg::FixHalves(fix);
+        bootleg::SwapBytes(adpcmA);
+        bootleg::SoundHalves(m1);
+        video.fixBankType = 0;
+        cart = super ? Cart::Pvc : Cart::Plain;
+        PvcReset();
+        return true;
+    }
+    if (kind == "kog") {
+        if (fix.size() != 0x20000 || !bootleg::Program(kind, program)) {
+            return false;
+        }
+        bootleg::SpriteHalves(sprites);
+        bootleg::FixHalves(fix);
+        cart = Cart::Plain;
+        return true;
+    }
     if (kind == "mslugx") {
         // (Metal Slug X: a plain program, banked at 2FFFF0 as any, with a protection chip beside it: MslugxRead)
         if (program.size() < 0x100000) {
@@ -682,7 +708,7 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         cart = Cart::Kof98;
         return true;
     }
-    if (kind == "matrim" || kind == "kof2002") {
+    if (kind == "matrim" || kind == "kof2002" || kind == "kf2k2mp2") {
         // (as MAME's matrim and kof2002 (src/devices/bus/neogeo/kof2k2.cpp): the program's parts put in order, the samples
         // unscrambled, the sprites decrypted with the game's key, the fix tiles cut from the sprites' end, the Z80's
         // program decrypted. Their banking is the board's plain one, at 2FFFF0. The core's differs: any byte written to
@@ -692,12 +718,17 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         if (program.size() < 0x500000 || sprites.size() != 0x4000000 || adpcmA.size() < 0x1000000 || m1.size() < 0x10000) {
             return false;
         }
-        const bool kof2002 = kind == "kof2002";
+        const bool plus = kind == "kf2k2mp2"; // (KOF 2002 Magic Plus II: its program in an order of its own, its own fix tiles)
+        const bool kof2002 = plus || kind == "kof2002";
         const int key = CmcSolveKey(kCmc50, sprites, check);
         if (key < 0) {
             return false;
         }
-        Kof2002Decrypt68k(program);
+        if (!plus) {
+            Kof2002Decrypt68k(program);
+        } else if (fix.size() != 0x20000 || !bootleg::Program(kind, program)) {
+            return false;
+        }
         Pcm2Swap(adpcmA, kof2002 ? Pcm2::Kof2002 : Pcm2::Matrim);
         CmcGfxDecrypt(kCmc50, sprites, key);
         if (kof2002) {
@@ -706,7 +737,11 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
             // so its loader sets the CMC chip to 0, and neo_cmc.v with TYPE 0 holds BANK at 0 (`if(~^TYPE) BANK <= 0`):
             // sdram_mux.sv then reads every fix tile from the S region's first 128 KB, which is what a MiSTer kof2002
             // set's 128 KB srom holds (the same bytes as these)
-            CmcFixFromSprites(sprites, fix, 0x20000);
+            if (plus) {
+                bootleg::FixHalves(fix);
+            } else {
+                CmcFixFromSprites(sprites, fix, 0x20000);
+            }
             video.fixBankType = 0;
         } else {
             CmcFixFromSprites(sprites, fix, 0x80000);
@@ -726,7 +761,9 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
             return false;
         }
         CmcGfxDecrypt(kCmc50, sprites, key);
-        CmcFixFromSprites(sprites, fix, 0x20000);
+        if (fix.empty()) { // (a hack may have its own: KOF 2001 Plus)
+            CmcFixFromSprites(sprites, fix, 0x20000);
+        }
         video.fixBankType = 0;
         Cmc50M1Decrypt(m1);
         cart = Cart::Plain;
@@ -812,15 +849,21 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
         cart = Cart::Plain;
         return true;
     }
-    if (kind == "kof2003" || kind == "svc") {
+    if (kind == "kof2003" || kind == "svc" || kind == "kf2k3upl") {
         // KOF 2003 and SVC Chaos (MAME src/devices/bus/neogeo/pvc.cpp): the NEO-PVC's program, the NEO-PCM2's samples, the
         // CMC50's sprites and Z80 program, and Matrimelee's larger fix set with its banks (MAME's fixed_layer_bank_type 2,
         // the core's cmc 2)
-        const bool svc = kind == "svc";
-        if (program.size() < (svc ? 0x800000u : 0x900000u) || sprites.size() != 0x4000000 || adpcmA.size() < 0x1000000 || m1.size() < 0x10000) {
+        // The King of Fighters 2004 Ultra Plus, a bootleg of KOF 2003, has its sprites and samples as they are, its program
+        // in an order of its own, its sound program plain and 128 KB of fix tiles, not banked
+        const bool svc = kind == "svc", ultra = kind == "kf2k3upl";
+        if (program.size() < (svc || ultra ? 0x800000u : 0x900000u) || sprites.size() != 0x4000000 || adpcmA.size() < 0x1000000 || m1.size() < 0x10000) {
             return false;
         }
-        if (svc) {
+        if (ultra) {
+            if (fix.size() != 0x20000 || !bootleg::Program(kind, program)) {
+                return false;
+            }
+        } else if (svc) {
             SvcDecrypt68k(program);
         } else {
             Kof2003Decrypt68k(program);
@@ -836,10 +879,16 @@ bool NeoGeo::Protect(const std::string &kind, const std::string &spriteCheck, co
             return false;
         }
         CmcGfxDecrypt(kCmc50, sprites, key);
-        CmcFixFromSprites(sprites, fix, 0x80000);
-        video.fixBankType = 2;
-        Cmc50M1Decrypt(m1);
+        if (ultra) {
+            bootleg::FixBits(fix);
+            video.fixBankType = 0;
+        } else {
+            CmcFixFromSprites(sprites, fix, 0x80000);
+            video.fixBankType = 2;
+            Cmc50M1Decrypt(m1);
+        }
         cart = Cart::Pvc;
+        pvcByte = ultra;
         PvcReset();
         return true;
     }
@@ -963,6 +1012,12 @@ void NeoGeo::PvcWrite(uint32_t a, uint16_t value, bool high, bool low) {
     default: break;
     }
     l.bankBase = 0x100000 + bank;
+    if ((a == 0x2FFFF0 || a == 0x2FFFF2) && banks.size() < 512 && std::find(banks.begin(), banks.end(), l.bankBase) == banks.end()) {
+        banks.push_back(l.bankBase);
+    }
+    if (pvcByte) {
+        CartOverlay();
+    }
 }
 
 uint32_t NeoGeo::SmaBank(uint16_t select) const {
@@ -971,6 +1026,24 @@ uint32_t NeoGeo::SmaBank(uint16_t select) const {
                           : sma == Sma::Mslug3  ? Mslug3Bank(select)
                                                 : GarouBank(select);
     return base < program.size() ? base : 0x100000;
+}
+
+const std::vector<uint32_t> &NeoGeo::ProgramBanks() const {
+    if (cart == Cart::Pvc || !banks.empty()) {
+        return banks; // (a PVC board's can be at any offset: those its program has asked for)
+    }
+    if (cart == Cart::Sma) {
+        for (uint32_t select = 0; select < 0x10000; select++) {
+            banks.push_back(SmaBank(static_cast<uint16_t>(select)));
+        }
+        std::sort(banks.begin(), banks.end());
+        banks.erase(std::unique(banks.begin(), banks.end()), banks.end());
+        return banks;
+    }
+    for (uint32_t base = 0x100000; base < program.size() && base <= 0x800000; base += 0x100000) {
+        banks.push_back(base);
+    }
+    return banks;
 }
 
 bool NeoGeo::CartRead(uint32_t a, uint16_t &value) {
@@ -1150,6 +1223,11 @@ bool NeoGeo::CartWrite(uint32_t a, uint16_t value) {
 }
 
 void NeoGeo::CartOverlay() {
+    if (pvcByte) {
+        // (MAME's prot_kof2k3bl.cpp, overlay_r: the low byte of the word at 058196)
+        program[kPvcByte] = pvc.ram[0x1FF3];
+        return;
+    }
     if (cart != Cart::Kof98 || program.size() < 0x104) {
         return;
     }

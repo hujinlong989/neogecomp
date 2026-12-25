@@ -10,6 +10,7 @@
 // of the Dragons' at 018EAE.)
 #pragma once
 
+#include "one_game.h"
 #include "fight.h"
 #include "model.h"
 
@@ -18,6 +19,7 @@
 #include <vector>
 
 namespace neogecomp::noise {
+inline namespace NEOGECOMP_ONE_GAME {
 
 using fight::Byte;
 using fight::SetByte;
@@ -189,4 +191,5 @@ inline model::Description Describe(const Places &places) {
     return m;
 }
 
+} // namespace NEOGECOMP_ONE_GAME
 } // namespace neogecomp::noise

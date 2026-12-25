@@ -312,6 +312,24 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (from A0 on; below them the shadows', the fighters' and the panel's)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0xA0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x20 && palette < 0xA0; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCameraX), 0, 384, std::max<int>(0, fight::Word(b, kCameraY))}; };
+            // (the camera follows who comes within 48 pixels of the picture's sides)
+            t.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kCameraX), x, 48, 272);
+                fight::SetWord(b, At(0) + kX, static_cast<uint16_t>(at.one));
+                fight::SetWord(b, At(1) + kX, static_cast<uint16_t>(at.two));
+            };
+            t.floor = kGroundOnScreen;
+            t.tunes = {0x21, 0x23, 0x28, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32};
+            return t;
+        }();
+        f.stages = &stages;
         // (the stage's two planes are the objects at 109A04 and 109A00, each loaded whole into the sprites after its +12)
         f.stageAtPicture = true;
         f.boardsWalls = true;

@@ -277,6 +277,8 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = fight::KofStages({0xB0, 0xEF, {{0x22, 0x2A}, {0x37, 0x37}, {0x50, 0x50}}, 8, 0, 0, 0, fight::KofScenery::kRecords, {}, 0, 0x10B0C0});
+        f.stages = &stages;
         return f;
     }
 } // namespace

@@ -11,6 +11,7 @@
 
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -87,7 +88,7 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the select screen, frames after both players joined, nothing pressed: the
         // select screen is up (10A784 is 4) 2793 after, its picks taken a little later)
-        f.selectAfterJoin = 2874;
+        f.selectAfterJoin = SelectAfterJoin(2874);
         // (a side's choice is done once it has picked its four, at the select screen: each side's block, 15 bytes apart,
         // counts its picks at +3 and has them at +4 to +7)
         f.selectClock = 0x1085D3;
@@ -175,7 +176,7 @@ namespace {
                 }
             }
         };
-        f.secretHooks = true;
+        f.secretHooks = !kAlwaysSecret; // (a hack that has them at its own select screen: no switch, no hooks' work)
         f.start = [](Board &) {
             static bool added = false;
             if (!added) {
@@ -206,6 +207,8 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = fight::KofStages({0x90, 0xEF, {{0x22, 0x2E}}});
+        f.stages = &stages;
         return f;
     }
 } // namespace

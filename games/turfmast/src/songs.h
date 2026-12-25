@@ -12,6 +12,9 @@ namespace neogecomp {
 
 inline std::vector<Song> GameSongs() {
     return {
+#ifdef NEOGECOMP_SONG_21 // (a hack's own)
+        {0x21, NEOGECOMP_SONG_21},
+#endif
         {0x22, "fujiyama_oriental_golf_club", "Fujiyama Oriental Golf Club - Japan"},
         {0x23, "baden_national_golf_course", "BADEN National Golf Course - Germany"},
         {0x24, "grand_canyon_golf_course_u_s_a", "Grand Canyon Golf Course - U.S.A."},
