@@ -17,6 +17,8 @@
 #include "fight.h"
 #include "model.h"
 
+#include <array>
+
 #include <algorithm>
 #include <vector>
 
@@ -426,22 +428,78 @@ inline bool KofModelStep(M68K &c) {
     return false;
 }
 
-// The stages in other games, and theirs in it (runtime/guest.h): the camera and the fighters; the palettes and the tunes are
-// the game's
-inline guest::Stages KofStages() {
+// The stages in other games, and theirs in it (runtime/guest.h)
+struct KofScenery {
+    uint8_t from = 0x90, to = 0xEF; // the stages' palettes
+    std::vector<std::pair<uint8_t, uint8_t>> tunes; // the fights' music, from and to
+    // The camera's height: its word, from the camera across on, and what it is with the camera at its lowest (KOF '94: less
+    // as it goes up; the others': 0, and more)
+    uint32_t height = 8;
+    int lowest = 0;
+    // How far the camera goes across (none: as the game says, at +8C and +90)
+    int left = 0, right = 0;
+    // The first games' planes have tiles in other palettes too, the fighters' among them: their scenery is told by the
+    // planes' own sprites as well, each frame. KOF '94's are its two planes with a map, 32 columns
+    // each from the one at +9A of their records; KOF '95's are as theirs say (the first at +5A, how many at +60)
+    enum Planes { kByPalette, kTwoRings, kRecords } planes = kByPalette;
+    std::array<bool, 381> ofPlane{};
+    int firstPlane = 0; // the first sprite of any plane: a shadow before it is of something far off (KOF '99's airport)
+    uint32_t camera = 0; // the camera's own place, where the model viewer's is a plane's
+};
+inline KofScenery &TheKofScenery() {
+    static KofScenery scenery;
+    return scenery;
+}
+inline guest::Stages KofStages(const KofScenery &scenery) {
+    TheKofScenery() = scenery;
     guest::Stages s;
+    s.scenery = [](int sprite, uint8_t palette) {
+        const KofScenery &k = TheKofScenery();
+        return (palette == 0xFE && sprite < k.firstPlane) || (sprite < 381 && k.ofPlane[static_cast<size_t>(sprite)]) || (palette >= k.from && palette <= k.to);
+    };
+    // (the two who fight; the rest of a team, who have others, may wait behind things of the stage)
+    s.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x30; };
     s.camera = [](const Board &b, guest::Camera &c) {
-        const uint32_t at = TheKofModel().screenLeft;
-        c = {Word(b, at), Word(b, at + 0x8C), Word(b, at + 0x90), Word(b, at + 8)};
+        KofScenery &k = TheKofScenery();
+        const uint32_t at = k.camera ? k.camera : TheKofModel().screenLeft;
+        const int height = Word(b, at + k.height);
+        c = {Word(b, at), k.right ? k.left : Word(b, at + 0x8C), k.right ? k.right : Word(b, at + 0x90), k.lowest ? k.lowest - height : height};
+        k.ofPlane.fill(false);
+        k.firstPlane = 0;
+        if (k.planes == KofScenery::kTwoRings) {
+            for (const uint32_t plane : {at, at + 0x100}) {
+                const int first = Word(b, plane + 0x9A);
+                for (int n = first; first > 0 && n < std::min(first + 32, 381); n++) {
+                    k.ofPlane[static_cast<size_t>(n)] = true;
+                }
+            }
+            return;
+        }
+        for (uint32_t plane = at; plane < at + 0x800; plane += 0x100) {
+            const int first = (Word(b, plane + 0x5A) & 0xFFFF) - 0x8400, count = Word(b, plane + 0x60);
+            if (first > 0 && first < 381 && count > 0 && count <= 32) {
+                k.firstPlane = k.firstPlane ? std::min(k.firstPlane, first) : first;
+            }
+            for (int n = first; k.planes == KofScenery::kRecords && first > 0 && count <= 32 && n < first + count && n < 381; n++) {
+                k.ofPlane[static_cast<size_t>(n)] = true;
+            }
+        }
     };
     s.aim = [](Board &b, int x, int up) {
         const KofModel &k = TheKofModel();
-        SetWord(b, k.screenLeft, static_cast<uint16_t>(x));
-        SetWord(b, k.screenLeft + 8, static_cast<uint16_t>(up));
+        const KofScenery &scene = TheKofScenery();
+        const uint32_t at = scene.camera ? scene.camera : k.screenLeft;
+        SetWord(b, at, static_cast<uint16_t>(x));
+        SetWord(b, at + scene.height, static_cast<uint16_t>(scene.lowest ? scene.lowest - up : up));
         SetWord(b, k.player1 + 0x18, static_cast<uint16_t>(x + 130));
         SetWord(b, k.player1 + k.playerSpace + 0x18, static_cast<uint16_t>(x + 190));
     };
     s.floor = 200;
+    for (const auto &[from, to] : scenery.tunes) {
+        for (int song = from; song <= to; song++) {
+            s.tunes.push_back(static_cast<uint16_t>(song));
+        }
+    }
     return s;
 }
 

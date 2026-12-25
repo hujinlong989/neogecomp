@@ -16,7 +16,9 @@ headless=$1 roms=$2 out=$3
 shift 3
 mkdir -p "$out" || exit 2
 run() { "$headless" --rom "$roms" --cpu interpreter --z80 interpreter "$@"; }
-run --features --training --match "${CHARACTER:-1}:${STAGE_OF_ITS_OWN:-0}:$out/match.st" --frames 12000 >"$out/match.log" 2>&1
+match() { run --features --training "$@" --match "${CHARACTER:-1}:${STAGE_OF_ITS_OWN:-0}:$out/match.st" --frames 12000 >"$out/match.log" 2>&1; }
+match --feature select_time=2 # (training holds the select screen's clock, which some games' matches wait for)
+if grep -q '^no feature select_time' "$out/match.log"; then match; fi
 from=$(sed -n 's/^match: \([0-9]*\) .*/\1/p' "$out/match.log")
 [ -n "$from" ] || { echo "no match: see $out/match.log"; exit 1; }
 bad=0

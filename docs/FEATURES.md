@@ -58,7 +58,9 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
 ## Stages from other games
 
 The in-game menu's **Stage** tab: fight on a stage of another Neo Geo fighting game, moving as it moves there, its people and
-its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 have each other's so far.
+its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Garou, Waku
+Waku 7, Breakers Revenge, The Last Blade 2, The King of Fighters '94 (and its Team Edition) to 2002 and SVC Chaos have each
+other's so far.
 
 - It needs that game's own ROM set. The launcher passes on the sets you have chosen for its other games; a set in the same
   folder as this game's is found too. A game whose set is not there is not in the list.

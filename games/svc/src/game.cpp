@@ -306,6 +306,13 @@ namespace {
             }
         };
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages s = fight::KofStages({0x30, 0x7F, {{0x21, 0x29}, {0x40, 0x40}}});
+            // (the two have words first, the stage darkened behind them)
+            s.begun = [](const Board &b) { return (fight::Byte(b, kUnderWay) & 0x40) != 0; };
+            return s;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace
