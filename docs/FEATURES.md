@@ -60,7 +60,8 @@ game's own code. Off again, they go back to hidden. Online, the host's choice is
 The in-game menu's **Stage** tab: fight on a stage of another Neo Geo fighting game, moving as it moves there, its people and
 its music with it. **Stages from** is the game, or any at random; **Stage** is which of its stages, or another in each match. Every
 fighting game has it and gives its stages to the others; the hacks have it too, with the stages
-of every game but the one they are made from, whose stages they have already.
+of every game but the one they are made from, whose stages they have already. (Not Legend of Success Joe:
+its chapters are fought one player at a time, with no match on a stage of one's choosing.)
 
 - It needs that game's own ROM set. The launcher passes on the sets you have chosen for its other games; a set in the same
   folder as this game's is found too. A game whose set is not there is not in the list.
