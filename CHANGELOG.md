@@ -7,6 +7,8 @@
   Super Plus, King of Gladiator (KOF '97), KOF 2000 Plus, KOF 2001 Plus, KOF 2002 Magic Plus II, KOF 2004 Ultra Plus (KOF
   2003), and Neo Turf Masters Plus (TheEnemy's: Scotland as a fifth course, with D on the course screen). Each is played from
   its own set, by FBNeo's name, beside the set of its game.
+- **Widescreen in Samurai Shodown V and V Special** reaches the picture's sides in every fight: in some, the scenery stopped
+  where the board's picture does.
 - **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
   their own, where all the sprites were one. A fight's scene has its parts too: the stage, each fighter, the panel. It is
   the wide picture's in widescreen.
