@@ -76,6 +76,7 @@ EOF
         echo "$set_name: the split zip with no parent beside it was taken as usable"; exit 1
     fi
     echo "$message" | grep -q "split set also needs $parent.zip" || { echo "$set_name: the message does not name the parent: $message"; exit 1; }
+    [ "$parent" != neogeo ] || echo "$message" | grep -q "only the board's files are missing" || { echo "$set_name: a set with no neogeo.zip is not told apart: $message"; exit 1; }
     "$t" "$cfg" "$d/merged/$parent.zip" >/dev/null || { echo "$set_name: the merged zip, chosen, is not usable"; exit 1; }
     "$t" "$cfg" "$d/merged" >/dev/null || { echo "$set_name: a folder holding the merged zip is not usable"; exit 1; }
     "$t" "$cfg" "$full" >/dev/null || { echo "$set_name: the full set is not usable"; exit 1; }

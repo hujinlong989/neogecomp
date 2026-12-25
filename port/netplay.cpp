@@ -169,6 +169,9 @@ namespace {
         if (category == "Game" || category == "Board") {
             return Share::Host; // (the Board page's settings: the host's board, its EEPROM, is the match's)
         }
+        if (name == "twin_stick") {
+            return Share::Own; // (the aim itself goes with the player's controls: port/twin_stick.h)
+        }
         if (Netplay::PlayersOwn(name)) {
             return Share::Own; // (each player's own, and the other side told of them: Netplay::TheirFeatures)
         }

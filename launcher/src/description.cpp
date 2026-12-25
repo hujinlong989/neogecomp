@@ -187,9 +187,19 @@ launcher::Description describe_game(const char *config) {
             return check;
         }
         std::string message;
-        if (neogecomp::CheckSetFor(config, path, message)) {
+        neogecomp::SetLacks lacks;
+        if (neogecomp::CheckSetFor(config, path, message, &lacks)) {
             check.result = launcher::FileCheck::Result::Good;
             check.message = name;
+        } else if (lacks.board) {
+            // (the game itself is right: say the one thing to do)
+#ifdef __ANDROID__
+            check.message = recomp::i18n::TrFormat("This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Choose neogeo.zip and "
+                                                   "{}.zip together.", {lacks.file, set});
+#else
+            check.message = recomp::i18n::TrFormat("This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Put neogeo.zip in the "
+                                                   "same folder as {}.", {lacks.file, std::filesystem::path(path).filename().string()});
+#endif
         } else {
             check.message = "Not usable: " + message + ". This port needs the set " + set + " (" + name +
                             ")" + beside + ". Other versions of the game will not work.";

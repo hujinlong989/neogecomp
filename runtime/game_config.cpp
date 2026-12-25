@@ -36,11 +36,11 @@ std::string GameConfigValueIn(const char *text, const char *key) {
     return it == config.end() ? std::string() : it->second;
 }
 
-bool CheckSetFor(const char *text, const std::string &path, std::string &message) {
+bool CheckSetFor(const char *text, const std::string &path, std::string &message, SetLacks *lacks) {
     GameConfig config;
     ParseGameConfig(text, config);
     auto board = std::make_unique<NeoGeo>();
-    return LoadSet(path, config, *board, message);
+    return LoadSet(path, config, *board, message, lacks);
 }
 
 const std::vector<GameEntry> &AllGames() {

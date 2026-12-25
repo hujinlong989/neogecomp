@@ -5,7 +5,7 @@
 	<header>
 		<name>Neogecomp</name>
 		<description>Neogecomp: the ROM sets its games play, and the files it reads of each</description>
-		<version>1.0.0</version>
+		<version>1.1.0</version>
 		<author>tmcleroy</author>
 		<homepage>https://github.com/tmcleroy/neogecomp</homepage>
 		<url>https://github.com/tmcleroy/neogecomp</url>
