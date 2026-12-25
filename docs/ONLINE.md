@@ -122,9 +122,9 @@ it); over the internet, the host's public address with UDP port 7845 forwarded t
   ping between them ("PING 42 MS", "RELAY" after it when the match goes through a relay), and the input delay too if
   you like ("DELAY 2", or "DELAY 2/3" when the other player's is not yours). Each is a switch on the launcher's Online
   page. "WAITING FOR THE OTHER PLAYER" shows if their game goes quiet for a moment. **Network stats** (off unless
-  chosen, in the launcher's Online page or the in-game menu) adds small text at the top right, as Fightcade has it: the
-  ping and its jitter, each player's input delay, and the last whole second's rollbacks ("ROLLBACK 2F 3/S": three, the
-  longest two frames back).
+  chosen, in the launcher's Online page or the in-game menu) takes the place of those two: Simple is the ping and its
+  jitter ("PING 42  JIT 3"), Detailed adds the last whole second's rollbacks ("ROLLBACK 2F x3": three, the longest two
+  frames back) and each player's input delay.
 - **Input delay is each player's own** (the launcher's Online page, under Host; `--net-delay`): each side's controls
   are held back by its own, and each tells the other its own in the hello or the welcome.
 - **Chat**: press T (or a gamepad's right stick click), type a line and press Enter (Esc puts it away). The last few
@@ -145,9 +145,9 @@ it); over the internet, the host's public address with UDP port 7845 forwarded t
   data, frame meter and hit boxes. The host changes them, each change an event sent with the controls
   (`Netplay::Command`, as cps2recomp's) and taken by both games at the same frame (a rollback runs it again alike); the
   other player sees them as the host has them. The input display stays each player's own. Its **Network stats** tab has this player's own readouts (the network stats, the ping, the input delay).
-- **Over the match**, as cps2recomp has it, in its small letters: the two names with the set's score between them at the
-  top in the middle (TRAINING there in a session), a win streak at its player's side, the network stats at the top
-  right, and the ping and delay at the bottom in the middle.
+- **Over the match**, as cps2recomp has it, in the size **Overlay text** (Display) says: the two names with the set's score between them at the
+  top in the middle (TRAINING there in a session), a win streak at its player's side, and the network stats,
+  or the ping and delay, at the bottom in the middle, with the spectator count for five seconds as it changes.
 - **Coming back after a drop**: if the other player's game closes or their connection drops, the host's game waits for
   them again with the same code; a joining player whose connection dropped is taken back to the host by itself. The
   two then begin again from the board's power-on.

@@ -10,6 +10,10 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kPortuguese[] = {
+    {"Overlay text", "Texto das sobreposições"},
+    {"Extra large", "Muito grande"},
+    {"Simple", "Simples"},
+    {"Detailed", "Detalhado"},
     {"Shows each frame on the screen's refresh, so the picture never tears. Off: each frame shown as soon as it's ready.", "Mostra cada quadro no refresh da tela, então a imagem nunca rasga. Desligado: cada quadro aparece assim que fica pronto."},
     {"Leave the match", "Sair da partida"},
     {"Leave the match (play alone)", "Sair da partida (jogar sozinho)"},

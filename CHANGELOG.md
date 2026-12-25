@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The online text is larger, and you choose its size**: names, the score, network stats, notices and chat were in tiny
+  letters. **Overlay text** (Display) has Small, Medium (the usual), Large and Extra large, all made of the game's own
+  pixels, so they read on a CRT too, each letter with a dark outline.
+- **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
+  the rollbacks and the input delay. The spectator count shows for a few seconds as someone comes or goes.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
 - **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting
