@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
+  in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
 - **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 can be
