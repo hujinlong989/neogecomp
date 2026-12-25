@@ -134,6 +134,11 @@ includes MIT; the stock pass (libretro), ossc (DariusG), integer-scaling-scanlin
 (`crtframe.png`, not drawn unless its Use Frame Image parameter is turned on) with no notice, and crt-geom-mini's
 linearize pass none either.
 
+The CRT DOS presets (`shaders/retro-crisis/`) are by Retro Crisis, from the
+[GDV-NTSC pack](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (2026.09.27), GPL-3.0, with their names and paths
+changed. They draw with guest(r) and Dr. Venom's NTSC version of CRT Guest from slang-shaders, GPL-2.0-or-later, whose
+three NTSC passes say only that they are based on Themaister's NTSC shader.
+
 ## Custom soundtrack audio decoders (public domain / MIT-0)
 
 The custom soundtrack (`port/decoders.cpp`, `port/soundtrack.cpp`, adapted from cps2recomp's) reads Ogg Vorbis, FLAC,

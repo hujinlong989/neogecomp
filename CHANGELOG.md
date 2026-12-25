@@ -7,6 +7,8 @@
 - **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
   own copies of those games.
 - **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
+- **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
+  (softer, the colours bleeding) and with scanlines.
 
 ## 1.1.0
 
