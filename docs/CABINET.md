@@ -97,6 +97,7 @@ the in-game menu.
 | Garou: Mark of the Wolves | `garou` |
 | Ghost Pilots | `gpilots` |
 | Ghostlop | `ghostlop` |
+| Golden Axe Neo Geo | `goldnaxeng` |
 | Gururin | `gururin` |
 | Idol Mahjong Final Romance 2 | `froman2b` |
 | Ironclad | `ironclad` |
@@ -112,6 +113,7 @@ the in-game menu.
 | Magical Drop II | `magdrop2` |
 | Magical Drop III | `magdrop3` |
 | Magician Lord | `maglord` |
+| Magician Lord: Again Changes from Hell | `maglordacfh` |
 | Mahjong Kyo Retsuden | `mahretsu` |
 | Metal Slug | `mslug` |
 | Metal Slug 2 | `mslug2` |
@@ -142,6 +144,7 @@ the in-game menu.
 | Power Spikes II | `pspikes2` |
 | Prehistoric Isle 2 | `preisle2` |
 | Pulstar | `pulstar` |
+| Pulstar Aegis | `pulstarae` |
 | Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
@@ -154,6 +157,7 @@ the in-game menu.
 | Robo Army | `roboarmy` |
 | Samurai Shodown | `samsho` |
 | Samurai Shodown II | `samsho2` |
+| Shin Samurai Spirits 2 X | `samsho2x` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
 | Samurai Shodown V | `samsho5` |
@@ -163,6 +167,7 @@ the in-game menu.
 | Savage Reign | `savagere` |
 | Sengoku | `sengoku` |
 | Sengoku 2 | `sengoku2` |
+| Sengoku 2: Let There Be Blood | `sengoku2ltbb` |
 | Sengoku 3 | `sengoku3` |
 | Shock Troopers | `shocktro` |
 | Shock Troopers: 2nd Squad | `shocktr2` |
@@ -212,6 +217,7 @@ the in-game menu.
 | Voltage Fighter Gowcaizer | `gowcaizr` |
 | Waku Waku 7 | `wakuwak7` |
 | Windjammers | `wjammers` |
+| Windjammers: Endless Breeze | `wjammeb` |
 | World Heroes 2 | `wh2` |
 | World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |

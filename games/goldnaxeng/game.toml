@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "goldnaxeng"
+title = "Golden Axe Neo Geo"
+series = ["Golden Axe"]
+released = "2025-02-12"
+developer = ["h0ffman"]
+board = "neogeo"
+genre = "beat-em-up"
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "stages", "crt", "save-states"]
