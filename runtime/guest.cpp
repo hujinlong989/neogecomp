@@ -68,6 +68,7 @@ namespace {
         Stage making;
         bool made = false, fresh = false; // (its round is there; and it has not been shown yet)
         int aimX = 0, aimUp = 0;
+        bool allTheWay = false; // (Stages::allTheWay, and the picture is a wide one)
         Camera before; // (the camera of the picture its last frame drew)
         std::vector<int16_t> sound;
         ~Runner() {
@@ -218,6 +219,16 @@ namespace {
         return true;
     }
 
+    // (Stages::allTheWay: the camera for the wide picture's left edge to be at `x`, and the edge as the camera is at `x`)
+    int CameraFor(const Camera &c, int x) {
+        const int room = c.right - c.left, seen = room - 2 * NeoVideo::kMargin;
+        return seen > 0 ? c.left + (x - c.left) * room / seen : c.left + room / 2;
+    }
+    int EdgeAt(const Camera &c, int x) {
+        const int room = c.right - c.left, seen = room - 2 * NeoVideo::kMargin;
+        return seen > 0 ? c.left + (x - c.left) * seen / room : c.left + room / 2 - NeoVideo::kWideWidth / 2 + NeoVideo::kWidth / 2;
+    }
+
     // The first of its fighters' sprites in the list, as the picture about to be drawn has them
     int FirstFighter(const Stages &s, const Board &b) {
         const uint16_t *v = b.video.s.vram;
@@ -253,6 +264,9 @@ namespace {
         b.video.strip = f.strip;
         b.video.Wide(true);
         static thread_local const fight::Facts *facts;
+        static constexpr int kNoEdge = 0x10000;
+        static thread_local int edge;
+        edge = r.allTheWay ? EdgeAt(r.before, r.before.x) - r.before.x : kNoEdge;
         facts = &f;
         const auto scenery = [](void *of) {
             Board &board = *static_cast<Board *>(of);
@@ -263,6 +277,9 @@ namespace {
             if (facts->stageColumns) {
                 facts->stageColumns(board);
                 std::stable_sort(board.video.layers.begin(), board.video.layers.end(), [](const auto &one, const auto &two) { return one.first < two.first; });
+            }
+            if (edge != kNoEdge) {
+                board.video.viewLeft = edge;
             }
         };
         b.video.beforeScene = nullptr;
@@ -401,7 +418,7 @@ namespace {
         s.down = std::min(ground - feet - std::max(0, there.floor - g_host.stages->floor), 0);
         if (g_checking) {
             // (the camera itself: a picture may stop short of it, where a layer of the stage does)
-            const int off = std::abs(wanted + NeoVideo::kMargin - r.before.x);
+            const int off = std::abs((r.allTheWay ? CameraFor(r.before, wanted) : wanted + NeoVideo::kMargin) - r.before.x);
             static const bool log = getenv("NEOGECOMP_STAGE_LOG") != nullptr;
             if (log) {
                 fprintf(stderr, "stage: frame %llu camera %d of %d..%d up %d; other's %d of %d..%d up %d, wanted %d; across %d down %d\n", static_cast<unsigned long long>(b.frame),
@@ -616,6 +633,10 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
         int less = 0;
         const Camera here = Seen(b, g.camera, g.viewLeft, less);
         r.aimX = Across(here, now, less);
+        r.allTheWay = less && there.allTheWay;
+        if (r.allTheWay) {
+            r.aimX = CameraFor(now, r.aimX - NeoVideo::kMargin);
+        }
         r.aimUp = g.camera.up + std::max(0, g_host.stages->floor - there.floor);
         r.Ask(Runner::Job::Frame);
     }

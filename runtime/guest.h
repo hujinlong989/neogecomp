@@ -54,6 +54,9 @@ struct Stages {
     // Each frame of a guest, before its game runs it: its fighters, and its camera where it does not only follow them, put
     // so that the picture's left edge goes to `x`, and the camera `up` pixels above its lowest
     void (*aim)(Board &b, int x, int up) = nullptr;
+    // Whether a layer behind goes no further than the picture needs at the ends of the camera's way: beside the wide picture
+    // the camera then goes all of its way, and the view to the ends of the stage with it, as in the game's own wide picture
+    bool allTheWay = false;
     int floor = 200; // the line of the picture the fighters' feet are on, the camera at its lowest
     // The pieces of music it plays in a fight, not heard while another game's stage is shown with its own
     std::vector<uint16_t> tunes;
