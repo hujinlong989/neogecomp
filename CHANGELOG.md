@@ -4,6 +4,10 @@
 
 - **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
   in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
+- **Five more aids in Neo Turf Masters and Neo Turf Masters Plus**, on the Training mode page: Perfect impact, Greens without
+  break, Perfect putt power, Putts aimed at the hole and No penalty strokes.
+- **Neo Turf Masters Plus starts at its title**, not at the hack's own menu: its cheats are the Training mode page's, and Double
+  Yardage is on the Game page. The hack's own menu can still be shown.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
 - **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 can be
