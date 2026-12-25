@@ -403,6 +403,25 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (from 50 on; the fighters' are 10 to 3F, their shadows' 21)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x50 && palette < 0x90; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x40; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCameraX), 0, 320, std::max<int>(0, fight::Word(b, kCameraY))}; };
+            // (the camera is at the middle of the two and an eighth as far again from the stage's middle: 0203B6)
+            t.aim = [](Board &b, int x, int) {
+                const int middle = 320 + (x - 160) * 8 / 9;
+                for (int p = 0; p < 2; p++) {
+                    fight::SetWord(b, Block(b, p) + kX, static_cast<uint16_t>(middle + (p ? 30 : -30)));
+                }
+            };
+            t.floor = kBottom - 24; // (they stand 48 towards the back, half of it up the picture)
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 2480;
         f.selecting = Selecting;
         f.selectClock = 0x102CC4;

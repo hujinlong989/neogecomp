@@ -42,15 +42,23 @@ struct Stages {
     // Whether a sprite is the stage's (by its number in the list and its palette): the stage's own people and things too,
     // not the fighters, what they throw, sparks, shadows, or the panel
     bool (*scenery)(int sprite, uint8_t palette) = nullptr;
+    // Whether a sprite is one that is only for the stage it is on, and shown with no other game's: what a wet ground shows of
+    // the fighters (none: nothing is)
+    bool (*onlyThere)(int sprite, uint8_t palette) = nullptr;
     // Whether a sprite is the panel's (the life bars, the faces): over what of a stage is in front of the fighters
     bool (*panel)(int sprite, uint8_t palette) = nullptr;
     // Whether a sprite is a fighter's own: a guest's scenery after the first of them in the list is in front of them (none:
     // nothing is)
     bool (*fighter)(int sprite, uint8_t palette) = nullptr;
     void (*camera)(const Board &b, Camera &c) = nullptr;
+    // Whether its stages go round and have no ends (what `camera` says of them is not looked at in its own fights)
+    bool endless = false;
     // Each frame of a guest, before its game runs it: its fighters, and its camera where it does not only follow them, put
     // so that the picture's left edge goes to `x`, and the camera `up` pixels above its lowest
     void (*aim)(Board &b, int x, int up) = nullptr;
+    // Whether a layer behind goes no further than the picture needs at the ends of the camera's way: beside the wide picture
+    // the camera then goes all of its way, and the view to the ends of the stage with it, as in the game's own wide picture
+    bool allTheWay = false;
     int floor = 200; // the line of the picture the fighters' feet are on, the camera at its lowest
     // The pieces of music it plays in a fight, not heard while another game's stage is shown with its own
     std::vector<uint16_t> tunes;

@@ -63,6 +63,12 @@ namespace {
     }
 
     // (as the game's own drawing of its boxes, left in the program at 04069A, places them)
+    // How far the near plane has scrolled, from its left end; and the routine that sets how fast it does
+    constexpr uint32_t kNearPlane = 0x10C400, kScroll = 0x030530;
+    int Scrolled(const Board &b) {
+        return fight::Byte(b, kNearPlane + 0xC7) * 16 + (UWord(b, kNearPlane + 0xCA) >> 7);
+    }
+
     int ScreenX(const Board &b, uint32_t at) {
         const int x = ((UWord(b, at + kX) + (UWord(b, at + kMoreX) << 7) - 0x400 + 0xD000) & 0xFFFF) >> 7;
         return x >= 416 ? x - 512 : x; // (off to the left)
@@ -307,6 +313,28 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the two planes, then the people and things of the stage; from 161 on the shadows, the fighters and the faces)
+            t.scenery = [](int sprite, uint8_t) { return sprite < 161; };
+            // (the near plane, 640 wide: the columns gone by on the left (+C7), and how far into the next (+CA))
+            t.camera = [](const Board &b, guest::Camera &c) { c = {Scrolled(b), 0, 320, 0}; };
+            // (it goes by at most 0.75 pixels a frame, for a fighter who walks at the picture's edge (030530): in place of that
+            // this program's own copy is told how fast)
+            t.aim = [](Board &b, int x, int) {
+                const int speed = std::clamp(x - Scrolled(b), -12, 12) * 128;
+                const uint16_t code[] = {0x3B7C, static_cast<uint16_t>(speed), 0x0246, 0x4E75}; // (move.w #speed,$246(a5); rts)
+                for (size_t n = 0; n < std::size(code) && kScroll + 2 * n + 1 < b.program.size(); n++) {
+                    b.program[kScroll + 2 * n] = static_cast<uint8_t>(code[n] >> 8);
+                    b.program[kScroll + 2 * n + 1] = static_cast<uint8_t>(code[n]);
+                }
+            };
+            t.floor = 216;
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35};
+            return t;
+        }();
+        f.stages = &stages;
         // (the stage's two planes, 10C300 the far one and 10C400 the near one: each is two pictures of twenty columns, all
         // loaded into the sprites from its +38)
         f.stageAtPicture = true;

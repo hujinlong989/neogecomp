@@ -27,6 +27,7 @@
 //   10CE02, 10CE04, 10CE06   the camera's place, in pixels: across, up, into the picture
 #include "../../../runtime/fight.h"
 #include "../../../runtime/adk_wide.h"
+#include "../../../runtime/guest.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
 #include "songs.h"
@@ -335,6 +336,29 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's palettes are from 80 on; the fighters', what is theirs and their shadows' from 10, the panel's 0A)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x80; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x80; };
+            t.panel = [](int sprite, uint8_t palette) { return sprite >= 350 && palette == 0x0A; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCamera), -160, 160, std::max(0, fight::Word(b, kCamera + 2))}; };
+            // (the camera goes to within 8 pixels of the middle of the two, 4 at most a frame: a guest's, whose program is its
+            // own copy, as far as it is asked, the branch at 037B70 always taken)
+            t.aim = [](Board &b, int x, int) {
+                if (b.program[0x037B70] == 0x63) {
+                    b.program[0x037B70] = 0x60;
+                }
+                const int camera = fight::Word(b, kCamera), middle = x + 8 * ((x > camera) - (x < camera));
+                fight::SetWord(b, At(0) + kX, static_cast<uint16_t>((middle - 30) * 64));
+                fight::SetWord(b, At(1) + kX, static_cast<uint16_t>((middle + 30) * 64));
+            };
+            t.allTheWay = true;
+            t.floor = static_cast<int>(kFloor);
+            t.tunes = {0x04, 0x0A, 0x0B, 0x14, 0x19, 0x2B, 0x3E, 0x43};
+            return t;
+        }();
+        f.stages = &stages;
         f.fighting = Fighting;
         // (player 1's How to play runs first; player 2 is let in at the character select after it)
         f.selectAfterJoin = 60;

@@ -7,6 +7,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
+#include "../../../runtime/fury_guest.h"
 #include "../../../runtime/fury_model.h"
 
 #include <algorithm>
@@ -163,6 +164,20 @@ namespace {
     fight::Facts GameFacts() {
         fight::Facts f;
         f.model = &Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t = fight::FuryStages<kP1, kStage, kCamera, 112, 208, kStage + 0x20>();
+            // (the stage's palettes are from 80 on; the fighters' below, FF their shadows')
+            // (first in the list on one stage: what the wet ground shows of them)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x80 && palette < 0xF0; };
+            t.onlyThere = [](int sprite, uint8_t palette) { return palette < 0x80 && (sprite - 1) % 190 < 20; };
+            t.fighter = [](int sprite, uint8_t palette) { return palette >= 0x10 && palette < 0x80 && (sprite - 1) % 190 >= 20; };
+            t.camera = [](const Board &b, guest::Camera &c) {
+                c = {Word(b, kCamera), 0, Word(b, kCameraEnd), Word(b, kStage + 0x28)};
+            };
+            t.tunes = {0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45};
+            return t;
+        }();
+        f.stages = &stages;
         f.selectAfterJoin = 1260;
         f.selectClock = 0x1022B2;
         f.chosen = [](const Board &b, int p) { return (Byte(b, kSelect) & (1 << p)) != 0; };

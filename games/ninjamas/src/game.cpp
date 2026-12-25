@@ -36,6 +36,7 @@ namespace {
     constexpr uint32_t kScreenX = 0x00, kThere = 0x28, kSafe = 0x48, kLife = 0x50, kFacing = 0x84, kCharacter = 0x87, kAttack = 0x90, kBody = 0x92,
                        kOut = 0xA0, kOutNow = 0xA1, kLanded = 0xA2, kDown = 0xA7, kPowerMode = 0xAC, kPower = 0xAE, kHeight = 0xB2, kDoing = 0xD0;
     constexpr int kPowerFull = 0x60;
+    constexpr uint32_t kCamera = 0x10C900; // (the picture's middle across, and how far up it is)
     // The program's tables: by character, then by number, a long to the boxes
     constexpr uint32_t kAttacks = 0x018374, kBodies = 0x03216C;
     constexpr float kMiddle = 160, kGround = 192;
@@ -333,6 +334,25 @@ namespace {
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (from B0 on; the fighters' are 40 to 5F)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0xB0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x40 && palette < 0x60; };
+            // (the middle of the picture, from the middle of the stage: 320 pixels of it to a side)
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCamera), -320, 320, std::max<int>(0, fight::Word(b, kCamera + 2))}; };
+            // (the camera follows who comes further than 80 pixels from its middle)
+            t.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kCamera), x, -80, 80);
+                fight::SetWord(b, kRows[0] + kPlaceX, static_cast<uint16_t>(at.one * 64));
+                fight::SetWord(b, kRows[1] + kPlaceX, static_cast<uint16_t>(at.two * 64));
+            };
+            t.floor = static_cast<int>(kGround);
+            t.tunes = {0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB};
+            return t;
+        }();
+        f.stages = &stages;
         f.fighting = Fighting;
         // Secret characters: Ranmaru and Nobunaga (as the code at the select screen sets it: 00D9CE)
         f.secretAt = 0x10C007;

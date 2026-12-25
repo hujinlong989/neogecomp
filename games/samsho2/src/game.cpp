@@ -29,6 +29,7 @@
 #include <algorithm>
 
 #include "../../../runtime/fight.h"
+#include "../../../runtime/guest.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/samsho_wide.h"
 #include "model_facts.h"
@@ -308,6 +309,31 @@ namespace {
             }
         };
         f.model = &samsho2::Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's palettes are from A0 on and the first few; the fighters', what is theirs and the referee's from 10, their shadows 22 and 9E)
+            t.scenery = [](int, uint8_t palette) { return palette < 0x10 || palette >= 0xA0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0xA0 && palette != 0x22 && palette != 0x9E; };
+            // (the camera's place as the picture's middle has it: it moves out around its own)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                const int left = fight::Word(b, kCameraX), around = left, scale = 256 - (fight::Word(b, kZoom) >> 4 & 255);
+                c = {std::clamp(left + around + (160 - around) * 256 / scale - 160, 0, 320), 0, 320, std::max(0, 0x120 - fight::Word(b, kCameraY))};
+            };
+            t.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kCameraX), x, 80, 240);
+                for (int p = 0; p < 2; p++) {
+                    const uint32_t block = Block(b, p);
+                    if (block >= 0x100000 && block < 0x10F000) {
+                        fight::SetWord(b, block + kX, static_cast<uint16_t>(p ? at.two : at.one));
+                    }
+                }
+            };
+            t.allTheWay = true;
+            t.floor = kGround - kFirstLine;
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x30, 0x31, 0x32, 0x33, 0x34, 0x39, 0x3A, 0x3D, 0x40, 0x41};
+            return t;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

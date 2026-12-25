@@ -4,7 +4,8 @@
 
 - **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
-- **Stages from other games** in more games: The King of Fighters '94 to 2003 and SVC Chaos join the first five.
+- **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
+  own copies of those games.
 - **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
 
 ## 1.1.0

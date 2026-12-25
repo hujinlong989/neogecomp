@@ -301,6 +301,24 @@ namespace {
             }
         };
         f.model = &karnovr::Model();
+        // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (from E0 on: 14 of them at a time; the fighters' are 40 to 4F)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0xE0; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x40 && palette < 0x50; };
+            t.camera = [](const Board &b, guest::Camera &c) { c = {fight::Word(b, kCameraX), 320, 640, std::max(0, 8 - fight::Word(b, kCameraY))}; };
+            // (the camera follows who comes within 102 pixels of the picture's sides)
+            t.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kCameraX), x, 102, 218);
+                fight::SetWord(b, Block(0) + kX, static_cast<uint16_t>(at.one));
+                fight::SetWord(b, Block(1) + kX, static_cast<uint16_t>(at.two));
+            };
+            t.floor = 214;
+            t.tunes = {0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14};
+            return t;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace

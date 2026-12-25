@@ -4,6 +4,7 @@
 
 #include "fight.h"
 #include "model.h"
+#include "native68k.h"
 #include "romset.h"
 
 #include <algorithm>
@@ -39,6 +40,7 @@ namespace {
         std::string config; // (its game.cfg)
         std::string set;    // (its ROM set's name)
         fight::Facts facts;
+        HookTable hooks{}; // (what its game's own sources do for the wider picture)
     };
     std::vector<Known> g_known;
     std::vector<Stage> g_stages; // the Stage row's, from 1 on (0: any of the game's)
@@ -66,6 +68,7 @@ namespace {
         Stage making;
         bool made = false, fresh = false; // (its round is there; and it has not been shown yet)
         int aimX = 0, aimUp = 0;
+        bool allTheWay = false; // (Stages::allTheWay, and the picture is a wide one)
         Camera before; // (the camera of the picture its last frame drew)
         std::vector<int16_t> sound;
         ~Runner() {
@@ -148,6 +151,12 @@ namespace {
                 return false;
             }
             board->cpu.hooks = false;
+            HookTable &hooks = g_known[static_cast<size_t>(r.making.game)].hooks;
+            if (f.start && hooks.hooks.empty()) {
+                PictureHooks(hooks, [&] { f.start(*board); });
+            }
+            board->cpu.otherHooks = &hooks;
+            board->guest = true;
             board->cpu.nativeImages &= ~1u; // (the program's translated code is the game's own, not this one's)
             board->mode = M68K::Mode::Native; // (the BIOS's code is translated, if the program's is; the cartridge's is not)
             board->sound.z80Mode = Z80::Mode::Interpreter;
@@ -200,6 +209,12 @@ namespace {
             } else {
                 ready++;
                 HoldRound(f, b);
+                // (its fighters stood where its camera is to be when it is first shown: one that moves out as they part is in)
+                if (ready > 1) {
+                    Camera c;
+                    f.stages->camera(b, c);
+                    f.stages->aim(b, c.x + std::clamp((c.left + c.right) / 2 - c.x, -kStep, kStep), 0);
+                }
             }
             run(held, held, 0);
         }
@@ -208,6 +223,16 @@ namespace {
         b.noPicture = false;
         r.fresh = true;
         return true;
+    }
+
+    // (Stages::allTheWay: the camera for the wide picture's left edge to be at `x`, and the edge as the camera is at `x`)
+    int CameraFor(const Camera &c, int x) {
+        const int room = c.right - c.left, seen = room - 2 * NeoVideo::kMargin;
+        return seen > 0 ? c.left + (x - c.left) * room / seen : c.left + room / 2;
+    }
+    int EdgeAt(const Camera &c, int x) {
+        const int room = c.right - c.left, seen = room - 2 * NeoVideo::kMargin;
+        return seen > 0 ? c.left + (x - c.left) * seen / room : c.left + room / 2 - NeoVideo::kWideWidth / 2 + NeoVideo::kWidth / 2;
     }
 
     // The first of its fighters' sprites in the list, as the picture about to be drawn has them
@@ -245,6 +270,9 @@ namespace {
         b.video.strip = f.strip;
         b.video.Wide(true);
         static thread_local const fight::Facts *facts;
+        static constexpr int kNoEdge = 0x10000;
+        static thread_local int edge;
+        edge = r.allTheWay ? EdgeAt(r.before, r.before.x) - r.before.x : kNoEdge;
         facts = &f;
         const auto scenery = [](void *of) {
             Board &board = *static_cast<Board *>(of);
@@ -255,6 +283,9 @@ namespace {
             if (facts->stageColumns) {
                 facts->stageColumns(board);
                 std::stable_sort(board.video.layers.begin(), board.video.layers.end(), [](const auto &one, const auto &two) { return one.first < two.first; });
+            }
+            if (edge != kNoEdge) {
+                board.video.viewLeft = edge;
             }
         };
         b.video.beforeScene = nullptr;
@@ -306,6 +337,7 @@ namespace {
         int again = 0;          // (frames in a row that were run before: the game went back)
         Camera camera;          // (the game's, of the picture about to be drawn)
         uint64_t cameraOf = 0;  // (the board's frame count as it was read)
+        int slid = 0;           // (a stage without ends: the middle of the way its camera has, wherever that is by now)
         int viewLeft = -NeoVideo::kMargin; // (NeoVideo::viewLeft, as the last picture had it)
         bool outside = true;    // (no stage has been on show since the last)
         int from = 0;           // (the Stages from row, as the one picked was picked for it)
@@ -340,6 +372,19 @@ namespace {
         return g_stages[static_cast<size_t>(wanted - 1)];
     }
 
+    // The game's camera. Where its stages have no ends its way is given some, a stage's width of them, and they go along with
+    // it as it comes to one: the other stage stands at its own end there, and moves again as soon as the game's goes back
+    void LookFrom(const Board &b, bool first) {
+        g_host.stages->camera(b, g.camera);
+        g.cameraOf = b.frame;
+        if (g_host.stages->endless) {
+            constexpr int kHalf = 200;
+            g.slid = first ? g.camera.x : std::clamp(g.slid, g.camera.x - kHalf, g.camera.x + kHalf);
+            g.camera.left = g.slid - kHalf;
+            g.camera.right = g.slid + kHalf;
+        }
+    }
+
     // Where the guest's camera is to be for the game's: moved as far as the game's is (the ground goes by under the feet at
     // their own pace), the middles of the two stages at one another; a stage with less room than the game's goes at a pace
     // that brings both to their ends together
@@ -372,8 +417,7 @@ namespace {
         }
         const Stages &there = *g_known[static_cast<size_t>(r.game)].facts.stages;
         if (b.frame != g.cameraOf) { // (One frame less: the picture of a frame ahead, RedrawAhead)
-            g_host.stages->camera(b, g.camera);
-            g.cameraOf = b.frame;
+            LookFrom(b, false);
         }
         const NeoVideo &from = r.board->video;
         NeoVideo::Stage &s = b.video.stage;
@@ -391,9 +435,14 @@ namespace {
         // (up and down: its ground's line under the fighters' feet, or up to a few pixels lower: they stand further in)
         const int feet = g_host.stages->floor + g.camera.up, ground = there.floor + r.before.up;
         s.down = std::min(ground - feet - std::max(0, there.floor - g_host.stages->floor), 0);
+        // (with the ground's line gone under the picture nothing stands on it that is seen: from there on the stage goes down a
+        // third as far, and less is shown of what it has none of, over its top)
+        if (const int gone = std::max(0, NeoVideo::kHeight + 8 - there.floor); -s.down > gone) {
+            s.down = -gone - (-s.down - gone) / 3;
+        }
         if (g_checking) {
             // (the camera itself: a picture may stop short of it, where a layer of the stage does)
-            const int off = std::abs(wanted + NeoVideo::kMargin - r.before.x);
+            const int off = std::abs((r.allTheWay ? CameraFor(r.before, wanted) : wanted + NeoVideo::kMargin) - r.before.x);
             static const bool log = getenv("NEOGECOMP_STAGE_LOG") != nullptr;
             if (log) {
                 fprintf(stderr, "stage: frame %llu camera %d of %d..%d up %d; other's %d of %d..%d up %d, wanted %d; across %d down %d\n", static_cast<unsigned long long>(b.frame),
@@ -592,8 +641,7 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
         Off(b);
         return;
     }
-    g_host.stages->camera(b, g.camera);
-    g.cameraOf = b.frame;
+    LookFrom(b, !g.shown);
     // A frame of the guest's for each new one of the game's (run-ahead's, run again and again, count once; so does a frame
     // online play runs again; after going back, by a state loaded or rewind, on from there)
     // (nor is one the input lag's measure looks at)
@@ -608,11 +656,17 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
         int less = 0;
         const Camera here = Seen(b, g.camera, g.viewLeft, less);
         r.aimX = Across(here, now, less);
+        r.allTheWay = less && there.allTheWay;
+        if (r.allTheWay) {
+            r.aimX = CameraFor(now, r.aimX - NeoVideo::kMargin);
+        }
         r.aimUp = g.camera.up + std::max(0, g_host.stages->floor - there.floor);
         r.Ask(Runner::Job::Frame);
     }
     NeoVideo::Stage &s = b.video.stage;
-    s.is = g_host.stages->scenery;
+    s.is = !g_host.stages->onlyThere ? g_host.stages->scenery : [](int sprite, uint8_t palette) {
+        return g_host.stages->scenery(sprite, palette) || g_host.stages->onlyThere(sprite, palette);
+    };
     s.panel = g_host.stages->panel;
     s.only = false;
     s.ready = Ready;

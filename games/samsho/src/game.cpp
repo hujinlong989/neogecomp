@@ -24,11 +24,13 @@
 //   106146, 10615A   the camera: the screen's left edge in the stage, and the middle the zoom is about
 //   106158           the zoom out (the word over 16: 0 full size: 0020A2)
 #include "../../../runtime/fight.h"
+#include "../../../runtime/guest.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/samsho_wide.h"
 #include "model_facts.h"
 #include "songs.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace neogecomp {
@@ -242,6 +244,31 @@ namespace {
             }
         };
         f.model = &samsho::Model();
+        static const guest::Stages stages = [] {
+            guest::Stages t;
+            // (the stage's palettes are from 60 on; the fighters', what is theirs and the referee's from 10, their shadows 20)
+            t.scenery = [](int, uint8_t palette) { return palette >= 0x60; };
+            t.fighter = [](int, uint8_t palette) { return palette >= 0x10 && palette < 0x60 && palette != 0x20; };
+            // (the camera's place as the picture's middle has it: it moves out around a place of its own)
+            t.camera = [](const Board &b, guest::Camera &c) {
+                const int left = fight::Word(b, kCameraX), around = fight::Word(b, kZoomX), scale = 256 - (fight::Word(b, kZoom) >> 4 & 255);
+                c = {std::clamp(left + around + (160 - around) * 256 / scale - 160, 0, 320), 0, 320, 0};
+            };
+            t.aim = [](Board &b, int x, int) {
+                const guest::Stand at = guest::StandFor(fight::Word(b, kCameraX), x, 80, 240);
+                for (int p = 0; p < 2; p++) {
+                    const uint32_t block = Block(b, p);
+                    if (block >= 0x100000 && block < 0x10F000) {
+                        fight::SetWord(b, block + kX, static_cast<uint16_t>(p ? at.two : at.one));
+                    }
+                }
+            };
+            t.allTheWay = true;
+            t.floor = kGround - kFirstLine;
+            t.tunes = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x28, 0x2A, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45};
+            return t;
+        }();
+        f.stages = &stages;
         return f;
     }
 } // namespace
