@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+Sixteen more games, 172 in all: fifteen romhacks and bootlegs, among them Neo Turf Masters Plus with the Scotland course, and
+the homebrew Golden Axe. Five fighting games can be fought on each other's stages, Neo Turf Masters gains five more aids, and the
+launcher says plainly when only the BIOS is missing.
 
 - **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
   in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
@@ -30,6 +34,8 @@
 - **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
   their own, where all the sprites were one. A fight's scene has its parts too: the stage, each fighter, the panel. It is
   the wide picture's in widescreen.
+- **Launcher**: Settings and the Library's sorts are in Portuguese, Spanish and Korean too, and Big Picture on Windows no longer
+  flashes when it shows a game's live picture.
 
 ## 1.0.0
 
