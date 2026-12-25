@@ -30,6 +30,7 @@
 //                                      the board run to its select screen with the controls the game gives (--features)
 //   --command FRAME:WHICH              the menu's command WHICH of the game's (Game::commands), before that frame; at frame
 //                                      0 one that begins a mode, in place of --training's (--training)
+//   --begin                            as Begin now: the board begins at the stage --feature start_stage chose (--features)
 //   --saves DIR                        the folder the game's own files go under (the model viewer's exports)
 //   --give-person FRAME:SIDE           before that frame, a side the computer plays (0 or 1) made a person's as Coin does
 //                                      in a match replay (Game::givenToPerson): that side's --press must then move it
@@ -84,7 +85,7 @@ int main(int argc, char **argv) {
     bool features = false, noOverlay = false, aesMode = false;
     std::string programPath, biosPath, setFolder, ramLogPath, boxLogPath, z80LogPath;
     uint64_t ramFrom = 0, ramTo = 0, boxFrom = 0, boxTo = 0, z80From = 0, z80To = 0;
-    bool training = false;
+    bool training = false, begin = false;
     int onlySong = -1;
     uint32_t autoSeed = 0;
     std::vector<std::pair<std::string, int>> setFeatures;
@@ -145,6 +146,8 @@ int main(int argc, char **argv) {
         } else if (a == "--training") {
             training = true;
             features = true;
+        } else if (a == "--begin") {
+            begin = features = true;
         } else if (a == "--saves") {
             SetSavesDir(next());
         } else if (a == "--command") {
@@ -394,6 +397,9 @@ int main(int argc, char **argv) {
             const auto first = std::find_if(commands.begin(), commands.end(), [](const auto &c) { return c.first == 0; });
             ThisGame().command(first == commands.end() ? 0 : first->second);
         }
+        if (begin && ThisGame().beginNow) {
+            ThisGame().beginNow();
+        }
         if (ThisGame().start) {
             ThisGame().start(*board);
         }
@@ -502,7 +508,7 @@ int main(int argc, char **argv) {
         }
         // (a run unseen to where a mode begins: the game's controls, as the port gives them)
         bool onTheWay = false;
-        if (training && ThisGame().unseen) {
+        if ((training || begin) && ThisGame().unseen) {
             if (const int bits = ThisGame().unseen(*board, values); bits >= 0) {
                 onTheWay = true;
                 board->inputs[0] = static_cast<uint32_t>(bits) & 0xFFFFu;

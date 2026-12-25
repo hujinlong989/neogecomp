@@ -53,6 +53,14 @@ namespace {
         kProtected,       // 1 while invincible (cheat on or running unseen to boss)
         kPointPlus,       // Start in the stage at: the place chosen (Facts::points) + 1, or 0 for its beginning
         kWeaponPlus,      // First weapon chosen + 1, or 0 for the game's own
+        kAim,             // the way player 1 aims with the second stick (0, or 1 to 8 clockwise from up), and player 2
+        kAim2,
+        kAimTap,          // where in a tap of Shot each player's aim is (reads of the pads since it was last pressed)
+        kAimTap2,
+        kAimWait,         // a grenade asked for while each player's aim shoots (AimShoots)
+        kAimWait2,
+        kAimRead,         // each player's aim as the board last read its ports (AimsRead): the game may take its pads later
+        kAimRead2,
         kWords
     };
     static_assert(kWords <= 64, "Board::featureWords holds 64");
@@ -112,7 +120,18 @@ namespace {
     // Standard MVS backup RAM credit counter for slot 1 (0xD00034 -> backup[0x34])
     constexpr size_t kMvsCreditOffset = 0x34;
 
+    // The second sticks as the board reads its ports, kept with its state as the BIOS keeps the buttons read then (never
+    // Board::inputs later on: a frame in which the game takes its pads first would have, after rewind or a state loaded,
+    // those of another frame)
+    void AimsRead(NeoGeo &b) {
+        b.featureWords[kAimRead] = (b.inputs[0] & kInAim) >> kInAimShift;
+        b.featureWords[kAimRead2] = (b.inputs[1] & kInAim) >> kInAimShift;
+    }
+
     void OnStart(Board &b) {
+        if (g_facts.twinStick) {
+            b.afterInputRead = AimsRead;
+        }
         if (g_facts.start) {
             g_facts.start(b);
         }
@@ -332,6 +351,56 @@ int ChosenPoint(const Board &b) {
     return static_cast<int>(b.featureWords[kPointPlus]) - 1;
 }
 
+void AimShoots(Board &b, int side, uint8_t &before, uint8_t &now, uint8_t taken, uint8_t grenade, bool shooting) {
+    const uint32_t aim = b.featureWords[side ? kAim2 : kAim] = b.featureWords[side ? kAimRead2 : kAimRead];
+    uint32_t &tap = b.featureWords[side ? kAimTap2 : kAimTap], &wait = b.featureWords[side ? kAimWait2 : kAimWait];
+    if (!aim) {
+        tap = wait = 0;
+        return;
+    }
+    const auto set = [&](uint8_t bits, bool held) {
+        before = static_cast<uint8_t>(held ? before | bits : before & ~bits);
+        now = static_cast<uint8_t>(held ? now | bits : now & ~bits);
+    };
+    // A grenade is not thrown in the middle of a burst, and here one burst follows another: asked for, it has the next
+    // burst wait, and is pressed as soon as this one is over (given up after half a second). `wait`: the reads still to
+    // wait, the presses left once it is over above them, and whether the button is held above those
+    constexpr uint32_t kMostReads = 30, kPresses = 3, kPressed = 1u << 8, kHeld = 1u << 16;
+    const bool held = (now & grenade) != 0, asked = held && !(wait & kHeld);
+    uint32_t reads = wait & 0xFFu, presses = (wait / kPressed) & 0xFFu;
+    if (asked) {
+        reads = kMostReads;
+        presses = 0;
+    }
+    if (reads && !shooting) {
+        reads = 0;
+        presses = kPresses;
+    }
+    const bool waiting = reads != 0, throwing = presses != 0;
+    reads -= waiting;
+    presses -= throwing;
+    wait = reads | presses * kPressed | (held ? kHeld : 0u);
+    set(grenade, throwing);
+    if (waiting || throwing) {
+        tap = 0;
+        set(kInButton1, false);
+        return;
+    }
+    // (pressed for 3 reads and let go for 3: both games fire at their fastest, and stay in their shooting stance)
+    constexpr uint32_t kTapReads = 6, kTapPressed = 3;
+    bool pressed = tap < kTapPressed;
+    if (pressed && !(taken & kInButton1) && ((before | now) & ~taken & (kInButton2 | kInButton3 | kInButton4))) {
+        pressed = false; // (another button going down: the game takes no two at once, so Shot's next press waits for it)
+    } else {
+        tap = (tap + 1) % kTapReads;
+    }
+    set(kInButton1, pressed);
+}
+
+uint32_t Aim(const Board &b, int side) {
+    return b.featureWords[side ? kAim2 : kAim];
+}
+
 int StartWeapon(const Board &b) {
     return static_cast<int>(b.featureWords[kWeaponPlus]) - 1;
 }
@@ -412,6 +481,14 @@ Game MakeGame(const Facts &facts) {
         add(kInfTime, {"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still.", 0, {}});
     }
 
+    if (facts.twinStick) {
+        // (read by the frontend, port/main.cpp: with it off the pads' bits never have an aim)
+        game.features.push_back(
+            {"twin_stick", "Controls", "Twin stick",
+             "A gamepad's right stick shoots the way it is pushed while the left stick or the d-pad moves, each on its own. "
+             "Shot still works as ever, and a vehicle's gun fires its own way. Online, each player's own choice.",
+             0, {}});
+    }
     if (facts.scenery) {
         add(kWide, arcade::WidescreenFeature());
     }

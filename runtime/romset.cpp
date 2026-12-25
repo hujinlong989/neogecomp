@@ -117,7 +117,7 @@ namespace {
     constexpr BoardRom kZoom{"000-lo.lo", 0x5a86cff2, 0x20000};
 } // namespace
 
-bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, std::string &error) {
+bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, std::string &error, SetLacks *lacks) {
     auto value = [&](const char *key) {
         const auto it = config.find(key);
         return it == config.end() ? std::string() : it->second;
@@ -312,6 +312,11 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         return true;
     }
     missing = first.empty() ? missing : first;
+    if (lacks) {
+        // (the board's files are looked for once all the game's own are found)
+        lacks->file = missing;
+        lacks->board = missing == kBios.name || missing == kBoardFix.name || missing == kBoardSound.name || missing == kZoom.name;
+    }
     error = missing.empty() ? "no " + set + " set in " + where : "the " + set + " set in " + where + " has no " + missing + " with the checksum expected" + ParentsNeeded(parents);
     return false;
 }

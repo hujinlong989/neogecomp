@@ -2,13 +2,31 @@
 
 ## Unreleased
 
+- **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
+  left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
+- **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
+  own copies of those games.
+- **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
+
+## 1.1.0
+
+Sixteen more games, 172 in all: fifteen romhacks and bootlegs, among them Neo Turf Masters Plus with the Scotland course, and
+the homebrew Golden Axe. Five fighting games can be fought on each other's stages, Neo Turf Masters gains five more aids, and the
+launcher says plainly when only the BIOS is missing.
+
+- **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
+  in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
+- **Five more aids in Neo Turf Masters and Neo Turf Masters Plus**, on the Training mode page: Perfect impact, Greens without
+  break, Perfect putt power, Putts aimed at the hole and No penalty strokes.
+- **Neo Turf Masters Plus starts at its title**, not at the hack's own menu: its cheats are the Training mode page's, and Double
+  Yardage is on the Game page. The hack's own menu can still be shown.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
-- **Stages from other games**: every fighting game can be fought on the stages of any other, with their music, from your own
-  copies of those games: Stage in the in-game menu. Only the picture and the music change, so replays, save states and online
-  play are as they were.
+- **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 can be
+  fought on each other's stages, with their music, from your own copies of those games: Stage in the in-game menu. Only the
+  picture and the music change, so replays, save states and online play are as they were.
 - **Widescreen in the King of Fighters games** shows the right scenery at the picture's edges as the camera moves: a column or
-  two there could be of another part of the stage, or black, most of all in KOF '98 to 2003.
+  two there could be of another part of the stage.
 - **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting
   games' training mode, hit boxes and model viewer among them): Samurai Shodown V (X) and V Perfect, SVC Chaos Plus and
   Super Plus, King of Gladiator (KOF '97), KOF 2000 Plus, KOF 2001 Plus, KOF 2002 Magic Plus II, KOF 2004 Ultra Plus (KOF
@@ -17,13 +35,15 @@
 - **Five hacks more**, kept the same way: Shin Samurai Spirits 2 X (Samurai Shodown II), Windjammers: Endless Breeze (longer
   rounds, more points to win), Pulstar Aegis (armor, autofire), Sengoku 2: Let There Be Blood and Magician Lord: Again
   Changes from Hell.
-- **Golden Axe Neo Geo**, h0ffman's homebrew port of Sega's game: start at any of its five stages, infinite health and lives,
-  a custom soundtrack, online play.
+- **Golden Axe Neo Geo**, h0ffman's homebrew port of Sega's game: widescreen, hit boxes, score attack (one
+  credit, its own total score), start at any of its five stages, infinite health and lives, a custom soundtrack, online play.
 - **Widescreen in Samurai Shodown V and V Special** reaches the picture's sides in every fight: in some, the scenery stopped
   where the board's picture does.
 - **Scene export** takes the picture apart properly: each plane of the scenery and the sprites between them are layers of
   their own, where all the sprites were one. A fight's scene has its parts too: the stage, each fighter, the panel. It is
   the wide picture's in widescreen.
+- **Launcher**: Settings and the Library's sorts are in Portuguese, Spanish and Korean too, and Big Picture on Windows no longer
+  flashes when it shows a game's live picture.
 
 ## 1.0.0
 
