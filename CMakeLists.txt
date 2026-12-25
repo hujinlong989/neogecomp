@@ -294,6 +294,9 @@ target_link_libraries(netplay-watch-test PRIVATE ${P}game ${P}machine ${P}gen ${
 # The touch screen's controls (tests/touch_test.cpp, port/touch.h): built only when asked for
 add_executable(touch-test EXCLUDE_FROM_ALL tests/touch_test.cpp port/touch.cpp)
 target_link_libraries(touch-test PRIVATE SDL3::SDL3)
+# The controls that can be bound, A + B and C + D among them (tests/bindings_test.cpp, port/bindings.h): built only when asked for
+add_executable(bindings-test EXCLUDE_FROM_ALL tests/bindings_test.cpp)
+target_link_libraries(bindings-test PRIVATE SDL3::SDL3)
 # A custom soundtrack's files repeated (tests/soundtrack_loop_test.cpp): built only when asked for
 add_executable(soundtrack-loop-test EXCLUDE_FROM_ALL tests/soundtrack_loop_test.cpp port/soundtrack.cpp port/decoders.cpp port/content.cpp)
 target_link_libraries(soundtrack-loop-test PRIVATE ${P}machine ${P}gen ${P}game_config SDL3::SDL3)

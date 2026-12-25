@@ -111,6 +111,7 @@ The smaller things the README leaves out:
   games' high scores) and, with System mode on AES, the console's memory card (`memcard.bin`, 2 KB, one for each game).
 - **Set up buttons** (the Game page): a picture of an AES control panel lights each button in turn; press the one you
   want for it on your own stick, whatever it is labelled. Online it is in the match's menu too.
+- **A + B** and **C + D** on one button each: give them a key or a gamepad button on the launcher's Controllers page.
 - **Autofire** per button and **Rapid shot** (the Controls page).
 - **Screen**: the picture turned for a monitor on its side, and the menu and readouts turned with it (Menu orientation).
 - **Processor between frames**: the processor kept busy between frames (Full) for the most speed, busy only just
