@@ -247,4 +247,86 @@ const model::Description &Model() {
     return d;
 }
 
+// The characters' colours: 32 bytes a palette from CE000 on, told by number. The loader (20174) takes a side's set from
+// the tables at 2023C (24 characters to a button, words: the set's first palette), puts its 16 palettes in 60 on (player
+// 2: 70), and notes at 10A4BA, a long word a side, where it put them and the number it took. Each character has a set for
+// each button and a fifth, which only Grant and Kain are given (as the last opponents). The fourth and fifth palettes of a
+// set are written over at once with the power gauge's glow, the same for every character: left the game's.
+const colours::Description &Colours() {
+    static const colours::Description d = [] {
+        constexpr uint32_t kPalettes = 0xCE000, kSets = 0x2023C, kLoaded = 0x10A4BC;
+        constexpr int kInTable = 24, kCharacters = 14;
+        colours::Description c;
+        c.sets = {"A", "B", "C", "D", "Boss"};
+        c.setsOf = [](int character) { return character >= 12 ? 5 : 4; };
+        c.address = [](int character, int set) {
+            // (as the table at kSets has them)
+            static constexpr uint16_t kFirst[kCharacters] = {0x0A8, 0x0F8, 0x148, 0x198, 0x1E8, 0x238, 0x328, 0x058, 0x378, 0x3C8, 0x418, 0x288, 0x2D8, 0x468};
+            return kPalettes + 32u * (kFirst[character] + 16u * static_cast<uint32_t>(set));
+        };
+        c.loaded = [](const Board &b, int side, int &character, int &set) {
+            const int number = static_cast<uint16_t>(Word(b, kLoaded + 4 * static_cast<uint32_t>(side)));
+            if (Word(b, kLoaded - 2 + 4 * static_cast<uint32_t>(side)) != 0x60 + 0x10 * side) {
+                return false; // (nothing noted yet)
+            }
+            const Program p = Fixed(b);
+            for (character = 0; character < kCharacters; character++) {
+                const int first = p.Word(kSets + 2 * static_cast<uint32_t>(character)), sets = character >= 12 ? 5 : 4;
+                if (number >= first && number < first + 16 * sets && (number - first) % 16 == 0) {
+                    set = (number - first) / 16;
+                    return true;
+                }
+            }
+            return false;
+        };
+        c.firstPalette[0] = 0x60;
+        c.firstPalette[1] = 0x70;
+        c.rows = static_cast<uint16_t>(~(1u << 3 | 1u << 4));
+        // (each picture's data begins with its palette: the parts are the palettes of the pictures of the character's own
+        // actions, the most used first, each shown by the action with the most of it; then the rest of the set, which only
+        // what is thrown or comes of a hit can have)
+        c.parts = [](const Board &b, int character) {
+            struct Use {
+                int row, tiles = 0, action = -2, most = 0;
+            };
+            std::vector<Use> uses;
+            for (int row = 0; row < colours::kRows; row++) {
+                uses.push_back({row});
+            }
+            const Program p = RecordBank(b, character), q = Banked(b, 0x011A);
+            for (int action = 0; action < kActions; action++) {
+                if (!Look(b, character, action).shown) {
+                    continue;
+                }
+                int here[colours::kRows] = {};
+                for (uint32_t frame = FrameOf(action, 0); frame;) {
+                    const uint32_t at = PictureAt(b, character, p.Word(Record(b, character, frame)));
+                    if ((q.Byte(at) & 0xF0) == 0x60) {
+                        here[q.Byte(at) & 15] += q.Byte(at + 2) * q.Byte(at + 3);
+                    }
+                    const uint32_t next = NextFrame(b, character, frame);
+                    frame = next > frame ? next : 0;
+                }
+                for (Use &use : uses) {
+                    use.tiles += here[use.row];
+                    if (here[use.row] > use.most) {
+                        use.most = here[use.row];
+                        use.action = action;
+                    }
+                }
+            }
+            std::stable_sort(uses.begin(), uses.end(), [](const Use &x, const Use &y) { return x.tiles > y.tiles; });
+            std::vector<colours::Description::Part> parts;
+            for (const Use &use : uses) {
+                if (Colours().rows >> use.row & 1) {
+                    parts.push_back({static_cast<uint8_t>(use.row), static_cast<int16_t>(use.row ? use.action : -1)});
+                }
+            }
+            return parts;
+        };
+        return c;
+    }();
+    return d;
+}
+
 } // namespace neogecomp::garou

@@ -444,6 +444,15 @@ by hand:
   launcher pointed at it (the maintainer's setup: their own notes say where). Release builds are
   [RELEASING.md](RELEASING.md)'s.
 
+## The colour editor's facts
+
+The editor (`runtime/colour_editor.h`) comes with the model viewer once the facts give a `colours::Description`
+(`Facts::colours`, `runtime/colours.h`; `Colours()` in `games/garou/src/model_facts.cpp`): where each character's sets are in the
+program, which set each side has loaded now (where the game's loader notes it), the board's palettes they go in, and the
+character's parts. The ROM's sets have to be what is in the board's palettes, colour for colour (`--dump-video`): a palette the
+game puts something else in is left out of `rows`. The colours are only drawn, so a run's `--hash-log` is the same with files in
+`palettes/` and without.
+
 ## The model viewer's facts
 
 A fighting game gets the viewer from a `model::Description` (`runtime/model.h`), given to the training mode's facts as

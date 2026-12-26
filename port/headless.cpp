@@ -7,6 +7,8 @@
 //   --cpu interpreter|blocks|native|check   how the 68000 is run (native: its translated code where there is some)
 //   --z80 interpreter|native           how the Z80 is run (native, the default: its translated code where it matches)
 //   --shot FRAME:file.png              the picture after that frame
+//   --panel-shot FRAME:file.png        ... with the model viewer's or colour editor's panel over it, as in a window 1280
+//                                      wide (--panel-shot-crt: as on an arcade monitor)
 //   --press FRAME:COUNT:P1:P2:SYSTEM   controls held for COUNT frames from FRAME (hex bits: machine/inputs.h)
 //   --hash-log FILE                    each frame's state hash, a line a frame
 //   --wav FILE                         the sound, stereo 16-bit
@@ -56,6 +58,7 @@
 #include "../runtime/game.h"
 #include "../runtime/guest.h"
 #include "../runtime/model.h"
+#include "../runtime/model_panel.h"
 #include "../runtime/romset.h"
 #include "../runtime/state.h"
 #include "png_write.h"
@@ -89,7 +92,7 @@ int main(int argc, char **argv) {
     int onlySong = -1;
     uint32_t autoSeed = 0;
     std::vector<std::pair<std::string, int>> setFeatures;
-    std::map<uint64_t, std::string> shots, splits, dumps, videoDumps, saveStates, given;
+    std::map<uint64_t, std::string> shots, panelShots[2], splits, dumps, videoDumps, saveStates, given;
     struct Press {
         uint64_t from, count;
         uint32_t p1, p2, system;
@@ -182,6 +185,8 @@ int main(int argc, char **argv) {
             stateLog = next();
         } else if (a == "--shot") {
             frameAnd(shots);
+        } else if (a == "--panel-shot" || a == "--panel-shot-crt") {
+            frameAnd(panelShots[a == "--panel-shot-crt"]);
         } else if (a == "--split") { // (FRAME:FOLDER: the scene export at a frame, port/scene_split.h; told of on stdout)
             frameAnd(splits);
         } else if (a == "--dump") {
@@ -572,6 +577,23 @@ int main(int argc, char **argv) {
             const auto &wide = board->video.widePicture;
             WritePng(it->second.c_str(), wide.empty() ? picture.data() : wide.data(),
                      wide.empty() ? NeoVideo::kWidth : NeoVideo::kWideWidth, NeoVideo::kHeight);
+        }
+        for (int crt = 0; crt < 2; crt++) {
+            const auto it = panelShots[crt].find(done);
+            if (it == panelShots[crt].end()) {
+                continue;
+            }
+            // (the picture as a window 1280 wide has it, or as a television its own size, the panel over it)
+            const int times = crt ? 1 : 4, w = NeoVideo::kWidth * times, h = NeoVideo::kHeight * times;
+            board->Picture(picture.data());
+            std::vector<uint32_t> large(static_cast<size_t>(w) * h);
+            for (size_t n = 0; n < large.size(); n++) {
+                large[n] = picture[n / w / times * NeoVideo::kWidth + n % w / times];
+            }
+            if (ThisGame().panel && ThisGame().panel().Any()) {
+                ThisGame().panel().Draw(large.data(), w, h, crt != 0);
+            }
+            WritePng(it->second.c_str(), large.data(), w, h);
         }
         if (!splits.empty()) {
             static port::SceneSplit split;
