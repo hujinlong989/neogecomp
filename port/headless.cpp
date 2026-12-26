@@ -682,7 +682,7 @@ int main(int argc, char **argv) {
                 ThisGame().hitBoxes(*board, boxesOf);
             }
             const auto from = std::chrono::steady_clock::now();
-            split.Watch(board->video, boxes);
+            split.Watch(board->video, boxes, ThisGame().round != nullptr);
             const auto watched = std::chrono::steady_clock::now();
             if (const auto it = splits.find(done); it != splits.end()) {
                 board->Picture(picture.data());
@@ -710,7 +710,9 @@ int main(int argc, char **argv) {
                     for (size_t i = 0; i < made.size(); i++) {
                         wrong += made[i] != (scene.picture[i] & 0xFFFFFFu);
                     }
-                    printf(" [%zu wrong]", wrong);
+                    if (!list->empty()) {
+                        printf(" [%zu wrong]", wrong);
+                    }
                 }
                 printf("\n");
                 static port::SceneExport out;

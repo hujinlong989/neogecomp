@@ -136,11 +136,13 @@ under it a line for each of the set's palettes (16 in most games), of 16 colours
 
 **View in 3D** (Capture, `port/view3d.h`, every game) shows the picture as it is now in the game's own window as flat
 cut-outs, each further back and larger by as much, so that from the front it is the game's picture at any spread. The game
-waits meanwhile, and it is not there in an online match. The layers are the parts in a fighting game's round (the stage behind,
-the two players, shadows and the rest, the stage in front, the panel), or the board's own: the planes of the scenery, the
-sprites between them and the fix layer. X or Tab changes between the two; each can be hidden. The controls are listed in the
-view, for a gamepad, the keyboard and the mouse; a finger's drag turns it. A photo (RB or F12) is written in `screenshots/` at
-twice the window's size, without the list.
+waits meanwhile, and it is not there in an online match. The layers are the parts in a fighting game's round (the stage
+behind, the two players, shadows and the rest, the stage in front, the panel), the players, the enemies and the shots in the
+other games whose hit boxes are known, or the board's own: the planes of the scenery, the sprites between them and the fix
+layer. Known limits: before a round has hit boxes (the fighters' entrance in SVC Chaos) there are only the board's own, and
+in King of the Monsters 2 a building the monster is over can go with it. X or Tab changes between the parts and the board's
+layers; each can be hidden. The controls are listed in the view, for a gamepad, the keyboard and the mouse; a finger's drag
+turns it. A photo (RB or F12) is written in `screenshots/` at twice the window's size, without the list.
 
 **Play in 3D** (its own row, or Start or P in the view) shows each frame the game runs so, from where the camera was left.
 Whose each sprite is goes on being learnt from the hit boxes as the game is played. The panel, or the fix layer's writing,

@@ -13,7 +13,7 @@
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
 - **View in 3D** and **Play in 3D** (Capture), in every game: the picture as flat cut-outs at their own depths, to turn, pull
   apart and photograph while the game waits, or to play the game in, seen a little from one side with the health bars kept
-  flat. Only the picture is changed. Not in online matches ([how](docs/FEATURES.md#view-in-3d-and-play-in-3d)).
+  flat. Players, enemies and shots are apart where the game's hit boxes are known. Only the picture is changed. Not in online matches ([how](docs/FEATURES.md#view-in-3d-and-play-in-3d)).
 - **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
   own copies of those games.
 - **KOF '98's model viewer** shows the Orochi versions of Yashiro, Shermie and Chris: it had the usual ones under their names.

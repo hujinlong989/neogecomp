@@ -14,12 +14,14 @@
 //  - "fix": the fix layer, the 8 x 8 tiles over everything (the score, the timer, the writing).
 //
 // A fight's scene has its parts too, by what they are: "part-stage-behind", "part-player1", "part-player2",
-// "part-other" (sparks, shadows, what is neither's), "part-stage-front" and "part-panel".
+// "part-other" (sparks, shadows, what is neither's), "part-stage-front" and "part-panel"; a game's with no two fighters, that gives its hit
+// boxes: "part-stage-behind", "part-enemies", "part-characters" (whose side the game doesn't say), "part-players",
+// "part-other", "part-shots", "part-stage-front" and "part-panel".
 //
 // Every layer of a scene is the picture's size; scene.json says the shape of a pixel as the screen shows it
 // (pixelAspect: wide over high). What the port draws over the picture (the training tools' hit boxes and writing) is
-// in it too, as layers of its own, and the hit boxes are listed in scene.json. The sprites are not saved each by
-// itself (no entries.png), so the diorama cannot pick one out of its layer.
+// in it too, as layers of its own, and the hit boxes are listed in scene.json. The sprites that are no scenery are saved each
+// by itself too (entries.png, entry-map.png), so that the diorama can pick one out of its layer.
 //
 // A clip is the same for each frame of a few seconds, in a folder per layer, written by threads beside the game.
 #pragma once
@@ -62,7 +64,7 @@ struct SceneEntry {
     int colour = 0, level = 0; // (its colour set, and its priority)
     uint32_t attributes = 0;
     int x = 0, y = 0, w = 0, h = 0;
-    std::string layer;       // (the layer it is in)
+    std::string layer, part; // (the layer it is in, and the part; "": none)
     std::vector<uint32_t> pixels; // (w x h; a still's only)
 };
 
