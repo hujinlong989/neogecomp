@@ -91,7 +91,7 @@ const model::Description &Model() {
 // the loader (006E08) turns into the board's by the table at 936DC. They go to 50 on for player 1 and 60 on for player 2.
 const colours::Description &Colours() {
     static const colours::Description d = [] {
-        constexpr uint32_t kLists = 0x01FA32, kWords = 0x0936DC, kBlocks[2] = {0x102F56, 0x102D8A};
+        static constexpr uint32_t kLists = 0x01FA32, kWords = 0x0936DC, kBlocks[2] = {0x102F56, 0x102D8A};
         colours::Description c;
         c.sets = {"A", "B", "C", "D"};
         c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {

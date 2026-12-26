@@ -319,7 +319,7 @@ const model::Description &Model() {
 const colours::Description &Colours() {
     static const colours::Description d = [] {
         constexpr uint32_t kFirst = 0x00FCA4, kSets = 0x00FD10, kSecond = 0x12;
-        constexpr uint32_t kColour[2] = {0x1009FA, 0x100A0C};
+        static constexpr uint32_t kColour[2] = {0x1009FA, 0x100A0C};
         colours::Description c;
         c.sets = {"A", "D"};
         c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
