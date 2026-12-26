@@ -789,6 +789,7 @@ void NeoGeo::Redraw() {
     if (video.parts.on && video.parts.made) {
         video.parts.stage.swap(copy.parts.stage);
         video.parts.model.swap(copy.parts.model);
+        video.parts.modelEntry.swap(copy.parts.modelEntry);
         video.parts.made(video.parts.of, m_picture.data());
     }
     video.widePicture.swap(copy.widePicture);

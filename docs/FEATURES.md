@@ -18,6 +18,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
 | Video | Video size, Replay length |
+| Colour editor (ten fighting games) | Start, Show palettes folder, Load colour files again |
 | Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Panel, Export size, SVG pictures too |
 | Scene export | Clip length |
 
@@ -93,6 +94,37 @@ A choice that is not as it is to begin with has its value in yellow. The bar und
 the animation: each frame as a PNG, a sheet of them all, a looping animated PNG and GIF with the game's own timing (at the
 viewer's Speed), and `animation.json` (each frame's time in sixtieths of a second, and where the character stands). They go
 in `exports/` beside your saves. The menu's **Export** page has their size (1x to 16x), SVG copies, and Show pictures folder.
+
+## Colour editor
+
+**Alternative modes, Colour editor**: the model viewer with a panel to change the character's colours, each button's set apart. In
+Breakers Revenge, Garou: Mark of the Wolves, The King of Fighters '97, '98 and 2002, The Last Blade 2, Power Instinct
+Matrimelee, Samurai Shodown II and V Special, and Waku Waku 7. (The Last Blade 2 has its sets by style, not by button; two of KOF
+'97's four are ones no button of its select screen gives.) Three pages, which D goes through:
+
+- **Fighter**: the character, the button whose colours they are, the background, the size, and the animation.
+- **Colours**: the part (the body, or one of the effects: the character then does the move that has it), the colour, how much
+  changes with it (**This colour**, **Its shades**, **Whole part** or **Everything**), and sliders for hue, saturation and
+  brightness, or red, green and blue. What a change reaches is underlined, and blinks on the character as it is chosen.
+  **Locked** colours are changed by nothing.
+- **Set**: presets, random colours, undo and redo, copy and paste, the game's colours back, and Save picture.
+
+| Control | What it does |
+| --- | --- |
+| Stick | Choose a row and change it (hold to go faster) |
+| A | On Colours, point at a colour on the character with the stick, and A to take it; elsewhere, do what the row says |
+| B | Undo; held, the stick moves the view |
+| C held | The game's own colours, to compare |
+| D | The next page; after the last, the panel is away |
+| Start | Try them in play, and back |
+
+What you make is saved as you go and used in every fight, whichever side has the character (**Custom colours**, Display). Only the
+picture changes: match replays and save states are the same with them and without, and online you see your colours while the
+other player sees their own. The select screen keeps the game's.
+
+The files are in `palettes/` beside your saves, a text file a character (**Show palettes folder**), with a `[A]` for each button and
+under it a line for each of the set's palettes (16 in most games), of 16 colours, `#RRGGBB`, or `-` for the game's own. A set saved as a preset is a file by itself in
+`palettes/presets/<Character>/`; put someone else's there to have it on the Preset row.
 
 ## Network stats
 
