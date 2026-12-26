@@ -157,6 +157,11 @@ The smaller things the README leaves out:
 - **Screenshots** with F12, into `screenshots/` beside your saves.
 - **Scores and settings** are kept as the board keeps them: an MVS's battery RAM (`eeprom.bin`: the BIOS's settings, the
   games' high scores) and, with System mode on AES, the console's memory card (`memcard.bin`, 2 KB, one for each game).
+- **Region** (the Game page): the country the board is set for, Japan, the USA or Europe. A cartridge holds every country's
+  version and asks the BIOS which to be: the title, the language, the blood and the usual settings can all change. It is the
+  BIOS's one country byte that is changed, so `sp-s2.sp1` (or the AES's) is all it needs; a UniBIOS as `aes.rom` keeps its own.
+  Japan's and the USA's MVS boards each keep their own battery RAM (`eeprom-japan.bin`, `eeprom-usa.bin`), so a game begins
+  there with that country's settings and scores, and yours are as you left them when you change back.
 - **Set up buttons** (the Game page): a picture of an AES control panel lights each button in turn; press the one you
   want for it on your own stick, whatever it is labelled. Online it is in the match's menu too.
 - **A + B** and **C + D** on one button each: give them a key or a gamepad button on the launcher's Controllers page.
