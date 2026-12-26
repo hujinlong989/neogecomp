@@ -148,7 +148,8 @@ std::string View3D::Title(const std::string &name) {
     static const struct {
         const char *name, *title;
     } kTitles[] = {{"part-stage-behind", "Stage behind"}, {"part-other", "Shadows and the rest"}, {"part-player1", "Player 1"},
-                   {"part-player2", "Player 2"},          {"part-stage-front", "Stage in front"}, {"part-panel", "Panel"},
+                   {"part-player2", "Player 2"},          {"part-players", "Players"},         {"part-enemies", "Enemies"},
+                   {"part-characters", "Characters"},     {"part-shots", "Shots"},             {"part-stage-front", "Stage in front"}, {"part-panel", "Panel"},
                    {"backdrop", "Backdrop"},              {"stage-behind", "Stage behind"},       {"stage-front", "Stage in front"},
                    {"fix", "Fix layer"},                  {"overlay-boxes", "Hit boxes"},         {"overlay-hud", "Readout"}};
     for (const auto &one : kTitles) {

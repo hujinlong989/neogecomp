@@ -138,7 +138,7 @@ namespace {
                     ", \"attributes\": " + Quoted(attributes) + ", \"box\": [" + std::to_string(e.x) + ", " + std::to_string(e.y) + ", " +
                     std::to_string(e.w) + ", " + std::to_string(e.h) + "]" +
                     (n < atX.size() ? ", \"atlas\": [" + std::to_string(atX[n]) + ", " + std::to_string(atY[n]) + "]" : "") +
-                    ", \"layer\": " + Quoted(e.layer) + ", \"part\": null, \"what\": null}" + (n + 1 < entries.size() ? ",\n" : "\n");
+                    ", \"layer\": " + Quoted(e.layer) + ", \"part\": " + (e.part.empty() ? "null" : Quoted(e.part)) + ", \"what\": null}" + (n + 1 < entries.size() ? ",\n" : "\n");
         }
         return json;
     }

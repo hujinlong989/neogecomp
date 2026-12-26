@@ -48,6 +48,10 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Fix layer", "고정 레이어"},
     {"Backdrop", "배경색"},
     {"There is no picture to take apart yet.", "아직 나눌 화면이 없습니다."},
+    {"Players", "플레이어들"},
+    {"Enemies", "적"},
+    {"Characters", "캐릭터"},
+    {"Shots", "탄"},
     {"Stage in front", "앞쪽 스테이지"},
 };
 

@@ -167,15 +167,12 @@ struct Hw {
     }
 
     // ---- The scene export (port/scene.h): the frame on show taken apart, from what it was drawn from ----
-    // The Neo Geo's picture is the backdrop colour, the sprites over it (all 381 in their own order: one layer) and the
-    // fix layer over them: two layers, drawn by the video as it makes each line (machine/neogeo_video.h). Its sprites
-    // are not given each by itself (no entries)
-    // (`wide`: the wide picture's, as it is shown)
-    bool TakeScene(Scene &scene, bool wide) {
+    // port/scene_split.h says how (`wide`: the wide picture's, as it is shown; `each`: its sprites each by itself too)
+    bool TakeScene(Scene &scene, bool wide, bool each = true) {
         scene.frame = board->frame;
         scene.entries.clear();
         scene.entryMap.clear();
-        return split.Take(board->video, wide ? board->video.widePicture : board->PictureData(), wide, scene);
+        return split.Take(board->video, wide ? board->video.widePicture : board->PictureData(), wide, scene, each);
     }
     SceneSplit split; // (told of a fight's hit boxes as it goes on: port/main.cpp)
 

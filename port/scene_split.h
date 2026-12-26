@@ -10,7 +10,10 @@
 //  - The fighters: a fighter's sprites are in palettes of its own, and are where the game's own hit boxes for it are. So
 //    each palette is watched as a fight goes on (Watch): one that keeps to one fighter's boxes and not the other's is
 //    that fighter's, wherever its sprites are then (a leg out past the boxes, a shot across the picture). What is over the
-//    fighters or under them is by its place in the list.
+//    fighters or under them is by its place in the list. What is beside a fighter in the list and touches them, in
+//    palettes that are nobody's, is theirs too (a sword held out past the boxes).
+//  - The players, enemies and shots of the games that are not one against one: by whose hit boxes a sprite is in, the kinds
+//    the game itself gives them (WatchAction), each frame for itself.
 //
 // Taken from what the video kept of the picture's own lines (NeoVideo::shown), so a layer has its pixels under the others
 // too, and the wide picture is taken apart as the board's is. Where a layer is in front its pixels are the picture's own;
@@ -26,14 +29,21 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace port {
 
 class SceneSplit {
 public:
-    // A frame of a fight, the game's hit boxes as its picture has them (none: no fight is on): whose each palette is
-    void Watch(const neogecomp::NeoVideo &video, const std::vector<neogecomp::HitBox> &boxes) {
+    // A frame of a game with no two fighters (`fight` false: Game::round is none), its hit boxes as its picture has them;
+    // or of a fight, the same (none: no fight is on): whose each palette is
+    void Watch(const neogecomp::NeoVideo &video, const std::vector<neogecomp::HitBox> &boxes, bool fight) {
+        if (!fight) {
+            WatchAction(boxes);
+            return;
+        }
+        m_boxes.clear();
         Bounds of[2];
         const bool both = BoundsOf(boxes, of);
         m_now[0] = of[0];
@@ -78,8 +88,8 @@ public:
     }
 
     // The picture last shown (`picture`: 320 x 224, or `wide`, the wide one) into `scene`: its layers and, where the
-    // palettes' owners are known, a fight's parts. False: nothing to take apart yet
-    bool Take(const neogecomp::NeoVideo &video, const std::vector<uint32_t> &picture, bool wide, Scene &scene) {
+    // palettes' owners are known, a fight's parts; with `each`, the sprites each by itself too. False: nothing to take apart yet
+    bool Take(const neogecomp::NeoVideo &video, const std::vector<uint32_t> &picture, bool wide, Scene &scene, bool each = true) {
         const int width = wide ? Video::kWideWidth : Video::kWidth, height = Video::kHeight;
         const size_t size = static_cast<size_t>(width) * height;
         if (picture.size() < size || video.shown.palettes.empty() || video.sceneFix.size() < static_cast<size_t>(Video::kWidth) * height) {
@@ -109,12 +119,16 @@ public:
         }
         made.back().name = "fix";
         made.back().tile = 8;
-        const bool fight = FindParts(video);
+        const bool action = !m_boxes.empty();
+        const bool fight = action ? FindActionParts(video) : FindParts(video); // (there are parts)
         if (fight) {
-            static const char *const kNames[kParts] = {"part-stage-behind", "part-player1", "part-player2", "part-other", "part-stage-front", "part-panel"};
-            parts.resize(kParts);
+            static const char *const kNames[kParts] = {"part-stage-behind", "part-player1",     "part-player2", "part-other",     "part-stage-front",
+                                                       "part-panel",        "part-enemies",     "part-shots",   "part-characters"};
+            parts.resize(action ? 8 : 6);
             for (int n = 0; n < kParts; n++) {
-                parts[static_cast<size_t>(m_partAt[n])].name = kNames[n];
+                if (m_partAt[n] >= 0) {
+                    parts[static_cast<size_t>(m_partAt[n])].name = action && n == Player1 ? "part-players" : kNames[n];
+                }
             }
         }
         for (std::vector<SceneLayer> *list : {&made, &parts}) {
@@ -200,7 +214,7 @@ public:
                 }
                 if (fix[from] >> 24) {
                     layerOf[row + x] = static_cast<uint8_t>(fixAt);
-                    partOf[row + x] = kParts - 1;
+                    partOf[row + x] = static_cast<uint8_t>(std::max(m_partAt[Panel], 0));
                 }
             }
         }
@@ -229,6 +243,9 @@ public:
             settle(parts, partOf);
             scene.parts = std::move(parts);
         }
+        if (each) {
+            FindEntries(video, wide, fight, scene);
+        }
         return true;
     }
 
@@ -238,13 +255,15 @@ private:
     static constexpr int kForget = 120;      // (so long after a fight, its palettes' owners are forgotten)
     static constexpr float kKept = 0.98f;    // (what was seen counts half as much 35 looks on)
     static constexpr int kMostLayers = 12;
-    enum Part { Behind, Player1, Player2, Other, Front, Panel, kParts };
+    enum Part { Behind, Player1, Player2, Other, Front, Panel, Enemies, Shots, Characters, kParts };
 
     // A chain of sprites: the first and those stuck to it, or one by itself
     struct Chain {
         bool on = false, plane = false;
         int left = 0, right = 0, top = 0, bottom = 0; // (its left and right on the first line it is on)
         uint32_t area = 0;
+        int wideLeft = 0, wideRight = 0; // (the same in the wide picture)
+        bool wideOnly = false;           // (none of it is on the board's picture)
         int whole = -1; // (all of it a fighter's, whatever its palettes)
         std::array<uint32_t, 2> own{}; // (how much of it is in each fighter's palettes)
         int layer = 0;
@@ -269,7 +288,8 @@ private:
     std::array<Owned, 256> m_owned{};
     Bounds m_now[2]; // (where the fighters are in the frame last watched)
     int m_without = 0;
-    int m_partAt[kParts] = {0, 1, 2, 3, 4, 5}; // (where each part is, back to front)
+    std::vector<neogecomp::HitBox> m_boxes; // (a game's with no two fighters, last there were any)
+    int m_partAt[kParts] = {0, 1, 2, 3, 4, 5, -1, -1, -1}; // (where each part is, back to front)
 
     // The board's X, 0 to 511, as a place on the picture: one that begins just left of it is less than 0
     static int OnBoard(int x) {
@@ -326,8 +346,13 @@ private:
                 if (c.x == Shown::kNowhere) { // (scenery the wide picture alone has: with the chain it goes on, if it is on)
                     if (!chain.on) {
                         chain.on = chain.plane = true;
-                        chain.left = chain.right = c.wideX;
+                        chain.left = chain.right = chain.wideLeft = chain.wideRight = c.wideX;
+                        chain.wideOnly = true;
                         chain.top = y;
+                    }
+                    if (chain.top == y) {
+                        chain.wideLeft = std::min<int>(chain.wideLeft, c.wideX);
+                        chain.wideRight = std::max(chain.wideRight, c.wideX + c.zoom + 1);
                     }
                     chain.bottom = y + 1;
                     continue;
@@ -336,8 +361,14 @@ private:
                 if (!chain.on) {
                     chain.on = true;
                     chain.left = chain.right = x;
+                    chain.wideLeft = chain.wideRight = c.wideX;
                     chain.top = y;
                 }
+                if (chain.top == y && c.wideX != Shown::kNowhere) {
+                    chain.wideLeft = std::min<int>(chain.wideLeft, c.wideX);
+                    chain.wideRight = std::max(chain.wideRight, c.wideX + c.zoom + 1);
+                }
+                chain.wideOnly = false;
                 if (chain.top == y) { // (its columns side by side; past the hardware's 512 they come round again)
                     chain.right += c.zoom + 1;
                 }
@@ -416,12 +447,12 @@ private:
         m_layerIsPlane.clear();
         int top = 0, bottom = 0; // (of the plane being made)
         const Chain *last = nullptr;
-        for (const int n : m_order) {
-            Chain &c = m_chains[static_cast<size_t>(n)];
+        for (size_t at = 0; at < m_order.size(); at++) {
+            Chain &c = At(at);
             const bool sameRow = last && last->plane && c.plane && c.top == last->top && c.bottom == last->bottom &&
                                  (Near(c.left, last->right) || Near(c.right, last->left));
             const bool stacked = last && last->plane && c.plane && (c.top >= bottom || c.bottom <= top);
-            if (!last || c.plane != m_layerIsPlane.back() || (c.plane && !sameRow && !stacked && !SamePlane(*last, c))) {
+            if (!last || c.plane != m_layerIsPlane.back() || (c.plane && !sameRow && !stacked && !SamePlane(*last, c) && !GoesOn(*last, c, at))) {
                 m_layerIsPlane.push_back(c.plane);
                 area.push_back(0);
                 top = c.top;
@@ -455,6 +486,200 @@ private:
     // Two chains of a plane side by side though not of one height
     static bool SamePlane(const Chain &a, const Chain &b) {
         return Near(b.left, a.right) || Near(b.right, a.left);
+    }
+
+    // Whether a plane's chain `b` goes on with the one before it, one of the two being beside the board's picture, where only
+    // the wide one shows it: what is there is where the plane before ends, unless it is where the next one begins
+    bool GoesOn(const Chain &a, const Chain &b, size_t at) {
+        const auto beside = [](const Chain &one, const Chain &two) {
+            return std::min(one.bottom, two.bottom) > std::max(one.top, two.top) &&
+                   (std::abs(two.wideLeft - one.wideRight) <= 2 || std::abs(one.wideLeft - two.wideRight) <= 2);
+        };
+        if (!a.wideOnly && !b.wideOnly) {
+            return false;
+        }
+        if (beside(a, b)) {
+            return true;
+        }
+        return b.wideOnly && !(at + 1 < m_order.size() && At(at + 1).plane && beside(b, At(at + 1)));
+    }
+
+    // ---- The parts of a game with no two fighters ----
+    void WatchAction(const std::vector<neogecomp::HitBox> &boxes) {
+        if (!boxes.empty()) {
+            m_boxes = boxes;
+            m_without = 0;
+        } else if (++m_without > kForget) { // (a moment with none is no end of the stage)
+            m_boxes.clear();
+        }
+    }
+    // What a kind of box is about: a part, or kParts for one that says nothing of what its sprites are (an attack reaching
+    // out, a zone, what is only stood on)
+    static Part PartOfBox(const neogecomp::HitBox &b) {
+        using neogecomp::HitBox;
+        switch (b.kind) {
+        case HitBox::Ship: return Player1;
+        case HitBox::Hurt: return b.owner == 0 ? Player1 : b.owner == 1 ? Enemies : Characters;
+        case HitBox::Body: case HitBox::Ground: return Enemies;
+        case HitBox::Bullet: case HitBox::Shot: case HitBox::ShotHurt: case HitBox::ShotAttack: return Shots;
+        default: return kParts;
+        }
+    }
+    bool FindActionParts(const Video &video) {
+        constexpr Part kOf[] = {Player1, Enemies, Characters, Shots};
+        // (how much of each chain is to be seen, and how much of it in each part's boxes, each with a little around it)
+        std::array<float, 512> all{};
+        std::array<std::array<float, 4>, 512> in{};
+        for (int y = 0; y < Video::kHeight; y++) {
+            const Shown::Line &line = video.shown.lines[y];
+            for (uint32_t n = line.first; n < line.first + line.count; n++) {
+                const Shown::Column &c = video.shown.columns[n];
+                if (c.x == Shown::kNowhere || m_chains[c.head].plane) {
+                    continue;
+                }
+                uint8_t pens[16];
+                const int count = video.ColumnPens(c, pens);
+                const float seen = static_cast<float>(std::count_if(pens, pens + count, [](uint8_t pen) { return pen != 0; }));
+                const float left = static_cast<float>(OnBoard(c.x)), right = left + static_cast<float>(count);
+                all[c.head] += seen;
+                for (size_t k = 0; k < std::size(kOf) && count > 0; k++) {
+                    float most = 0;
+                    for (const neogecomp::HitBox &b : m_boxes) {
+                        if (PartOfBox(b) != kOf[k]) {
+                            continue;
+                        }
+                        const float room = kOf[k] == Shots ? 4.0f : 6.0f, at = static_cast<float>(y);
+                        if (at >= b.y0 - room && at < b.y1 + room) {
+                            most = std::max(most, std::min(right, b.x1 + room) - std::max(left, b.x0 - room));
+                        }
+                    }
+                    in[c.head][k] += seen * most / static_cast<float>(count);
+                }
+            }
+        }
+        const auto share = [&](size_t n, size_t k) {
+            const size_t c = static_cast<size_t>(m_order[n]);
+            return all[c] > 0 ? in[c][k] / all[c] : 0.0f;
+        };
+        std::vector<int> of(m_order.size(), -1); // (each chain's, a place in kOf)
+        for (size_t n = 0; n < m_order.size(); n++) {
+            if (At(n).plane) {
+                continue;
+            }
+            if (share(n, 3) >= 0.5f) { // (a shot: next to nothing but itself is in so small a box)
+                of[n] = 3;
+                continue;
+            }
+            for (int k = 0; k < 3; k++) {
+                if (share(n, static_cast<size_t>(k)) >= 0.5f && (of[n] < 0 || share(n, static_cast<size_t>(k)) > share(n, static_cast<size_t>(of[n])))) {
+                    of[n] = k;
+                }
+            }
+        }
+        // (the rest of one larger than its boxes: beside it in the list, and touching it)
+        const auto spread = [&](size_t n, size_t from) {
+            if (of[n] < 0 && of[from] >= 0 && of[from] < 3 && !At(n).plane && share(n, static_cast<size_t>(of[from])) > 0.25f && At(n).area < At(from).area && Touch(At(n), At(from))) {
+                of[n] = of[from];
+            }
+        };
+        for (size_t n = 1; n < m_order.size(); n++) {
+            spread(n, n - 1);
+        }
+        for (size_t n = m_order.size(); n-- > 1;) {
+            spread(n - 1, n);
+        }
+        // (what is before all of them in the list is the stage's, as in a fight)
+        size_t first = m_order.size(), last = m_order.size();
+        for (size_t n = 0; n < m_order.size(); n++) {
+            if (of[n] >= 0 && of[n] < 3) {
+                first = std::min(first, n);
+                last = n;
+            }
+        }
+        for (size_t n = 0; n < m_order.size(); n++) {
+            Chain &c = At(n);
+            const bool after = last < m_order.size() && n > last;
+            c.part = of[n] >= 0 ? kOf[of[n]] : c.plane ? (after ? Front : Behind) : n < first && first < m_order.size() ? Behind : after && c.bottom <= 48 ? Panel : Other;
+        }
+        constexpr int kPlaces[kParts] = {0, 3, -1, 4, 6, 7, 1, 5, 2};
+        std::copy(std::begin(kPlaces), std::end(kPlaces), m_partAt);
+        return true;
+    }
+    // Whether two chains touch, or nearly, on the board's picture
+    static bool Touch(const Chain &a, const Chain &b) {
+        return !a.wideOnly && !b.wideOnly && a.left <= b.right + 2 && b.left <= a.right + 2 && a.top <= b.bottom + 2 && b.top <= a.bottom + 2;
+    }
+
+    // Each of the sprites that are not scenery by itself, front to back, and whose each pixel is (Scene::entries): a chain
+    // is what a game moves as one
+    void FindEntries(const Video &video, bool wide, bool fight, Scene &scene) {
+        const int width = scene.width, height = scene.height;
+        scene.entries.clear();
+        scene.entryMap.assign(static_cast<size_t>(width) * height, 0);
+        struct Room {
+            int x0 = 1 << 20, y0 = 1 << 20, x1 = -1, y1 = -1, entry = -1;
+        };
+        std::array<Room, 512> rooms{};
+        // (`each`: a chain's number, a column, its place in the picture, its line and its pixels)
+        const auto columns = [&](const auto &each) {
+            for (int y = 0; y < height; y++) {
+                const Shown::Line &line = video.shown.lines[y];
+                for (uint32_t n = line.first; n < line.first + line.count; n++) {
+                    const Shown::Column &c = video.shown.columns[n];
+                    const int16_t at = wide ? c.wideX : c.x;
+                    if (at == Shown::kNowhere || !m_chains[c.head].on || m_chains[c.head].plane) {
+                        continue;
+                    }
+                    const int left = wide ? at - line.viewLeft : OnBoard(at);
+                    if (left <= -16 || left >= width) {
+                        continue;
+                    }
+                    uint8_t pens[16];
+                    const int count = video.ColumnPens(c, pens);
+                    for (int i = 0; i < count; i++) {
+                        if (pens[i] && left + i >= 0 && left + i < width) {
+                            each(c, left + i, y, video.ShownColour(line, c.palette, pens[i]));
+                        }
+                    }
+                }
+            }
+        };
+        columns([&](const Shown::Column &c, int x, int y, uint32_t) {
+            Room &r = rooms[c.head];
+            r = {std::min(r.x0, x), std::min(r.y0, y), std::max(r.x1, x + 1), std::max(r.y1, y + 1), -1};
+        });
+        for (size_t n = m_order.size(); n-- > 0;) {
+            Room &r = rooms[static_cast<size_t>(m_order[n])];
+            if (r.x1 <= r.x0) {
+                continue;
+            }
+            const Chain &chain = At(n);
+            r.entry = static_cast<int>(scene.entries.size());
+            SceneEntry e;
+            e.entry = m_order[n];
+            e.x = r.x0;
+            e.y = r.y0;
+            e.w = r.x1 - r.x0;
+            e.h = r.y1 - r.y0;
+            int objects = 0;
+            for (int layer = 0; layer <= chain.layer; layer++) {
+                objects += !m_layerIsPlane[static_cast<size_t>(layer)];
+            }
+            e.layer = m_layerIsPlane[static_cast<size_t>(chain.layer)] ? "plane-" + std::to_string(chain.layer + 1 - objects) : "objects-" + std::to_string(objects);
+            e.pixels.assign(static_cast<size_t>(e.w) * e.h, 0);
+            scene.entries.push_back(std::move(e));
+        }
+        columns([&](const Shown::Column &c, int x, int y, uint32_t colour) {
+            const Room &r = rooms[c.head];
+            SceneEntry &e = scene.entries[static_cast<size_t>(r.entry)];
+            e.pixels[static_cast<size_t>(y - r.y0) * e.w + (x - r.x0)] = colour | 0xFF000000u;
+            e.colour = c.palette;
+            if (fight && e.part.empty()) {
+                const int place = m_partAt[PartOf(m_chains[c.head], c)];
+                e.part = place >= 0 && place < static_cast<int>(scene.parts.size()) ? scene.parts[static_cast<size_t>(place)].name : "";
+            }
+            scene.entryMap[static_cast<size_t>(y) * scene.width + x] = static_cast<uint32_t>(r.entry) + 1;
+        });
     }
 
     // A fighter in palettes the scenery has too, next to nothing found by them: the chain with the most to be seen where the
@@ -546,6 +771,21 @@ private:
         for (size_t p = 0; p < 2; p++) {
             FindByPlace(video, p);
         }
+        // (a sword, a prop: next after a fighter's own in the list and touching it, in palettes that are nobody's, smaller than
+        // the fighter and not at their feet, where shadows and dust are. What is before them in the list is the stage's)
+        std::vector<std::pair<size_t, int>> held;
+        for (size_t n = 1; n < m_order.size(); n++) {
+            const Chain &c = At(n), &by = At(n - 1);
+            const int p = by.whole >= 0 ? by.whole : by.own[0] > 0 && by.own[1] == 0 ? 0 : by.own[1] > 0 && by.own[0] == 0 ? 1 : -1;
+            if (!c.plane && !by.plane && p >= 0 && c.own[0] + c.own[1] == 0 && c.whole < 0 && Touch(c, by) && c.area < by.area &&
+                (c.top + c.bottom) / 2 < by.bottom - (by.bottom - by.top) / 5) {
+                held.push_back({n, p});
+            }
+        }
+        for (const auto &[n, p] : held) {
+            At(n).whole = p;
+            At(n).own[static_cast<size_t>(p)] = 1;
+        }
         // (where in the list each fighter is, on the whole)
         double place[2] = {}, weight[2] = {};
         for (size_t n = 0; n < m_order.size(); n++) {
@@ -577,11 +817,16 @@ private:
             }
         }
         const bool turned = place[0] > place[1];
+        constexpr int kPlaces[kParts] = {0, 1, 2, 3, 4, 5, -1, -1, -1};
+        std::copy(std::begin(kPlaces), std::end(kPlaces), m_partAt);
         m_partAt[Player1] = turned ? 2 : 1;
         m_partAt[Player2] = turned ? 1 : 2;
         return true;
     }
     int PartOf(const Chain &chain, const Shown::Column &c) const {
+        if (!m_boxes.empty()) {
+            return chain.part;
+        }
         const int owner = chain.plane ? -1 : chain.whole >= 0 ? chain.whole : OwnerOf(c.palette);
         return owner < 0 || chain.own[static_cast<size_t>(owner)] == 0 ? chain.part : owner == 0 ? Player1 : Player2;
     }

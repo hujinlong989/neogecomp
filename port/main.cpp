@@ -3844,7 +3844,7 @@ int main(int argc, char **argv) {
     // which Play in 3D shows by itself)
     auto takeShown = [&](port::Scene &scene, bool view = false, bool written = true) {
         const bool wide = wideNow();
-        if (!hw.TakeScene(scene, wide)) {
+        if (!hw.TakeScene(scene, wide, written)) {
             return false;
         }
         for (uint32_t &pixel : scene.picture) {
@@ -3959,16 +3959,17 @@ int main(int argc, char **argv) {
         };
         const auto look = [&]() {
             const std::vector<HitBox> &boxes = ShownHitBoxes(*board);
-            hw.split.Watch(board->video, boxes);
+            hw.split.Watch(board->video, boxes, ThisGame().round != nullptr);
             return !boxes.empty();
         };
-        const bool fight = ThisGame().round && ThisGame().hitBoxes;
-        if (fight) {
-            unseen(24, look);
+        if (ThisGame().round && ThisGame().hitBoxes) {
+            // (a round not begun yet has no boxes: on to where it has, four seconds at the most, whose palettes are the same)
+            int with = 0, without = 0;
+            unseen(24 + 240, [&]() { return look() ? ++with < 24 : with == 0 && ThisGame().round(*board) > 0 && ++without < 240; });
         }
         bool taken = false;
         unseen(1, [&]() {
-            if (fight) {
+            if (ThisGame().hitBoxes) {
                 look();
             }
             taken = takeShown(scene, view);
@@ -7666,8 +7667,8 @@ int main(int argc, char **argv) {
         // (a scene clip's frame, or Play in 3D's: the picture as shown, run-ahead's too, taken apart, and whose each palette
         // is learnt as the game goes on; and what the clip's writers say)
         if (sceneExport.Recording() || view3d.Playing()) {
-            if (ThisGame().round && ThisGame().hitBoxes) {
-                hw.split.Watch(board->video, ShownHitBoxes(*board));
+            if (ThisGame().hitBoxes) {
+                hw.split.Watch(board->video, ShownHitBoxes(*board), ThisGame().round != nullptr);
             }
             if (sceneExport.Recording()) {
                 port::Scene scene;
