@@ -15,9 +15,22 @@ This is the HarmonyOS sideload build of neogeocomp: one HAP with all 156 games' 
 - Background/resume, save/load, the menu and a clean Quit are wired as on Android. Quit takes two taps: the first
   focuses the row, the second confirms.
 
-Tested on a Mate 70 Pro 优享版 (PLR-AL50, HarmonyOS 7.0.0.130, API 26, arm64-v8a): `mslug` at 59.2fps and `mslug2`
-loaded from the picker at 59.2fps (60 seconds: 3.4 ms median, 3.7 ms p95, 0/3553 frames over the 16.9 ms budget).
-Audio was not listened to. The remaining games need a ROM set and a run.
+## Testing status
+
+This port is maintained by one person. It has been verified on this hardware:
+
+| Device | OS / ABI | What was tested |
+| --- | --- | --- |
+| HUAWEI Mate 70 Pro 优享版 (PLR-AL50) | HarmonyOS 7.0.0.130, API 26, arm64-v8a | `mslug` and `mslug2`; touch controls; 59.2fps (60s: 3.4ms median, 3.7ms p95, 0/3553 frames over 16.9ms) |
+
+Everything else — other phones, foldables, tablets, 2-in-1s and TVs — has not been verified on hardware. Emulator
+runs are not a substitute for a device: input mapping, GPU drivers and window/screen handling can differ.
+
+Known gaps even on the verified device: audio was not listened to; SDL's OpenHarmony backend has no gamepad support;
+online play, replays, training, cheats and shaders have not been validated; the other 154 games need their own ROM
+set and a run.
+
+If you try it on another device, please open an issue with the model, OS version and what worked or broke.
 
 ## Requirements
 
