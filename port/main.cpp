@@ -1819,8 +1819,8 @@ int main(int argc, char **argv) {
         window = makeWindow(opengl, x, y, w, h, full);
         return window != nullptr;
     };
-    // The preset's own settings (the menu's Shader settings page, recomp-common/shader_params.h): kept for each preset in
-    // settings.ini by its key, the Shader's choice ("crt-newpixie"), Your own's preset by its name or --shader's file;
+    // The preset's own settings (the menu's Shader settings page, recomp-common/shader_params.h): kept for each preset, the
+    // same in every game, by its key, the Shader's choice ("crt-newpixie"), Your own's preset by its name or --shader's file;
     // set in the chain each time a preset is loaded. shaderValues: each parameter's value now, in Parameters()' order
     std::vector<float> shaderValues;
     bool shaderRowsStale = false; // (the menu's rows to be made again for another preset, after what the menu is doing now)
@@ -1840,12 +1840,8 @@ int main(int argc, char **argv) {
         if (!shading) {
             return;
         }
-        recomp::Ini ini(settingsPath);
-        if (!settingsPath.empty()) {
-            ini.load();
-        }
         const std::vector<recomp::shaders::Parameter> &parameters = shading->Parameters();
-        shaderValues = recomp::shaders::Values(ini, shaderKey(), parameters);
+        shaderValues = recomp::shaders::LoadValues(settingsPath, shaderKey(), parameters);
         for (size_t i = 0; i < parameters.size(); i++) {
             if (shaderValues[i] != parameters[i].initial) {
                 shading->SetParameter(parameters[i].name, shaderValues[i]);
@@ -2937,12 +2933,7 @@ int main(int argc, char **argv) {
                 const recomp::shaders::Parameter &parameter = shading->Parameters()[k];
                 shaderValues[k] = shaderRows[k].steps.ValueAt(v);
                 shading->SetParameter(parameter.name, shaderValues[k]);
-                if (!settingsPath.empty()) {
-                    recomp::Ini ini(settingsPath);
-                    ini.load();
-                    recomp::shaders::Keep(ini, shaderKey(), parameter, shaderValues[k]);
-                    ini.save();
-                }
+                recomp::shaders::KeepValue(settingsPath, shaderKey(), parameter, shaderValues[k]);
                 return;
             }
             if (at == ownAt) {
@@ -3010,7 +3001,7 @@ int main(int argc, char **argv) {
         // (the Gadgets page under Display: framed panels in the margins beside the picture, port/gadgets.h)
         // (the Shader settings page under Display: the preset drawing now's own settings, recomp-common/shader_params.h;
         // with no shader it has no rows, and is not there)
-        mc.pages.push_back({recomp::shaders::kParametersPage, recomp::layout::kDisplay, recomp::shaders::kParametersPageDescription, false});
+        mc.pages.push_back({recomp::shaders::kParametersPage, recomp::layout::kDisplay, recomp::shaders::kParametersPageSharedDescription, false});
         mc.pages.push_back({kGadgetsPage, recomp::layout::kDisplay,
                             "Framed panels in the space a wide window leaves at the picture's sides: the game's speed "
                             "(slowdown) graph, this machine's FPS and frame time graphs, and the controls held."});
