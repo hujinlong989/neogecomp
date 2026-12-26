@@ -102,6 +102,7 @@ public:
         scene.layers.clear();
         scene.parts.clear();
         FindChains(video);
+        m_viewLeft = video.shown.lines[0].viewLeft;
         const int layers = FindLayers();
         // (a fight on another game's stage: that stage, as its own game drew it, behind the sprites and in front of them, and
         // none of this game's own)
@@ -287,7 +288,7 @@ private:
     std::vector<bool> m_layerIsPlane;
     std::array<Owned, 256> m_owned{};
     Bounds m_now[2]; // (where the fighters are in the frame last watched)
-    int m_without = 0;
+    int m_without = 0, m_viewLeft = 0; // (the wide picture's first column, in the columns' wide places)
     std::vector<neogecomp::HitBox> m_boxes; // (a game's with no two fighters, last there were any)
     int m_partAt[kParts] = {0, 1, 2, 3, 4, 5, -1, -1, -1}; // (where each part is, back to front)
 
@@ -464,6 +465,21 @@ private:
             area.back() += c.area;
             last = &c;
         }
+        // (two planes one after the other in the list that are side by side and nowhere over one another are one, its columns
+        // in two rows where it has gone round)
+        for (size_t n = 0; n + 1 < area.size();) {
+            if (m_layerIsPlane[n] && m_layerIsPlane[n + 1] && SideBySide(static_cast<int>(n))) {
+                area[n] += area[n + 1];
+                area.erase(area.begin() + static_cast<std::ptrdiff_t>(n) + 1);
+                m_layerIsPlane.erase(m_layerIsPlane.begin() + static_cast<std::ptrdiff_t>(n) + 1);
+                for (const int c : m_order) {
+                    Chain &chain = m_chains[static_cast<size_t>(c)];
+                    chain.layer -= chain.layer > static_cast<int>(n);
+                }
+            } else {
+                n++;
+            }
+        }
         // (no more than kMostLayers: the two neighbours of the least together made one, until there are)
         while (area.size() > static_cast<size_t>(kMostLayers)) {
             size_t best = 0;
@@ -482,6 +498,36 @@ private:
             }
         }
         return static_cast<int>(area.size());
+    }
+    bool SideBySide(int layer) const {
+        // (only where the picture is: what has gone round lies over the rest beside it. A chain with columns at both ends of the
+        // wide picture: where it is on the board's)
+        const auto wide = [](const Chain &c) { return c.wideRight > c.wideLeft && (c.wideOnly || c.wideRight - c.wideLeft <= c.right - c.left); };
+        const auto left = [&](const Chain &c) { return wide(c) ? std::max(c.wideLeft, m_viewLeft) : std::max(c.left, 0); };
+        const auto right = [&](const Chain &c) {
+            return wide(c) ? std::min(c.wideRight, m_viewLeft + Video::kWideWidth) : std::min<int>(c.right, Video::kWidth);
+        };
+        int64_t over = 0, sizes[2] = {};
+        int top[2] = {Video::kHeight, Video::kHeight}, bottom[2] = {};
+        for (const int n : m_order) {
+            const Chain &a = m_chains[static_cast<size_t>(n)];
+            if (a.layer != layer && a.layer != layer + 1) {
+                continue;
+            }
+            const size_t of = static_cast<size_t>(a.layer - layer);
+            sizes[of] += static_cast<int64_t>(std::max(0, right(a) - left(a))) * (a.bottom - a.top);
+            top[of] = std::min(top[of], a.top);
+            bottom[of] = std::max(bottom[of], a.bottom);
+            for (const int m : m_order) {
+                const Chain &b = m_chains[static_cast<size_t>(m)];
+                if (of == 0 && b.layer == layer + 1) {
+                    over += static_cast<int64_t>(std::max(0, std::min(right(a), right(b)) - std::max(left(a), left(b)))) *
+                            std::max(0, std::min(a.bottom, b.bottom) - std::max(a.top, b.top));
+                }
+            }
+        }
+        const int shared = std::min(bottom[0], bottom[1]) - std::max(top[0], top[1]);
+        return shared * 2 > std::min(bottom[0] - top[0], bottom[1] - top[1]) && over * 50 <= std::min(sizes[0], sizes[1]);
     }
     // Two chains of a plane side by side though not of one height
     static bool SamePlane(const Chain &a, const Chain &b) {

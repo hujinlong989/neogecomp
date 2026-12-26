@@ -710,7 +710,9 @@ int main(int argc, char **argv) {
                     for (size_t i = 0; i < made.size(); i++) {
                         wrong += made[i] != (scene.picture[i] & 0xFFFFFFu);
                     }
-                    printf(" [%zu wrong]", wrong);
+                    if (!list->empty()) {
+                        printf(" [%zu wrong]", wrong);
+                    }
                 }
                 printf("\n");
                 static port::SceneExport out;

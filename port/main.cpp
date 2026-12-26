@@ -3963,9 +3963,7 @@ int main(int argc, char **argv) {
             return !boxes.empty();
         };
         if (ThisGame().round && ThisGame().hitBoxes) {
-            // (a round not begun yet has no boxes: on to where it has, four seconds at the most, whose palettes are the same)
-            int with = 0, without = 0;
-            unseen(24 + 240, [&]() { return look() ? ++with < 24 : with == 0 && ThisGame().round(*board) > 0 && ++without < 240; });
+            unseen(24, look);
         }
         bool taken = false;
         unseen(1, [&]() {
