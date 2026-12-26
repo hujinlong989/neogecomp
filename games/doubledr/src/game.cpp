@@ -24,6 +24,7 @@
 // A picture's boxes (2E0002, a word each to its list) are ten bytes each: 00 another follows, 01 bit 6 where it can be
 // hit, bit 7 its attack, then the middle across, the middle down, half the width and half the height. The first also
 // pushes.
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -264,9 +265,21 @@ namespace {
         return d;
     }
 
+    // The characters' colours: everyone's on the board all the time, the sets from 10, 20, 50 and 60 on
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<doubledr::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return static_cast<uint8_t>(palette + 0x10 * set + (set > 1 ? 0x20 : 0)); },
+            [](uint8_t palette) { return 0x01C000 + 32u * palette; }>({"A", "B", "C", "D"});
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

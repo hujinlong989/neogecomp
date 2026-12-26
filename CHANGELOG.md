@@ -5,8 +5,7 @@
 - **The in-game menu in your own colours**: a cog beside Resume opens eight themes and every colour of the menu, each set on
   a colour wheel or typed as red, green and blue or hex. **Export theme** writes them to a JSON file, which works in any of
   these ports; to import one, put it in the `menu_themes` folder or drop it on the open menu. All the games share the choice.
-- **Colour editor** in 42 fighting games (Alternative modes), among them every Art of Fighting, Fatal Fury, King of Fighters, Last
-  Blade, Samurai Shodown and World Heroes: point at a colour on the character and slide it, and its
+- **Colour editor** in every fighting game (Alternative modes), King of the Monsters 1 and 2 and Legend of Success Joe too: point at a colour on the character and slide it, and its
   shades with it, to another. A set for each button, presets, random colours, undo, and files to share. Your colours are used in
   every fight and leave online matches, replays and save states as they were ([how](docs/FEATURES.md#colour-editor)).
 - **Android TV**: the app is listed among a TV's apps, with a picture of its own.

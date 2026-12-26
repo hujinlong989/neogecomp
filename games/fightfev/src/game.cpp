@@ -22,6 +22,7 @@
 //   108110, 108114   the round's clock (99 to 0, BCD), and the frames to its next second (FFFF outside a round)
 //   10811C, 10811D   the rounds each has won
 //   108124           bit 2: the life bars are to be drawn again
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/loaded_wide.h"
 #include "../../../runtime/native68k.h"
@@ -310,9 +311,23 @@ namespace {
         return d;
     }
 
+    // The characters' colours: everyone's have their own places on the board, a palette for each button (Karate Kenji, whom nobody
+    // chooses, has two)
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<fightfev::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return static_cast<uint8_t>(palette + set); },
+            [](uint8_t palette) { return (palette < 0x1C ? 0x0481A0 : 0x048160) + 32u * palette; }>({"A", "B", "C", "D"});
+            c.setsOf = [](int character) { return character == 9 ? 2 : 4; };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

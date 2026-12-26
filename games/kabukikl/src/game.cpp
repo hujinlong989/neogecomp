@@ -21,6 +21,7 @@
 //   1050DF           0 while a round is fought (but for bit 6: a game against the computer); 1050E8 the rounds of the match decided
 //   1060DA           the round's clock, seconds in BCD
 //   10602E           the object the stage is drawn from: +16 and +1A its place, taken from every other's
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -441,9 +442,36 @@ namespace {
         return d;
     }
 
+    // The characters' colours: 9 to 15 palettes a set, everyone's first ones in a row and then the second ones. Player 1's go to
+    // 10 on and player 2's to 20 on. The weapon's (the fourth, or Tsunade's eighth) is the one after it now and then: a glint on it.
+    // Jyashinsai's fifth goes through colours of its own all the time
+    constexpr int kTsunade = 2, kJyashinsai = 10;
+    bool OfSet(const Board &b, int character, int set, int row, uint16_t out[]) {
+        constexpr uint8_t kFrom[] = {0x11, 0x1D, 0x2A, 0x38, 0x46, 0x54, 0x63, 0x72, 0x80, 0x89, 0x9F, 0x91};
+        constexpr uint8_t kCount[] = {12, 13, 14, 14, 14, 15, 15, 14, 9, 8, 14, 14};
+        return row < kCount[character] && !(character == kJyashinsai && row == 4) &&
+               colours::InProgram(b, 0x0F5BC0 + 32 * static_cast<uint32_t>(0x9C * set + kFrom[character] + row), out);
+    }
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"First", "Second"};
+            c.palette = OfSet;
+            c.also = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                return row == (character == kTsunade ? 7 : 3) && character != kJyashinsai && OfSet(b, character, set, row + 1, out);
+            };
+            c.firstPalette[0] = 0x10;
+            c.firstPalette[1] = 0x20;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(kabukikl::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

@@ -6,6 +6,7 @@
 // (Facts below); no game's addresses live here.
 #pragma once
 
+#include "colours.h"
 #include "game.h"
 #include "model.h"
 
@@ -48,6 +49,8 @@ struct Facts {
     // none. The match is reached unseen, with both players' Starts, then A for both now and again, what is chosen written
     // over their choices from `chooseAfterJoin` frames after both have joined. The two infinite cheats above hold it
     const model::Description *model = nullptr;
+    // Where their colours are, for the player's own (colours.h) and the viewer's colour editor, or none
+    const colours::Description *colours = nullptr;
     int chooseAfterJoin = 60;
 };
 

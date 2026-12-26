@@ -139,8 +139,11 @@ namespace {
     }
 
     // Where on the board a palette of a side's set is
+    int PlaceAt(int side, int place) {
+        return g_d.placeAt ? g_d.placeAt(side, place) : g_d.firstPalette[side] + place * g_d.placeSize;
+    }
     size_t BoardPalette(int side, int place, int character, int set, int row) {
-        return g_d.boardPalette ? g_d.boardPalette(character, set, row) : static_cast<size_t>(g_d.firstPalette[side] + place * g_d.placeSize + row);
+        return g_d.boardPalette ? g_d.boardPalette(character, set, row) : static_cast<size_t>(PlaceAt(side, place) + row);
     }
 
     // --- The check's words (tools/check_colours.sh: NEOGECOMP_REPORT_COLOURS=1) ---
@@ -177,10 +180,32 @@ namespace {
 
     // --- The set that is on the board, told by its palettes (Description::who) ---
     struct Known {
-        int character = -1, set = 0;
+        int character = -1, set = 0, light = 0;
     };
+    // A set as it is in a stage's light
+    Set LitSet(const Board &b, const Known &k) {
+        Set out = GameSet(b, k.character, k.set);
+        for (int row = 0; k.light && row < Lines(); row++) {
+            uint16_t lit[kInRow];
+            if ((g_d.rows >> row & 1) && g_d.lit(b, k.character, k.set, row, k.light, lit)) {
+                std::copy_n(lit, kInRow, &out[static_cast<size_t>(row) * kInRow]);
+            }
+        }
+        return out;
+    }
     const uint16_t *Shown(const Board &b, int side, int place, int row) {
-        return &b.video.s.palette[b.video.s.paletteBank][(g_d.firstPalette[side] + place * g_d.placeSize + row) * kInRow];
+        return &b.video.s.palette[b.video.s.paletteBank][(PlaceAt(side, place) + row) * kInRow];
+    }
+    // The same with each palette in the form that is on the board now (Description::also)
+    Set ShownSet(const Board &b, int side, int place, const Known &k) {
+        Set out = LitSet(b, k);
+        for (int row = 0; g_d.also && row < Lines(); row++) {
+            uint16_t other[kInRow];
+            if ((g_d.rows >> row & 1) && g_d.also(b, k.character, k.set, row, other) && std::equal(other + 1, other + kInRow, Shown(b, side, place, row) + 1)) {
+                std::copy_n(other, kInRow, &out[static_cast<size_t>(row) * kInRow]);
+            }
+        }
+        return out;
     }
     // How many of a set's palettes are there: as they are, and as a shade of it
     struct Likeness {
@@ -202,24 +227,28 @@ namespace {
         return l;
     }
     // Every set, by its first palette (the body)
+    std::multimap<std::array<uint16_t, kInRow - 1>, Known> g_bodies; // (made when first asked for)
     const std::multimap<std::array<uint16_t, kInRow - 1>, Known> &Bodies(const Board &b) {
-        static const std::multimap<std::array<uint16_t, kInRow - 1>, Known> bodies = [&] {
-            std::multimap<std::array<uint16_t, kInRow - 1>, Known> all;
+        if (g_bodies.empty()) {
             for (int character = 0; character < static_cast<int>(g_names.size()); character++) {
                 for (int set = 0; set < Sets(character); set++) {
                     uint16_t row[kInRow];
                     if (g_d.palette(b, character, set, std::countr_zero(g_d.rows), row)) {
                         std::array<uint16_t, kInRow - 1> key;
-                        std::copy_n(row + 1, key.size(), key.begin());
-                        all.insert({key, {character, set}});
+                        for (int light = 0; light < g_d.lights; light++) {
+                            if (light && !g_d.lit(b, character, set, std::countr_zero(g_d.rows), light, row)) {
+                                break;
+                            }
+                            std::copy_n(row + 1, key.size(), key.begin());
+                            g_bodies.insert({key, {character, set, light}});
+                        }
                     }
                 }
             }
-            return all;
-        }();
-        return bodies;
+        }
+        return g_bodies;
     }
-    bool ByPalettes(const Board &b, int side, int place, int &character, int &set) {
+    bool ByPalettes(const Board &b, int side, int place, int &character, int &set, int &light) {
         struct Place {
             Known known;
             int who = -1;
@@ -237,13 +266,14 @@ namespace {
             p.body = body;
             p.who = who;
             // (as it is: of several alike, the character it should be, then the one with the most of its others there,
-            // then the one it was)
+            // then the one the player has colours for, then the one it was)
             const auto [from, to] = Bodies(b).equal_range(body);
             int best = -1;
             Known found;
             for (auto at = from; at != to; ++at) {
                 const Known &k = at->second;
-                const int worth = (k.character == who ? 1000 : 0) + 2 * Like(b, side, place, GameSet(b, k.character, k.set)).same +
+                const int worth = (k.character == who ? 1000 : 0) + 4 * Like(b, side, place, LitSet(b, k)).same +
+                                  2 * (g_on && !Reporting() && Read(b, k.character).sets.contains(k.set)) +
                                   (k.character == p.known.character && k.set == p.known.set);
                 if (worth > best) {
                     best = worth;
@@ -264,7 +294,7 @@ namespace {
                     }
                 }
             } else if (who < 0 && p.known.character >= 0) {
-                const Likeness l = Like(b, side, place, GameSet(b, p.known.character, p.known.set));
+                const Likeness l = Like(b, side, place, LitSet(b, p.known));
                 if (2 * l.shades < l.all) {
                     p.known = {}; // (something else is there now)
                 }
@@ -272,6 +302,7 @@ namespace {
         }
         character = p.known.character;
         set = p.known.set;
+        light = p.known.light;
         return character >= 0;
     }
 
@@ -391,7 +422,7 @@ namespace {
         std::array<bool, 256> had{};
         int nth = 0;
         for (const Drawn &d : g_drawn) {
-            const auto [character, set] = d.known;
+            const int character = d.known.character, set = d.known.set;
             Set swapped;
             const Set *own = nullptr;
             if (Reporting()) {
@@ -440,14 +471,14 @@ namespace {
         }
         for (int which = 0; which < 2 * g_d.places; which++) {
             const int side = which & 1, place = which >> 1;
-            int character = 0, set = 0;
-            if (g_d.loaded ? !g_d.loaded(b, side, character, set) : !ByPalettes(b, side, place, character, set)) {
+            int character = 0, set = 0, light = 0;
+            if (g_d.loaded ? !g_d.loaded(b, side, character, set) : !ByPalettes(b, side, place, character, set, light)) {
                 continue;
             }
             const Set *own = nullptr;
             Set swapped;
             if (Reporting()) {
-                const Set game = GameSet(b, character, set);
+                const Set game = ShownSet(b, side, place, {character, set, light});
                 if (!place) {
                     Report(b, side, character, set, game);
                 }
@@ -463,10 +494,12 @@ namespace {
             if (!own) {
                 continue;
             }
-            const Set game = GameSet(b, character, set);
+            const Set first = GameSet(b, character, set), game = ShownSet(b, side, place, {character, set, light});
             for (int row = 0; row < Lines(); row++) {
                 if (RowsOf(side) >> row & 1) {
-                    Add(r, static_cast<uint8_t>(BoardPalette(side, place, character, set, row)), game, *own, row);
+                    const size_t at = static_cast<size_t>(row) * kInRow;
+                    const bool same = Reporting() || std::equal(&first[at], &first[at] + kInRow, &game[at]);
+                    Add(r, static_cast<uint8_t>(BoardPalette(side, place, character, set, row)), game, same ? *own : Darker(first, *own, &game[at], row), row);
                 }
             }
         }
@@ -495,6 +528,14 @@ int EntryOf(int entry, const Board *b) {
             if (const int first = g_d.darkPalette && b ? g_d.darkPalette(*b, g_drawn[0].known.character, g_drawn[0].known.set, row, dark) * kInRow : 0;
                 first && entry >= first && entry < first + kInRow) {
                 return row * kInRow + entry - first;
+            }
+        }
+        return -1;
+    }
+    if (g_d.placeAt) {
+        for (int place = 0; place < g_d.places; place++) {
+            if (const int own = entry - PlaceAt(0, place) * kInRow; own >= 0 && own < Lines() * kInRow) {
+                return own;
             }
         }
         return -1;
@@ -639,6 +680,7 @@ void BeforeFrame(const std::vector<int> &values) {
     g_on = g_at >= values.size() || values[g_at] == 0;
 }
 void Register(const Description &description, const std::vector<const char *> &names, Game &game) {
+    g_bodies.clear();
     g_d = description;
     g_names.assign(names.begin(), names.end());
     g_drawn.clear();

@@ -13,6 +13,7 @@
 //   0x1013D2 (u8)        : seconds left, BCD (begins at 70)
 //   0x1013DA, 0x1014DA   : the players' monsters: +00 (u8) FF = none yet; +08 (u16) how big it has grown, 0 to 3;
 //                          +3C (u16) strength (04CE06: how much is full at each size)
+#include "colour_parts.h"
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/ring.h"
@@ -403,6 +404,17 @@ namespace {
         return t % 20 < 4 ? static_cast<int>(kInButton1) : 0;
     }
 
+    // The characters' colours: everyone's on the board all the time, two for each monster
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<kotm2::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return static_cast<uint8_t>(palette + set); },
+            [](uint8_t palette) { return 0x080000 + 32u * palette; }>({"First", "Second"});
+            return c;
+        }();
+        return d;
+    }
+
     beat::Facts Facts() {
         beat::Facts f;
         f.stages = {"Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6", "Stage 7"};
@@ -430,6 +442,7 @@ namespace {
         f.score = [](const Board &b) { return InGame(b) ? beat::FromBcd(beat::Long(b, kScore)) : 0; };
         f.scenery = Scenery;
         f.model = &Model();
+        f.colours = &TheColours();
         f.boxes = ReadBoxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack | 1u << HitBox::Touch | 1u << HitBox::Pickup;
         return f;
