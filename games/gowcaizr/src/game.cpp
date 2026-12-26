@@ -28,6 +28,7 @@
 //   103F8E, 103F90   the middle of the picture across, and how far up it is (words from 8000; 64 to a pixel)
 // A picture's boxes (numbers into those lists, 0 none): +08 pushes, +09 and +0A where it can be hit, +0B and +0E its
 // attack, which counts while +0C is set. A box is eight bytes: width, how far ahead, height, how far down (16 to a pixel).
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -343,9 +344,31 @@ namespace {
         return d;
     }
 
+    // The characters' colours: a palette each, and its second set's after it (Shaia has another two; the last one is drawn in Ohga's).
+    // Player 1's go to 30 on and player 2's to 38 on
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"A", "D"};
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                constexpr uint8_t kWhere[] = {4, 6, 10, 8, 32, 28, 12, 16, 0, 22, 34, 36, 36};
+                constexpr int kShaia = 5;
+                const int first = kWhere[character] + (character == kShaia ? 2 * row : 0);
+                return (row == 0 || character == kShaia) && colours::InProgram(b, 0x090DE2 + 32 * static_cast<uint32_t>(first + set), out);
+            };
+            c.firstPalette[0] = 0x30;
+            c.firstPalette[1] = 0x38;
+            c.rows = 0x3;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(gowcaizr::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

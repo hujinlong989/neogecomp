@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
+// Made by tools/colour_parts.py from a run of the model viewer: the palettes of a side's set each character's
+// animations have, the most seen first, and the animation that shows each best (runtime/colour_parts.h).
+#pragma once
+
+#include "../../../runtime/colour_parts.h"
+
+namespace neogecomp::galaxyfg {
+
+inline const colours::Seen kColourParts = {
+    {{0x00, 217}, {0x0E, 87}, {0x07, 151}, {0x0A, 92}, {0x04, 151}, {0x0D, 85}, {0x0C, 85}, {0x09, 91}, {0x0B, 90}}, // Kazuma
+    {{0x00, 95}, {0x01, 20}, {0x0C, 85}, {0x09, 91}, {0x0A, 86}, {0x0B, 90}, {0x0D, 91}}, // Rolf
+    {{0x00, 184}, {0x03, 135}, {0x06, 140}, {0x05, 90}, {0x04, 91}, {0x01, 85}, {0x02, 85}, {0x07, 183}}, // Juri
+    {{0x00, 105}, {0x02, 87}, {0x04, 90}, {0x03, 86}, {0x01, 86}, {0x05, 90}, {0x06, 90}}, // Roomi
+    {{0x00, 117}, {0x08, 85}, {0x05, 140}, {0x06, 138}, {0x09, 86}, {0x07, 90}}, // Gunter
+    {{0x00, 149}, {0x06, 86}, {0x02, 192}, {0x03, 138}, {0x08, 86}, {0x0A, 91}, {0x09, 85}, {0x0B, 91}}, // Alvan
+    {{0x00, 20}, {0x06, 86}, {0x08, 86}, {0x0A, 91}, {0x03, 90}, {0x0D, 165}, {0x09, 85}, {0x0B, 91}}, // G.Done
+    {{0x00, 166}, {0x06, 84}, {0x08, 136}, {0x03, 26}, {0x02, 42}, {0x05, 135}, {0x07, 85}, {0x04, 21}, {0x01, 259}}, // Musafar
+    {{0x00, 77}, {0x09, 161}, {0x05, 184}, {0x01, 86}, {0x0A, 261}, {0x0B, 261}, {0x0E, 261}, {0x0C, 261}, {0x04, 91}, {0x0D, 261}, {0x03, 92}, {0x02, 133}, {0x07, 160}, {0x06, 118}, {0x08, 156}}, // Felden
+    {{0x00, 106}, {0x04, 90}, {0x02, 85}, {0x01, 85}, {0x03, 90}}, // Yacopu
+    {{0x00, 146}, {0x06, 86}, {0x08, 86}, {0x0A, 91}, {0x03, 90}, {0x09, 85}, {0x0B, 91}}, // Rouwe
+    {{0x00, 43}, {0x04, 90}, {0x02, 85}, {0x01, 85}, {0x03, 90}}, // Bonus-kun
+};
+
+} // namespace neogecomp::galaxyfg

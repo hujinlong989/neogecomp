@@ -17,6 +17,7 @@
 //   +D0              what it is doing (a word): 00xx free, 010x guarding, 011x crouching or landing, 02xx attacking, 03xx hit
 // Each side at 10C040 and 10C080: +03 its character chosen, +07 the computer's.
 //   10C009           the rounds decided; 10C00A a bit a side, a person's; 10C021 the clock (BCD); 10C028 bit 0 a round is fought
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -331,9 +332,28 @@ namespace {
         return d;
     }
 
+    // The characters' colours: a set is 16 palettes, everyone's first ones in a row and then the second ones (the game has other
+    // things in four of them). Player 1's go to 40 on and player 2's to 50 on
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"A", "B"};
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                return colours::InProgram(b, (set ? 0x182E90 : 0x18166C) + 32 * static_cast<uint32_t>(16 * character + row), out);
+            };
+            c.firstPalette[0] = 0x40;
+            c.firstPalette[1] = 0x50;
+            c.rows = 0xF0FF;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(ninjamas::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

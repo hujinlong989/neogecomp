@@ -8,6 +8,7 @@
 //     +62, +64 (u16)         : life and life as drawn, 78 hex when full
 //     +82, +86 (u32)         : score and score as drawn, in hundreds
 //   0x10FDAF (u8)            : the BIOS's mode, 2 while a game is under way
+#include "colour_parts.h"
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -254,6 +255,17 @@ namespace {
         return t % 20 < 4 ? static_cast<int>(kInButton1) : 0;
     }
 
+    // The characters' colours: on the board all the time
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<legendos::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return palette; },
+            [](uint8_t palette) { return 0x03E000 + 32u * palette; }>({"Colours"});
+            return c;
+        }();
+        return d;
+    }
+
     beat::Facts Facts() {
         beat::Facts f;
         for (int i = 1; i <= kChapters; i++) {
@@ -276,6 +288,7 @@ namespace {
         f.infiniteHealth = InfiniteHealth;
         f.score = [](const Board &b) { return Long(b, kPlayers + kScore) * 100; };
         f.model = &Model();
+        f.colours = &TheColours();
         f.chooseAfterJoin = 1;
         return f;
     }

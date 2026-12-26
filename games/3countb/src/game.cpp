@@ -13,6 +13,7 @@
 //   upside down, +52 +54 (s16) a shift of its boxes, +84 +88 (u32) its attack's and its body's box, +92 (u8) not 0 = cannot be
 //   hit, +A8 (u8) its side, bit 1 set for one the computer plays, +A9 (u8) life
 //   0x1073B0, 0x107432       : what attacks and what can be hit this frame (lists of blocks, FFFF at their end), tested by 00C4F4
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -348,9 +349,21 @@ namespace {
         return d;
     }
 
+    // The characters' colours: everyone's on the board all the time, a set each
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<g3countb::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return palette; },
+            [](uint8_t palette) { return 0x0F7786 + 32u * palette; }>({"Colours"});
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

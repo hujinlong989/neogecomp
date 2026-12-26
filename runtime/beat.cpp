@@ -178,6 +178,9 @@ namespace {
     }
 
     void OnStart(Board &b) {
+        if (g_facts.colours) {
+            colours::Attach(b);
+        }
         if (g_facts.start) {
             g_facts.start(b);
         }
@@ -229,6 +232,9 @@ namespace {
     }
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        if (g_facts.colours) {
+            colours::BeforeFrame(values);
+        }
         if (g_facts.scenery) {
             arcade::Widescreen(b, Value(values, kWide) > 0 && !Viewing(b) && g_facts.stage && g_facts.stage(b) >= 0, g_facts.scenery);
         }
@@ -329,6 +335,7 @@ namespace {
     void OnCommand(int which) {
         g_view = ViewerRun{};
         g_view.pending = g_view.on = g_view.begin = g_facts.model && model::IsStart(which);
+        model::Starting(which);
         if (which == 0 && !g_view.pending) { // (the viewer's is the first in a game with no Score attack)
             g_pending = Pending::ScoreAttack;
         } else {
@@ -436,7 +443,10 @@ Game MakeGame(const Facts &facts) {
         game.panel = []() -> const model::Panel & { return model::ShownPanel(); };
         game.slowedBy = [](const Board &b, const std::vector<int> &values) { return Viewing(b) && !g_view.on ? model::SlowedBy(values) : 1; };
         game.noAhead = Viewing;
-        model::Register(*facts.model, game);
+        model::Register(*facts.model, game, facts.colours != nullptr);
+        if (facts.colours) {
+            colours::Register(*facts.colours, facts.model->characters, game);
+        }
     }
 
     if (facts.boxes && facts.boxKinds) {

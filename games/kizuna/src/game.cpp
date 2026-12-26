@@ -35,6 +35,7 @@
 //   112 life (C0 full; its special moves' strongest come at 60 and under, 02D9D2), 114 as shown, 190 as last seen;
 //   1B6, 14E, 17C   the partner's life, and as shown
 // The game has no power gauge: what a fighter may do depends on its life alone.
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/model.h"
 #include "../../../runtime/native68k.h"
@@ -374,9 +375,33 @@ namespace {
     }
 
 
+    // The characters' colours: a set is 24 palettes, everyone's first ones in a row and then the second ones. The two who fight have
+    // theirs at 10 and 30, and who waits beside each at A0 and B8; all but two of the grown Chung's are
+    // Chung's
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"First", "Second"};
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                constexpr int kGrown = 11, kChung = 7, kEveryone = 13;
+                const int who = character == kGrown && row != 0x10 && row != 0x12 ? kChung : character;
+                return colours::InProgram(b, 0x070200 + 32 * static_cast<uint32_t>(24 * (kEveryone * set + who) + row), out);
+            };
+            c.places = 2;
+            c.placeAt = [](int side, int place) { return static_cast<uint8_t>((place ? 0xA0 : 0x10) + side * (place ? 0x18 : 0x20)); };
+            c.firstPalette[0] = 0x10;
+            c.firstPalette[1] = 0x30;
+            c.rows = 0xFFFFFF;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(kizuna::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

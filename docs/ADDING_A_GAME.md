@@ -464,7 +464,10 @@ Which set a side has is said in one of three ways:
 
 - `loaded`: the game's RAM has the character and the set (Garou).
 - No `loaded`: the set is told by the palettes on the board, with `who` (the side's character, from RAM) for sets that two
-  characters have alike (`runtime/samsho_model.h`). A team loaded at once has `places` and `placeSize` (KOF 2003).
+  characters have alike (`runtime/samsho_model.h`). A team loaded at once has `places` and `placeSize`
+  (KOF 2003), or `placeAt` where they are not evenly apart (`games/kizuna`). A game with its fighters' colours in the light of each
+  stage has `lights` and `lit` (`games/galaxyfg`), and a palette that is another one now and then has that in `also`
+  (`games/kabukikl`).
 - `boardPalette`: a game with every character's palettes on the board all the time, each at its own place. Which are drawn says who
   is there and in which set (`colours::Standing`, `games/karnovr`). Look at a match of two alike for what the second one has,
   and at every stage: a darker one may have palettes of its own (`darkPalette`, `games/fatfury3`).

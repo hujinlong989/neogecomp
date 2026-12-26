@@ -44,6 +44,16 @@ struct Description {
     uint8_t firstPalette[2] = {};
     int places = 1;
     uint8_t placeSize = 0;
+    // (or where a place's first is, for a game with a side's fighters apart)
+    uint8_t (*placeAt)(int side, int place) = nullptr;
+    // The lights a game has its sets in, one for each of its stages: how many, and a palette of a set as it is in one of them
+    // (false: it is the same in all). `palette` is the first light's; the player's colours are made as much darker or
+    // redder in the others as the game's own are
+    int lights = 1;
+    bool (*lit)(const Board &b, int character, int set, int row, int light, uint16_t out[kInRow]) = nullptr;
+    // The other form of a palette the game puts now and then in the same place, a blade that catches the light (false: it has
+    // none): the player's colours are changed as the game's are
+    bool (*also)(const Board &b, int character, int set, int row, uint16_t out[kInRow]) = nullptr;
     // Or, for a game that has every character's palettes loaded all the time, where on the board each is (0: the set has no
     // such palette). None of the above then: which are drawn says who is there, and in which set. The first is the body's,
     // no other set's.

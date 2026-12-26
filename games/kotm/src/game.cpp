@@ -13,6 +13,7 @@
 //   0x10202E, 0x10212E   : the two players' monsters: +0 (u8) which one, 0 none; +3C (u16) strength, 003C when full
 //   0x101FC6, 0x101FC7   : the two players' choices of monster (u8 each, 1 to 6), given to those as a match begins (007470)
 //   0x1099E0 (16 bytes)  : who the opponents of these six matches are (005D26 fills it at the first match and the seventh)
+#include "colour_parts.h"
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/ring.h"
@@ -346,6 +347,17 @@ namespace {
         return t % 20 < 4 ? static_cast<int>(kInButton1) : 0;
     }
 
+    // The characters' colours: everyone's on the board all the time, six for each monster
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c = colours::Standing<kotm::kColourParts,
+            [](uint8_t palette, [[maybe_unused]] int set) { return static_cast<uint8_t>(palette + set); },
+            [](uint8_t palette) { return 0x01FE00 + 32u * palette; }>({"Colour 1", "Colour 2", "Colour 3", "Colour 4", "Colour 5", "Colour 6"});
+            return c;
+        }();
+        return d;
+    }
+
     beat::Facts Facts() {
         beat::Facts f;
         f.stages = {"Match 1", "Match 2", "Match 3", "Match 4", "Match 5", "Match 6",
@@ -373,6 +385,7 @@ namespace {
         f.boxes = ReadBoxes;
         f.boxKinds = 1u << HitBox::Hurt | 1u << HitBox::Attack | 1u << HitBox::ShotAttack;
         f.model = &Model();
+        f.colours = &TheColours();
         return f;
     }
 } // namespace

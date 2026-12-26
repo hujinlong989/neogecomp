@@ -22,6 +22,7 @@
 //   105C2C, 105C2D   7 while a side chooses its character
 // A picture's boxes (2002CE) are six numbers: three where it can be hit, one unused here, its attack, and the one that pushes;
 // each is a box of the table at 2E1B3A: from, how wide, from how far up, how high (0 none).
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
@@ -365,9 +366,54 @@ namespace {
         return d;
     }
 
+    // The characters' colours: player 1's from 10 on, player 2's from 30 on. The body (and a few other palettes) is there twelve
+    // times a set, in the light of each stage; what else a character has is the same everywhere and in both sets
+    struct Lit {
+        int character, row;
+        uint32_t first, second;
+    };
+    constexpr Lit kLit[] = {
+        {0, 0x0, 0x14A9E, 0x14C1E}, {0, 0x7, 0x14F1E, 0x14D9E}, {1, 0x0, 0x1509E, 0x1539E}, {1, 0x1, 0x1521E, 0x1551E}, {2, 0x0, 0x1569E, 0x1581E},
+        {3, 0x0, 0x1599E, 0x15B1E}, {4, 0x0, 0x15C9E, 0x15E1E}, {4, 0x2, 0x15F9E, 0x1611E}, {5, 0x0, 0x1629E, 0x1641E}, {6, 0x0, 0x1659E, 0x1671E},
+        {6, 0xD, 0x16A1E, 0x1689E}, {7, 0x0, 0x16B9E, 0x1731E}, {7, 0x1, 0x16D1E, 0x1749E}, {7, 0x2, 0x16E9E, 0x1761E}, {7, 0x3, 0x1701E, 0x1779E},
+        {7, 0x4, 0x1719E, 0x1791E}};
+    constexpr uint32_t kOthers[] = {0x17BBE, 0x17DBE, 0x17FBE, 0x183BE, 0x185BE, 0x187BE, 0x18BBE, 0x18DBE, 0x18FBE, 0x191BE, 0x1DBBE, 0x1DDBE};
+    constexpr int kTwice = 9, kStageLights = 12;
+    bool InLight(const Board &b, int character, int set, int row, int light, uint16_t out[]) {
+        for (const Lit &l : kLit) {
+            if (l.character == character && l.row == row) {
+                return colours::InProgram(b, (set ? l.second : l.first) + 32 * static_cast<uint32_t>(light), out);
+            }
+        }
+        return false;
+    }
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"First", "Second"};
+            c.setsOf = [](int character) { return character < 8 || character == kTwice ? 2 : 1; };
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                const auto &seen = galaxyfg::kColourParts[static_cast<size_t>(character)];
+                if (InLight(b, character, set, row, 0, out)) {
+                    return true;
+                }
+                return std::any_of(seen.begin(), seen.end(), [&](const colours::Description::Part &p) { return p.row == row; }) &&
+                       colours::InProgram(b, kOthers[character] + (character == kTwice && set ? 0x100u : 0u) + 32 * static_cast<uint32_t>(row), out);
+            };
+            c.lights = kStageLights;
+            c.lit = InLight;
+            c.firstPalette[0] = 0x10;
+            c.firstPalette[1] = 0x30;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(galaxyfg::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

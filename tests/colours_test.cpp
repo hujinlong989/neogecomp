@@ -201,6 +201,35 @@ int main() {
     Expect(dark != made.end() && dark->game[2] == colours::Word(4, 5, 6) && dark->own[2] == dark->game[2] && dark->own[1] != dark->game[1] &&
                colours::EntryOf(0x91 * 16 + 5, b.get()) == 5,
            "a darker stage's copy has the player's colours too");
+
+    // A side's fighters apart on the board; a stage's light, and a palette's other form: the player's colours in both
+    team.placeAt = [](int side, int place) { return static_cast<uint8_t>((place ? 0xA0 : 0x10) + side * (place ? 0x18 : 0x20)); };
+    team.lights = 2;
+    team.lit = [](const Board &from, int character, int set, int row, int, uint16_t out[]) {
+        return row == 0 && colours::InProgram(from, static_cast<uint32_t>(0x480 * character + 0x200 * set + 0x40), out);
+    };
+    team.also = [](const Board &from, int character, int set, int row, uint16_t out[]) {
+        return row == 1 && colours::InProgram(from, static_cast<uint32_t>(0x480 * character + 0x200 * set + 0x60), out);
+    };
+    colours::Register(team, {"One", "Two"}, none);
+    colours::Reload();
+    two = colours::GameSet(*b, 1, 1);
+    two[1] = two[1] ^ 0x0F0F;
+    two[17] = two[17] ^ 0x0F0F;
+    colours::Change(*b, 1, 1, two);
+    load(0xA0, 1, 1);
+    Expect(shown(0xA0) && shown(0xA1) && colours::EntryOf(0xA1 * 16 + 5) == 21 && colours::EntryOf(0x11 * 16 + 5) == 21 && colours::EntryOf(0x30 * 16) == -1,
+           "a side's second fighter where the game has it");
+    uint16_t lit[16], second[16];
+    team.lit(*b, 1, 1, 0, 1, lit);
+    team.also(*b, 1, 1, 1, second);
+    std::copy_n(lit, 16, &board[0xA0 * 16]);
+    std::copy_n(second, 16, &board[0xA1 * 16]);
+    const bool there = shown(0xA0) && shown(0xA1);
+    const auto of = [&](int palette) { return std::find_if(made.begin(), made.end(), [&](const auto &p) { return p.palette == palette; }); };
+    Expect(there && std::equal(lit, lit + 16, of(0xA0)->game) && of(0xA0)->own[1] != lit[1] && of(0xA0)->own[2] == lit[2] &&
+               std::equal(second, second + 16, of(0xA1)->game) && of(0xA1)->own[1] != second[1] && of(0xA1)->own[2] == second[2],
+           "a stage's light and a palette's other form have the player's colours too");
     std::filesystem::remove_all(folder);
     return failed ? 1 : 0;
 }

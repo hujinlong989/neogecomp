@@ -27,6 +27,7 @@
 //                    each player's cursor at the select screen, gone once the player has chosen
 // A box is four bytes: bit 7 the last, else its kind (1C5A4: 00 to 0F an attack, 14 to 1A where it can be hit, 1B
 // pushes); sixteenths of its width and of its height; how far ahead; how far up. In fours, and in eights for the sizes.
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/loaded_wide.h"
 #include "../../../runtime/native68k.h"
@@ -309,9 +310,32 @@ namespace {
         return d;
     }
 
+    // The characters' colours: 19 to 50 palettes a set (of 15 colours: the one that is never seen is left out), a character's two one
+    // after the other. Player 1's go to 22 on and player 2's to 59 on
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"A", "D"};
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                constexpr uint32_t kFrom[] = {0x63B12, 0x64526, 0x64E4A, 0x6589A, 0x65D0E, 0x666E6, 0x67262, 0x67A5A, 0x68036, 0x688A6, 0x68F72};
+                constexpr uint8_t kCount[] = {43, 39, 44, 19, 42, 49, 34, 25, 36, 29, 22};
+                constexpr int kTwins = 2; // (one's 22 before the other's in the program, after them on the board)
+                const int count = kCount[character], at = character == kTwins ? (row + count / 2) % count : row;
+                return row < count && colours::InProgram(b, kFrom[character] + 30 * static_cast<uint32_t>(count * set + at), out);
+            };
+            c.firstPalette[0] = 0x22;
+            c.firstPalette[1] = 0x59;
+            c.rows = (uint64_t{1} << 49) - 1;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(ragnagrd::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

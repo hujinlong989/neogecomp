@@ -26,6 +26,7 @@
 //       right, bottom and top from the object's place in steps of 4 pixels, signed, across as for one facing right;
 //   93 bit 1 an attack, 2 guarding, 3 hit, 5 crouching, 6 in the air;
 //   94  life (F0 full); 9A what is left of its being dazed; A6 not negative: nothing hits it yet
+#include "colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/edges_wide.h"
 #include "../../../runtime/model.h"
@@ -400,9 +401,31 @@ namespace {
     }
 
 
+    // The characters' colours: a set is 16 palettes, a character's two one after the other. Player 1's go to 10 on and player 2's to
+    // 30 on, which the game changes two of all the time; the grown Chung's are Chung's
+    const colours::Description &TheColours() {
+        static const colours::Description d = [] {
+            colours::Description c;
+            c.sets = {"A", "B"};
+            c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
+                constexpr int kBoss = 10, kGrown = 11, kChung = 7;
+                const int who = character == kGrown ? kChung : character;
+                const uint32_t first = who == kBoss ? 0x1AAC00 : 0x1A4000 + 0x400 * static_cast<uint32_t>(who);
+                return colours::InProgram(b, first + 32 * static_cast<uint32_t>(16 * set + row), out);
+            };
+            c.firstPalette[0] = 0x10;
+            c.firstPalette[1] = 0x30;
+            c.rows = 0xFFF3;
+            c.parts = [](const Board &b, int character) { return colours::PartsOf(savagere::kColourParts, TheColours().rows, b, character); };
+            return c;
+        }();
+        return d;
+    }
+
     fight::Facts Facts() {
         fight::Facts f;
         f.model = &Model();
+        f.colours = &TheColours();
         // Its stages in the other games' fights, and theirs in its own (runtime/guest.h)
         static const guest::Stages stages = [] {
             guest::Stages t;

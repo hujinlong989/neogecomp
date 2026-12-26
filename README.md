@@ -28,11 +28,12 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
   disc by the launcher.
 - **A model viewer** in the fighting games: any character alone, any animation a frame at a time, on any stage or a plain
   colour, saved as pictures, a sprite sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
+- **A colour editor** in every fighting game: change any character's colours while you watch, and fight in them, online too
+  ([how](docs/FEATURES.md#colour-editor)).
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
 
 More of the advanced features of its sister project, [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp), will come
-to these games: stage select, alternative modes, the colour editor (in 42 fighting games so far:
-[how](docs/FEATURES.md#colour-editor)) and more.
+to these games: stage select, alternative modes and more.
 
 **[Get started →](#getting-started)**
 
