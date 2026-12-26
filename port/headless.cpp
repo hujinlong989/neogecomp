@@ -25,6 +25,8 @@
 //                                      fighters may move, its state saved to FILE, "match: FRAME of STAGES" said, and quit
 //   --features                         the game's own features run (with their defaults)
 //   --aes                              the home console (needs an AES BIOS)
+//   --backup FILE                      the board's battery RAM (eeprom.bin): read and written as --card's file is
+//   --region japan|usa|europe          the country the board is for (default: the BIOS's own; or --feature region=1..3)
 //   --card FILE                        its memory card: read from the file if it is there, and written to it at the end
 //   --training                         as Start in Training: the game's first command begun (a training session) and
 //                                      the board run to its select screen with the controls the game gives (--features)
@@ -76,13 +78,14 @@
 using namespace neogecomp;
 
 int main(int argc, char **argv) {
-    std::string cardPath, configPath, romFolder = "rom", cpuMode = "native", z80Mode = "native", hashLog, entriesPath, wavPath, loadState;
+    std::string cardPath, backupPath, configPath, romFolder = "rom", cpuMode = "native", z80Mode = "native", hashLog, entriesPath, wavPath, loadState;
     std::string z80EntriesPath, stateLog;
     std::map<uint64_t, std::string> z80Dumps;
     uint64_t frames = 600, lateCount = 0;
     int cpuSpeed = 1;
     std::vector<std::pair<uint64_t, int>> commands;
     bool features = false, noOverlay = false, aesMode = false;
+    int region = 0; // (NeoGeo::Region)
     std::string programPath, biosPath, setFolder, ramLogPath, boxLogPath, z80LogPath;
     uint64_t ramFrom = 0, ramTo = 0, boxFrom = 0, boxTo = 0, z80From = 0, z80To = 0;
     bool training = false, begin = false;
@@ -208,6 +211,15 @@ int main(int argc, char **argv) {
             cardPath = next();
         } else if (a == "--aes") {
             aesMode = true;
+        } else if (a == "--backup") {
+            backupPath = next();
+        } else if (a == "--region") {
+            const std::string v = next();
+            region = v == "japan" ? 1 : v == "usa" ? 2 : v == "europe" ? 3 : 0;
+            if (!region) {
+                fprintf(stderr, "--region japan|usa|europe\n");
+                return 2;
+            }
         } else if (a == "--match") {
             const std::string v = next();
             char file[1024] = {};
@@ -298,6 +310,13 @@ int main(int argc, char **argv) {
         if (name == "system_mode" && val == 1) {
             aesMode = true;
         }
+        if (name == "region" && val >= 0 && val <= 3) {
+            region = val;
+        }
+    }
+    if (region) {
+        board->region = static_cast<NeoGeo::Region>(region);
+        board->Reset();
     }
     if (aesMode) {
         if (!board->HasAesBios()) {
@@ -306,6 +325,9 @@ int main(int argc, char **argv) {
         }
         board->aes = true;
         board->Reset();
+    }
+    if (std::vector<uint8_t> data; !backupPath.empty() && ReadWholeFile(backupPath, data) && data.size() == board->backup.size()) {
+        board->backup = data;
     }
     if (std::vector<uint8_t> data; !cardPath.empty() && ReadWholeFile(cardPath, data) && data.size() == board->card.size()) {
         board->card = data;
@@ -806,6 +828,12 @@ int main(int argc, char **argv) {
         }
     }
     // (--card's file: the memory card as the run leaves it)
+    if (!backupPath.empty()) {
+        if (FILE *f = OpenFile(backupPath, "wb")) {
+            fwrite(board->backup.data(), 1, board->backup.size(), f);
+            fclose(f);
+        }
+    }
     if (!cardPath.empty()) {
         if (FILE *f = OpenFile(cardPath, "wb")) {
             fwrite(board->card.data(), 1, board->card.size(), f);
