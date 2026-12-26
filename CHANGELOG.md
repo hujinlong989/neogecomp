@@ -6,6 +6,7 @@
   Matrimelee, Samurai Shodown II and V Special, and Waku Waku 7: point at a colour on the character and slide it, and its
   shades with it, to another. A set for each button, presets, random colours, undo, and files to share. Your colours are used in
   every fight and leave online matches, replays and save states as they were ([how](docs/FEATURES.md#colour-editor)).
+- **Android TV**: the app is listed among a TV's apps, with a picture of its own.
 - **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
 - **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
