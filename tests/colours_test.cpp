@@ -66,6 +66,11 @@ int main() {
         }
         Expect(all && worst <= 2, std::string("a fade to ") + (white ? "white" : "black") + ", within 2 levels of 32 at every step (" + std::to_string(worst) + ")");
     }
+    std::copy_n(game, 16, now);
+    now[5] = colours::Word(31, 0, 31);
+    std::copy_n(own, 16, wanted);
+    wanted[5] = now[5];
+    Expect(NeoVideo::Repaint(game, own, now, out) && Furthest(out, wanted) == 0, "one colour that glows by itself leaves the rest the player's");
     std::fill_n(now, 16, colours::Word(31, 0, 0));
     Expect(NeoVideo::Repaint(game, own, now, out) && Furthest(out, now) == 0, "a flash of one colour is that colour");
 
@@ -81,11 +86,11 @@ int main() {
     }
     colours::Description d;
     d.sets = {"A", "B"};
-    d.address = [](int, int set) { return 0x200u * static_cast<uint32_t>(set); };
+    d.palette = [](const Board &board, int, int set, int row, uint16_t out[]) { return colours::InProgram(board, static_cast<uint32_t>(0x200 * set + 32 * row), out); };
     Game none;
     colours::Register(d, {"Mr. Test."}, none);
     colours::Set mine = colours::GameSet(*b, 0, 1);
-    for (size_t n = 1; n < mine.size(); n += 3) {
+    for (size_t n = 1; n < 256; n += 3) {
         mine[n] = n % 16 ? colours::Word(static_cast<int>(n) % 32, 7, 30) : mine[n];
     }
     colours::Change(*b, 0, 1, mine);

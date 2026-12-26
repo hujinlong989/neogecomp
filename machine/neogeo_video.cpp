@@ -652,6 +652,19 @@ bool NeoVideo::Repaint(const uint16_t game[16], const uint16_t own[16], const ui
         std::copy_n(own, 16, out);
         return true;
     }
+    // A light or a glow is a few colours the game goes on changing by themselves: those stay the game's, the rest are the
+    // player's (most of the palette has to be there as it is, blacks not counted: many palettes have the same empty places)
+    int same = 0, others = 0;
+    for (int n = 1; n < 16; n++) {
+        same += game[n] == now[n] && (game[n] & 0x7FFF) != 0;
+        others += game[n] != now[n];
+    }
+    if (others <= 4 && same >= 8) {
+        for (int n = 0; n < 16; n++) {
+            out[n] = game[n] == now[n] ? own[n] : now[n];
+        }
+        return true;
+    }
     // A fade or a flash is one scale for all three of red, green and blue and something added to each: the best such by
     // least squares, in the colours' 32 levels. Too far from what is shown at any colour, it is not this palette
     const auto level = [](uint16_t c, int part) { return static_cast<float>(((c >> (8 - 4 * part)) & 15) << 1 | ((c >> (14 - part)) & 1)); };

@@ -25,6 +25,10 @@
 //   --match CHARACTER:STAGE:FILE       in a fighting game, after --training: player 1 made that character and the match
 //                                      put on that stage (their numbers in the model viewer's lists), run on until the
 //                                      fighters may move, its state saved to FILE, "match: FRAME of STAGES" said, and quit
+//   --match-button N[:PRESSES]         the button both sides are chosen with there (0 to 3; A unless said; 03: A and
+//                                      D together), a set of colours;
+//                                      A for so many presses first, through the menus before the characters, and
+//                                      every other one after, for a menu that takes nothing else
 //   --features                         the game's own features run (with their defaults)
 //   --aes                              the home console (needs an AES BIOS)
 //   --backup FILE                      the board's battery RAM (eeprom.bin): read and written as --card's file is
@@ -107,7 +111,8 @@ int main(int argc, char **argv) {
         std::string bytes;
     };
     std::vector<Poke> pokes;
-    int matchCharacter = 0, matchStage = 0;
+    int matchCharacter = 0, matchStage = 0, matchFirst = 0;
+    uint32_t matchButtons = kInButton1;
     std::string matchFile, stageName;
     bool stageCheck = false;
     for (int i = 1; i < argc; i++) {
@@ -234,6 +239,13 @@ int main(int argc, char **argv) {
             }
             matchFile = file;
             training = features = true;
+        } else if (a == "--match-button") {
+            const std::string v = next();
+            matchButtons = 0;
+            for (size_t n = 0; n < v.size() && v[n] >= '0' && v[n] <= '3'; n++) {
+                matchButtons |= static_cast<uint32_t>(kInButton1) << (v[n] - '0');
+            }
+            matchFirst = v.find(':') == std::string::npos ? 0 : atoi(v.substr(v.find(':') + 1).c_str());
         } else if (a == "--features") {
             features = true;
         } else if (a == "--feature") {
@@ -557,7 +569,13 @@ int main(int argc, char **argv) {
                     printf("match: %llu of %d\n", static_cast<unsigned long long>(f), model::StageCount());
                     saveStates[f + 1] = matchFile;
                 }
-                board->inputs[0] |= model::Presses(f);
+                const uint32_t pressed = model::Presses(f);
+                static int presses = 0;
+                static bool before = false;
+                const bool now = (pressed & kInButton1) != 0;
+                presses += now && !before;
+                before = now;
+                board->inputs[0] |= now && presses > matchFirst && (presses - matchFirst) % 2 ? (pressed & ~static_cast<uint32_t>(kInButton1)) | matchButtons : pressed;
             }
         }
         for (const Poke &p : pokes) {

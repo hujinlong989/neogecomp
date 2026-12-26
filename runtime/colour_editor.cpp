@@ -602,7 +602,7 @@ void Fill(const Board &b, model::Panel &p, std::vector<model::Panel::Row> viewer
     const Entries reach = Reach(b, g.scope);
     if (g.page == kFighter) {
         p.rows = std::move(viewer);
-        p.rows[kButton] = {"Button", button, false, false, g.set != 0};
+        p.rows[kButton] = {button.size() == 1 ? "Button" : "Colours", button, false, false, g.set != 0};
         return;
     }
     if (g.page == kSet) {
@@ -616,7 +616,7 @@ void Fill(const Board &b, model::Panel &p, std::vector<model::Panel::Row> viewer
         p.rows[kRedo] = {"Redo", "", g.redo.empty()};
         p.rows[kCopy] = {"Copy the colour", "", false, true};
         p.rows[kPaste] = {"Paste the colour", "", g.copied < 0};
-        p.rows[kResetSet] = {"Reset button " + button, "", now == game, true};
+        p.rows[kResetSet] = {(button.size() == 1 ? "Reset button " : "Reset ") + button, "", now == game, true};
         p.rows[kPicture] = {"Save picture", ""};
         p.rows[kCopy].chip = Shown(now[At()]);
         p.rows[kPaste].chip = g.copied >= 0 ? Shown(static_cast<uint16_t>(g.copied)) : 0;

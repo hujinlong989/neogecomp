@@ -18,7 +18,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Sound | Sound filter |
 | Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
 | Video | Video size, Replay length |
-| Colour editor (Garou) | Start, Show palettes folder, Load colour files again |
+| Colour editor (ten fighting games) | Start, Show palettes folder, Load colour files again |
 | Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Panel, Export size, SVG pictures too |
 | Scene export | Clip length |
 
@@ -97,8 +97,10 @@ in `exports/` beside your saves. The menu's **Export** page has their size (1x t
 
 ## Colour editor
 
-**Alternative modes, Colour editor** (Garou: Mark of the Wolves): the model viewer with a panel to change the character's colours,
-each button's set apart. Three pages, which D goes through:
+**Alternative modes, Colour editor**: the model viewer with a panel to change the character's colours, each button's set apart. In
+Breakers Revenge, Garou: Mark of the Wolves, The King of Fighters '97, '98 and 2002, The Last Blade 2, Power Instinct
+Matrimelee, Samurai Shodown II and V Special, and Waku Waku 7. (The Last Blade 2 has its sets by style, not by button; two of KOF
+'97's four are ones no button of its select screen gives.) Three pages, which D goes through:
 
 - **Fighter**: the character, the button whose colours they are, the background, the size, and the animation.
 - **Colours**: the part (the body, or one of the effects: the character then does the move that has it), the colour, how much
@@ -121,7 +123,7 @@ picture changes: match replays and save states are the same with them and withou
 other player sees their own. The select screen keeps the game's.
 
 The files are in `palettes/` beside your saves, a text file a character (**Show palettes folder**), with a `[A]` for each button and
-16 lines of 16 colours under it, `#RRGGBB`, or `-` for the game's own. A set saved as a preset is a file by itself in
+under it a line for each of the set's palettes (16 in most games), of 16 colours, `#RRGGBB`, or `-` for the game's own. A set saved as a preset is a file by itself in
 `palettes/presets/<Character>/`; put someone else's there to have it on the Preset row.
 
 ## Network stats

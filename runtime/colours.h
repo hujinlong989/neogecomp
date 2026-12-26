@@ -7,11 +7,10 @@
 // same with them and without, and online each player sees their own.
 //
 // A game says in a Description (fight::Facts::colours) where its program has each character's sets of colours and which
-// one each side has loaded. A set is what one button chooses: 16 palettes of 16 colours at most, each a colour word of
-// the board's.
+// one each side has loaded. A set is what one button chooses: up to 64 palettes of 16 colours, each a colour word of the
+// board's.
 //
-// The files, beside the game's saves: palettes/<Character>.txt, with a [name] line a set and under it 16 lines, a palette
-// each, of 16 colours: #RRGGBB, #RGB, or - for the game's own (a line of one - is all the game's; what follows a # that is
+// The files, beside the game's saves: palettes/<Character>.txt, with a [name] line a set and under it a line a palette, of 16 colours: #RRGGBB, #RGB, or - for the game's own (a line of one - is all the game's; what follows a # that is
 // no colour is a remark). palettes/presets/<Character>/<name>.txt is one set by itself, for any of the character's buttons.
 #pragma once
 
@@ -24,7 +23,7 @@
 
 namespace neogecomp::colours {
 
-constexpr int kRows = 16, kInRow = 16, kEntries = kRows * kInRow;
+constexpr int kRows = 64, kInRow = 16, kEntries = kRows * kInRow;
 constexpr const char *kFeature = "custom_colours";
 using Set = std::array<uint16_t, kEntries>;
 
@@ -32,14 +31,15 @@ struct Description {
     // The sets by name ("A": the button that chooses it), and how many of them a character has (none: all)
     std::vector<const char *> sets;
     int (*setsOf)(int character) = nullptr;
-    // Where a set begins in the cartridge's program (Board::program)
-    uint32_t (*address)(int character, int set) = nullptr;
+    // One palette of a set, from the cartridge's program (InProgram, for one that is there as it is): false, it has none there
+    bool (*palette)(const Board &b, int character, int set, int row, uint16_t out[kInRow]) = nullptr;
     // Which character's set a side's palettes are loaded with now: false, none known
     bool (*loaded)(const Board &b, int side, int &character, int &set) = nullptr;
     // Each side's first palette on the board
     uint8_t firstPalette[2] = {};
     // The palettes of a set that are the character's (a bit each): the rest the game puts something else in
-    uint16_t rows = 0xFFFF;
+    uint64_t rows = 0xFFFF;
+    uint64_t notSecond = 0; // (those of them that are something else for player 2)
     // A character's parts, in the editor's order: a palette, and an animation (model::Description's: list * perList + index)
     // that shows it best. -1: standing shows it; -2: no animation does (what is thrown, say: only play shows it)
     struct Part {
@@ -57,6 +57,8 @@ void Attach(Board &b);
 void BeforeFrame(const std::vector<int> &values);
 
 const Description &TheDescription();
+// Sixteen colour words at a place in the program
+bool InProgram(const Board &b, uint32_t at, uint16_t out[kInRow]);
 int Sets(int character);
 // A set as the game has it, and as the player does
 Set GameSet(const Board &b, int character, int set);

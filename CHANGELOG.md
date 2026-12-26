@@ -2,13 +2,15 @@
 
 ## Unreleased
 
-- **Colour editor** in Garou: Mark of the Wolves (Alternative modes): point at a colour on the character and slide it, and its
+- **Colour editor** in ten fighting games (Alternative modes): Breakers Revenge, Garou, KOF '97, '98 and 2002, The Last Blade 2,
+  Matrimelee, Samurai Shodown II and V Special, and Waku Waku 7: point at a colour on the character and slide it, and its
   shades with it, to another. A set for each button, presets, random colours, undo, and files to share. Your colours are used in
   every fight and leave online matches, replays and save states as they were ([how](docs/FEATURES.md#colour-editor)).
 - **Twin stick in Shock Troopers and Shock Troopers: 2nd Squad**: a gamepad's right stick shoots the way it is pushed while the
   left one moves. Off unless chosen, on the Controls page. Works online, each player choosing for themselves.
 - **Stages from other games** in every fighting game: each can be fought on the stages of any other, with their music, from your
   own copies of those games.
+- **KOF '98's model viewer** shows the Orochi versions of Yashiro, Shermie and Chris: it had the usual ones under their names.
 - **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.

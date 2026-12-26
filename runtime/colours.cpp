@@ -3,8 +3,10 @@
 #include "colours.h"
 
 #include <algorithm>
+#include <bit>
 #include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -39,6 +41,15 @@ namespace {
     }
     std::string PresetFolder(int character) {
         return Folder() + "presets/" + NameOf(character) + "/";
+    }
+
+    // The lines of a set in a file: up to the last palette that is the characters'
+    int Lines() {
+        return std::bit_width(g_d.rows);
+    }
+
+    uint64_t RowsOf(int side) {
+        return side ? g_d.rows & ~g_d.notSecond : g_d.rows;
     }
 
     int Digit(char c) {
@@ -106,7 +117,8 @@ namespace {
                 continue;
             }
             if (list[0][0] == '[') {
-                const std::string name = list[0].substr(1, list[0].find(']') - 1);
+                const size_t from = line.find('[') + 1;
+                const std::string name = line.substr(from, line.find(']') - from); // (one may have a space in it)
                 set = -1;
                 row = 0;
                 for (int n = 0; n < Sets(character); n++) {
@@ -118,11 +130,43 @@ namespace {
                 if (set < 0) {
                     fprintf(stderr, "custom colours: %s has no set called %s\n", NameOf(character).c_str(), name.c_str());
                 }
-            } else if (set >= 0 && row < kRows) {
+            } else if (set >= 0 && row < Lines()) {
                 ReadRow(list, c.sets[set], row++);
             }
         }
         return c;
+    }
+
+    // --- The check's words (tools/check_colours.sh: NEOGECOMP_REPORT_COLOURS=1) ---
+    // Every set shown with its red and blue the other way round, and said as it changes: "colours: SIDE CHARACTER SET FOUND
+    // OTHER", the last two the palettes of the set that are on the board as the game's own or a shade of it, and those
+    // that are something else there (a bit each; a palette of a single colour is neither)
+    bool Reporting() {
+        static const bool report = getenv("NEOGECOMP_REPORT_COLOURS") != nullptr;
+        return report;
+    }
+    Set Swapped(Set set) {
+        for (uint16_t &c : set) {
+            c = Word(Level(c, 2), Level(c, 1), Level(c, 0));
+        }
+        return set;
+    }
+    void Report(const Board &b, int side, int character, int set, const Set &game) {
+        static std::array<uint64_t, 4> last[2];
+        std::array<uint64_t, 4> now{static_cast<uint64_t>(character), static_cast<uint64_t>(set), 0, 0};
+        for (int row = 0; row < Lines(); row++) {
+            const uint16_t *at = &game[static_cast<size_t>(row) * kInRow];
+            if (!(RowsOf(side) >> row & 1) || std::all_of(at + 1, at + kInRow, [&](uint16_t c) { return c == at[1]; })) {
+                continue;
+            }
+            uint16_t out[kInRow];
+            const uint16_t *shown = &b.video.s.palette[b.video.s.paletteBank][(g_d.firstPalette[side] + row) * kInRow];
+            now[NeoVideo::Repaint(at, at, shown, out) ? 2 : 3] |= uint64_t{1} << row;
+        }
+        if (now != last[side]) {
+            last[side] = now;
+            printf("colours: %d %d %d %llX %llX\n", side, character, set, static_cast<unsigned long long>(now[2]), static_cast<unsigned long long>(now[3]));
+        }
     }
 
     void Ready(void *of, NeoVideo::Recolour &r) {
@@ -137,7 +181,13 @@ namespace {
                 continue;
             }
             const Set *own = nullptr;
-            if (side == 0 && g_preview) {
+            Set swapped;
+            if (Reporting()) {
+                const Set game = GameSet(b, character, set);
+                Report(b, side, character, set, game);
+                swapped = Swapped(game);
+                own = &swapped;
+            } else if (side == 0 && g_preview) {
                 own = g_preview;
             } else if (g_on) {
                 const Character &c = Read(b, character);
@@ -148,9 +198,9 @@ namespace {
                 continue;
             }
             const Set game = GameSet(b, character, set);
-            for (int row = 0; row < kRows; row++) {
+            for (int row = 0; row < Lines(); row++) {
                 const size_t at = static_cast<size_t>(row) * kInRow;
-                if (!(g_d.rows >> row & 1) || std::equal(&game[at] + 1, &game[at] + kInRow, &(*own)[at] + 1)) {
+                if (!(RowsOf(side) >> row & 1) || std::equal(&game[at] + 1, &game[at] + kInRow, &(*own)[at] + 1)) {
                     continue;
                 }
                 NeoVideo::Recolour::Palette &p = r.palettes.emplace_back();
@@ -164,6 +214,15 @@ namespace {
 
 const Description &TheDescription() {
     return g_d;
+}
+bool InProgram(const Board &b, uint32_t at, uint16_t out[kInRow]) {
+    if (at + 2 * kInRow > b.program.size()) {
+        return false;
+    }
+    for (uint32_t n = 0; n < kInRow; n++) {
+        out[n] = static_cast<uint16_t>(b.program[at + 2 * n] << 8 | b.program[at + 2 * n + 1]);
+    }
+    return true;
 }
 std::string Folder() {
     return (SavesDir().empty() ? std::string(".") : SavesDir()) + "/palettes/";
@@ -180,9 +239,11 @@ int Sets(int character) {
 }
 Set GameSet(const Board &b, int character, int set) {
     Set out{};
-    const size_t at = g_d.address(character, set);
-    for (size_t n = 0; n < out.size() && at + 2 * n + 1 < b.program.size(); n++) {
-        out[n] = static_cast<uint16_t>(b.program[at + 2 * n] << 8 | b.program[at + 2 * n + 1]);
+    for (int row = 0; row < Lines(); row++) {
+        uint16_t *at = &out[static_cast<size_t>(row) * kInRow];
+        if (!(g_d.rows >> row & 1) || !g_d.palette(b, character, set, row, at)) {
+            std::fill_n(at, kInRow, uint16_t{0});
+        }
     }
     return out;
 }
@@ -208,7 +269,7 @@ bool Save(const Board &b, int character) {
         const Set game = GameSet(b, character, set);
         std::string rows;
         bool any = false;
-        for (int row = 0; row < kRows; row++) {
+        for (int row = 0; row < Lines(); row++) {
             const std::string line = RowText(colours, &game, row);
             any = any || line != "-";
             rows += line + "\n";
@@ -228,7 +289,7 @@ bool Save(const Board &b, int character) {
     {
         std::ofstream out(PathOf(path + ".new"));
         out << "# " << NameOf(character) << ": colours made in the colour editor. A [name] for each button's set, then a line for each of\n"
-            << "# its 16 palettes: 16 colours as #RRGGBB or #RGB, or - for the game's own.\n"
+            << "# its " << Lines() << " palettes: 16 colours as #RRGGBB or #RGB, or - for the game's own.\n"
             << text;
         out.flush();
         if (!out) {
@@ -268,8 +329,8 @@ bool SavePreset(const Board &b, int character, int set, std::string &name) {
         }
     }
     std::ofstream out(PathOf(PresetFolder(character) + name + ".txt"));
-    out << "# " << NameOf(character) << ": a set of colours for any of the character's buttons: 16 lines, a palette each.\n";
-    for (int row = 0; row < kRows; row++) {
+    out << "# " << NameOf(character) << ": a set of colours for any of the character's buttons: " << Lines() << " lines, a palette each.\n";
+    for (int row = 0; row < Lines(); row++) {
         out << RowText(OwnSet(b, character, set), nullptr, row) << "\n";
     }
     out.flush();
@@ -278,7 +339,7 @@ bool SavePreset(const Board &b, int character, int set, std::string &name) {
 bool ReadPreset(int character, const std::string &name, Set &colours) {
     std::ifstream in(PathOf(PresetFolder(character) + name + ".txt"));
     int row = 0;
-    for (std::string line; row < kRows && std::getline(in, line);) {
+    for (std::string line; row < Lines() && std::getline(in, line);) {
         const std::vector<std::string> list = Words(line);
         if (!list.empty() && list[0][0] != '[') {
             ReadRow(list, colours, row++);

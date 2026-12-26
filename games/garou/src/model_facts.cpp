@@ -9,6 +9,7 @@
 // long each is shown is a list apart (at 11AC4, in the bank at 11E5C), one less than the frames of the game.
 #include "model_facts.h"
 
+#include "../../../runtime/colour_parts.h"
 #include "../../../runtime/fight.h"
 #include "program.h"
 
@@ -255,14 +256,14 @@ const model::Description &Model() {
 const colours::Description &Colours() {
     static const colours::Description d = [] {
         constexpr uint32_t kPalettes = 0xCE000, kSets = 0x2023C, kLoaded = 0x10A4BC;
-        constexpr int kInTable = 24, kCharacters = 14;
+        constexpr int kCharacters = 14;
         colours::Description c;
         c.sets = {"A", "B", "C", "D", "Boss"};
         c.setsOf = [](int character) { return character >= 12 ? 5 : 4; };
-        c.address = [](int character, int set) {
+        c.palette = [](const Board &b, int character, int set, int row, uint16_t out[]) {
             // (as the table at kSets has them)
             static constexpr uint16_t kFirst[kCharacters] = {0x0A8, 0x0F8, 0x148, 0x198, 0x1E8, 0x238, 0x328, 0x058, 0x378, 0x3C8, 0x418, 0x288, 0x2D8, 0x468};
-            return kPalettes + 32u * (kFirst[character] + 16u * static_cast<uint32_t>(set));
+            return colours::InProgram(b, kPalettes + 32u * (kFirst[character] + static_cast<uint32_t>(16 * set + row)), out);
         };
         c.loaded = [](const Board &b, int side, int &character, int &set) {
             const int number = static_cast<uint16_t>(Word(b, kLoaded + 4 * static_cast<uint32_t>(side)));
@@ -281,48 +282,16 @@ const colours::Description &Colours() {
         };
         c.firstPalette[0] = 0x60;
         c.firstPalette[1] = 0x70;
-        c.rows = static_cast<uint16_t>(~(1u << 3 | 1u << 4));
-        // (each picture's data begins with its palette: the parts are the palettes of the pictures of the character's own
-        // actions, the most used first, each shown by the action with the most of it; then the rest of the set, which only
-        // what is thrown or comes of a hit can have)
+        c.rows = 0xFFFF & ~(1u << 3 | 1u << 4);
+        // (each picture's data begins with its palette)
         c.parts = [](const Board &b, int character) {
-            struct Use {
-                int row, tiles = 0, action = -2, most = 0;
-            };
-            std::vector<Use> uses;
-            for (int row = 0; row < colours::kRows; row++) {
-                uses.push_back({row});
-            }
             const Program p = RecordBank(b, character), q = Banked(b, 0x011A);
-            for (int action = 0; action < kActions; action++) {
-                if (!Look(b, character, action).shown) {
-                    continue;
+            return colours::PartsOf(Model(), Colours().rows, b, character, [&](const Board &, int, uint32_t frame, colours::Tiles &tiles) {
+                const uint32_t at = PictureAt(b, character, p.Word(Record(b, character, frame)));
+                if ((q.Byte(at) & 0xF0) == 0x60) {
+                    tiles[q.Byte(at) & 15] += q.Byte(at + 2) * q.Byte(at + 3);
                 }
-                int here[colours::kRows] = {};
-                for (uint32_t frame = FrameOf(action, 0); frame;) {
-                    const uint32_t at = PictureAt(b, character, p.Word(Record(b, character, frame)));
-                    if ((q.Byte(at) & 0xF0) == 0x60) {
-                        here[q.Byte(at) & 15] += q.Byte(at + 2) * q.Byte(at + 3);
-                    }
-                    const uint32_t next = NextFrame(b, character, frame);
-                    frame = next > frame ? next : 0;
-                }
-                for (Use &use : uses) {
-                    use.tiles += here[use.row];
-                    if (here[use.row] > use.most) {
-                        use.most = here[use.row];
-                        use.action = action;
-                    }
-                }
-            }
-            std::stable_sort(uses.begin(), uses.end(), [](const Use &x, const Use &y) { return x.tiles > y.tiles; });
-            std::vector<colours::Description::Part> parts;
-            for (const Use &use : uses) {
-                if (Colours().rows >> use.row & 1) {
-                    parts.push_back({static_cast<uint8_t>(use.row), static_cast<int16_t>(use.row ? use.action : -1)});
-                }
-            }
-            return parts;
+            });
         };
         return c;
     }();
