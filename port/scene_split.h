@@ -387,7 +387,10 @@ private:
         }
         // Chains side by side in the list and on the screen, crossing the picture together (or all but a tenth of it). A
         // game that scrolls by giving the column that went off one side the place past the other has its columns in two
-        // rows, the end of the second against the beginning of the first
+        // rows, the end of the second against the beginning of the first. (Those only the wide picture shows are scenery already,
+        // and may be anywhere among the others in the list: left out of it here)
+        const std::vector<int> every = m_order;
+        std::erase_if(m_order, [&](int n) { return m_chains[static_cast<size_t>(n)].wideOnly; });
         for (size_t from = 0; from < m_order.size();) {
             size_t to = from + 1;
             const Chain &first = At(from);
@@ -424,6 +427,7 @@ private:
             }
             from = to;
         }
+        m_order = every;
     }
     // Whether the chains from place `at` on go side by side up to where `first` begins
     bool Turns(size_t at, const Chain &first) {
@@ -620,6 +624,35 @@ private:
                 if (share(n, static_cast<size_t>(k)) >= 0.5f && (of[n] < 0 || share(n, static_cast<size_t>(k)) > share(n, static_cast<size_t>(of[n])))) {
                     of[n] = k;
                 }
+            }
+        }
+        // (one much larger than its boxes, as a ship is and a tank with a box for each gun: a box that nothing found has its
+        // middle in is for the sprites it is in the middle of, or the nearest to that. A ship's even among its own shots)
+        for (const neogecomp::HitBox &b : m_boxes) {
+            const Part part = PartOfBox(b);
+            if (part != Player1 && part != Enemies) {
+                continue;
+            }
+            const int kind = part == Player1 ? 0 : 1;
+            const float x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2;
+            size_t best = m_order.size();
+            float least = 0;
+            bool found = false;
+            for (size_t n = 0; n < m_order.size() && !found; n++) {
+                const Chain &c = At(n);
+                if (c.plane || x < static_cast<float>(c.left) || x >= static_cast<float>(c.right) || y < static_cast<float>(c.top) || y >= static_cast<float>(c.bottom)) {
+                    continue;
+                }
+                found = of[n] == kind;
+                const float across = x - static_cast<float>(c.left + c.right) / 2, down = y - static_cast<float>(c.top + c.bottom) / 2;
+                const float far = across * across + down * down;
+                if ((of[n] < 0 || (of[n] == 3 && b.kind == neogecomp::HitBox::Ship)) && (best == m_order.size() || far < least)) {
+                    best = n;
+                    least = far;
+                }
+            }
+            if (!found && best < m_order.size()) {
+                of[best] = kind;
             }
         }
         // (the rest of one larger than its boxes: beside it in the list, and touching it)
