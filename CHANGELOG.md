@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Developer in the launcher's Filter & Sort**: only the games by SNK, ADK, Data East, Visco and so on, or Other for the
+  makers of one game. The search finds games by their developer too.
 - **Shader settings are the same in every game**: what you change under Display > Shader settings is kept for that shader in
   the whole collection, and no longer has to be set again in each game. Settings you had already made are taken from the
   first game you play with that shader.
