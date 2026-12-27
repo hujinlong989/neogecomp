@@ -263,6 +263,7 @@ private:
         bool on = false, plane = false;
         int left = 0, right = 0, top = 0, bottom = 0; // (its left and right on the first line it is on)
         uint32_t area = 0;
+        uint8_t palette = 0;             // (its first column's)
         int wideLeft = 0, wideRight = 0; // (the same in the wide picture)
         bool wideOnly = false;           // (none of it is on the board's picture)
         int whole = -1; // (all of it a fighter's, whatever its palettes)
@@ -361,6 +362,7 @@ private:
                 const int x = OnBoard(c.x);
                 if (!chain.on) {
                     chain.on = true;
+                    chain.palette = static_cast<uint8_t>(c.palette);
                     chain.left = chain.right = x;
                     chain.wideLeft = chain.wideRight = c.wideX;
                     chain.top = y;
@@ -387,7 +389,10 @@ private:
         }
         // Chains side by side in the list and on the screen, crossing the picture together (or all but a tenth of it). A
         // game that scrolls by giving the column that went off one side the place past the other has its columns in two
-        // rows, the end of the second against the beginning of the first
+        // rows, the end of the second against the beginning of the first. (Those only the wide picture shows are scenery already,
+        // and may be anywhere among the others in the list: left out of it here)
+        const std::vector<int> every = m_order;
+        std::erase_if(m_order, [&](int n) { return m_chains[static_cast<size_t>(n)].wideOnly; });
         for (size_t from = 0; from < m_order.size();) {
             size_t to = from + 1;
             const Chain &first = At(from);
@@ -424,6 +429,7 @@ private:
             }
             from = to;
         }
+        m_order = every;
     }
     // Whether the chains from place `at` on go side by side up to where `first` begins
     bool Turns(size_t at, const Chain &first) {
@@ -619,6 +625,53 @@ private:
             for (int k = 0; k < 3; k++) {
                 if (share(n, static_cast<size_t>(k)) >= 0.5f && (of[n] < 0 || share(n, static_cast<size_t>(k)) > share(n, static_cast<size_t>(of[n])))) {
                     of[n] = k;
+                }
+            }
+        }
+        // (one much larger than its boxes, as a ship is and a tank with a box for each gun: a box that nothing found has its
+        // middle in is for the sprites it is in the middle of, or the nearest to that. A ship's even among its own shots)
+        for (const neogecomp::HitBox &b : m_boxes) {
+            const Part part = PartOfBox(b);
+            if (part != Player1 && part != Enemies) {
+                continue;
+            }
+            const int kind = part == Player1 ? 0 : 1;
+            const float x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2;
+            size_t best = m_order.size();
+            float least = 0;
+            bool found = false;
+            for (size_t n = 0; n < m_order.size() && !found; n++) {
+                const Chain &c = At(n);
+                if (c.plane || x < static_cast<float>(c.left) || x >= static_cast<float>(c.right) || y < static_cast<float>(c.top) || y >= static_cast<float>(c.bottom)) {
+                    continue;
+                }
+                found = of[n] == kind;
+                const float across = x - static_cast<float>(c.left + c.right) / 2, down = y - static_cast<float>(c.top + c.bottom) / 2;
+                const float away = across * across + down * down;
+                if ((of[n] < 0 || (of[n] == 3 && b.kind == neogecomp::HitBox::Ship)) && (best == m_order.size() || away < least)) {
+                    best = n;
+                    least = away;
+                }
+            }
+            if (!found && best < m_order.size()) {
+                of[best] = kind;
+            }
+        }
+        // (a player of several sprites is whole, even in the middle of its own shots: those one after another in the list in one
+        // palette that touch it, or touch what does. A shot is in a palette of its own)
+        for (size_t from = 0, to = 0; from < m_order.size(); from = to) {
+            for (to = from + 1; to < m_order.size() && !At(to).plane && !At(from).plane && At(to).palette == At(from).palette;) {
+                to++;
+            }
+            for (bool more = true; more;) {
+                more = false;
+                for (size_t n = from; n < to; n++) {
+                    for (size_t by = from; by < to && (of[n] < 0 || of[n] == 3) && !At(n).plane; by++) {
+                        if (of[by] == 0 && Touch(At(n), At(by))) {
+                            of[n] = 0;
+                            more = true;
+                        }
+                    }
                 }
             }
         }
