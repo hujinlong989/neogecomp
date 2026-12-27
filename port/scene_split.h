@@ -647,10 +647,10 @@ private:
                 }
                 found = of[n] == kind;
                 const float across = x - static_cast<float>(c.left + c.right) / 2, down = y - static_cast<float>(c.top + c.bottom) / 2;
-                const float far = across * across + down * down;
-                if ((of[n] < 0 || (of[n] == 3 && b.kind == neogecomp::HitBox::Ship)) && (best == m_order.size() || far < least)) {
+                const float away = across * across + down * down;
+                if ((of[n] < 0 || (of[n] == 3 && b.kind == neogecomp::HitBox::Ship)) && (best == m_order.size() || away < least)) {
                     best = n;
-                    least = far;
+                    least = away;
                 }
             }
             if (!found && best < m_order.size()) {
