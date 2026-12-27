@@ -263,6 +263,7 @@ private:
         bool on = false, plane = false;
         int left = 0, right = 0, top = 0, bottom = 0; // (its left and right on the first line it is on)
         uint32_t area = 0;
+        uint8_t palette = 0;             // (its first column's)
         int wideLeft = 0, wideRight = 0; // (the same in the wide picture)
         bool wideOnly = false;           // (none of it is on the board's picture)
         int whole = -1; // (all of it a fighter's, whatever its palettes)
@@ -361,6 +362,7 @@ private:
                 const int x = OnBoard(c.x);
                 if (!chain.on) {
                     chain.on = true;
+                    chain.palette = static_cast<uint8_t>(c.palette);
                     chain.left = chain.right = x;
                     chain.wideLeft = chain.wideRight = c.wideX;
                     chain.top = y;
@@ -653,6 +655,24 @@ private:
             }
             if (!found && best < m_order.size()) {
                 of[best] = kind;
+            }
+        }
+        // (a player of several sprites is whole, even in the middle of its own shots: those one after another in the list in one
+        // palette that touch it, or touch what does. A shot is in a palette of its own)
+        for (size_t from = 0, to = 0; from < m_order.size(); from = to) {
+            for (to = from + 1; to < m_order.size() && !At(to).plane && !At(from).plane && At(to).palette == At(from).palette;) {
+                to++;
+            }
+            for (bool more = true; more;) {
+                more = false;
+                for (size_t n = from; n < to; n++) {
+                    for (size_t by = from; by < to && (of[n] < 0 || of[n] == 3) && !At(n).plane; by++) {
+                        if (of[by] == 0 && Touch(At(n), At(by))) {
+                            of[n] = 0;
+                            more = true;
+                        }
+                    }
+                }
             }
         }
         // (the rest of one larger than its boxes: beside it in the list, and touching it)
