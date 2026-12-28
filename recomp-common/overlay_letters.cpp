@@ -77,10 +77,14 @@ int ScreenLetters::LineHeight(Size size) const {
 }
 
 float ScreenLetters::Em(Size size) const {
-    const float times = size == Size::ExtraLarge ? 2.0f : size == Size::Large ? 1.5f : 1.0f;
-    const float em = kCapital * m_times * times / m_font->capital * m_down;
+    const float usual = kCapital * m_times / m_font->capital * m_down;
+    const int step = size == Size::ExtraLarge ? 2 : size == Size::Large ? 1 : 0;
+    const float em = usual * (1.0f + 0.5f * static_cast<float>(step));
     if (m_font->dots > 0) {
-        return m_font->dots * std::max(1.0f, std::round(em / m_font->dots));
+        // (a whole number of pixels a dot: up from a third over, as a size too small is hard to read, and each size a pixel
+        // more than the one under it at least)
+        const auto dot = [&](float wanted) { return std::max(1.0f, std::floor(wanted / m_font->dots + 0.7f)); };
+        return m_font->dots * std::max(dot(em), dot(usual) + static_cast<float>(step));
     }
     return std::round(em * 4) / 4;
 }
