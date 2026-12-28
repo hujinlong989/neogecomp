@@ -490,7 +490,7 @@ public:
     // without a count), a win streak of two or more at the player's side; at the bottom in the middle the network readout
     // (or the ping and the delay), PRESS START TO JOIN, the set's winner, SPECTATING for a viewer; the chat
     // at the left above that; and the match's menu over it all while open
-    void Match(Hud &hud, Netplay &net, bool localIn, bool showPing, bool showDelay, int showStats, bool hideNames, bool hideStreak,
+    void Match(Hud &hud, Netplay &net, bool localIn, bool showPing, bool showDelay, int showStats, bool hideNames, bool hideStreak, bool hideSpectators,
                uint64_t tick, const OverlayOpacity &opacity, recomp::overlay::Size textSize, bool fighting) {
         if (net.Rematches() != rematchesSeen) {
             // (both asked: the set from 0-0 again, on both sides at the same frame)
@@ -570,7 +570,7 @@ public:
                 spectatorsLast = net.SpectatorCount();
                 spectatorsUntil = tick + 300;
             }
-            if (tick < spectatorsUntil) {
+            if (tick < spectatorsUntil && !hideSpectators) {
                 bottom.push_back({spectatorsLast > 0 ? std::to_string(spectatorsLast) + (spectatorsLast == 1 ? " SPECTATOR" : " SPECTATORS") : "NO SPECTATORS",
                                   {255, 210, 80, 255}});
             }

@@ -147,7 +147,7 @@ it); over the internet, the host's public address with UDP port 7845 forwarded t
   other player sees them as the host has them. The input display stays each player's own. Its **Network stats** tab has this player's own readouts (the network stats, the ping, the input delay).
 - **Over the match**, as cps2recomp has it, in the size **Overlay text** (Display) says: the two names with the set's score between them at the
   top in the middle (TRAINING there in a session), a win streak at its player's side, and the network stats,
-  or the ping and delay, at the bottom in the middle, with the spectator count for five seconds as it changes.
+  or the ping and delay, at the bottom in the middle, with the spectator count for five seconds as it changes (**Hide spectator count** hides it).
 - **Coming back after a drop**: if the other player's game closes or their connection drops, the host's game waits for
   them again with the same code; a joining player whose connection dropped is taken back to the host by itself. The
   two then begin again from the board's power-on.
@@ -181,7 +181,7 @@ one match.
   isn't, watching stops and says so.
 - **The players are untouched**: a viewer's packets never change what a player's game waits for or rolls back to. A
   viewer that is silent for 10 seconds, or falls far behind, is let go; the match goes on. The host's game says "N
-  SPECTATORS" at the top right, and the host's controls carry the count, so the players see it too (protocol 8).
+  SPECTATORS" for five seconds as it changes (**Hide spectator count** hides it), and the host's controls carry the count, so the players see it too (protocol 8).
 - **On the viewer's screen**: both players' names and win streaks, the set's score and its winner, and "SPECTATING";
   Esc asks **Stop watching?**. There is no chat, no ping and no menu.
 - **Chat**: not for viewers (cps2recomp's has one).

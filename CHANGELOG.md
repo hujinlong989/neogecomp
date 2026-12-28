@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Hide spectator count** (Online page): others can watch your match with nothing on your screen saying that one came or
+  left. Off at first: the count shows for five seconds as it changes.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
   Show side art folder), of any size. A picture that is there and not shown now says why: another kind of file, another name,
   or one for Split while it is On. With your own picture shown, nothing is said of a missing cover any more.

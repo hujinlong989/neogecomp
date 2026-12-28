@@ -140,7 +140,7 @@ using port::Hw;
 constexpr const char *kInLauncher[] = {
     "renderer",                                                                          // how the picture is drawn
     "crt_output", "crt_display",                                                         // the arcade monitor's mode
-    "online_ping", "online_delay", "online_hide_names", "online_hide_streak",            // how a match shows
+    "online_ping", "online_delay", "online_hide_names", "online_hide_streak", "online_hide_spectators", // how a match shows
     "online_first_to",                                                                   // set before hosting (under Host)
     "screen", "menu_orientation", "scanline_direction",                                  // how the monitor stands
     "boot", "keep_awake",                                                                // how the game starts and runs
@@ -692,6 +692,9 @@ std::vector<recomp::FeatureInfo> OnlineFeatures() {
             {"online_hide_streak", "Online", "Hide win streak",
              "In an online match, a player who has won two or more games in a row against the other has it said by their "
              "name (STREAK 3): this hides it.",
+             0, {}},
+            {"online_hide_spectators", "Online", "Hide spectator count",
+             "In an online match others watch, nothing on your screen says that a spectator came or left, or how many there are. They can still watch.",
              0, {}}};
 }
 
@@ -7642,7 +7645,7 @@ int main(int argc, char **argv) {
             }
             if (netOn) {
                 auto on = [&](const char *name) { return FeatureIndex(name) < features.size() && features[FeatureIndex(name)] != 0; };
-                netScreen.Match(hud, *net, localIn, on("online_ping"), on("online_delay"), features[FeatureIndex("online_stats")], on("online_hide_names"), on("online_hide_streak"), tick,
+                netScreen.Match(hud, *net, localIn, on("online_ping"), on("online_delay"), features[FeatureIndex("online_stats")], on("online_hide_names"), on("online_hide_streak"), on("online_hide_spectators"), tick,
                                 overlayOpacity(), overlaySize(), static_cast<bool>(ThisGame().inTraining));
             }
             // (the gadgets beside the picture: port/gadgets.h)
