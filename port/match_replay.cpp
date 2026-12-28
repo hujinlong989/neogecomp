@@ -4,8 +4,10 @@
 // Match replays (match_replay.h): the files, keeping a match as it is played, and the viewer that plays one back.
 #include "match_replay.h"
 
+#include "../recomp-common/overlay_text.h"
 #include "../recomp-common/text.h"
 #include "../runtime/game.h"
+#include "hud.h"
 
 #include <zlib.h>
 
@@ -933,20 +935,24 @@ namespace {
             }
         }
     }
+    // The bar's words: the hud's letters, whichever the Overlay font has (port/hud.h)
+    constexpr float kUnit = port::Hud::kScale;
+    float WordsWidth(const std::string &t, float s, bool little = false) {
+        return recomp::overlay::WordsWidth(t.c_str(), s, kUnit, little);
+    }
+    void WordsAt(const Canvas &c, float x, float y, float s, Color ink, const std::string &t, bool little = false) {
+        recomp::overlay::Words(c, x, y, s, ink, t.c_str(), kUnit, little);
+    }
     // The bar's letters: small, or the larger ones (a CRT's), a dot `s` pixels
     struct Letters {
         const Canvas &c;
         bool big;
         float s;
         float Width(const std::string &t) const {
-            return big ? recomp::text::TextWidth(t.c_str(), s) : recomp::text::SmallTextWidth(t.c_str(), s);
+            return WordsWidth(t, s, !big);
         }
         void Draw(float x, float y, Color ink, const std::string &t) const {
-            if (big) {
-                c.Text(x, y, s, 0, ink, t.c_str());
-            } else {
-                c.SmallText(x, y, s, ink, t.c_str());
-            }
+            WordsAt(c, x, y, s, ink, t, !big);
         }
     };
     // "KEY: what it does", the key in a colour of its own
@@ -1006,9 +1012,9 @@ void MatchReplay::Bar(uint32_t *px, int W, int H, float dot, bool large) const {
     constexpr float kHighTop = 74.0f;
     const float noteY = (high ? (big ? 126.0f : 116.0f) : 28.0f) * s;
     if (ticks < noteUntil && !note.empty()) {
-        const float wn = recomp::text::TextWidth(note.c_str(), s);
+        const float wn = WordsWidth(note, s);
         Shade(c, (width - wn) / 2 - 3 * s, noteY, wn + 6 * s, 12 * s, kPanel);
-        c.Text((width - wn) / 2, noteY + 2 * s, s, 0, kLit, note.c_str());
+        WordsAt(c, (width - wn) / 2, noteY + 2 * s, s, kLit, note);
     }
     // (a row of them, centred, each to click)
     const auto hints = [&](float y, const std::vector<Hint> &row, float gap) {
@@ -1037,11 +1043,11 @@ void MatchReplay::Bar(uint32_t *px, int W, int H, float dot, bool large) const {
         }
         // (the button that stops it: Start for the pad's own side, Coin for the other)
         const int side = Taken(0) ? 0 : 1;
-        const float w1 = recomp::text::TextWidth(line.c_str(), s);
+        const float w1 = WordsWidth(line, s);
         const float y = high ? (kHighTop + 3) * s : static_cast<float>(H) - 24 * s - lowEdge;
         Shade(c, 0, y - 3 * s, width, big ? 27.0f * s : 24.0f * s, kPanel);
         c.Fill((width - w1) / 2 - 10 * s, y, 7 * s, 7 * s, kRed);
-        c.Text((width - w1) / 2, y, s, 0, kWhite, line.c_str());
+        WordsAt(c, (width - w1) / 2, y, s, kWhite, line);
         hints(y + 12 * s, {{takenBy[side] == side ? "START" : "COIN", big ? "STOP" : "STOP PLAYING", Click::StopPlaying},
                            {"BACKSPACE / L1", "RESET", Click::Reset}, {"ESC", "MENU", Click::Menu}}, big ? 12.0f * s : 18.0f * s);
         return;
@@ -1069,7 +1075,7 @@ void MatchReplay::Bar(uint32_t *px, int W, int H, float dot, bool large) const {
         state = big ? "OUT OF STEP" : state + "  OUT OF STEP";
     }
     const std::string where = Length(at) + (big ? "/" : " / ") + Length(play.frames);
-    const float stateW = recomp::text::TextWidth(state.c_str(), s), whereW = recomp::text::TextWidth(where.c_str(), s);
+    const float stateW = WordsWidth(state, s), whereW = WordsWidth(where, s);
     // The timeline: the rounds' beginnings marked, the loop shaded, where it is now (dragged: where it is taken to)
     const float rowY = top + (big ? 22.0f : 12.0f) * s;
     const float left = big ? sideEdge + whereW + 8 * s : sideEdge;
@@ -1088,7 +1094,7 @@ void MatchReplay::Bar(uint32_t *px, int W, int H, float dot, bool large) const {
         c.Fill(x, lineY - 2 * s, s, thick + 4 * s, kWhite);
         number++;
         if (!big) {
-            c.SmallText(x + 2 * s, lineY - 7 * s, s, kDim, ("R" + std::to_string(number)).c_str());
+            WordsAt(c, x + 2 * s, lineY - 7 * s, s, kDim, ("R" + std::to_string(number)), true);
         }
     }
     c.Fill(xIn(left, across, here) - s, lineY - 3 * s, 3 * s, thick + 6 * s, kWhite);
@@ -1098,19 +1104,19 @@ void MatchReplay::Bar(uint32_t *px, int W, int H, float dot, bool large) const {
     if (ticks < mouseUntil && (dragging || Under(mouseX, mouseY) == Click::Timeline)) {
         // (the time the mouse is at, over it)
         const std::string text = Length(static_cast<uint32_t>(TimeAt(mouseX)));
-        const float w = recomp::text::TextWidth(text.c_str(), s);
+        const float w = WordsWidth(text, s);
         const float x = std::clamp(mouseX - w / 2, left, std::max(left, right - w));
         Shade(c, x - 2 * s, top - 12 * s, w + 3 * s, 11 * s, kPanel);
-        c.Text(x, top - 10 * s, s, 0, kWhite, text.c_str());
+        WordsAt(c, x, top - 10 * s, s, kWhite, text);
     }
     // Where it is, and how it plays: beside the timeline, or under it at the ends
     const float wordsY = big ? top + 7 * s : rowY;
-    c.Text(sideEdge, wordsY, s, 0, kWhite, where.c_str());
-    c.Text(width - sideEdge - stateW, wordsY, s, 0, over || outOfStep ? kLit : kWhite, state.c_str());
+    WordsAt(c, sideEdge, wordsY, s, kWhite, where);
+    WordsAt(c, width - sideEdge - stateW, wordsY, s, over || outOfStep ? kLit : kWhite, state);
     if (!big) {
-        c.SmallText(sideEdge, rowY + 10 * s, s, kDim, ("FRAME " + std::to_string(at)).c_str());
+        WordsAt(c, sideEdge, rowY + 10 * s, s, kDim, ("FRAME " + std::to_string(at)), true);
         const std::string label = Upper(play.label);
-        c.SmallText(width - sideEdge - recomp::text::SmallTextWidth(label.c_str(), s), rowY + 10 * s, s, kDim, label.c_str());
+        WordsAt(c, width - sideEdge - WordsWidth(label, s, true), rowY + 10 * s, s, kDim, label, true);
     }
     // The transport, in the middle: each picture, or a word where no picture says it, and its control under it (large:
     // beside it); lit, what is going on

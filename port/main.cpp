@@ -165,7 +165,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "region", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "twin_stick", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "overlay_text", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "overlay_text", "overlay_font", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -2423,9 +2423,34 @@ int main(int argc, char **argv) {
     // (Overlay text, as the menu has it now: the online match's names, readings and chat; the first choice the usual)
     auto overlaySize = [&]() {
         using recomp::overlay::Size;
-        static constexpr Size kSizes[] = {Size::Medium, Size::Large, Size::ExtraLarge, Size::Small};
+        static constexpr Size kSizes[] = {Size::Medium, Size::Large, Size::ExtraLarge};
         const size_t at = FeatureIndex("overlay_text");
-        return kSizes[at < features.size() ? std::clamp(features[at], 0, 3) : 0];
+        return kSizes[at < features.size() ? std::clamp(features[at], 0, 2) : 0];
+    };
+    // (Overlay font, as the menu has it now: the frame's words in the screen's letters, on the picture's place on it)
+    const size_t overlayFontAt = FeatureIndex("overlay_font");
+    auto overlayFont = [&]() {
+        const SDL_FRect at = place();
+        hud.Font(overlayFontAt >= features.size() || features[overlayFontAt] == 0, static_cast<int>(at.w), static_cast<int>(at.h));
+    };
+    // What is written given to what shows it, after hud.Changed (`changed`: its), or all of it again (`again`)
+    auto showWords = [&](bool changed, bool atOnce, bool again = false) {
+        if (changed || again) {
+            hw.SetOverlay(hud);
+            if (shading) {
+                shading->SetOverlay(hud.Any() ? hud.pixels.data() : nullptr, hud.width, hud.height);
+            }
+        }
+        if (again) {
+            hud.LettersLost();
+        }
+        if ((useGpu || shading) && hud.LettersChanged(SDL_GetTicks(), atOnce)) {
+            if (shading) {
+                shading->SetLetters(hud.LettersLayer(), hud.LettersWide(), hud.LettersTall());
+            } else {
+                hw.gpu.SetLetters(hud.LettersLayer(), hud.LettersWide(), hud.LettersTall());
+            }
+        }
     };
 
     std::string note;
@@ -5529,6 +5554,7 @@ int main(int argc, char **argv) {
         canvasSize(w, h);
         hud.Begin(w, h, menuTurnNow(), compactMenu());
         hud.Opacity(overlayOpacity());
+        overlayFont();
         netScreen.Wait(hud, net.get(), netEnded, tick);
         hud.Changed();
         shown.assign(static_cast<size_t>(w) * h, 0xFF000000u);
@@ -5688,12 +5714,10 @@ int main(int argc, char **argv) {
         canvasSize(w, h);
         hud.Begin(w, h, menuTurnNow(), compactMenu());
         hud.Opacity(overlayOpacity());
+        overlayFont();
         hud.Text(0.5f, 0.45f, 0, "RESUMING IN " + std::to_string(left), 0xFFB469FFu); // (pink: red in the low byte)
         hud.Changed();
-        hw.SetOverlay(hud);
-        if (shading) {
-            shading->SetOverlay(hud.pixels.data(), hud.width, hud.height);
-        }
+        showWords(true, true);
         turnPicture(!useGpu && !shading);
         presentPicture();
         SDL_Delay(16);
@@ -6122,7 +6146,7 @@ int main(int argc, char **argv) {
             }
             own.push_back(std::move(row));
         }
-        for (const char *name : {"online_stats", "online_ping", "online_delay", "overlay_text"}) {
+        for (const char *name : {"online_stats", "online_ping", "online_delay", "overlay_text", "overlay_font"}) {
             const size_t i = FeatureIndex(name);
             if (i >= features.size()) {
                 continue;
@@ -6910,12 +6934,10 @@ int main(int argc, char **argv) {
                 canvasSize(w, h);
                 hud.Begin(w, h, menuTurnNow(), compactMenu());
                 hud.Opacity(overlayOpacity());
+                overlayFont();
                 hud.Note(("STOPPED  FRAME " + std::to_string(frameCount)).c_str());
                 hud.Changed();
-                hw.SetOverlay(hud);
-                if (shading) {
-                    shading->SetOverlay(hud.pixels.data(), hud.width, hud.height);
-                }
+                showWords(true, true);
                 turnPicture(!useGpu && !shading);
                 presentPicture();
             }
@@ -7551,6 +7573,7 @@ int main(int argc, char **argv) {
             canvasSize(canvasW, canvasH);
             hud.Begin(canvasW, canvasH, menuTurnNow(), compactMenu());
             hud.Opacity(overlayOpacity());
+            overlayFont();
             if (paused) {
                 hud.Note(("STOPPED  FRAME " + std::to_string(frameCount)).c_str()); // (a frame on: which it is)
             } else if (noteFrames > 0) {
@@ -7661,13 +7684,8 @@ int main(int argc, char **argv) {
             }
             followSideArt();
             const bool changed = hud.Changed();
-            if (changed) {
-                hw.SetOverlay(hud);
-            }
-            if (shading && (changed || overlayStale)) {
-                shading->SetOverlay(hud.Any() ? hud.pixels.data() : nullptr, hud.width, hud.height);
-                overlayStale = false;
-            }
+            showWords(changed, paused, overlayStale);
+            overlayStale = false;
         }
 
         // (a scene clip's frame, or Play in 3D's: the picture as shown, run-ahead's too, taken apart, and whose each palette

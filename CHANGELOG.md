@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Overlay font** (Display): the text over the game is now in new letters at the screen's own size, outlined, with no boxes behind
+  it (High contrast has them). Retro, in square dots, or Smooth, the launcher's font. An arcade monitor keeps the pixel letters.
+  Overlay text is Normal, Large or Extra large.
 - **Eight more games: new English translations.** MoriyaMug's of The Last Blade 1 and 2, Samurai Shodown I to IV and V Special, and
   HornheaDD's of Quiz King of Fighters, which was only ever in Japanese. Each has all that its original has: online play, training,
   replays and the rest. Patch your own sets on the authors' pages ([how](README.md#what-you-need)); the originals stay as they are.

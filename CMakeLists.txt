@@ -134,7 +134,8 @@ set(LAUNCHER_MENU_BUTTON guide)
 include(recomp-common/switchres.cmake)
 if(SDL3_FOUND)
 set(GAME_GPU port/gpu_neo.cpp)
-# (Side art's pictures of the player's own, recomp-common/own_pictures.h: stb_image, downloaded)
+# (Side art's pictures of the player's own, recomp-common/own_pictures.h, and the text over the game,
+# recomp-common/overlay_letters.h: stb_image and stb_truetype, downloaded)
 include(recomp-common/own_pictures.cmake)
 # The video recording's encoders (port/video_record.h), other projects' code compiled as it is: minih264 (H.264) and
 # minimp4 (the MP4 file), CC0, in third_party/ and compiled by port/encoders*.c; and FAAC 2.2 (AAC), LGPL-2.1,
@@ -169,7 +170,7 @@ include(port/vorbis.cmake)
 # downloaded: recomp-common/switchres.cmake)
 set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/view3d.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/ogg_writer.cpp
     port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/content.cpp
-    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp)
+    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp recomp-common/overlay_letters.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
 # tools/release/android.sh)
