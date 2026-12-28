@@ -405,7 +405,7 @@ Security reports go by [SECURITY.md](SECURITY.md).
 - Dammit's and peon2's work on KOF '97's memory, for the training mode.
 - The launcher's look comes from [wiiparty-recomp](https://github.com/arelkair/wiiparty-recomp) by arelkair
   (GPL-3.0-or-later), through [recomp-common](https://github.com/tmcleroy/recomp-common).
-- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
+- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Jersey 10, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
   archives carry their licenses.
 
 The repository holds no game data and nothing derived from it.

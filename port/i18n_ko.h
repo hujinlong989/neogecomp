@@ -10,6 +10,11 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kKorean[] = {
+    {"Overlay font", "오버레이 글꼴"},
+    {"Retro", "레트로"},
+    {"The letters of what the port writes over the game: Retro, square dots, or Smooth, the launcher's. An arcade monitor or a small window keeps the game's own dots.", "포트가 게임 위에 쓰는 글자의 모양입니다: 레트로는 네모난 점 글꼴, 부드럽게는 런처의 글꼴입니다. 아케이드 모니터나 작은 창에서는 게임의 점 글자를 그대로 씁니다."},
+    {"Smooth", "부드럽게"},
+    {"Normal", "보통"},
     {"This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Put neogeo.zip in the same folder as {}.", "이 게임에는 {} 파일이 들어 있는 neogeo.zip(네오지오 BIOS)도 필요합니다. neogeo.zip을 {}와(과) 같은 폴더에 넣어 주세요."},
     {"This game also needs neogeo.zip (the Neo Geo's BIOS), with {} in it. Choose neogeo.zip and {}.zip together.", "이 게임에는 {} 파일이 들어 있는 neogeo.zip(네오지오 BIOS)도 필요합니다. neogeo.zip과 {}.zip을 함께 선택해 주세요."},
     // (View in 3D and Play in 3D: port/view3d.h)

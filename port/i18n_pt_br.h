@@ -10,6 +10,11 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kPortuguese[] = {
+    {"Overlay font", "Fonte das sobreposições"},
+    {"Retro", "Retrô"},
+    {"The letters of what the port writes over the game: Retro, square dots, or Smooth, the launcher's. An arcade monitor or a small window keeps the game's own dots.", "As letras do que o port escreve sobre o jogo: Retrô, de pontos quadrados, ou Suave, as do inicializador. Um monitor arcade ou uma janela pequena mantém os pontos do próprio jogo."},
+    {"Smooth", "Suave"},
+    {"Normal", "Normal"},
     {"Overlay text", "Texto das sobreposições"},
     {"Extra large", "Muito grande"},
     {"Simple", "Simples"},

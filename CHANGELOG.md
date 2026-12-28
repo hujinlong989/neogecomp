@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Overlay font** (Display): the text over the game is now in new letters at the screen's own size, outlined, with no boxes behind
+  it (High contrast has them). Retro, in square dots, or Smooth, the launcher's font. An arcade monitor keeps the pixel letters.
+  Overlay text is Normal, Large or Extra large.
 - **Frame data no longer stops in KOF 2002's training mode**: after a throw, caught or missed, no more numbers came for the
   rest of the match. Throws have their own numbers now, in KOF '96 to 2002.
 - **The training dummy is not knocked out by a long combo**: with Health refills on, life also comes back when half of it is gone in
