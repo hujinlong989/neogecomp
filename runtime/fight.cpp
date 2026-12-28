@@ -472,7 +472,8 @@ namespace {
     void HoldSelectClock(Board &b, const std::vector<int> &values) {
         uint32_t &seen = b.featureWords[kSelectClock];
         const int set = Value(values, kSelectTime);
-        const bool held = g_facts.selectClock && (set == 1 || (set == 0 && Training(b))) && !g_run.on && !Viewing(b) &&
+        const uint32_t firstClock = g_facts.selectClockAt ? g_facts.selectClockAt(b) : g_facts.selectClock;
+        const bool held = firstClock && (set == 1 || (set == 0 && Training(b))) && !g_run.on && !Viewing(b) &&
                           g_facts.chosen && (!g_facts.selecting || g_facts.selecting(b)) && !Fighting(b) &&
                           ((SidePlays(b, 0) && !Chosen(b, 0)) || (SidePlays(b, 1) && !Chosen(b, 1)));
         if (!held) {
@@ -481,7 +482,7 @@ namespace {
         }
         // (one clock, or a side's own: that of the first side still to choose, and the other's with it while they run together)
         const bool second = g_facts.selectClockSpace && !(SidePlays(b, 0) && !Chosen(b, 0));
-        const uint32_t clock = g_facts.selectClock + (second ? g_facts.selectClockSpace : 0);
+        const uint32_t clock = firstClock + (second ? g_facts.selectClockSpace : 0);
         const uint8_t now = Byte(b, clock), was = static_cast<uint8_t>(seen);
         const uint8_t next = static_cast<uint8_t>(was + g_facts.selectClockStep);
         const bool tens = g_facts.selectClockStep == -1 && was && !(was & 15) && now == was - 7; // (decimal digits: 10 to 09)
@@ -495,7 +496,7 @@ namespace {
         } else if (passed < static_cast<uint32_t>(std::max(g_facts.selectClockFirst, 1))) {
             seen = 0x100u | now | (passed + 1) << 16;
         } else {
-            const uint32_t other = g_facts.selectClock + g_facts.selectClockSpace;
+            const uint32_t other = firstClock + g_facts.selectClockSpace;
             if (other != clock && Byte(b, other) == now) {
                 SetByte(b, other, was);
             }

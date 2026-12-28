@@ -203,8 +203,11 @@ has a place elsewhere, the game's source names it `At(0x...)` and the hack's `sr
 (runtime/places.h; `games/samsho5x`), which also has the few other things a hack may differ in: when its select screen comes, and
 whether it has the secret characters without a switch.
 
-Files are found by checksum, so another version's are not taken for this one's. Everything else is as for any game: find
-again the addresses the hack moved, check each feature, and run the core comparison on the hack's set (`--dump-set` writes
+Files are found by checksum, so another version's are not taken for this one's. A patch can keep its original's CRC-32
+(MoriyaMug's translations do, `games/lastbladmm`): give such a file as `<file>:<crc>/<sha1>` wherever game.cfg takes a checksum.
+The sets' own SHA-1s are in `runtime/rom_sha1.inc`, written with `dat/neogecomp.dat` by `tools/romdat.py`. Everything else is as for any game: find
+again the addresses the hack moved (and the objects it moved: The Last Blade 2's select screen's is at another place in work RAM
+in its translation), check each feature, and run the core comparison on the hack's set (`--dump-set` writes
 it). A hack's code may be timing-sensitive: check it with the cartridge's wait states first (`kof94te`'s version 1.2.4 did
 not run with KOF '94's `rom_wait`; 1.4.2 does).
 

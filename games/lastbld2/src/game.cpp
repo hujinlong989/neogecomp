@@ -199,13 +199,18 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2030;
-        // (the player select: a byte each, at 107CF0 and 107CF1, 1 once the side has chosen)
-        f.selectClock = 0x107D00;
-        f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x107CF0 + static_cast<uint32_t>(p)) != 0; };
-        // (then the style, Power or Speed, both sides at once once both have their character: a byte each at 107CF4 and
-        // 107CF5, 1 once the side has chosen)
-        f.laterBegun = [](const Board &b) { return fight::Byte(b, 0x107CF0) != 0 && fight::Byte(b, 0x107CF1) != 0; };
-        f.laterChosen = [](const Board &b, int p) { return fight::Byte(b, 0x107CF4 + static_cast<uint32_t>(p)) != 0; };
+        // (the player select: the characters, then the style, Power or Speed, both sides at once once both have theirs)
+        f.selecting = [](const Board &b) { return lastbld2::Select(b) != 0; };
+        f.selectClockAt = [](const Board &b) {
+            const uint32_t select = lastbld2::Select(b);
+            return select ? select + lastbld2::kSelectClock : 0;
+        };
+        f.selectClock = 0x107D00; // (where it is in the original)
+        f.chosen = [](const Board &b, int p) { return lastbld2::Selected(b, lastbld2::kSelectCharacter, p); };
+        f.laterBegun = [](const Board &b) {
+            return lastbld2::Selected(b, lastbld2::kSelectCharacter, 0) && lastbld2::Selected(b, lastbld2::kSelectCharacter, 1);
+        };
+        f.laterChosen = [](const Board &b, int p) { return lastbld2::Selected(b, lastbld2::kSelectStyle, p); };
         // (the zoom out when the fighters part, as the game draws it (its objects placed by the routine at 00E354, the
         // layers' offsets made at 00A678 and 00A5B8): the bytes at 10E57A and 10E57B are the zoom across and down, FF at
         // full size, CC at the most (the hardware's (z + 1) / 256), about a point of the screen the camera routine at 058052
