@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
-- **Overlay font** (Display): the text over the game is now in new letters at the screen's own size, outlined, with no boxes behind
-  it (High contrast has them). Retro, in square dots, or Smooth, the launcher's font. An arcade monitor keeps the pixel letters.
-  Overlay text is Normal, Large or Extra large.
+Twenty-four more games, 180 in all: eight new English translations (The Last Blade 1 and 2, five Samurai Shodowns and Quiz King of
+Fighters), fifteen romhacks and bootlegs, and the homebrew Golden Axe. Every fighting game can be fought on the stages of every
+other and has a colour editor, every game can be seen and played in 3D, and KOF 2002's training mode shows its frame data
+to the end.
+
+- **Larger, clearer text over the game**: training readouts, the FPS line, and an online match's names, score, network stats and chat
+  are in new letters at the screen's own size, outlined, with no boxes behind them (High contrast has them). **Overlay font**
+  (Display) is Retro, in square dots, or Smooth, the launcher's font; **Overlay text** is Normal, Large or Extra large. An arcade
+  monitor keeps the game's own dots.
 - **Eight more games: new English translations.** MoriyaMug's of The Last Blade 1 and 2, Samurai Shodown I to IV and V Special, and
   HornheaDD's of Quiz King of Fighters, which was only ever in Japanese. Each has all that its original has: online play, training,
   replays and the rest. Patch your own sets on the authors' pages ([how](README.md#what-you-need)); the originals stay as they are.
@@ -47,9 +53,6 @@
 - **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.
-- **The online text is larger, and you choose its size**: names, the score, network stats, notices and chat were in tiny
-  letters. **Overlay text** (Display) has Small, Medium (the usual), Large and Extra large, all made of the game's own
-  pixels, so they read on a CRT too, each letter with a dark outline.
 - **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
   the rollbacks and the input delay. The spectator count shows for a few seconds as someone comes or goes.
 - **The King of Fighters '99's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
@@ -63,13 +66,6 @@
   recording is made, replayed several times over and from both sides, and has to be the same moves frame by frame. A replay's
   passes also begin on the beat the recording was made on (up to three frames' wait): in Fatal Fury 2 a special move could go
   another way than recorded.
-
-## 1.1.0
-
-Sixteen more games, 172 in all: fifteen romhacks and bootlegs, among them Neo Turf Masters Plus with the Scotland course, and
-the homebrew Golden Axe. Five fighting games can be fought on each other's stages, Neo Turf Masters gains five more aids, and the
-launcher says plainly when only the BIOS is missing.
-
 - **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
   in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
 - **Five more aids in Neo Turf Masters and Neo Turf Masters Plus**, on the Training mode page: Perfect impact, Greens without
@@ -78,9 +74,6 @@ launcher says plainly when only the BIOS is missing.
   Yardage is on the Game page. The hack's own menu can still be shown.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
-- **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 can be
-  fought on each other's stages, with their music, from your own copies of those games: Stage in the in-game menu. Only the
-  picture and the music change, so replays, save states and online play are as they were.
 - **Widescreen in the King of Fighters games** shows the right scenery at the picture's edges as the camera moves: a column or
   two there could be of another part of the stage.
 - **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting
