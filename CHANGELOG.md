@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build: the CMake project can be included as a subdirectory (`NEOGECOMP_ROOT`), and a parent's `SDL3::SDL3` target is
+  accepted when it already made one.
 - **Hide spectator count** (Online page): others can watch your match with nothing on your screen saying that one came or
   left. Off at first: the count shows for five seconds as it changes.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
