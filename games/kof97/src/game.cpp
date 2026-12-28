@@ -137,23 +137,8 @@ namespace {
                 fight::SetByte(b, kClock, 0x60);
             }
         };
-        f.act = [](const Board &b, int p) {
-            const uint32_t at = Block(p);
-            if (fight::Byte(b, at + 0x1B0)) {
-                return fight::Act::Hit; // (the game's own: reeling, the combo going on)
-            }
-            // (what the fighter may do now: bits for what it may start, 0F anything, 0 nothing; bit 0 a normal attack: with
-            // it the fighter can act, as pressing a button frame by frame shows. A move's last frames have only a
-            // special's cancel, a guard's last frames everything but walking) and what it is busy with (4 a guard)
-            const bool free = (fight::Byte(b, at + 0xF4) & 1) != 0;
-            if (free) {
-                return fight::Act::Free;
-            }
-            if (fight::Byte(b, at + 0xE0) == 4) {
-                return fight::Act::Guard;
-            }
-            return fight::Act::Busy;
-        };
+        f.act = [](const Board &b, int p) { return fight::KofAct(b, Block(p)); };
+        f.jump = [](const Board &b, int p) { return fight::KofJump(b, Block(p)); };
         f.boxes = [](const Board &b, std::vector<HitBox> &out) { fight::ReadKofBoxes(TheBoxes(), b, out); };
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
@@ -166,6 +151,7 @@ namespace {
                 AddHook(0x066D6A, "wide walls", fight::KofWalls);
                 AddHook(0x066F48, "wide camera", fight::KofCamera);
                 AddHook(0x003698, "boxes tested", fight::BoxesTested);
+                AddHook(0x003C02, "a throw tested", [](M68K &c) { return fight::KofThrowTested(TheBoxes(), c); });
                 AddHook(0x02A8E8, "the model viewer's frame", fight::KofModelStep);
             }
         };
