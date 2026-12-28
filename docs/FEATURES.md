@@ -16,7 +16,7 @@ with their descriptions. Online, the host's choices of the ones that change play
 | Display | Screen, Scaling, Shader (RetroArch's), Scanline direction, Aspect (4:3 or square pixels), Renderer (GPU or software), Full screen as, VSync, Input lag readout, FPS counter, Speed readout, Overlay opacity, Overlay text |
 | Arcade monitor | CRT output and CRT screen (a 15 kHz monitor at the board's own rate) |
 | Sound | Sound filter |
-| Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak |
+| Online | Ping, Input delay, Network stats, Hide names, Set format (first to 3, 5 or 10), Hide win streak, Hide spectator count |
 | Video | Video size, Replay length |
 | Colour editor (every fighting game) | Start, Show palettes folder, Load colour files again |
 | Model viewer | Character, Background, Size, Animation, Play all, Speed, Repeat after, Panel, Export size, SVG pictures too |
