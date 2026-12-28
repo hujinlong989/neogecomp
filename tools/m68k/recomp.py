@@ -12,12 +12,17 @@ and calls is decoded. The instructions are cut into blocks (a block starts where
 the blocks gathered into routines: a call's target starts one, and it takes in what its branches reach.
 Each routine becomes a C++ function (runtime/native68k.h says how they are written).
 
-Output: native_NNN.cpp (the routines), native_decl.h, native_table.cpp (which block is in which routine).
+A program of two megabytes has its second at 200000 (BANK). Where the first calls or jumps there, or the entries say that the
+game was seen there, that is translated too, from the program's file beside --program (program_bank.bin: --dump-program writes both).
+
+Output: native_NNN.cpp (the routines), native_decl.h, native_table.cpp (which block is in which routine); for the second
+megabyte bank_NNN.cpp and the rest.
 """
 
 import argparse
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,10 +30,11 @@ import guess as guesser  # noqa: E402
 import m68k  # noqa: E402
 
 ACCESS_TIMES = False
+BANK = 0x200000  # where the 68000 sees the program's second megabyte
 # The cartridge's ROMWAIT (a game.cfg with `rom_wait`): the translated code counts each word the 68000 fetches from the
 # program's first MB, as M68K::PrefetchWaits does for the interpreter
 ROM_WAIT = False
-# The cartridge's PWAIT (`port_wait`): the same for words fetched in 200000-2FFFFF, which is never translated: here only
+# The cartridge's PWAIT (`port_wait`): the same for words fetched in 200000-2FFFFF, where such a cartridge's code is never translated: here only
 # where the translated code goes there (the two words at the target), and the word more a MOVEM reads
 PORT_WAIT = False
 
@@ -514,8 +520,9 @@ def main():
     base = int(args.base, 16)
     mem = Based(image, base) if base else image
     limit = int(args.limit, 16) if args.limit else len(mem)
-    reset = int.from_bytes(mem[base + 4:base + 8], "big")
-    entries = [reset]
+    # (the second megabyte has no reset vector: only the places seen)
+    resets = [] if base == BANK else [int.from_bytes(mem[base + 4:base + 8], "big")]
+    entries = list(resets)
     if args.entries and os.path.exists(args.entries):
         for line in open(args.entries):
             line = line.split("#")[0].strip()
@@ -591,7 +598,7 @@ def main():
         insns, starts, calls = discover(mem, entries + guessed, limit, not args.no_tables, low=base)
     blocks = make_blocks(insns, starts)
     # Routines start at the reset entry and at call targets; then at whatever else nothing took in
-    first = [reset] + sorted(calls - {reset})
+    first = resets + sorted(calls - set(resets))
     routines = make_routines(blocks, first, [e for e in entries + guessed if e not in calls] + sorted(starts))
     leftover = [b.addr for b in blocks.values() if b.routine is None]
     assert not leftover, leftover[:8]
@@ -669,6 +676,39 @@ def main():
              " (%d of them not instructions: data a guess took for code)" % not_code if not_code else ""))
     if args.guess:
         print("        of those, %d instructions from %d guessed entries" % (count - seen, len(guessed)))
+    if name == "native" and not base:
+        # (not from a guess: it may be data that looks like a call)
+        translate_bank(args, {i.target for i in discover(mem, entries, limit, not args.no_tables, low=base)[0].values()
+                              if i.target is not None and BANK <= i.target < BANK + 0x100000 and not i.target & 1})
+
+
+def translate_bank(args, called):
+    """The second megabyte's code, in a run of its own, if the first calls any there (`called`) or the entries have any; else
+    what an earlier one left goes"""
+    program = os.path.splitext(args.program)[0] + "_bank.bin"
+    seen = set()
+    if args.entries and os.path.exists(args.entries):
+        seen = {int(line.split("#")[0], 16) for line in open(args.entries) if line.split("#")[0].strip()}
+        seen = {at for at in seen if BANK <= at < BANK + 0x100000}
+    # (calls alone say nothing of the program's size: a larger one's are to a bank that changes, and has no such file)
+    if os.path.exists(program):
+        seen |= called
+    if not seen or PORT_WAIT:
+        # (PWAIT's cycles are not counted for code there: the interpreter's then)
+        for old in os.listdir(args.out):
+            if old.startswith("bank_"):
+                os.remove(os.path.join(args.out, old))
+        return
+    if not os.path.exists(program):
+        sys.exit("recomp: the game runs code at %06X, and there is no %s: write the program again (--dump-program)" % (min(seen), program))
+    places = os.path.join(args.out, "bank_entries.txt")
+    with open(places, "w") as f:
+        f.write("".join("%06X\n" % at for at in sorted(seen)))
+    more = ["--hook-sources", args.hook_sources] if args.hook_sources else []
+    more += ["--list", os.path.splitext(args.list)[0] + "_bank.lst"] if args.list else []
+    more += ["--access-times"] if args.access_times else []
+    subprocess.run([sys.executable, os.path.abspath(__file__), "--program", program, "--base", "%X" % BANK, "--name", "bank",
+                    "--entries", places, "--out", args.out] + more, check=True)
 
 
 if __name__ == "__main__":

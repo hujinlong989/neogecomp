@@ -20,7 +20,7 @@
 namespace neogecomp {
 
 namespace {
-    // For each image (the cartridge's program, the BIOS), by address / 2 from its base: the routine a block or an
+    // For each image (the cartridge's program, the BIOS, the program's second megabyte), by address / 2 from its base: the routine a block or an
     // instruction starting there is in; whether the instruction there is inside a translated block
     struct Image {
         uint32_t base = 0, limit = 0; // (addresses from base to limit are in the tables)
@@ -51,10 +51,10 @@ namespace {
         }
     };
     struct Tables {
-        Image image[2] = {Image(kNativeCode), Image(kNativeCode_bios)};
+        Image image[3] = {Image(kNativeCode), Image(kNativeCode_bios), Image(kNativeCode_bank)};
         // (`on`: M68K::nativeImages, the images whose program is loaded)
         NativeFn At(uint32_t pc, uint32_t on) const {
-            for (int n = 0; n < 2; n++) {
+            for (int n = 0; n < 3; n++) {
                 if ((on >> n & 1) && image[n].Has(pc)) {
                     return image[n].fn[(pc - image[n].base) / 2];
                 }
@@ -63,7 +63,7 @@ namespace {
         }
         // Inside a block, not where one can be entered: time is not looked at here
         bool Inside(uint32_t pc, uint32_t on) const {
-            for (int n = 0; n < 2; n++) {
+            for (int n = 0; n < 3; n++) {
                 if ((on >> n & 1) && image[n].Has(pc)) {
                     const uint32_t at = (pc - image[n].base) / 2;
                     return image[n].covered[at] && !image[n].fn[at];
@@ -186,18 +186,24 @@ bool HasNativeCode() {
     return kNativeCode.entryCount != 0 || kNativeCode_bios.entryCount != 0;
 }
 
-void M68K::UseNativeCode(const uint8_t *program, size_t programSize, const uint8_t *bios, size_t biosSize, uint32_t biosAt) {
+void M68K::UseNativeCode(const uint8_t *program, size_t programSize, size_t programWhole, const uint8_t *bios, size_t biosSize, uint32_t biosAt) {
     // (code made before the translator kept its program's size and CRC is used as it always was)
     auto matches = [](const NativeCode &code, const uint8_t *bytes, size_t size) {
         return code.entryCount != 0 && (code.size == 0 || (bytes && code.size <= size && crc32(0, bytes, code.size) == code.crc));
     };
     nativeImages = (matches(kNativeCode, program, programSize) ? 1u : 0u) | (matches(kNativeCode_bios, bios, biosSize) ? 2u : 0u);
+    // (at 200000 a program of two megabytes always has its second: no other bank to change to, machine/neogeo.cpp)
+    constexpr size_t kMegabyte = 0x100000;
+    bankBytes = programSize == kMegabyte && programWhole == 2 * kMegabyte ? static_cast<uint32_t>(kMegabyte) : 0;
+    if (bankBytes && matches(kNativeCode_bank, program + kMegabyte, kMegabyte)) {
+        nativeImages |= 4u;
+    }
     biosBase = biosAt;
     biosBytes = static_cast<uint32_t>(biosSize);
 }
 
 void M68K::Record(uint32_t address) {
-    if (recording && (address < romSize || address - biosBase < biosBytes) && !(address & 1) && !GetTables().At(address, nativeImages)) {
+    if (recording && (address < romSize || address - biosBase < biosBytes || address - 0x200000 < bankBytes) && !(address & 1) && !GetTables().At(address, nativeImages)) {
         newEntries.push_back(address);
         if (newEntries.size() > 100000) {
             // (kept small: the same places come again and again)

@@ -211,6 +211,11 @@ in its translation), check each feature, and run the core comparison on the hack
 it). A hack's code may be timing-sensitive: check it with the cartridge's wait states first (`kof94te`'s version 1.2.4 did
 not run with KOF '94's `rom_wait`; 1.4.2 does).
 
+A hack often puts new code in the program's empty space, which may be its second megabyte (at 200000). In a program of two
+megabytes that is translated too, where the first calls it; in a larger one, or with `port_wait`, it is left to the interpreter.
+Compare the instructions check68k.sh says are interpreted with its original's: far more (Samurai Shodown II's translation had
+887,161 for 3,595) means code that was not translated.
+
 ## 2. game.cfg
 
 Make `games/<id>/game.cfg` from the nearest game's. `<id>` is the set's name. Every key the others have:
