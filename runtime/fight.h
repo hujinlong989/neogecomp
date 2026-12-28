@@ -101,6 +101,8 @@ struct Facts {
     // The byte of work RAM the select screen's time is counted down in, a step at a time (binary or decimal digits): the
     // Character select time switch holds it. 0: the game has none that can be held, and no such switch
     uint32_t selectClock = 0;
+    uint32_t (*selectClockAt)(const Board &b) = nullptr; // (a clock in an object the game places anew: where it is now, 0 with
+                                                        // none; it stands for selectClock, which is then only not 0)
     int selectClockStep = -1; // (what a step adds to it)
     uint32_t selectClockSpace = 0; // (a clock for each side: from player 1's to player 2's)
     int selectClockFirst = 0; // (a clock that steps each frame: how many of its steps are let through first, 1 or more; 0:

@@ -33,6 +33,7 @@ const char *BuiltInGameConfigText();
 // What a set that is not usable lacks, for a message that says what to do about it
 struct SetLacks {
     std::string file; // the first file missing (empty: something else is wrong, the error says what)
+    bool altered = false; // the file is there by its CRC-32, with other contents (its SHA-1 is not the one known)
     bool board = false; // the game's own files are all there: only the board's (neogeo.zip) are missing
 };
 bool CheckSetFor(const char *text, const std::string &path, std::string &message, SetLacks *lacks = nullptr);

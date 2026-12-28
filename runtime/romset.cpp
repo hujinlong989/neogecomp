@@ -7,9 +7,11 @@
 
 #include <zlib.h>
 
+#include <algorithm>
 #include <dirent.h>
 #include <cstdlib>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <sys/stat.h>
 
@@ -71,6 +73,22 @@ namespace {
     };
 #include "../third_party/neogeo-launcher/cart_layouts.inc"
 
+    // The SHA-1 of every file the games' sets are read from, by its CRC-32 (made by tools/romdat.py with dat/neogecomp.dat): a
+    // file with the CRC-32 and other contents is a patched one. A hack's file with the CRC-32 of the original's is not here:
+    // game.cfg has its SHA-1 beside its CRC-32
+    struct RomSha1 {
+        uint32_t crc;
+        const char *sha1;
+    };
+    constexpr RomSha1 kRomSha1[] = {
+#include "rom_sha1.inc"
+    };
+    std::string KnownSha1(uint32_t crc) {
+        const RomSha1 *end = std::end(kRomSha1);
+        const RomSha1 *at = std::lower_bound(std::begin(kRomSha1), end, crc, [](const RomSha1 &r, uint32_t c) { return r.crc < c; });
+        return at != end && at->crc == crc ? at->sha1 : std::string();
+    }
+
     const CartLayout *FindLayout(const std::string &set) {
         for (const CartLayout &layout : cart_layouts) {
             if (set == layout.name) {
@@ -97,7 +115,7 @@ namespace {
             }
             const auto hex = [&](size_t i) { return static_cast<uint32_t>(std::strtoul(part[i].c_str(), nullptr, 16)); };
             const bool some = part.size() == 6;
-            add(part[2], static_cast<uint32_t>(region), some ? hex(4) : 0, hex(1), some ? hex(5) : 0, hex(3));
+            add(part[2], static_cast<uint32_t>(region), some ? hex(4) : 0, hex(1), some ? hex(5) : 0, hex(3), Sha1In(part[3]));
         }
         return true;
     }
@@ -129,12 +147,13 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
     struct Load {
         std::string file;
         uint32_t region, src, dst, len, crc; // (len 0: the whole file)
+        std::string sha1; // (empty: the one known for its CRC-32)
     };
     std::vector<Load> loads;
     uint32_t sizes[4] = {};
     if (!value("rom_layout").empty()) {
-        if (!ParseLayout(value("rom_layout"), [&](const std::string &file, uint32_t region, uint32_t src, uint32_t dst, uint32_t len, uint32_t crc) {
-                loads.push_back({file, region, src, dst, len, crc});
+        if (!ParseLayout(value("rom_layout"), [&](const std::string &file, uint32_t region, uint32_t src, uint32_t dst, uint32_t len, uint32_t crc, const std::string &sha1) {
+                loads.push_back({file, region, src, dst, len, crc, sha1});
             })) {
             error = "game.cfg's rom_layout is not region:place:file:crc[:from:length] ...";
             return false;
@@ -148,23 +167,23 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         std::copy(layout->size, layout->size + 4, sizes);
         for (int i = 0; i < layout->count; i++) {
             const CartLoad &e = cart_loads[layout->first + i];
-            loads.push_back({e.file, e.region, e.src, e.dst, e.len, e.crc});
+            loads.push_back({e.file, e.region, e.src, e.dst, e.len, e.crc, {}});
         }
     }
     const std::string parents = value("rom_parent").empty() ? "neogeo" : value("rom_parent");
     // game.cfg's `rom_changed`: "basefile:crc=file:crc" for each of the base game's files the hack's set has its own of
     struct Changed {
         uint32_t from, crc;
-        std::string name;
+        std::string name, sha1;
     };
     std::vector<Changed> changed;
     {
         std::istringstream list(value("rom_changed"));
-        std::string one, from;
+        std::string one, from, fromSha1;
         while (list >> one) {
             const size_t eq = one.find('=');
             Changed c;
-            if (eq == std::string::npos || !ParseFile(one.substr(0, eq), from, c.from) || !ParseFile(one.substr(eq + 1), c.name, c.crc)) {
+            if (eq == std::string::npos || !ParseFile(one.substr(0, eq), from, c.from, fromSha1) || !ParseFile(one.substr(eq + 1), c.name, c.crc, c.sha1)) {
                 error = "game.cfg's rom_changed is not file:crc=file:crc: " + one;
                 return false;
             }
@@ -172,7 +191,7 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         }
     }
     const std::vector<std::string> places = Places(where, set, parents);
-    std::string missing, first;
+    std::string missing, first, alteredFile;
     for (const std::string &place : places) {
         Source source;
         if (!source.Open(place)) {
@@ -189,6 +208,17 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         board.adpcmA.assign(sizes[2], 0);
         board.adpcmB.assign(sizes[3], 0);
         std::vector<uint8_t> data;
+        // (a file by its CRC-32 and its SHA-1: game.cfg's, or the one known for that CRC-32)
+        auto find = [&](const std::string &name, uint32_t crc, const std::string &sha1, std::vector<uint8_t> &into) {
+            bool altered = false;
+            if (source.FindAny(crc, into, sha1.empty() ? KnownSha1(crc) : sha1, &altered)) {
+                return true;
+            }
+            if (altered && alteredFile.empty()) {
+                alteredFile = name;
+            }
+            return false;
+        };
         for (Load e : loads) {
             std::string name = e.file;
             uint32_t crc = e.crc;
@@ -196,9 +226,10 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
                 if (c.from == e.crc) {
                     name = c.name;
                     crc = c.crc;
+                    e.sha1 = c.sha1;
                 }
             }
-            if (!source.FindAny(crc, data) || e.src + e.len > data.size()) {
+            if (!find(name, crc, e.sha1, data) || e.src + e.len > data.size()) {
                 missing = name;
                 break;
             }
@@ -254,9 +285,9 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         }
         // The fix layer's tiles and the sound driver (game.cfg's `fix` and `sound_program`: file:crc)
         auto one = [&](const char *key, std::vector<uint8_t> &into) {
-            std::string name;
+            std::string name, sha1;
             uint32_t crc = 0;
-            if (!ParseFile(value(key), name, crc) || !source.FindAny(crc, into)) {
+            if (!ParseFile(value(key), name, crc, sha1) || !find(name, crc, sha1, into)) {
                 missing = name.empty() ? key : name;
                 return false;
             }
@@ -270,7 +301,7 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
             continue;
         }
         auto boardRom = [&](const BoardRom &rom, std::vector<uint8_t> &into) {
-            if (!source.FindAny(rom.crc, into) || into.size() < rom.size) {
+            if (!find(rom.name, rom.crc, {}, into) || into.size() < rom.size) {
                 missing = rom.name;
                 return false;
             }
@@ -312,6 +343,18 @@ bool LoadSet(const std::string &where, const GameConfig &config, NeoGeo &board, 
         return true;
     }
     missing = first.empty() ? missing : first;
+    // (a set patched, with the original's CRC-32s kept: say so, as every other program's check of it finds nothing wrong)
+    if (!alteredFile.empty() && missing == alteredFile) {
+        if (lacks) {
+            lacks->file = missing;
+            lacks->altered = true;
+        }
+        error = "the " + set + " set in " + where + " is not the one this game needs: its " + missing +
+                " has the checksum expected (CRC-32) but other contents, as " +
+                (value("mod_of").empty() ? "a patched set's has. Use the original set here; a hack or translation Neogecomp has is a game of its own in the list"
+                                         : "the original's has, or another version's of the patch") + ".";
+        return false;
+    }
     if (lacks) {
         // (the board's files are looked for once all the game's own are found)
         lacks->file = missing;

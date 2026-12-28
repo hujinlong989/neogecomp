@@ -35,7 +35,8 @@ translate() {
 }
 # (the images: the program's first MB and the BIOS, as the board loads them; written by a build with no translated code,
 # as the code there may be of an older translator)
-if [ ! -f $W/program.bin ] || [ ! -f $W/bios.bin ]; then
+# (the second megabyte's file only where the game was seen to run code there)
+if [ ! -f $W/program.bin ] || [ ! -f $W/bios.bin ] || { [ ! -f $W/program_bank.bin ] && grep -qi '^2[0-9a-f]\{5\}' $W/entries.txt 2>/dev/null; }; then
     mkdir -p build/none
     cmake -S . -B build/dump-$GAME -G Ninja -DGAME=$GAME -DCMAKE_BUILD_TYPE=Release -DWORK_DIR="$PWD/build/none" >/dev/null
     ninja -C build/dump-$GAME neogecomp-headless >/dev/null

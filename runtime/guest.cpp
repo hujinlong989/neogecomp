@@ -157,7 +157,7 @@ namespace {
             }
             board->cpu.otherHooks = &hooks;
             board->guest = true;
-            board->cpu.nativeImages &= ~1u; // (the program's translated code is the game's own, not this one's)
+            board->cpu.nativeImages &= ~5u; // (the program's translated code is the game's own, not this one's)
             board->mode = M68K::Mode::Native; // (the BIOS's code is translated, if the program's is; the cartridge's is not)
             board->sound.z80Mode = Z80::Mode::Interpreter;
             board->dips &= ~0x40u; // (free play)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Eight more games: new English translations.** MoriyaMug's of The Last Blade 1 and 2, Samurai Shodown I to IV and V Special, and
+  HornheaDD's of Quiz King of Fighters, which was only ever in Japanese. Each has all that its original has: online play, training,
+  replays and the rest. Patch your own sets on the authors' pages ([how](README.md#what-you-need)); the originals stay as they are.
+- **A patched ROM set is no longer taken for the original.** Some patches keep a file's CRC-32, so the original game ran with the
+  patched files. The files' SHA-1 is checked too now, and the message says what is wrong.
+- **The Last Blade 2: training's select screen** no longer depends on where in memory the game happens to put it.
 - **Frame data no longer stops in KOF 2002's training mode**: after a throw, caught or missed, no more numbers came for the
   rest of the match. Throws have their own numbers now, in KOF '96 to 2002.
 - **The training dummy is not knocked out by a long combo**: with Health refills on, life also comes back when half of it is gone in
