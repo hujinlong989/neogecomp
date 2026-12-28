@@ -6,6 +6,7 @@
 
 #include "../machine/read_file.h"
 #include "../recomp-common/archive.h"
+#include "sha1.h"
 
 #include <zlib.h>
 
@@ -57,13 +58,15 @@ struct Source {
     // The file of this size and checksum (some dumps of a flash chip carry 0x100 more bytes after its contents:
     // the checksum is the whole file's, the contents are its first `size` bytes)
     static constexpr uint64_t kExtra = 0x100;
-    // The file of this checksum, whatever its size
-    bool FindAny(uint32_t crc, std::vector<uint8_t> &data) {
-        if (FindAnyHere(crc, data)) {
+    // The file of this checksum, whatever its size, and of this SHA-1 (empty: not known, any). A patched ROM can be made to have
+    // the CRC-32 of the original (some patchers do, for the emulators that look at nothing else): one that is not the file
+    // wanted is passed over, and `altered` says that there was one
+    bool FindAny(uint32_t crc, std::vector<uint8_t> &data, const std::string &sha1 = {}, bool *altered = nullptr) {
+        if (FindAnyHere(crc, data, sha1, altered)) {
             return true;
         }
         for (Source &parent : parents) {
-            if (parent.FindAny(crc, data)) {
+            if (parent.FindAny(crc, data, sha1, altered)) {
                 return true;
             }
         }
@@ -131,11 +134,20 @@ struct Source {
             }
         }
     }
-    bool FindAnyHere(uint32_t crc, std::vector<uint8_t> &data) {
+    static bool IsWanted(const std::vector<uint8_t> &data, const std::string &sha1, bool *altered) {
+        if (sha1.empty() || Sha1Hex(data.data(), data.size()) == sha1) {
+            return true;
+        }
+        if (altered) {
+            *altered = true;
+        }
+        return false;
+    }
+    bool FindAnyHere(uint32_t crc, std::vector<uint8_t> &data, const std::string &sha1, bool *altered) {
         if (isZip) {
             for (const recomp::Archive::Entry &e : zip.entries) {
-                if (e.hasCrc && e.crc == crc) {
-                    return zip.Read(e, data);
+                if (e.hasCrc && e.crc == crc && zip.Read(e, data) && IsWanted(data, sha1, altered)) {
+                    return true;
                 }
             }
             return false;
@@ -149,7 +161,7 @@ struct Source {
                 f.crc = static_cast<uint32_t>(crc32(0, bytes.data(), static_cast<uInt>(bytes.size())));
                 f.hashed = true;
             }
-            if (f.crc == crc && (!bytes.empty() || ReadWholeFile(f.path, bytes))) {
+            if (f.crc == crc && (!bytes.empty() || ReadWholeFile(f.path, bytes)) && IsWanted(bytes, sha1, altered)) {
                 data = std::move(bytes);
                 return true;
             }
@@ -250,14 +262,19 @@ inline std::string ParentsNeeded(const std::string &parents) {
     return " (a split set also needs " + list + " beside it)";
 }
 
-// "name:crc" (the name is for messages only)
-inline bool ParseFile(const std::string &text, std::string &name, uint32_t &crc) {
+// "name:crc", or "name:crc/sha1" for a file with the CRC-32 of another (the name is for messages only)
+inline std::string Sha1In(const std::string &crc) {
+    const size_t slash = crc.find('/');
+    return slash == std::string::npos ? std::string() : crc.substr(slash + 1);
+}
+inline bool ParseFile(const std::string &text, std::string &name, uint32_t &crc, std::string &sha1) {
     const size_t colon = text.find(':');
     if (colon == std::string::npos) {
         return false;
     }
     name = text.substr(0, colon);
     crc = static_cast<uint32_t>(strtoul(text.substr(colon + 1).c_str(), nullptr, 16));
+    sha1 = Sha1In(text);
     return true;
 }
 

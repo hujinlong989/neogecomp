@@ -44,9 +44,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 172 games](docs/screenshots/titles.png)
+![The title screens of the 180 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 172 games boot and play with sound and online play, the fighting games each with the
+> **Status: 1.0.** All 180 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -79,7 +79,9 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **SNK vs. Capcom: SVC Chaos Super Plus** (a bootleg) | 2003 | Playmore, Capcom | `svcsplus` |
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
+| **The Last Blade (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `lastbladmm` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
+| **The Last Blade 2 (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `lastbld2mm` |
 | **Fatal Fury: King of Fighters** | 1991 | SNK | `fatfury1` |
 | **Fatal Fury 2** | 1992 | SNK | `fatfury2` |
 | **Fatal Fury Special** | 1993 | SNK | `fatfursp` |
@@ -97,13 +99,18 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown** | 1993 | SNK | `samsho` |
+| **Samurai Shodown (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samshomm` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown II (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho2mm` |
 | **Shin Samurai Spirits 2 X** (a hack by nasprich) | 2026 | SNK, nasprich | `samsho2x` |
 | **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
+| **Samurai Shodown III (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho3mm` |
 | **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
+| **Samurai Shodown IV (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho4mm` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V (X)** (a hack) | 2013 | Yuki Enterprise, SNK Playmore | `samsho5x` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
+| **Samurai Shodown V Special (retranslation)** (a hack by MoriyaMug) | 2026 | Yuki Enterprise, SNK Playmore, MoriyaMug | `samsh5spmm` |
 | **Samurai Shodown V Perfect** (a hack) | 2020 | Yuki Enterprise, SNK Playmore | `samsh5pf` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
 | **Art of Fighting 2** | 1994 | SNK | `aof2` |
@@ -221,6 +228,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Quiz Daisousa Sen: The Last Count Down** | 1991 | SNK | `quizdais` |
 | **Quiz Meitantei Neo & Geo: Quiz Daisousa Sen Part 2** | 1992 | SNK | `quizdai2` |
 | **Quiz King of Fighters** | 1995 | Saurus | `quizkof` |
+| **Quiz King of Fighters (English)** (a hack by HornheaDD) | 2026 | Saurus, HornheaDD | `quizkofen` |
 | **Chibi Maruko-chan: Maruko Deluxe Quiz** | 1995 | Takara | `marukodq` |
 | **Mahjong Kyo Retsuden** | 1990 | SNK | `mahretsu` |
 | **Minna-san no Okagesama Desu! Dai Sugoroku Taikai** | 1990 | Monolith | `minasan` |
@@ -350,10 +358,15 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   split, merged and non-merged sets work and why files may be missing.
 - Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
-- Sixteen of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
+- Twenty-four of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
   name, beside the set of the game it is made from: KOF '94: Team Edit Edition is the version 1.4.2 (the one with KOF '95
   style portraits), Neo Turf Masters Plus the version 3. Boomchil's four and Shin Samurai Spirits 2 X are not in FBNeo: apply
   the patches on their authors' pages to your own set, and put what they make in a folder of the name in the table.
+- **The new translations** are patched the same way, from your own sets, on their authors' pages:
+  [MoriyaMug's](https://moriyamug.neocities.org/patch/) for The Last Blade 1 and 2 and Samurai Shodown I to IV and V Special,
+  [HornheaDD's](https://github.com/HornheaDD/QuizKOF_Eng) for Quiz King of Fighters (the localized edition of 1.0). Name what
+  you get after the set in the table (`lastbladmm.zip`) and keep the original beside it: the files inside have the same names, and
+  the launcher tells the two apart.
 - Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set. None of these is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).

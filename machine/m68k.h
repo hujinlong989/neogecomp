@@ -216,10 +216,11 @@ public:
     // (runtime/guest.h) stops by at none of them, but at those of its own game's that `otherHooks` has
     bool hooks = true;
     const HookTable *otherHooks = nullptr;
-    // Which translated code may run: bit 0 the cartridge's (kNativeCode), bit 1 the BIOS's (kNativeCode_bios), each
-    // only if the program loaded is the one it was made from (UseNativeCode checks their CRCs: runtime/recomp68k.cpp)
+    // Which translated code may run: bit 0 the cartridge's (kNativeCode), bit 1 the BIOS's (kNativeCode_bios), bit 2 the second
+    // megabyte's (kNativeCode_bank), each only if the program loaded is the one it was made from (UseNativeCode checks their CRCs: runtime/recomp68k.cpp)
     uint32_t nativeImages = 0;
-    void UseNativeCode(const uint8_t *program, size_t programSize, const uint8_t *bios, size_t biosSize, uint32_t biosAt);
+    void UseNativeCode(const uint8_t *program, size_t programSize, size_t programWhole, const uint8_t *bios, size_t biosSize, uint32_t biosAt);
+    uint32_t bankBytes = 0; // (the second megabyte, at 200000, where the program has just the two)
     uint32_t biosBase = 0, biosBytes = 0; // (where the BIOS is: the places --record-entries notes are there or in the program)
     // Set by the board during a run: the run ends at the next place translated code would stop (the board's next event
     // moved earlier: a raster timer reloaded)

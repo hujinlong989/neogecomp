@@ -64,7 +64,7 @@ uint64_t NeoGeo::WarningFrames() const {
 // with its country changed: translated code reads that byte from the board as the BIOS's own does, so it is the same for each
 void NeoGeo::UseTranslatedCode() {
     const std::vector<uint8_t> &file = aes ? aesBios : mvsBios;
-    cpu.UseNativeCode(program.data(), cpu.romSize, file.data(), file.size(), 0xC00000);
+    cpu.UseNativeCode(program.data(), cpu.romSize, program.size(), file.data(), file.size(), 0xC00000);
 }
 
 void NeoGeo::Reset() {
