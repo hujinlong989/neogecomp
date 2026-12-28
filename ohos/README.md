@@ -21,14 +21,14 @@ This port is maintained by one person. It has been verified on this hardware:
 
 | Device | OS / ABI | What was tested |
 | --- | --- | --- |
-| HUAWEI Mate 70 Pro 优享版 (PLR-AL50) | HarmonyOS 7.0.0.130, API 26, arm64-v8a | `mslug` and `mslug2`; touch controls; 59.2fps (60s: 3.4ms median, 3.7ms p95, 0/3553 frames over 16.9ms) |
+| HUAWEI Mate 70 Pro 优享版 (PLR-AL50) | HarmonyOS 7.0.0.130, API 26, arm64-v8a | `mslug` and `mslug2`; touch controls; audio (no issue reported); 59.2fps (60s: 3.4ms median, 3.7ms p95, 0/3553 frames over 16.9ms) |
 
 Everything else — other phones, foldables, tablets, 2-in-1s and TVs — has not been verified on hardware. Emulator
 runs are not a substitute for a device: input mapping, GPU drivers and window/screen handling can differ.
 
-Known gaps even on the verified device: audio was not listened to; SDL's OpenHarmony backend has no gamepad support;
-online play, replays, training, cheats and shaders have not been validated; the other 154 games need their own ROM
-set and a run.
+Known gaps even on the verified device: audio has been checked on the phone with no issue reported, but the latest
+156-game build has not been re-listened; SDL's OpenHarmony backend has no gamepad support; online play, replays,
+training, cheats and shaders have not been validated; the other 154 games need their own ROM set and a run.
 
 If you try it on another device, please open an issue with the model, OS version and what worked or broke.
 
