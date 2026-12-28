@@ -319,6 +319,7 @@ was found (the routine's address that reads or writes it), as `games/kof2002/src
 | `fillPower` | power and stocks kept full | respect the game's own limit (KOF 2002's stocks depend on the team member) |
 | `clockValue`, `holdClock` | the round's clock, held | hold only once the round has set it |
 | `act` | Free, Busy, Hit, Guard this frame | frame data, the frame meter and the dummy's answers need it |
+| `jump` | leaving the ground, in the air, landing | the frame data's jump line; without it only the frames in the air are told |
 | `boxes`, `boxKinds` | every box the game tests now, with owner and kind | KOF-engine games use `fight::KofBoxes`/`ReadKofBoxes` |
 | `landed` | the fighter's attack landed this frame | only where the attack's box stays set as it lands (KOF '94); else it is found by the box going |
 | `start` | adds the hook at the game's box test routine: `AddHook(addr, "boxes tested", fight::BoxesTested)` | read at the test, or a first-frame hit is never seen |

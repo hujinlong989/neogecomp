@@ -8,6 +8,12 @@
 - **A patched ROM set is no longer taken for the original.** Some patches keep a file's CRC-32, so the original game ran with the
   patched files. The files' SHA-1 is checked too now, and the message says what is wrong.
 - **The Last Blade 2: training's select screen** no longer depends on where in memory the game happens to put it.
+- **Frame data no longer stops in KOF 2002's training mode**: after a throw, caught or missed, no more numbers came for the
+  rest of the match. Throws have their own numbers now, in KOF '96 to 2002.
+- **The training dummy is not knocked out by a long combo**: with Health refills on, life also comes back when half of it is gone in
+  the middle of one. In every fighting game; the combo's damage counts on.
+- **Frame data for jumps**: how many frames a jump is in the air and, in KOF '96 to 2002, how many it takes to leave the ground
+  and to land.
 - **Hide spectator count** (Online page): others can watch your match with nothing on your screen saying that one came or
   left. Off at first: the count shows for five seconds as it changes.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >

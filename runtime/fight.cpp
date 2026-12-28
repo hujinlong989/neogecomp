@@ -102,6 +102,8 @@ namespace {
     constexpr uint32_t kOutDummy = 1, kOutStillOne = 2, kOutNoCoin = 4, kOutChoosing = 8, kOutHeldOver = 16;
     // (kTestedBits: each fighter's attack or throw out, a projectile's attack out from each side)
     constexpr uint32_t kOutAttack1 = 1, kOutAttack2 = 2, kOutShot1 = 4, kOutShot2 = 8;
+    // (with kOutAttack: an attack's box is out, not only a throw's, which no guard meets)
+    constexpr uint32_t kOutStrike1 = 16, kOutStrike2 = 32;
     const std::vector<int> *g_values = nullptr;
     constexpr uint32_t kMaxRecording = 60 * 30; // (half a minute each)
     std::vector<uint8_t> g_recordings[3] = {std::vector<uint8_t>(kMaxRecording), std::vector<uint8_t>(kMaxRecording),
@@ -166,6 +168,9 @@ namespace {
             }
             if (box.kind == HitBox::Attack || box.kind == HitBox::Throw) {
                 bits |= box.owner ? kOutAttack2 : kOutAttack1;
+                if (box.kind == HitBox::Attack) {
+                    bits |= box.owner ? kOutStrike2 : kOutStrike1;
+                }
             } else if (box.kind == HitBox::ShotAttack) {
                 bits |= box.owner ? kOutShot2 : kOutShot1;
             }
@@ -825,7 +830,7 @@ namespace {
             w[kGuardThis] = guard == kGuardRandom ? (NextRandom(b) & 1) : 1; // (a new threat)
         }
         w[kThreatFor] = threat ? 20 : (w[kThreatFor] ? w[kThreatFor] - 1 : 0);
-        if (guard == kGuardFirst && (w[kContact] & kOutAttack1)) {
+        if (guard == kGuardFirst && (w[kContact] & kOutStrike1)) {
             w[kGuardThis] = 0; // (the first guarded: the rest let through until the threat is over)
         }
         if (w[kGuardFor]) {
@@ -847,26 +852,101 @@ namespace {
     }
 
     // ---- Frame data ----
+    // What the frame data keeps that the board's words have no room for: by the board's frame, each made from the one before
+    // it, so that a frame run again (run-ahead, a rollback) makes the same. It is only shown, never read by the game or the dummy
+    struct Side {
+        uint32_t throwFirst = 0, throwLast = 0; // the move's throw out (frame + 1), until an attack of its is
+        Jump jump = Jump::None;                 // the jump going on, and its frames so far
+        uint32_t leaving = 0, air = 0, landing = 0;
+        uint32_t shownLeaving = 0, shownAir = 0, shownLanding = 0, shownAt = 0; // the last whole one, and when it ended (frame + 1)
+    };
+    struct Sides {
+        uint64_t frame = ~0ull;
+        Side side[2];
+    } g_sides[256];
+    Sides &SidesNow(const Board &b) {
+        Sides &now = g_sides[b.frame % std::size(g_sides)];
+        const Sides &before = g_sides[(b.frame + std::size(g_sides) - 1) % std::size(g_sides)];
+        now = before.frame + 1 == b.frame ? before : Sides{};
+        now.frame = b.frame;
+        return now;
+    }
+    // A fighter's jump: the frames it takes to leave the ground, those in the air, and those it lands for. An attack in the
+    // air is part of it (and has its own numbers); a hit ends it, untold
+    void JumpFrame(const Board &b, int p, Act act, Side &s) {
+        Jump at = Jump::None;
+        if (act != Act::Hit && act != Act::Guard) {
+            if (g_facts.jump) {
+                at = g_facts.jump(b, p);
+            } else if (g_facts.airborne && g_facts.airborne(b, p) && (act == Act::Free || s.jump == Jump::Air)) {
+                at = Jump::Air;
+            }
+        }
+        const Jump before = s.jump;
+        if (act == Act::Hit || act == Act::Guard) {
+            s.jump = Jump::None;
+            return;
+        }
+        // (over: landed and free of it, or gone straight into the next)
+        if ((before == Jump::Air && at != Jump::Air && at != Jump::Landing) || (before == Jump::Landing && at != Jump::Landing)) {
+            s.shownLeaving = s.leaving;
+            s.shownAir = s.air;
+            s.shownLanding = s.landing;
+            s.shownAt = static_cast<uint32_t>(b.frame + 1);
+            s.jump = Jump::None;
+        }
+        if (at == Jump::Leaving) {
+            if (s.jump != Jump::Leaving) {
+                s.leaving = s.air = s.landing = 0;
+            }
+            s.leaving++;
+            s.jump = at;
+        } else if (at == Jump::Air && (s.jump != Jump::None || !g_facts.jump)) {
+            if (s.jump == Jump::None) {
+                s.leaving = s.air = s.landing = 0;
+            }
+            s.air++;
+            s.jump = at;
+        } else if (at == Jump::Landing && s.jump != Jump::None) {
+            s.landing++;
+            s.jump = at;
+        } else {
+            s.jump = Jump::None; // (a special that leaves the ground, or a jump cancelled before it does)
+        }
+    }
+
     // A move of player p's: from the frame it left Free to the frame it is Free again; its attack's first and last frames
     // out; whether it hit or was guarded. Shown once both fighters can act again: startup (to the first frame out, that
     // one counted), active, recovery, and the advantage (frames the attacker can act before the other: + or -)
     void FrameData(Board &b, const Act act[2], uint32_t out) {
         uint32_t *w = b.featureWords;
+        Sides &sides = SidesNow(b);
         const uint32_t now = static_cast<uint32_t>(b.frame + 1), contact = w[kContact];
         for (int p = 0; p < 2; p++) {
             const Act before = Before(w, p);
+            Side &side = sides.side[p];
+            JumpFrame(b, p, act[p], side);
             uint32_t &from = w[p ? kMoveFrom2 : kMoveFrom1], &first = w[p ? kFirstOut2 : kFirstOut1];
             uint32_t &last = w[p ? kLastOut2 : kLastOut1], &hitAt = w[p ? kHitAt2 : kHitAt1];
             if (act[p] == Act::Busy && before == Act::Free) {
                 from = now;
                 first = last = hitAt = 0;
+                side.throwFirst = side.throwLast = 0;
             }
             // (its attack out: while busy, and on while it is out after the move can be cancelled, as a jab can)
-            if (from && act[p] != Act::Hit && act[p] != Act::Guard && (out & (p ? kOutAttack2 : kOutAttack1))) {
-                if (!first) {
-                    first = now;
+            if (from && act[p] != Act::Hit && act[p] != Act::Guard) {
+                if (out & (p ? kOutStrike2 : kOutStrike1)) {
+                    if (!first) {
+                        first = now;
+                    }
+                    last = now;
+                } else if (out & (p ? kOutAttack2 : kOutAttack1)) {
+                    // (a throw: kept apart, as one that misses goes on as an attack, whose frames are then the move's)
+                    if (!side.throwFirst) {
+                        side.throwFirst = now;
+                    }
+                    side.throwLast = now;
                 }
-                last = now;
             }
             const Act other = act[1 - p], otherBefore = Before(w, 1 - p);
             (void)otherBefore;
@@ -892,13 +972,16 @@ namespace {
         }
         for (int p = 0; p < 2; p++) {
             uint32_t &from = w[p ? kMoveFrom2 : kMoveFrom1];
-            const uint32_t first = w[p ? kFirstOut2 : kFirstOut1], last = w[p ? kLastOut2 : kLastOut1];
+            const Side &side = sides.side[p];
+            const bool thrown = !w[p ? kFirstOut2 : kFirstOut1] && side.throwFirst;
+            const uint32_t first = thrown ? side.throwFirst : w[p ? kFirstOut2 : kFirstOut1];
+            const uint32_t last = thrown ? side.throwLast : w[p ? kLastOut2 : kLastOut1];
             const uint32_t hitAt = w[p ? kHitAt2 : kHitAt1], freeAt = w[p ? kFreeAt2 : kFreeAt1];
             if (!from || act[p] != Act::Free || (out & (p ? kOutAttack2 : kOutAttack1))) {
                 continue;
             }
             if (!first) {
-                from = 0; // (a move with no attack: a jump, a dash, a taunt)
+                from = 0; // (a move with no attack: a dash, a taunt)
                 continue;
             }
             // (hit or guarded: shown once the other can act too)
@@ -938,7 +1021,9 @@ namespace {
         if (out & (p ? kOutAttack2 : kOutAttack1)) {
             return kCellActive;
         }
-        return b.featureWords[p ? kFirstOut2 : kFirstOut1] ? kCellRecovery : kCellStartup;
+        const Sides &s = g_sides[b.frame % std::size(g_sides)];
+        const bool thrown = s.frame == b.frame && s.side[p].throwFirst;
+        return b.featureWords[p ? kFirstOut2 : kFirstOut1] || thrown ? kCellRecovery : kCellStartup;
     }
     // The meter stands still while both fighters are free (so it can be read once an exchange is over), and starts afresh
     // at the next action after a while of that
@@ -977,10 +1062,15 @@ namespace {
         const auto x = [&](int p) { return fighting && g_facts.screenX ? g_facts.screenX(b, p) : 0; };
         const auto air = [&](int p) { return fighting && g_facts.airborne && g_facts.airborne(b, p) ? 1 : 0; };
         const auto act = [&](int p) { return fighting ? static_cast<int>(ActOf(b, p)) : 0; };
-        fprintf(stderr, "dummy-frame %llu fight %d read %d mode %u slot %u at %u len %u two %02x x %d %d air %d %d act %d %d ram %016llx\n",
+        // (as the frame before left them: this one's are made after)
+        const Sides &sides = g_sides[(b.frame + std::size(g_sides) - 1) % std::size(g_sides)];
+        const Side jumps = sides.frame + 1 == b.frame ? sides.side[0] : Side{};
+        const auto life = [&](int p) { return fighting && g_facts.life ? g_facts.life(b, p) : 0; };
+        fprintf(stderr, "dummy-frame %llu fight %d read %d mode %u slot %u at %u len %u two %02x x %d %d air %d %d act %d %d ram %016llx life %d %d shown %u %u %d jump %u %u %u\n",
                 static_cast<unsigned long long>(b.frame), fighting, read, w[kMode], w[kSlot], w[kAt], Length(w[kSlot]),
                 read && (w[kOut] & kOutDummy) ? w[kOutHeld] & 0xFF : 0, x(0), x(1), air(0), air(1), act(0), act(1),
-                static_cast<unsigned long long>(ram));
+                static_cast<unsigned long long>(ram), life(0), life(1), w[kShownAt1], w[kShownAt2],
+                w[kShownAdvantage] ? static_cast<int>(w[kShownAdvantage]) - 1000 : -1000, jumps.shownLeaving, jumps.shownAir, jumps.shownLanding);
     }
 
     void AfterFrame(Board &b, const std::vector<int> &values) {
@@ -1018,9 +1108,11 @@ namespace {
                 damage = hits = 0;
             }
             // Life back after each combo, or kept full
+            // (down to half in the middle of one too, or a long combo, with every super to be had, ends in a knockout; the
+            // combo's damage counts on)
             const int health = Health(values);
-            if (session && g_facts.setLife && life > 0 && health >= 0 && health != 2 && (health == 1 || since >= 30) &&
-                life < g_facts.lifeFull) {
+            if (session && g_facts.setLife && life > 0 && health >= 0 && health != 2 &&
+                (health == 1 || since >= 30 || life <= g_facts.lifeFull / 2) && life < g_facts.lifeFull) {
                 g_facts.setLife(b, p, g_facts.lifeFull);
             }
         }
@@ -1046,7 +1138,9 @@ namespace {
             if (g_facts.landed) {
                 w[kContact] = (g_facts.landed(b, 0) ? kOutAttack1 : 0u) | (g_facts.landed(b, 1) ? kOutAttack2 : 0u);
             }
-            if ((w[kContact] & kOutAttack1) && !(g_facts.act && g_facts.act(b, 1) == Act::Hit)) {
+            // (a throw is caught or missed, never guarded)
+            w[kContact] |= ((w[kContact] & kOutAttack1) ? w[kTestedBits] & kOutStrike1 : 0u) | ((w[kContact] & kOutAttack2) ? w[kTestedBits] & kOutStrike2 : 0u);
+            if ((w[kContact] & kOutStrike1) && !(g_facts.act && g_facts.act(b, 1) == Act::Hit)) {
                 w[kGuardedAt] = static_cast<uint32_t>(b.frame + 1);
             }
         }
@@ -1191,6 +1285,18 @@ namespace {
         if (FrameDataOn(values) && g_facts.act) {
             const uint32_t who = w[kShownWho], now = static_cast<uint32_t>(b.frame + 1);
             for (int p = 0; p < 2; p++) {
+                // (its last jump, above them: "jump  startup 4  air 33  landing 4")
+                const Sides &sides = g_sides[b.frame % std::size(g_sides)];
+                const Side &side = sides.side[p];
+                if (sides.frame == b.frame && side.shownAt && now - side.shownAt < kShownFor) {
+                    char jump[64];
+                    if (side.shownLeaving) {
+                        snprintf(jump, sizeof jump, "jump  startup %u  air %u  landing %u", side.shownLeaving, side.shownAir, side.shownLanding);
+                    } else {
+                        snprintf(jump, sizeof jump, "jump  air %u", side.shownAir);
+                    }
+                    out.push_back({p ? 0.97f : 0.03f, kFramesY - 0.065f, p ? 1 : -1, jump, 0xFFFFFFFFu});
+                }
                 const uint32_t shown = w[p ? kShown2 : kShown1], at = w[p ? kShownAt2 : kShownAt1];
                 if (!shown || now - at >= kShownFor) {
                     continue;
@@ -1315,39 +1421,44 @@ bool SecretOn() {
     return g_values && Value(*g_values, kSecret) > 0;
 }
 
+namespace {
+    // Boxes the game tests now, added to those it tested before in the frame. (Tested more than once, a fighter's and then
+    // each projectile's: every box any of the tests saw, an attack that landed at the first one included)
+    void KeepTested(Board &b, const std::vector<HitBox> &now) {
+        // (the board counts a frame as it ends: what is read after it, and in the next frame, is by the count then)
+        const uint64_t frame = b.frame + 1;
+        Tested &t = g_tested[frame % std::size(g_tested)];
+        if (t.frame != frame) {
+            t.frame = frame;
+            t.boxes = now;
+        } else {
+            for (const HitBox &one : now) {
+                const bool seen = std::any_of(t.boxes.begin(), t.boxes.end(), [&one](const HitBox &o) {
+                    return o.kind == one.kind && o.owner == one.owner && o.x0 == one.x0 && o.y0 == one.y0 && o.x1 == one.x1 && o.y1 == one.y1;
+                });
+                if (!seen) {
+                    t.boxes.push_back(one);
+                }
+            }
+        }
+        uint32_t *w = b.featureWords;
+        if (w[kTested] != static_cast<uint32_t>(frame + 1)) {
+            w[kTested] = static_cast<uint32_t>(frame + 1);
+            w[kTestedBits] = 0;
+        }
+        w[kTestedBits] |= TestedBits(t.boxes);
+    }
+} // namespace
+
 bool BoxesTested(M68K &c) {
     Board &b = static_cast<Board &>(c.bus);
     if (!g_facts.boxes || !Fighting(b)) {
         return false;
     }
-    // (the board counts a frame as it ends: what is read after it, and in the next frame, is by the count then)
-    const uint64_t frame = b.frame + 1;
-    Tested &t = g_tested[frame % std::size(g_tested)];
-    // (tested more than once in a frame, a fighter's and then each projectile's: every box any of the tests saw, an
-    // attack that landed at the first one included)
     static std::vector<HitBox> now;
     now.clear();
     g_facts.boxes(b, now);
-    if (t.frame != frame) {
-        t.frame = frame;
-        t.boxes = now;
-    } else {
-        for (const HitBox &one : now) {
-            const bool seen = std::any_of(t.boxes.begin(), t.boxes.end(), [&one](const HitBox &o) {
-                return o.kind == one.kind && o.owner == one.owner && o.x0 == one.x0 && o.y0 == one.y0 && o.x1 == one.x1 && o.y1 == one.y1;
-            });
-            if (!seen) {
-                t.boxes.push_back(one);
-            }
-        }
-    }
-    uint32_t *w = b.featureWords;
-    // (tested more than once in a frame: what any of the tests saw)
-    if (w[kTested] != static_cast<uint32_t>(frame + 1)) {
-        w[kTested] = static_cast<uint32_t>(frame + 1);
-        w[kTestedBits] = 0;
-    }
-    w[kTestedBits] |= TestedBits(t.boxes);
+    KeepTested(b, now);
     return false;
 }
 
@@ -1401,7 +1512,7 @@ namespace {
         if (k.pushBox && Byte(b, block + k.pushBox) != 0xFF) {
             ReadKofBox(k, b, block, k.pushBox, false, screenLeft, owner, out, HitBox::Push);
         }
-        if (k.throwBox && Byte(b, block + k.throwBoxId)) {
+        if (k.throwBox && Byte(b, block + k.throwBox)) {
             ReadKofBox(k, b, block, k.throwBox, false, screenLeft, owner, out, HitBox::Throw);
         }
         if (k.throwableBox && static_cast<int8_t>(Byte(b, block + k.throwableBox)) >= 0) {
@@ -1429,6 +1540,42 @@ void ReadKofBoxes(const KofBoxes &k, const Board &b, std::vector<HitBox> &out) {
         }
         ReadKofObject(k, b, block, true, left, out);
     }
+}
+
+bool KofThrowTested(const KofBoxes &k, M68K &c) {
+    Board &b = static_cast<Board &>(c.bus);
+    const uint32_t block = c.a[4];
+    if (!Fighting(b) || (block != k.player1 && block != k.player1 + k.playerSpace)) {
+        return false;
+    }
+    std::vector<HitBox> now;
+    ReadKofBox(k, b, block, k.throwBox, false, Word(b, k.screenLeft), (Byte(b, block + k.side) & k.sideBit) != 0 ? 1 : 0, now, HitBox::Throw);
+    KeepTested(b, now);
+    return false;
+}
+
+Act KofAct(const Board &b, uint32_t block) {
+    if (Byte(b, block + 0x1B0)) {
+        return Act::Hit; // (the game's own: reeling, the combo going on)
+    }
+    // (what the fighter may do now: bits for what it may start, 0F anything, 0 nothing; bit 0 a normal attack: with it the
+    // fighter can act, as pressing a button frame by frame shows. A move's last frames have only a special's cancel, a
+    // guard's last frames everything but walking)
+    if (Byte(b, block + 0xF4) & 1) {
+        return Act::Free;
+    }
+    // (bit 5 of +E3: another's attack has it, a guard; with bit 6, a hit or a throw, which +1B0 does not count)
+    const uint8_t held = Byte(b, block + 0xE3) & 0x60;
+    return held == 0x60 ? Act::Hit : held == 0x20 ? Act::Guard : Act::Busy;
+}
+
+Jump KofJump(const Board &b, uint32_t block) {
+    if (Word(b, block + 0x20) > 0) { // (the height above the ground)
+        return Jump::Air;
+    }
+    // (the action: 3 and 7 leaving the ground, straight up or to a side; 6 and A landing)
+    const int action = Word(b, block + 0x72);
+    return action == 3 || action == 7 ? Jump::Leaving : action == 6 || action == 0xA ? Jump::Landing : Jump::None;
 }
 
 unsigned KofBoxKinds(const KofBoxes &k) {
@@ -1486,7 +1633,7 @@ Game MakeGame(const Facts &facts) {
     if (facts.setLife) {
         add(kHealth, {"training_health", kTrainingPage, "Health refills",
                       "In a training session both fighters' life comes back after each combo (once a fighter is left alone for "
-                      "half a second), or is kept full all the time.",
+                      "half a second) and whenever half of it is gone, or is kept full all the time.",
                       0, {"After each combo", "Always full", "Off"}});
     }
     if (facts.fillPower) {
@@ -1508,7 +1655,8 @@ Game MakeGame(const Facts &facts) {
         add(kFrameData, {"training_frame_data", kTrainingPage, "Frame data",
                          "After each move: its startup (frames to its first frame out, that one counted), its active frames, its "
                          "recovery, and on a hit or a guard the advantage: how many frames sooner the attacker can act than the "
-                         "other (+), or later (-). Read from the game's own state, frame by frame.",
+                         "other (+), or later (-). After a jump: its frames in the air, and in some games those before it leaves the "
+                         "ground and as it lands. Read from the game's own state, frame by frame.",
                          0, {"On", "Off"}});
         add(kFrameMeter, {"training_frame_meter", kTrainingPage, "Frame meter",
                           "A row of cells for each fighter, a frame each: free to act (dark grey), a move's startup (green), its "
