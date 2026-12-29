@@ -1,4 +1,15 @@
-# Neogecomp
+# Neogecomp — HarmonyOS fork
+
+> **这是 HarmonyOS（鸿蒙）移植分支，不是上游仓库。**
+> 仓库为 [`hujinlong989/neogecomp-hmos`](https://github.com/hujinlong989/neogecomp-hmos)，上游是
+> [tmcleroy/neogecomp](https://github.com/tmcleroy/neogecomp)（macOS、Linux、Windows）。本分支在上面只多出 `ohos/`：
+> 一个侧载安装的 HAP，含 156 款游戏的启动器和触屏操作，Metal Slug 内置。实验性、个人维护。
+> 已在 HUAWEI Mate 70 Pro 优享版（HarmonyOS 7.0.0.130，API 26）上验证 Metal Slug 1/2、触屏按键和音频，59.2fps；
+> 其他机型、其余 154 款游戏尚未上机验证。详见 [HarmonyOS 移植](#harmonyos-sideload-port-鸿蒙侧载移植) 与
+> [`ohos/README.md`](ohos/README.md)。
+>
+> **This is the HarmonyOS port fork** (`hujinlong989/neogecomp-hmos`) of
+> [tmcleroy/neogecomp](https://github.com/tmcleroy/neogecomp); it adds `ohos/` only.
 
 **[Join me on Discord](https://discord.gg/cyVJBEgvbE)**
 
@@ -36,7 +47,9 @@ More of the advanced features of its sister project, [CPS-2 Recomp](https://gith
 to these games: stage select, alternative modes and more.
 
 **HarmonyOS (sideload, experimental):** one HAP with all 156 games and a launcher; Metal Slug is built in and the
-player's own sets are chosen in the system file picker. See [`ohos/README.md`](ohos/README.md).
+player's own sets are chosen in the system file picker. Verified on one phone so far (Mate 70 Pro 优享版, API 26:
+Metal Slug 1 and 2, touch controls, audio, 59.2fps); everything else is untested on hardware.
+See [the HarmonyOS section](#harmonyos-sideload-port-鸿蒙侧载移植) and [`ohos/README.md`](ohos/README.md).
 
 **[Get started →](#getting-started)**
 
@@ -371,6 +384,29 @@ The games' 68000 code and the BIOS, and the Z80 sound programs, are translated a
 ROM sets and compiled in; what the translation did not reach runs in an interpreter, and both give the same board
 state every frame. The board (the memory map, the video chip, the cartridges' chips, the calendar) is code written
 for this project; the YM2610 is Aaron Giles's [ymfm](https://github.com/aaronsgiles/ymfm).
+
+## HarmonyOS sideload port (鸿蒙侧载移植)
+
+This fork adds `ohos/`: one HAP with the facts of all 156 games, a launcher, touch controls (stick, buttons, Coin,
+Start, menu) and Metal Slug built in; any other game is imported from your own MAME ROM set in the system file picker.
+The board runs on the interpreters and the picture is drawn by GLES3. It is a personal sideload build, no game files
+are shipped, and the HAP is for your own device — never share one that carries ROM sets.
+
+### Testing status (测试情况)
+
+| Device | OS / ABI | What was tested |
+| --- | --- | --- |
+| HUAWEI Mate 70 Pro 优享版 (PLR-AL50) | HarmonyOS 7.0.0.130, API 26, arm64-v8a | `mslug` and `mslug2`; touch controls; audio (checked on the phone, nothing wrong heard); 59.2fps (60s: 3.4ms median, 3.7ms p95, 0/3553 frames over 16.9ms) |
+
+The launcher, ROM import, start game, menu, save/load and quit also run in the DevEco Studio 6.1.1 emulator, but
+emulator runs are not a substitute for a device: input mapping, GPU drivers and window handling can differ.
+
+Not yet verified: every other phone, foldable, tablet, 2-in-1 and TV; the other 154 games (each needs its own ROM set
+and a run); online play, replays, the training mode, cheats and shaders (online play is disabled in this build); gamepads
+(SDL's OpenHarmony backend has no gamepad support yet); and the audio of the latest 156-game build has not been
+re-listened. If you try it on another device, please open an issue with the model, OS version and what worked or broke.
+
+Requirements, build steps and the launcher's files: [`ohos/README.md`](ohos/README.md).
 
 ## Building from source
 
