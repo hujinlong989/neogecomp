@@ -31,6 +31,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/shmup.h"
 
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -242,6 +243,7 @@ const Game &ThisGame() {
         g.soundtrack.afterStopCmd = 0x07;
         g.soundtrack.noopCmd = 0x2A;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;
