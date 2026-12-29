@@ -265,7 +265,7 @@ const launcher::Description& the_description() {
 struct Target {
     const launcher::Description* about = nullptr;
     std::string id, name, folder_name, exe, genre, series, released, added, hardware, orientation, developer, mod_of, file_section = "game", video_section = "video"; // (folder_name: its folder's, a collection's game's)
-    bool version = false;
+    bool version = false, homebrew = false;
     std::string mod_author, mod_url;
     std::string cover_name;  // (CollectionGame::cover_name, or "")
     std::filesystem::path folder;
@@ -310,6 +310,7 @@ std::vector<Target> targets() {
             target.hardware = game.hardware ? game.hardware : "";
             target.orientation = game.orientation ? game.orientation : "";
             target.developer = game.developer ? game.developer : catalog_developer(target.id);
+            target.homebrew = game.homebrew;
             target.mod_of = game.mod_of ? game.mod_of : "";
             if (target.mod_of.empty() && game.version_of && *game.version_of) {
                 target.mod_of = game.version_of;  // (a version is kept with its game as a mod is)
@@ -969,6 +970,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
         slot->hardware = target.hardware;
         slot->orientation = target.orientation;
         slot->developer = target.developer;
+        slot->homebrew = target.homebrew;
         slot->mod_of = target.mod_of;
         slot->version = target.version;
         slot->mod_author = target.mod_author;
@@ -988,6 +990,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
             if (game->id == slot->mod_of) {
                 slot->series = game->series;
                 slot->genre = game->genre;
+                slot->homebrew = game->homebrew;
                 if (slot->developer.empty()) {
                     slot->developer = game->developer;  // (one with no catalog entry of its own)
                 }
@@ -1354,6 +1357,16 @@ std::vector<std::string> App::orientations() const {
     return list.size() > 1 ? list : std::vector<std::string>();
 }
 
+bool App::categories() const {
+    bool official = false, homebrew = false;
+    for (const auto& one : slots_) {
+        if (one->has_program()) {
+            (one->homebrew ? homebrew : official) = true;
+        }
+    }
+    return official && homebrew;
+}
+
 void App::know_filters() const {
     const std::string chosen = prefs_.get("games", "hardware");
     const std::vector<std::string> list = hardwares();
@@ -1361,6 +1374,8 @@ void App::know_filters() const {
     const std::string stood = prefs_.get("games", "orientation");
     const std::vector<std::string> ways = orientations();
     orientation_chosen_ = std::find(ways.begin(), ways.end(), stood) != ways.end() ? stood : std::string();
+    const std::string category = prefs_.get("games", "category");
+    category_chosen_ = (category == "official" || category == "homebrew") && categories() ? category : std::string();
     filters_known_ = true;  // (the hardware first: titled() below asks on_hardware())
     const bool any_checking = std::any_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); });
     installed_only_ = collection_ && prefs_.get("games", "installed_only") == "1" && (any_checking || !titled().empty());
@@ -1380,12 +1395,27 @@ std::string App::orientation_chosen() const {
     return orientation_chosen_;
 }
 
+std::string App::category_chosen() const {
+    if (!filters_known_) {
+        know_filters();
+    }
+    return category_chosen_;
+}
+
+void App::choose_category(const std::string& category) {
+    prefs_.set("games", "category", category);
+    forget_filters();
+    prefs_.save();
+    group_order();
+}
+
 bool App::on_hardware(size_t which) const {
     if (!filters_known_) {
         know_filters();
     }
     return (hardware_chosen_.empty() || slots_[which]->hardware == hardware_chosen_) &&
-           (orientation_chosen_.empty() || slots_[which]->orientation == orientation_chosen_);
+           (orientation_chosen_.empty() || slots_[which]->orientation == orientation_chosen_) &&
+           (category_chosen_.empty() || slots_[which]->homebrew == (category_chosen_ == "homebrew"));
 }
 
 bool App::installed_only() const {
@@ -6442,6 +6472,18 @@ void App::library_page(float width) {
                     prefs_.save();
                     group_order();
                 });
+            }
+        });
+    }
+    // The official releases or the homebrew only, where the collection has both
+    if (categories()) {
+        const std::vector<std::string> names = {Tr("All"), Tr("Official releases"), Tr("Homebrew")};
+        const std::string now = category_chosen();
+        int chosen = now == "official" ? 1 : now == "homebrew" ? 2 : 0;
+        inset_separator(width);
+        row(width, "Category", "List every game, or only the official releases or the homebrew (here and in the sidebar).", 190.0f, 36.0f, [&] {
+            if (ui::dropdown("##category", names, chosen, 190.0f)) {
+                keep_page([&] { choose_category(chosen == 1 ? "official" : chosen == 2 ? "homebrew" : ""); });
             }
         });
     }
