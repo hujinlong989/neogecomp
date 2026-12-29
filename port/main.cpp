@@ -2750,7 +2750,7 @@ int main(int argc, char **argv) {
                                      "The picture's size and place on the CRT, set on the CRT itself: a test grid in place of the "
                                      "game, the d-pad or the arrows moving it, the shoulders or Q and E making it narrower or wider "
                                      "(the mode's own timings, never scaled). Kept for every game on this computer. Only with the "
-                                     "CRT output on, on Windows."};
+                                     "CRT output on, on Windows or Linux (X11)."};
     // (Set up buttons: recomp-common's button_panel.h, drawn over the menu, which stays open; the panel is laid out as an AES
     // control panel's: the stick, then A B C D in one row)
     const recomp::MenuCommand buttonSetupRow{"Game", "Set up buttons",
@@ -4355,7 +4355,7 @@ int main(int argc, char **argv) {
                 if (recomp::sdl::SwitchresActive()) {
                     crtPictureAsked = true;
                 } else {
-                    menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows.");
+                    menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows or Linux (X11).");
                     return;
                 }
             } else if (chosen.id == sceneCommand + 2) {

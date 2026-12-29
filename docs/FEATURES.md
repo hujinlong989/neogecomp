@@ -175,8 +175,8 @@ The smaller things the README leaves out:
 - **Portable mode**: a `portable.txt` beside the launcher keeps every setting, save and replay in a `user` folder
   beside it, for a copy on a drive you carry.
 - **Updates**: the launcher says when a newer release is out and updates itself.
-- **CRT output on Windows** makes the CRT's mode as the game starts, with Switchres (as GroovyMAME does): CRT Emudriver
-  is all it needs, no modes to install. **CRT picture** (the Arcade monitor page, Windows) moves and sizes the picture on
+- **CRT output on Windows and Linux (X11)** makes the CRT's mode as the game starts, with Switchres (as GroovyMAME does): on Windows, CRT Emudriver
+  is all it needs, no modes to install. **CRT picture** (the Arcade monitor page, there too) moves and sizes the picture on
   the CRT with a test grid.
 - **Full screen as**: real full screen, or a borderless window over the whole screen.
 - **Readouts**: the input lag readout (how many frames a press takes to show, and the port's own time), an FPS
