@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The Mac download is smaller**: some 5% less for the same games.
+
 ## 1.2.0
 
 Twenty-four more games, 180 in all: eight new English translations (The Last Blade 1 and 2, five Samurai Shodowns and Quiz King of
