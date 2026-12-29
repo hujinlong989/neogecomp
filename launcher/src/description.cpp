@@ -258,7 +258,15 @@ launcher::Description describe_game(const char *config) {
     if (!cd.empty() || !ps2.empty()) {
         launcher::FolderChoice &folder = d.folders.back();
         folder.make_argument = "--soundtrack-from-disc";
-        if (ps2.empty()) {
+        // (another console's version, its music audio tracks too: game.cfg's cd_soundtrack_system)
+        const std::string system = get("cd_soundtrack_system");
+        if (ps2.empty() && !system.empty()) {
+            folder.make_button = keep("From a " + system + " disc…");
+            folder.make_folder = keep(system + " soundtrack");
+            folder.make_filter = {keep(system + " disc (cue, chd, zip)"), "cue;chd;zip;7z"};
+            folder.make_detail = keep("Or make it the " + system + " version's arranged music, from your own disc of it (" + cd +
+                                      ": its .cue, .chd or a .zip of them). The disc is only read; after, it isn't needed.");
+        } else if (ps2.empty()) {
             folder.make_button = "From a Neo Geo CD…";
             folder.make_folder = "Neo Geo CD soundtrack";
             folder.make_filter = {"Neo Geo CD disc (cue, chd, zip)", "cue;chd;zip;7z"};

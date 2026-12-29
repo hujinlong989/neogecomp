@@ -11,6 +11,8 @@
 // at one loudness (CdSoundtrack::Join). The game then plays the CD's music where the cartridge's would be, started,
 // looped and faded by the game itself, with the board's sound effects and voices. The disc is only read.
 //
+// A Sega Saturn version whose music is audio tracks too (Metal Slug's) is read the same way (CdSoundtrack::system).
+//
 // The launcher's "From a Neo Geo CD…" (the game's page, under Sound) runs the game with --soundtrack-from-disc.
 #pragma once
 

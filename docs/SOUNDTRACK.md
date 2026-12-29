@@ -89,4 +89,10 @@ about 160 seconds. The PlayStation 2's are whole, up to five and a half minutes 
 to '97 are at 24 kHz, so they sound duller. The other games' are at 48 kHz. The last disc you choose is the one that plays: to
 keep both, copy the `Disc soundtrack` folder elsewhere before you make the other, and pick between them with **Choose…**.
 
+## Metal Slug's Sega Saturn soundtrack, from your own disc
+
+**Metal Slug** can take its arranged music from the Japanese Sega Saturn disc, the ending's songs too. On its page, under
+Sound, choose **From a Sega Saturn disc…** and give it your dump: a `.cue` with its `.bin`, a `.zip` or `.7z` holding them,
+or a `.chd`. It works as the Neo Geo CD's does. Game Over's music isn't on the disc, so the board plays it.
+
 No music is included, and this project can't help you get any: use files you made from discs you own.

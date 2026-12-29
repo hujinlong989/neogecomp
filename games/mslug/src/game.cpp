@@ -35,6 +35,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
 #include "planes.h"
+#include "saturn.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -640,6 +641,7 @@ const Game &ThisGame() {
         // (its sound program's table at 815F has 13 pieces of music, commands 20 to 2C, and then other data)
         g.soundtrack = {Soundtrack::Driver::Nazca, 0x0084, 0, 0, 0x2D, 0x06, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Sega Saturn version's disc)
         return g;
     }();
     return game;
