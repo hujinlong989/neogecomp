@@ -63,11 +63,24 @@ with (the script stops if there is none), the downloads, how to install on each 
                                  # update-<system>.txt manifests, in build/release/
    ```
 
-4. **Try each download** before anyone else does: unpack it somewhere else, start the launcher, choose the ROM
+4. **Run the release's checks** with the games themselves, which CI cannot, on a machine that runs one of the downloads
+   and has every ROM set:
+
+   ```sh
+   ROMS=folder tools/release/checks.sh build/release/Neogecomp-linux-x86_64.tar.gz    # or the macOS zip, on a Mac
+   ```
+
+   Translated code against the interpreters, every program started with its ROM set, and online matches and match replays
+   of a few games (the script's first lines say more). Run it in **another copy of the tree** than the one being built
+   from, as it may translate again. `CODE="kof98 garou"` looks only at the code of the games the release adds or changes;
+   with none named it is every game whose code, or the machine it runs on, changed since it last passed on that computer.
+   For 1.2.0, with 6 processors, 18 games' code took an hour and a half and the rest 18 minutes. Publish only after
+   `checks: ok`.
+5. **Try each download** before anyone else does: unpack it somewhere else, start the launcher, choose the ROM
    folder, play a game of each cartridge kind (a plain one, Garou, KOF '98, KOF 2002 or Matrimelee) with a gamepad
    and with the keyboard (the picture, the sound, a save state, the training tools, an online match). macOS on a Mac,
    the Linux one on a Steam Deck or Steam Machine, the Windows one on a Windows PC.
-5. **Upload and publish:**
+6. **Upload and publish:**
 
    ```sh
    cd build/release
@@ -77,7 +90,7 @@ with (the script stops if there is none), the downloads, how to install on each 
    gh release edit "v$(cat ../../VERSION)" --draft=false
    ```
 
-6. Add an empty "Unreleased" section to `CHANGELOG.md` for what comes next.
+7. Add an empty "Unreleased" section to `CHANGELOG.md` for what comes next.
 
 ## If something is wrong after publishing
 
