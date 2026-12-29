@@ -156,6 +156,14 @@ public:
         // `only`: the sprites from this one on are in front of the fighters, drawn into frontPicture and not the picture
         int frontFrom = 0;
         std::vector<uint32_t> frontPicture;
+        // What the game does to its own stage for a flash, done to the one shown for it: taken off, so that the backdrop's
+        // colour is seen (`gone`), or its colours made others (`tinted`: each of red, green and blue by its own table)
+        bool gone = false, tinted = false;
+        uint8_t tint[3][256] = {};
+        uint32_t Tinted(uint32_t c) const {
+            return !tinted ? c : (c & 0xFF000000u) | static_cast<uint32_t>(tint[2][c >> 16 & 255]) << 16 |
+                                     static_cast<uint32_t>(tint[1][c >> 8 & 255]) << 8 | tint[0][c & 255];
+        }
         // Called as the picture's first line is about to be shown: `behind` and the rest are to be right by then
         void (*ready)(void *of) = nullptr;
         void *of = nullptr;

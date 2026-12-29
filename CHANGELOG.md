@@ -5,6 +5,8 @@
 - **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the
   match's code at the bottom of the screen. They come into your game as it is and press Start to challenge you; when they
   leave, you play on, still hosting. On unless you switch it off, under Host a match on the Online page.
+- **Flashes on another game's stage**: the white, black or red flash of a super move or a heavy blow is there again when you
+  fight on a stage from another game, as on the game's own.
 - **Metal Slug's Sega Saturn soundtrack**: From a Sega Saturn disc (the game's page, under Sound) makes the arranged music, the
   ending's songs too, from your own disc ([how](docs/SOUNDTRACK.md)).
 - **The Mac download is smaller**: some 5% less for the same games.
