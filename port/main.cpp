@@ -4794,7 +4794,9 @@ int main(int argc, char **argv) {
     // comes it becomes `net`, and after the match the player's game goes on alone, their features as they were)
     std::unique_ptr<port::Netplay> waitingHost;
     port::Netplay::Settings hostSettings;
-    bool hostedFromMenu = false;
+    bool hostedFromMenu = false; // (or with --net-arcade)
+    bool ownMode = false;        // (the board was last made anew for a mode of the game's own: Game::command, beginNow)
+    bool joinedGame = false;     // (--net-arcade: this match goes on from the host's game)
     std::vector<int> ownFeatures;
     std::string hostNote;
     uint64_t hostNoteUntil = 0;
@@ -5223,11 +5225,15 @@ int main(int argc, char **argv) {
         hw.ToolsLost();
         return true;
     };
-    // (someone has come to a match hosted from the menu: it begins from the board's reset, as one hosted from the
-    // launcher does)
+    // (someone has come to a match hosted while playing: it begins from the board's reset, as one hosted from the
+    // launcher does; or, with --net-arcade, from the game as it is, unless that is no plain arcade game: a mode or a
+    // training session, a home console's board, a replay)
     netGame.coming = [&]() {
+        joinedGame = false;
         if (waitingHost) {
-            fprintf(stderr, "online: someone joined: the match starts from the board's reset\n");
+            joinedGame = hostSettings.arcade && !ownMode && !board->aes && !replayRun.playing && !(ThisGame().inTraining && ThisGame().inTraining(*board)) &&
+                         !(ThisGame().noCheats && ThisGame().noCheats(*board));
+            fprintf(stderr, "online: someone joined: the match %s\n", joinedGame ? "goes on from the host's game" : "starts from the board's reset");
             if (replayRun.playing) {
                 replayStop(false); // (the match is made from the player's board and features, not the replay's)
             }
@@ -5244,8 +5250,25 @@ int main(int argc, char **argv) {
             hostedFromMenu = true;
             setHostRow(false);
         }
-        resetBoard(true);
+        if (!joinedGame) {
+            resetBoard(true);
+            ownMode = false;
+            return;
+        }
+        if (!aheadKept.frames.empty()) {
+            hw.NetBack(aheadKept.frames.front().place); // (the board back from run-ahead's frames to the game's own)
+        }
+        aheadForget();
+        hw.ToolsLost();
+        lag.look = 0;
+        replayRun.lost = true; // (one being recorded ends here, as at a reset)
     };
+    // (each player's mode as the Neo Geo BIOS keeps it, while a game is played: matchModes)
+    auto playerIn = [&](int player) {
+        const uint8_t mode = board->ram[0xFDB6 + player];
+        return board->ram[0xFDAF] == 2 && (mode == 1 || mode == 2);
+    };
+    netGame.hostIn = [&]() { return !joinedGame ? 0 : playerIn(0) ? 1 : playerIn(1) ? 2 : 0; };
     // (Reset game, either player's, from the match's menu: both sides at the same frame, from the same board made anew and
     // run to the title as a match begins; Netplay::AskReset)
     // A training session (the host's, kResetTraining) is such a reset whose board is a session's, run on unseen to the
@@ -5439,7 +5462,9 @@ int main(int argc, char **argv) {
     };
     if (online.wanted) {
         online.net.set = online.net.hosting ? setLabel() : "";
-        netBegin(online.net);
+        if (!online.net.hosting || !online.net.arcade) {
+            netBegin(online.net);
+        }
     }
     // The player's own name for the lobby: --net-name's, else the launcher's Online page's (its launcher.ini, beside
     // settings.ini or a folder up, in a collection)
@@ -5497,6 +5522,7 @@ int main(int argc, char **argv) {
         port::Netplay::Settings settings = online.net;
         settings.hosting = true;
         settings.solo = true;
+        settings.arcade = false;
         settings.address.clear();
         settings.name = launcherName();
         settings.listed = !settings.name.empty();
@@ -5510,6 +5536,15 @@ int main(int argc, char **argv) {
             fprintf(stderr, "online: hosting from the menu; playing alone until someone joins\n");
         }
     };
+    if (online.wanted && online.net.hosting && online.net.arcade) {
+        // (Arcade while waiting: hosting from the start, as the menu's row does, the match in the game as it is then)
+        port::Netplay::Settings settings = online.net;
+        settings.solo = true;
+        startHosting(settings);
+        if (waitingHost) {
+            fprintf(stderr, "online: playing alone until someone joins\n");
+        }
+    }
     // After a match hosted from the menu (or the wait for its player given up): the player's game alone again, as the
     // match left it, with their own features; still hosted with the same code if the other player left or dropped
     auto backToSolo = [&](bool stillHosting) {
@@ -5547,6 +5582,21 @@ int main(int argc, char **argv) {
         } else {
             setHostRow(false);
         }
+    };
+    // (the settings to join the match `code` with, in place of hosting this side's own)
+    auto joinCrossed = [&](const std::string &code) {
+        port::Netplay::Settings joining = online.net;
+        joining.hosting = joining.arcade = false;
+        joining.address = code;
+        joining.invite.clear();
+        joining.from.clear();
+        joining.inviteName.clear();
+        joining.set.clear();
+        joining.listed = false;
+        joining.spectators = false;
+        joining.renewCode.clear();
+        joining.renewSecret.clear();
+        return joining;
     };
     // While no match is on (waiting, or after one has ended): the wait, the code, or why it ended, on black
     auto netWaitScreen = [&]() {
@@ -6565,12 +6615,14 @@ int main(int argc, char **argv) {
         if (replayRun.playing && !netOn && (beginWanted || gameCommandWanted >= 0 || resetWanted)) {
             replayStop(false); // (the new board is made from the player's, with their EEPROM, flash and features, not the replay's)
         }
+        bool ownModeWanted = false;
         if (beginWanted && !netOn) {
             if (ThisGame().command) {
                 ThisGame().command(-1); // (the game itself at the stage: no mode)
             }
             ThisGame().beginNow(); // (the board made anew is run on unseen to the stage: Game::unseen)
             resetWanted = true;
+            ownModeWanted = true;
         }
         beginWanted = false;
         // (a choice the game's tools changed themselves: the model viewer's animation, stepped through with the stick)
@@ -6586,6 +6638,7 @@ int main(int argc, char **argv) {
             gameCommandWanted = -1;
         }
         if (gameCommandWanted >= 0 && !netOn) {
+            ownModeWanted = true;
             ThisGame().command(gameCommandWanted); // (an alternative mode begun: the board made anew is run to it)
             commandOnMvs = ThisGame().commandOnMvs && ThisGame().commandOnMvs(gameCommandWanted);
             if (ThisGame().commandValues) {
@@ -6614,6 +6667,7 @@ int main(int argc, char **argv) {
             controls.testFrames = 0; // (a press still under way is not the new board's)
             resetBoard(commandOnMvs);
             commandOnMvs = false;
+            ownMode = ownModeWanted;
         }
         if (exportAt && frameCount == exportAt && hasPictures) {
             wantExport();
@@ -6628,7 +6682,18 @@ int main(int argc, char **argv) {
         if (waitingHost) {
             std::string why;
             port::Netplay *host = waitingHost.get();
-            if (host->Waiting(netGame, why) < 0 && waitingHost.get() == host) {
+            const int state = host->Waiting(netGame, why);
+            if (state == 0 && waitingHost.get() == host && !host->Crossed().empty()) {
+                // (the invited player had invited this one too: their match joined, as below, from the board's reset)
+                online.net = joinCrossed(host->Crossed());
+                stopHosting();
+                menu.Close();
+                stop(false);
+                resetBoard(true); // (none of the play so far, nor run-ahead's frames, is the match's)
+                netBegin(online.net);
+                continue;
+            }
+            if (state < 0 && waitingHost.get() == host) {
                 fprintf(stderr, "online: stopped hosting: %s\n", why.c_str());
                 hostNote = "STOPPED HOSTING: " + why;
                 hostNoteUntil = tick + 300;
@@ -6654,18 +6719,7 @@ int main(int argc, char **argv) {
             if (state == 0 && net->Hosting() && !net->Crossed().empty() && !net->Found()) {
                 // (the invited player had invited this one to the same game at about the same moment: their match joined,
                 // this one let go, so that the two don't both wait for the other)
-                port::Netplay::Settings joining = online.net;
-                joining.hosting = false;
-                joining.address = net->Crossed();
-                joining.invite.clear();
-                joining.from.clear();
-                joining.inviteName.clear();
-                joining.set.clear();
-                joining.listed = false;
-                joining.spectators = false;
-                joining.renewCode.clear();
-                joining.renewSecret.clear();
-                online.net = joining;
+                online.net = joinCrossed(net->Crossed());
                 net.reset(); // (the socket closed, and the service's question about the code no longer asked)
                 netBegin(online.net);
                 continue;
@@ -6688,7 +6742,12 @@ int main(int argc, char **argv) {
                     localIn = true; // (a viewer has the host's game as it is: no boot to run, and no one to start)
                 } else {
                     bootUnseen(net.get()); // (straight to the title, as the host has it: both sides alike)
-                    localIn = false;
+                    localIn = playerIn(net->Local()); // (the host, playing while it waited)
+                }
+                if (joinedGame) {
+                    netScreen.Told((net->Name(1 - net->Local()).empty() ? "A challenger" : net->Name(1 - net->Local())) + " joined your game", tick);
+                    fprintf(stderr, "online: the match goes on from the board's frame %llu, the host %s\n",
+                            static_cast<unsigned long long>(board->frame), localIn ? "playing" : "not in a game");
                 }
                 frameCount = 0;
                 // (this player wanted a side and hasn't it: the other wanted it too, and the host picked at random)
@@ -7659,6 +7718,12 @@ int main(int argc, char **argv) {
             // (hosting from the menu, the game the player's own meanwhile: the match's code to give; or why it stopped)
             if (waitingHost) {
                 const std::string &code = waitingHost->code;
+                if (hostSettings.arcade) {
+                    static const char *const kDots[] = {"   ", ".  ", ".. ", "..."};
+                    hud.Text(0.5f, 0.915f, 0,
+                             waitingHost->Invited().empty() ? std::string("WAITING FOR A CHALLENGER") + kDots[(tick / 30) % 4]
+                                                            : port::OnlineScreen::InvitationLine(*waitingHost));
+                }
                 hud.Text(0.5f, 0.955f, 0,
                          code.empty() ? "HOSTING  UDP PORT " + std::to_string(hostSettings.port)
                                       : "HOSTING  CODE " + code + (waitingHost->Listed() ? "  IN THE LOBBY" : ""),

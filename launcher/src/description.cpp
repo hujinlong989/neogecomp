@@ -294,6 +294,8 @@ launcher::Description describe_game(const char *config) {
     d.online.room = keep(std::string(port::Netplay::kService) + "/v1/room");
     d.online.room_protocol = port::Netplay::kLobbyProtocol;
     d.online.game = keep(get("id"));
+    d.online.arcade_argument = "--net-arcade"; // (the host plays alone until the other player comes into the game: port/main.cpp)
+    d.online.arcade_default = true;
     d.online.delay_argument = "--net-delay"; // (each player's own, hosting or joining: told to the other side, port/netplay.cpp)
     d.online.delay_own = true;
 #ifdef RECOMP_LAUNCHER_SPECTATORS

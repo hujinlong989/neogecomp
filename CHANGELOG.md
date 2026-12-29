@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the
+  match's code at the bottom of the screen. They come into your game as it is and press Start to challenge you; when they
+  leave, you play on, still hosting. On unless you switch it off, under Host a match on the Online page.
 - **The Mac download is smaller**: some 5% less for the same games.
 
 ## 1.2.0
