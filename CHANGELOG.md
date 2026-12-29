@@ -11,8 +11,8 @@
   fight on a stage from another game, as on the game's own.
 - **Metal Slug's Sega Saturn soundtrack**: From a Sega Saturn disc (the game's page, under Sound) makes the arranged music, the
   ending's songs too, from your own disc ([how](docs/SOUNDTRACK.md)).
-- **The King of Fighters '98's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
-  soundtrack from your own disc.
+- **The Neo Geo CD soundtracks of The King of Fighters '98 and Pulstar**: From a Neo Geo CD (the game's page, under Sound) makes
+  the arranged soundtrack from your own disc.
 - **The Mac download is smaller**: some 5% less for the same games.
 
 ## 1.2.0
