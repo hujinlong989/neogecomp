@@ -281,8 +281,8 @@ are on the in-game menu's **Cheats** tab, to switch on and off as you play. Neve
 Two players on two machines with **rollback** netcode. Any mix of macOS, Linux, the Steam Deck and Windows can play
 each other.
 
-- **Host** a match from the launcher's **Online** page, or from the game you're playing (its menu's **Online** tab: you
-  play on until someone joins), and give the other player its **code**. With a name set, the match is listed in the
+- **Host** a match from the launcher's **Online** page, or from the game you're playing (its menu's **Online** tab): you
+  play arcade until someone joins. Give the other player its **code**. With a name set, the match is listed in the
   **lobby** too, where anyone can **Join** it.
 - The **waiting room** lists the players whose Online page is open: **Invite** one to a match in any game, and they
   **Accept** from their launcher.

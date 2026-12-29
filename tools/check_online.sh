@@ -14,6 +14,8 @@
 #   HOSTEXTRA='...'  more options for the host's copy only (--features autofire_1=1, say: each player's own)
 #   HOSTMENU=1   the host hosts as the in-game menu's Host a match does (at frame 60, playing alone until the other
 #                copy joins; the game then made anew for the match) instead of --host
+#   ARCADE=45    the host plays alone while it waits (--net-arcade) and the other copy joins its game that many seconds
+#                later (from START the host presses Start and plays, so give it time to get there)
 #   LOG=1        every confirmed frame's controls and hash, each side's, into work/GAME/online/*-controls.txt (where two
 #                games part: the first line that differs)
 #   BUILDS=build  the folder of each game's program, BUILDS/<id>/<id>
@@ -58,6 +60,7 @@ for g in $GAMES; do
     log1=${LOG:+--net-log $out/host-controls.txt}; log2=${LOG:+--net-log $out/join-controls.txt}
     hosting="--host $PORT"; wait=1
     [ -n "$HOSTMENU" ] && hosting="--net-menu-host 60 --net-port $PORT" && wait=3
+    [ -n "$ARCADE" ] && hosting="--host $PORT --net-arcade" && wait=$ARCADE
     locked sh -c "
         NEOGECOMP_HIDDEN_WINDOW=1 '$BUILDS/$g/$g' --roms '$set_' --mute --frames $FRAMES $hosting --net-service off --net-delay $DELAY \
             --net-name HOST $fake $log1 $EXTRA $HOSTEXTRA --net-hashes $out/host.txt $a > $out/host.log 2>&1 &

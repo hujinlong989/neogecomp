@@ -34,6 +34,7 @@ struct FnGame : NetGame {
     std::function<void(std::vector<uint8_t> &)> keep;
     std::function<bool(const std::vector<uint8_t> &)> putBack;
     std::function<void()> coming;
+    std::function<int()> hostIn;
     std::function<void(int)> reset;
     std::function<void(int)> keepAt, back, drop;
     std::function<void()> keepEarly, backEarly;
@@ -52,6 +53,7 @@ struct FnGame : NetGame {
     void KeepState(std::vector<uint8_t> &out) override { keep(out); }
     bool PutBackState(const std::vector<uint8_t> &in) override { return putBack(in); }
     void MatchComing() override { coming(); }
+    int HostIn() const override { return hostIn ? hostIn() : 0; }
     void Reset(int kind) override { reset(kind); }
     int Feature(size_t index) const override { return index < features->size() ? (*features)[index] : 0; }
     void SetFeatureForNow(size_t index, int value) override {
@@ -121,6 +123,8 @@ struct OnlineOptions {
             net.address = next();
         } else if (a == "--net-spectators") {
             net.spectators = true; // (hosting: viewers may watch the match)
+        } else if (a == "--net-arcade") {
+            net.arcade = true; // (hosting: the game played alone until the other player comes into it)
         } else if (a == "--net-list") {
             net.listed = true;
         } else if (a == "--net-name") {
@@ -747,6 +751,12 @@ private:
 
 public:
     // While no match is on: what is being waited for, the match's code to give, or why the match ended
+    // (hosting, --net-invite) what came of the invitation
+    static std::string InvitationLine(const Netplay &net) {
+        return net.Invitation() == "declined" ? net.Invited() + " declined"
+               : net.Invitation() == "away"   ? net.Invited() + " couldn't be invited"
+                                              : "Invited " + net.Invited();
+    }
     void Wait(Hud &hud, Netplay *net, const std::string &ended, uint64_t tick) {
         static const char *const kDots[] = {"", ".", "..", "..."};
         if (!ended.empty()) {
@@ -769,9 +779,7 @@ public:
             }
             if (!net->Invited().empty()) {
                 hud.Text(0.5f, 0.60f, 0,
-                         net->Invitation() == "declined" ? net->Invited() + " declined"
-                         : net->Invitation() == "away"   ? net->Invited() + " couldn't be invited"
-                                                         : "Invited " + net->Invited());
+                         InvitationLine(*net));
             }
         }
         hud.Text(0.5f, 0.70f, 0, "ESC: GIVE UP", 0xFFB0B0B0u);
