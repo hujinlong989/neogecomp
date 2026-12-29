@@ -166,7 +166,7 @@ include(port/libchdr.cmake)
 include(port/vorbis.cmake)
 # (online play: port/netplay.cpp, with the launcher's own way of finding this machine's addresses and starting curl;
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
-# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
+# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows and Linux,
 # downloaded: recomp-common/switchres.cmake)
 set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/view3d.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/ogg_writer.cpp
     port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/content.cpp

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the board's exact rate as it starts, as on
+  Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
 - **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the
   match's code at the bottom of the screen. They come into your game as it is and press Start to challenge you; when they
   leave, you play on, still hosting. On unless you switch it off, under Host a match on the Online page.
