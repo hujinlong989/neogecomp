@@ -983,7 +983,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "%s\n", error.c_str());
             return 1;
         }
-        printf("Made the %s soundtrack in %s\n", isPs2 ? "PlayStation 2" : "Neo Geo CD", cdFolder.c_str());
+        printf("Made the %s soundtrack in %s\n", isPs2 ? "PlayStation 2" : cd.system, cdFolder.c_str());
         return 0;
     }
     guest::SetsIn(romFolder);
