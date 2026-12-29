@@ -151,11 +151,12 @@ build_programs() {
         -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null || return 1
     cmake --build "$build/launcher" --target launcher
 }
-# Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3)
+# Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3; LEAN=1:
+# moved there, not copied)
 copy_programs() {
     cp "$1/launcher/$EXE-launcher$3" "$2/"
     for game in $GAMES; do
-        cp "$1/game-$game/$game$3" "$2/"
+        if [ "${LEAN:-}" = 1 ]; then mv "$1/game-$game/$game$3" "$2/"; else cp "$1/game-$game/$game$3" "$2/"; fi
     done
 }
 check_archive() { # the archive
