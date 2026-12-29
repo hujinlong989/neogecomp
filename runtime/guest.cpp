@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdlib>
 #include <filesystem>
@@ -344,9 +345,137 @@ namespace {
         uint32_t random = 0x9E3779B9;
     } g;
     struct Checked {
-        uint64_t shown = 0, off = 0, blank = 0;
+        uint64_t shown = 0, off = 0, blank = 0, gone = 0, tinted = 0;
         int most = 0, run = 0, longest = 0, mostDown = 0;
     } g_check;
+
+    // What the game does to its own stage, which is not on show (NeoVideo::Stage::gone and tinted): how much of the picture it
+    // covers, and its palettes against what they are when nothing happens, learnt as the fight goes on
+    struct HostStage {
+        static constexpr int kPicture = NeoVideo::kWidth * NeoVideo::kHeight;
+        static constexpr int kSettled = 20; // (frames a palette stays the same before it is taken for the usual one ...)
+        static constexpr int kChanged = 300; // (... and another in its place: longer than any flash, a stage at dusk say)
+        struct Palette {
+            uint16_t usual[16], last[16];
+            int held;
+            bool seen, settled;
+        };
+        Palette palettes[256] = {};
+        int area[256] = {}; // (the picture's pixels under each palette's tiles, seen or not)
+        int covered = 0, most = 0;
+
+        void Look(const Board &b) {
+            std::fill(std::begin(area), std::end(area), 0);
+            covered = 0;
+            const uint16_t *v = b.video.s.vram;
+            int x = 0, y = 0, rows = 0, tall = 0, wide = 0;
+            for (int n = 1; n < 381; n++) {
+                const uint16_t scb2 = v[0x8000 + n], scb3 = v[0x8200 + n];
+                if (scb3 & 0x40) {
+                    x += wide;
+                } else {
+                    x = v[0x8400 + n] >> 7;
+                    y = 496 - (scb3 >> 7);
+                    rows = std::min(scb3 & 0x3F, 32);
+                    tall = std::max(1, ((scb2 & 0xFF) + 1) / 16);
+                }
+                wide = (scb2 >> 8 & 15) + 1;
+                const int across = Within(x, wide, NeoVideo::kWidth);
+                for (int row = 0; across && row < rows; row++) {
+                    const uint8_t palette = static_cast<uint8_t>(v[n * 64 + row * 2 + 1] >> 8);
+                    if (const int down = Within(y + row * tall, tall, NeoVideo::kHeight); down && g_host.stages->scenery(n, palette)) {
+                        area[palette] += across * down;
+                        covered += across * down;
+                    }
+                }
+            }
+        }
+        // (how much of `size` from `at` on, in the hardware's 512 around, is in the picture)
+        static int Within(int at, int size, int picture) {
+            at &= 511;
+            at -= at >= 512 - 16 ? 512 : 0;
+            return std::max(0, std::min(picture, at + size) - std::max(0, at));
+        }
+        // Once for each new frame of the game's
+        void Learn(const Board &b) {
+            Look(b);
+            most = std::max(most, covered);
+            const uint16_t *now = b.video.s.palette[b.video.s.paletteBank];
+            for (int n = 0; n < 256; n++) {
+                if (!area[n]) {
+                    continue;
+                }
+                Palette &p = palettes[n];
+                const uint16_t *c = now + n * 16;
+                p.held = p.seen && std::equal(c + 1, c + 16, p.last + 1) ? p.held + 1 : 0;
+                p.seen = true;
+                std::copy_n(c, 16, p.last);
+                if (p.held >= (p.settled ? kChanged : kSettled)) {
+                    p.settled = true;
+                    std::copy_n(c, 16, p.usual);
+                }
+            }
+        }
+        // For the picture about to be shown
+        void Judge(const Board &b, NeoVideo::Stage &s) {
+            Look(b);
+            s.gone = most >= kPicture / 2 && covered < kPicture / 20;
+            s.tinted = !s.gone && Tint(b.video.s.palette[b.video.s.paletteBank], s.tint);
+        }
+
+    private:
+        static float Level(uint16_t c, int part) {
+            return static_cast<float>(((c >> (8 - 4 * part)) & 15) << 1 | ((c >> (14 - part)) & 1));
+        }
+        // As NeoVideo::Repaint has a palette's fade or flash, of the whole stage: one scale for red, green and blue and something
+        // added to each, the best by least squares. Not where only some of it changed (lights, water), or it is no such change
+        bool Tint(const uint16_t *now, uint8_t (&tint)[3][256]) const {
+            int known = 0, changed = 0;
+            for (int n = 0; n < 256; n++) {
+                if (area[n] && palettes[n].settled) {
+                    known += area[n];
+                    changed += std::equal(now + n * 16 + 1, now + n * 16 + 16, palettes[n].usual + 1) ? 0 : area[n];
+                }
+            }
+            if (known * 5 < covered * 2 || changed * 5 < known * 3 || !known) {
+                return false;
+            }
+            const auto each = [&](auto what) {
+                for (int n = 0; n < 256; n++) {
+                    for (int k = 1; k < 16 && area[n] && palettes[n].settled; k++) {
+                        for (int part = 0; part < 3; part++) {
+                            what(part, Level(palettes[n].usual[k], part), Level(now[n * 16 + k], part), static_cast<float>(area[n]) / static_cast<float>(known) / 15);
+                        }
+                    }
+                }
+            };
+            float usual[3] = {}, is[3] = {}, both = 0, square = 0, off = 0, moved = 0;
+            each([&](int part, float u, float i, float weight) {
+                usual[part] += u * weight;
+                is[part] += i * weight;
+            });
+            each([&](int part, float u, float i, float weight) {
+                both += (u - usual[part]) * (i - is[part]) * weight;
+                square += (u - usual[part]) * (u - usual[part]) * weight;
+            });
+            const float scale = square > 0 ? std::clamp(both / square, -1.0f, 2.0f) : 0;
+            const auto made = [&](int part, float level) { return std::clamp(is[part] + scale * (level - usual[part]), 0.0f, 31.0f); };
+            each([&](int part, float u, float i, float weight) {
+                off += std::abs(made(part, u) - i) * weight / 3;
+                moved += std::abs(i - u) * weight / 3;
+            });
+            constexpr float kFar = 2.5f, kLittle = 1.5f; // (levels, of 32)
+            if (off > kFar || moved < kLittle) {
+                return false;
+            }
+            for (int part = 0; part < 3; part++) {
+                for (int c = 0; c < 256; c++) {
+                    tint[part][c] = static_cast<uint8_t>(made(part, static_cast<float>(c) * 31 / 255) * 255 / 31 + 0.5f);
+                }
+            }
+            return true;
+        }
+    } g_hostStage;
 
     int Value(const std::vector<int> &values, size_t at) {
         return at < values.size() ? values[at] : 0;
@@ -423,6 +552,7 @@ namespace {
         NeoVideo::Stage &s = b.video.stage;
         s.behind = from.widePicture.data();
         s.front = from.stage.frontPicture.data();
+        g_hostStage.Judge(b, s);
         // (the pixel of the guest's wide picture that is to be at the left of the game's: where the camera should be against
         // where it is, as far as the picture has more to show at its sides)
         // (a wide picture has none to spare: a few pixels of the edge again, while the other camera catches up)
@@ -449,6 +579,11 @@ namespace {
                         g.camera.x, g.camera.left, g.camera.right, g.camera.up, r.before.x, r.before.left, r.before.right, r.before.up, wanted + NeoVideo::kMargin, s.across, s.down);
             }
             g_check.shown++;
+            g_check.gone += s.gone;
+            g_check.tinted += s.tinted;
+            if (log && (s.gone || s.tinted)) {
+                fprintf(stderr, "stage: frame %llu %s\n", static_cast<unsigned long long>(b.frame), s.gone ? "gone" : "tinted");
+            }
             g_check.off += off > kStep;
             g_check.most = std::max(g_check.most, off);
             g_check.run = off > 2 * kStep ? g_check.run + 1 : 0;
@@ -648,6 +783,10 @@ void BeforeFrame(Board &b, const std::vector<int> &values, bool fighting) {
     const bool again = g.shown && (Looking() || (b.frame <= g.frame && b.frame + 16 > g.frame));
     g.again = again && !Looking() ? g.again + 1 : 0;
     if (!again || g.again > 32) {
+        if (!g.shown || b.frame != g.frame + 1) { // (another fight, or a state loaded)
+            g_hostStage = {};
+        }
+        g_hostStage.Learn(b);
         const Stages &there = *g_known[static_cast<size_t>(r.game)].facts.stages;
         g.frame = b.frame;
         g.again = 0;
@@ -705,9 +844,10 @@ void Check(bool on) {
 }
 bool Report(FILE *out) {
     fprintf(out, "stage check: %llu frames of another game's stage shown, its camera off in %llu (by %d at most; more than %d for %d frames together), "
-                 "blank in %llu, moved down by %d at most\n",
+                 "blank in %llu, moved down by %d at most; flashes: taken off in %llu, in other colours in %llu\n",
             static_cast<unsigned long long>(g_check.shown), static_cast<unsigned long long>(g_check.off), g_check.most, 2 * kStep, g_check.longest,
-            static_cast<unsigned long long>(g_check.blank), g_check.mostDown);
+            static_cast<unsigned long long>(g_check.blank), g_check.mostDown, static_cast<unsigned long long>(g_check.gone),
+            static_cast<unsigned long long>(g_check.tinted));
     return g_check.shown > 0 && g_check.longest < 60 && g_check.blank < 30;
 }
 

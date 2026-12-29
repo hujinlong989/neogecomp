@@ -12,6 +12,10 @@
 // match replays and online play are as without it, and online each player has the stage of their own choice. A frame of
 // the game run again runs none of the guest's.
 //
+// A game flashes for a super or a blow by what it does to its own stage: it takes it off for a few frames, the backdrop
+// white or black, or makes all of its colours others. The other game's stage is given the same (guest.cpp, HostStage),
+// told from the sprites and palettes alone, so no game has to say anything of it.
+//
 // What a game says of itself is Stages, in its Facts (runtime/fight.h): the same few facts let its fighters be shown on
 // other games' stages, and its stages be shown in other games. The guests' facts are their own game.cpp, compiled a second
 // time in a namespace of its own (one_game.h; CMakeLists.txt), so that a game is described once.
