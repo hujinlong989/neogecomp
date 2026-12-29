@@ -5,8 +5,8 @@
 > [tmcleroy/neogecomp](https://github.com/tmcleroy/neogecomp)（macOS、Linux、Windows）。本分支在上面只多出 `ohos/`：
 > 一个侧载安装的 HAP，含 156 款游戏的启动器和触屏操作，Metal Slug 内置。实验性、个人维护。
 > 已在 HUAWEI Mate 70 Pro 优享版（HarmonyOS 7.0.0.130，API 26）上验证 Metal Slug 1/2、触屏按键和音频，59.2fps；
-> 其他机型、其余 154 款游戏尚未上机验证。详见 [HarmonyOS 移植](#harmonyos-sideload-port-鸿蒙侧载移植) 与
-> [`ohos/README.md`](ohos/README.md)。
+> 其他机型、其余 154 款游戏尚未上机验证。侧载与使用：[`README.hmos.md`](README.hmos.md)；
+> 构建细节见 [`ohos/README.md`](ohos/README.md)。
 >
 > **This is the HarmonyOS port fork** (`hujinlong989/neogecomp-hmos`) of
 > [tmcleroy/neogecomp](https://github.com/tmcleroy/neogecomp); it adds `ohos/` only.
@@ -407,6 +407,7 @@ and a run); online play, replays, the training mode, cheats and shaders (online 
 re-listened. If you try it on another device, please open an issue with the model, OS version and what worked or broke.
 
 Requirements, build steps and the launcher's files: [`ohos/README.md`](ohos/README.md).
+How to sideload and play it (in Chinese): [`README.hmos.md`](README.hmos.md).
 
 ## Building from source
 
