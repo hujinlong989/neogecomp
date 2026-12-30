@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "x99gp"
+title = "X-99 GP"
+released = "2026-12-28"
+developer = ["format_c"]
+board = "neogeo"
+genre = "racing"
+players = { max = 1, simultaneous = false, coop = false, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "crt", "save-states"]

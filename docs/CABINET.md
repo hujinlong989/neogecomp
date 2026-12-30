@@ -230,6 +230,7 @@ the in-game menu.
 | World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
+| X-99 GP | `x99gp` |
 | Zed Blade | `zedblade` |
 | Zintrick | `zintrckb` |
 | Zupapa! | `zupapa` |
