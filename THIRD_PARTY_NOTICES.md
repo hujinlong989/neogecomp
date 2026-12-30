@@ -182,10 +182,10 @@ checked against their SHA-256: `port/libchdr.cmake`, `port/vorbis.cmake`) and co
 release carries their licences in `licenses/`.
 
 Which track of each disc a game's music commands play, the tracks' loop points and how each loop is joined, and the
-discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`; not The King of Fighters '98's and '99's and
-Pulstar's, worked out from their discs, nor Metal Slug's Saturn one, `saturn.h`) are from the titles of strygo's
-**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the
-cartridge games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
+discs' checksums (`games/<id>/src/ngcd.h`, those that say they were written by `tools/ngcd_tables.py`; the others were
+worked out from their discs, as was Metal Slug's Saturn one, `saturn.h`) are from the titles of strygo's
+**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the cartridge
+games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
 
 ## recomp-common (GPL-3.0-only, the same author)
 

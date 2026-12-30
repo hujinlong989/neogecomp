@@ -10,6 +10,7 @@
 //   0x10B209 (u8)            : a bit for each person playing
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -82,6 +83,7 @@ const Game &ThisGame() {
         Game g = sports::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::Adk, 0x755A, 0, 0, 0, 0xFF, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

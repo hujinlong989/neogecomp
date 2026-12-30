@@ -48,14 +48,30 @@ music is on or off.
 
 ## The Neo Geo CD version's soundtrack, from your own disc
 
-Seventeen of the games came out on the Neo Geo CD with arranged music played from the disc's audio tracks: Art of
-Fighting 3, Breakers, Fatal Fury, Fatal Fury 2, Fatal Fury Special, Fatal Fury 3, Real Bout Fatal Fury, The King of
-Fighters '94 (and its Team Edit), The King of Fighters '95, '98 and '99, Pulstar (and Pulstar Aegis), Samurai Shodown II and Super Sidekicks 1 to 3. For these,
-the game's page has **From a Neo Geo CD…** under Sound. Choose your dump of the disc: its `.cue` sheet (the `.bin`
-files beside it), a `.zip` or `.7z` holding them, or a `.chd`. The launcher has the game read the music tracks,
-check them against the disc's checksums and write them as Ogg Vorbis files into a `Neo Geo CD soundtrack` folder in
-the game's settings folder. It takes a minute or so, and then the folder is the game's soundtrack. You don't need
-the disc after that.
+74 of the games came out on the Neo Geo CD with new versions of their music, played from the disc's audio tracks: Art
+of Fighting 3, Breakers, Fatal Fury, Fatal Fury 2, Fatal Fury Special, Fatal Fury 3, Real Bout Fatal Fury, The King of
+Fighters '94 (and its Team Edit), The King of Fighters '95, '98 and '99, Pulstar, Samurai Shodown II, Super Sidekicks
+1 to 3, 2020 Super Baseball, 3 Count Bout, Aero Fighters 2, Aero Fighters 3, Aggressors of Dark Kombat, Art of
+Fighting 2, Baseball Stars 2, Blue's Journey, Crossed Swords, Crossed Swords II, Double Dragon, Far East of Eden:
+Kabuki Klash, Galaxy Fight: Universal Warriors, Idol Mahjong Final Romance 2, Ironclad, Janshin Densetsu, Karnov's
+Revenge, The King of Fighters '96, The King of Fighters '97, The Last Blade, The Last Blade 2, Last Resort, Magical
+Drop II, Magician Lord, Metal Slug 2: Super Vehicle-001/II, Neo Drift Out: New Technology, Neo Turf Masters, Ninja
+Combat, Ninja Commando, Ninja Master's, Over Top, Pleasure Goal, Power Spikes II, Quiz King of Fighters, Ragnagard,
+Real Bout Fatal Fury 2: The Newcomers, Real Bout Fatal Fury Special, Riding Hero, Samurai Shodown, Samurai Shodown
+III: Blades of Blood, Samurai Shodown IV: Amakusa's Revenge, Savage Reign, Shougi no Tatsujin, Soccer Brawl, Stakes
+Winner, Street Hoop, Thrash Rally, Top Hunter, Top Player's Golf, Treasure of the Caribbean, Twinkle Star Sprites,
+Voltage Fighter Gowcaizer, Windjammers, World Heroes, World Heroes 2, World Heroes 2 Jet, World Heroes Perfect and
+Zintrick. For these (and the hacks and translations of them), the game's page has **From a Neo Geo CD…** under Sound.
+Choose your dump of the disc: its `.cue` sheet (the `.bin` files beside it), a `.zip` or `.7z` holding them, or a
+`.chd`. The launcher has the game read the music tracks, check them against the disc's checksums and write them as Ogg
+Vorbis files into a `Neo Geo CD soundtrack` folder in the game's settings folder. It takes a minute or so, and then
+the folder is the game's soundtrack. You don't need the disc after that.
+
+The discs of these games hold little but recordings of the cartridge's own music, which the game plays and loops
+better itself, so they aren't offered: Alpha Mission II, Art of Fighting, Baseball Stars Professional, Burning Fight,
+Cyber-Lip, Football Frenzy, Ghost Pilots, King of the Monsters 2, Mahjong Kyo Retsuden, Mutation Nation, NAM-1975,
+Puzzled, Robo Army, Sengoku, Sengoku 2, The Super Spy and Viewpoint. Where only some of a disc's tracks are such
+recordings, the board plays those songs.
 
 The CD's music then plays where the cartridge's would. The game itself starts it, loops it and fades it out, on the
 same music commands the Neo Geo CD version plays each track for. A looping track loops where the CD version loops

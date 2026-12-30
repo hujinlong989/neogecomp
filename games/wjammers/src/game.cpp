@@ -17,6 +17,7 @@
 //   ROM 0x078000 / 0x078004  : hitbox table (used at 0x01A844 & 0x01A92A; indexed by +0x04 frame ID)
 //   0x10FDB6 / 0x10FDB7      : MVS BIOS P1 / P2 active flags
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -283,6 +284,7 @@ const Game &ThisGame() {
         Game g = sports::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::DataEast, 0x7100, 0, 0, 0, 0x15, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

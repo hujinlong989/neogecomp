@@ -10,6 +10,7 @@
 //   0x10216E, 0x1021C4 (u16) : the player's and the opponent's points, in hundreds, signed (0 and below: lost, 01C002)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -127,6 +128,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::Tracks, 0, 0, 2, 24};
         g.soundtrack.effects = 0x155554; // (the even ones from 4 to 22: not seen asked for)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

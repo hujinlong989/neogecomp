@@ -28,6 +28,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/samsho_wide.h"
 #include "model_facts.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -281,6 +282,7 @@ const Game &ThisGame() {
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

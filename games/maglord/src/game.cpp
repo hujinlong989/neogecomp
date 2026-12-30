@@ -23,6 +23,7 @@
 #include "../../../runtime/places.h"
 #include "../../../runtime/screens.h"
 #include "../../../runtime/runngun.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -208,6 +209,7 @@ const Game &ThisGame() {
         g.soundtrack.stopAllCmd = 0xFF;
         g.soundtrack.noopCmd = 0xFE;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

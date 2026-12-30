@@ -22,6 +22,7 @@
 //   0x10FDB6 / B7   : P1 / P2: 1 playing, 2 at the continue screen, 3 over
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "ngcd.h"
 #include "planes.h"
 #include "songs.h"
 
@@ -582,6 +583,7 @@ const Game &ThisGame() {
         // (its sound program's table at 867D has 17 pieces of music, commands 20 to 30, and then other data)
         g.soundtrack = {Soundtrack::Driver::Nazca, 0x0084, 0, 0, 0x31, 0x06, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

@@ -9,6 +9,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/places.h"
+#include "ngcd.h"
 #include "ps2.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
@@ -173,6 +174,7 @@ const Game &ThisGame() {
         g.soundtrack.twoParamCmds = 1u << 0x14 | 1u << 0x15; // (a bank's command and its voice, both)
         g.ps2 = GamePs2Soundtrack(); // (a custom soundtrack from the PlayStation 2 version's disc)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

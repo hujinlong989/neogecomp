@@ -8,6 +8,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -505,6 +506,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0x41; // (the table's first of type 0)
         g.soundtrack.twoParamCmds = 1u << 0x14; // (a bank's command and its voice: 0C21; 15 takes the voice alone: 0C8F)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

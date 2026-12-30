@@ -21,6 +21,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -440,6 +441,7 @@ const Game &ThisGame() {
         Game g = fight::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::Adk, 0x6E66, 0, 0, 0, 0xFF, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

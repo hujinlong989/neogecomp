@@ -5,6 +5,7 @@
 // The display reads the same five-byte records as 012C42, in the bank selected by
 // the upper two bits of +67 (012C0A). Each object has its own bank.
 #include "colour_parts.h"
+#include "ngcd.h"
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/fatfury_wide.h"
@@ -256,6 +257,7 @@ const Game &ThisGame() {
         // SNK command table at 3038, indexed from 20. Voice and effect commands
         // consume parameter bytes which may themselves look like song numbers.
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x3038, 0x20, 0, 0, 0x20, 0x0A};
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         g.soundtrack.paramCmds = (1u << 0x0E) | 0x7FE00000u;
         g.soundtrack.twoParamCmds = 1u << 0x14;
         return g;

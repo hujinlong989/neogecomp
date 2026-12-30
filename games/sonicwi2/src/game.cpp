@@ -16,6 +16,7 @@
 //                   +32 its height (upwards), +34 its place across, +46 its boxes (a long), +4B how many
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/shmup.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -229,6 +230,7 @@ const Game &ThisGame() {
         g.soundtrack.stopAllCmd = 0x0A;
         g.soundtrack.fadeOutCmd = 0x1F;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;
