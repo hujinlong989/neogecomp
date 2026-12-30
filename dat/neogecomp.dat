@@ -2843,6 +2843,16 @@
 		<rom name="065-s1.s1" size="131072" crc="074b5723" sha1="86d3b3bb5414f43e4d3b7a2af0db23cc71ce8412"/>
 		<rom name="065-m1.m1" size="131072" crc="52c23cfc" sha1="809a7e072ad9acbffc25e9bd27cdb97638d09d07"/>
 	</game>
+	<game name="x99gp" romof="neogeo">
+		<description>X-99 GP</description>
+		<year>2026</year>
+		<rom name="x99gp-p1.p1" size="1048576" crc="01af9c99" sha1="ff6a2ac9b42bded85116ca4086f535319772659b"/>
+		<rom name="x99gp-c1.c1" size="33554432" crc="d58904d7" sha1="907a055a5b6e8f211721e9e1b75501a6163277e8"/>
+		<rom name="x99gp-c2.c2" size="33554432" crc="920b5ac3" sha1="e87e1b8b161e0247b2cd3e76a6ac69aef7550c51"/>
+		<rom name="x99gp-v1.v1" size="16777216" crc="2cc5ce28" sha1="67e4480580da3e236283bb066f7c93fa7c3ec543"/>
+		<rom name="x99gp-s1.s1" size="131072" crc="06ec478e" sha1="5e61c1b59bf912e12184b0c5ecc5d566da67ee3a"/>
+		<rom name="x99gp-m1.m1" size="131072" crc="724f08db" sha1="aa98a57061d0939f9eb1a22c7db050f7c608dd0a"/>
+	</game>
 	<game name="zedblade" romof="neogeo">
 		<description>Zed Blade / Operation Ragnarok</description>
 		<year>1994</year>

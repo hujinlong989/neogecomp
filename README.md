@@ -44,9 +44,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 180 games](docs/screenshots/titles.png)
+![The title screens of the 181 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 180 games boot and play with sound and online play, the fighting games each with the
+> **Status: 1.0.** All 181 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -141,6 +141,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Over Top** | 1996 | ADK, SNK | `overtop` |
 | **Riding Hero** | 1990 | SNK | `ridhero` |
 | **Thrash Rally** | 1991 | ADK, SNK | `trally` |
+| **X-99 GP** (homebrew) | 2026 | format_c | `x99gp` |
 | **Stakes Winner** | 1995 | Saurus | `stakwin` |
 | **Stakes Winner 2** | 1996 | Saurus | `stakwin2` |
 | **Sengoku** | 1991 | SNK | `sengoku` |
@@ -367,7 +368,9 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   [HornheaDD's](https://github.com/HornheaDD/QuizKOF_Eng) for Quiz King of Fighters (the localized edition of 1.0). Name what
   you get after the set in the table (`lastbladmm.zip`) and keep the original beside it: the files inside have the same names, and
   the launcher tells the two apart.
-- Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set. None of these is shipped here.
+- Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set; X-99 GP is another, played from
+  the MAME package on [its author's page](https://format-c.itch.io/x99-gp) (version 0.1: the `x99gp.zip` inside it). None of these
+  is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).
 
