@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Official releases and homebrew apart**: Filter & Sort in the Library, and the Games page, list every game, only the official
+  releases or only the homebrew (Golden Axe Neo Geo, Digger Man). Mods and translations stay with their game.
 - **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the board's exact rate as it starts, as on
   Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
 - **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the

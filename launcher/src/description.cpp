@@ -398,6 +398,7 @@ const launcher::Collection &launcher::describe_collection() {
             one.mod_of = value("mod_of");
             one.mod_author = value("mod_author");
             one.mod_url = value("mod_url");
+            one.homebrew = neogecomp::GameConfigValueIn(game.config, "homebrew") == "1"; // (made by players: Filter & Sort > Category)
             one.cover_name = value("cover"); // (its box at covers_url, below: Pictures > Cover)
             c.games.push_back(std::move(one));
         }
