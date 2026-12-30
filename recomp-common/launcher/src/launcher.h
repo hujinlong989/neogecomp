@@ -404,6 +404,10 @@ struct CollectionGame {
     // entry's (games/<id>/game.toml's `developer`, with LAUNCHER_CATALOG set: launcher.cmake), else, for a version or a
     // mod, its game's. The Library's Filter & Sort has a pill for each developer of two games or more.
     const char *developer = nullptr;
+    // A game with no official one behind it, made by players (homebrew), not a release of its time. Where a collection has
+    // both, the Games page and the Library's Filter & Sort have a choice of which to list: all, the official releases or
+    // the homebrew. A mod or a version counts as its game does: leave it false there.
+    bool homebrew = false;
 };
 
 // A choice of a multi-game mode's: a row of its card on the Multi game page, kept in launcher.ini under

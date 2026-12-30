@@ -190,6 +190,7 @@ private:
         std::string series;              // a collection's game's series (launcher::CollectionGame::series), or ""
         std::string released, added, hardware;  // (launcher::CollectionGame's: for sorting and the hardware choice)
         std::string orientation;         // (launcher::CollectionGame's: "Tate", "Yoko" or "", for the screen choice)
+        bool homebrew = false;           // (launcher::CollectionGame's; a mod's or a version's: its game's)
         std::string developer;           // who made it, "||" between several (launcher::CollectionGame::developer), or ""
         std::string mod_of;              // the id of the game it is a mod or a version of (launcher::CollectionGame::mod_of,
                                          // version_of), or ""
@@ -309,14 +310,19 @@ private:
     // ... and the same for how the games' monitors stood ("Tate", "Yoko"; launcher.ini [games] orientation)
     std::vector<std::string> orientations() const;
     std::string orientation_chosen() const;
+    // ... and for the official releases and the homebrew (launcher.ini [games] category: "official", "homebrew"): true
+    // where the collection has both, and the one chosen
+    bool categories() const;
+    std::string category_chosen() const;
+    void choose_category(const std::string& category);
     // hardware_chosen() and installed_only(), worked out once a frame (frame() and a change of either forgets
     // them): every game's row on the pages asks for them, and each answer reads launcher.ini and every game
     void forget_filters() { filters_known_ = false; }
     mutable bool filters_known_ = false;
     mutable bool installed_only_ = false;
-    mutable std::string hardware_chosen_, orientation_chosen_;
+    mutable std::string hardware_chosen_, orientation_chosen_, category_chosen_;
     void know_filters() const;
-    // Whether the game is on the list as the hardware and the orientation chosen have it
+    // Whether the game is on the list as the hardware, the orientation and the category chosen have it
     bool on_hardware(size_t which) const;
     // order_ with each series' games together, where its first game with a page is (else its first game)
     void group_order();
