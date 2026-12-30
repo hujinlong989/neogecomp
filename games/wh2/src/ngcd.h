@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
+// World Heroes 2: its Neo Geo CD version's soundtrack (runtime/game.h, CdSoundtrack; port/ngcd_soundtrack.h). Worked
+// out from the disc: the CD's sound program has four bytes a music command, the track and how it is played (80, 84:
+// looped; 81, 85: once) first. A looped track plays to its end and starts again, as on the CD. Commands 0D, 0E, 19,
+// 1C, 38, 39, 3A, 3C, 3E, 3F, 40, 4A, 4B, 4D: no track, the board's.
+#pragma once
+
+#include "../../../runtime/game.h"
+
+namespace neogecomp {
+
+inline CdSoundtrack GameCdSoundtrack() {
+    CdSoundtrack cd;
+    cd.disc = "World Heroes 2 (Japan) (En,Ja)";
+    cd.tracks = {
+        {3, 5598936u, 0x916bdda4u},
+        {4, 5598348u, 0x72e6d1c6u},
+        {5, 5780040u, 0xfae45d55u},
+        {6, 5829432u, 0x6c3dc225u},
+        {7, 5625396u, 0x9d6a95e1u},
+        {8, 5594820u, 0xb9089781u},
+        {9, 5531316u, 0x7c7bbd7au},
+        {10, 5510148u, 0xf9fe3f65u},
+        {11, 5523084u, 0xce2ca9d0u},
+        {12, 6261024u, 0x2837222fu},
+        {13, 2479596u, 0x4b9721cfu},
+        {14, 2050356u, 0x2a98b63cu},
+        {15, 715596u, 0x09c53432u},
+        {16, 961380u, 0xb3dbd12cu},
+        {17, 774396u, 0x57f36c02u},
+        {18, 1922172u, 0x5a98b84bu},
+        {19, 5911752u, 0xa70d86e1u},
+        {20, 5611284u, 0x484be554u},
+        {21, 6070512u, 0x35fb2db6u},
+        {22, 5607168u, 0x9a7da872u},
+        {23, 5757108u, 0x63344f4au},
+        {24, 5721240u, 0xf3f038fau},
+        {25, 5762988u, 0xe71a7338u},
+        {26, 5759460u, 0x4b489e40u},
+        {27, 6211044u, 0x39e5c580u},
+        {28, 5808852u, 0x0881a860u},
+        {29, 7379988u, 0x5b87f5e1u},
+        {30, 2882376u, 0x1e6579afu},
+        {31, 2069760u, 0x6b97e4abu},
+        {32, 2854740u, 0x4e25518cu},
+        {33, 1552908u, 0xde99b004u},
+        {34, 2967048u, 0x87b82619u},
+        {35, 1651104u, 0xa1cf3642u},
+        {36, 1987440u, 0xd33cf53bu},
+        {37, 1597596u, 0x09abc236u},
+        {38, 759696u, 0xb99db9beu},
+        {39, 1579956u, 0xcbe182beu},
+        {40, 1975680u, 0x1ca22a4eu},
+        {41, 2828868u, 0x988f2fdau},
+        {42, 2450196u, 0xfd3120bau},
+        {43, 730296u, 0x7b1af13au},
+        {44, 2975868u, 0x3fa2a60au},
+        {45, 2190888u, 0x05372608u},
+        {46, 2227932u, 0xb782568eu},
+        {47, 566832u, 0x0898ac14u},
+    };
+    cd.songs = {
+        {0x04, 3, false},
+        {0x05, 39, false},
+        {0x06, 42, false},
+        {0x07, 17, true},
+        {0x08, 15, true},
+        {0x09, 16, true},
+        {0x0A, 13, false},
+        {0x0B, 43, true},
+        {0x0C, 14, false},
+        {0x0F, 20, false},
+        {0x11, 5, false},
+        {0x12, 46, false},
+        {0x13, 24, false},
+        {0x14, 8, false},
+        {0x16, 25, false},
+        {0x18, 4, false},
+        {0x1A, 29, false},
+        {0x1B, 46, false},
+        {0x1D, 26, false},
+        {0x1E, 38, true},
+        {0x1F, 47, true},
+        {0x20, 11, false},
+        {0x21, 7, false},
+        {0x22, 6, false},
+        {0x26, 21, false},
+        {0x27, 12, false},
+        {0x28, 27, false},
+        {0x29, 9, false},
+        {0x2A, 23, false},
+        {0x2B, 18, false},
+        {0x2C, 30, false},
+        {0x2D, 31, false},
+        {0x2E, 45, false},
+        {0x2F, 19, false},
+        {0x30, 32, false},
+        {0x31, 22, false},
+        {0x32, 28, false},
+        {0x33, 33, false},
+        {0x34, 40, false},
+        {0x35, 41, false},
+        {0x42, 18, false},
+        {0x43, 34, false},
+        {0x44, 30, false},
+        {0x45, 35, false},
+        {0x46, 31, false},
+        {0x47, 36, false},
+        {0x48, 45, false},
+        {0x49, 44, false},
+        {0x4C, 32, false},
+        {0x4E, 22, false},
+        {0x4F, 10, false},
+        {0x50, 26, false},
+        {0x51, 37, false},
+        {0x52, 33, false},
+    };
+    cd.volume = 85;
+    return cd;
+}
+
+} // namespace neogecomp

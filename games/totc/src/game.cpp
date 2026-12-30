@@ -14,6 +14,7 @@
 //   0x1024DE (u32) : the time towards the next faster fall, one each 960 hex (005450)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -109,6 +110,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0x20;       // (only 01, 03, 10 and those from 80 on mean anything)
         g.soundtrack.effects = 0x0003088C; // (the short ones of the table at 029B of its sound program: 82, 83, 87, 8B, 90, 91)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

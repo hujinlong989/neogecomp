@@ -10,6 +10,7 @@
 //   0x10006D (u8)  : the game: 0 stroke play, 1 match play, 2 Nassau
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -88,6 +89,7 @@ const Game &ThisGame() {
         // (the driver takes the byte after each of these as a voice's or a sound's number or a setting, not as music)
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

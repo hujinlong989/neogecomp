@@ -10,6 +10,7 @@
 //   0x104000, 0x104080       : the players: +5A (u16) health; +62 (u8) level, 0-15, health when full by level at 0142A8
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -170,6 +171,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0xFE;
         g.soundtrack.fadeOutCmd = 0xF8;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

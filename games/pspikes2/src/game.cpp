@@ -12,6 +12,7 @@
 //   0x102B4A, 4C, 4E (u16) : the Hyper League's clock: minutes, seconds, 60ths (04B2B4)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -114,6 +115,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x20, 0x40, 0x0B, 0};
         g.soundtrack.noopZero = true;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

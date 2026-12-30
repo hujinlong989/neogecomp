@@ -14,6 +14,7 @@
 //   0x101500-0x1034FF    : the players' shots, 0x80 each; +28 = in use
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
+#include "ngcd.h"
 #include "songs.h"
 #include <algorithm>
 
@@ -237,6 +238,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0xFE;
         g.soundtrack.fadeOutCmd = 0xF8;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;
