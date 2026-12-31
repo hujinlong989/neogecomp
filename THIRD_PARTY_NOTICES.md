@@ -139,6 +139,11 @@ The CRT DOS presets (`shaders/retro-crisis/`) are by Retro Crisis, from the
 changed. They draw with guest(r) and Dr. Venom's NTSC version of CRT Guest from slang-shaders, GPL-2.0-or-later, whose
 three NTSC passes say only that they are based on Themaister's NTSC shader.
 
+Cathode (`shaders/cathode/`) is the CRT of Jeffrey Wilbur's [nativeshvc](https://github.com/jeff-strutb/nativeshvc) 6.43.1 (commit
+`4bd8899`), made into a slang preset (`cathode.slangp` says what changed). **AGPL-3.0**, copyright (C) 2026 Jeffrey Wilbur; its
+license and notice are beside it (`LICENSE`, `NOTICE`) and go with every build. It is shader files read as the game runs, not
+compiled into any program; the GPL-3.0's section 13 allows the two together.
+
 ## Custom soundtrack audio decoders (public domain / MIT-0)
 
 The custom soundtrack (`port/decoders.cpp`, `port/soundtrack.cpp`, adapted from cps2recomp's) reads Ogg Vorbis, FLAC,
