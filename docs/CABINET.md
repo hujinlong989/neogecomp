@@ -143,6 +143,7 @@ the in-game menu.
 | Power Instinct Matrimelee | `matrim` |
 | Power Spikes II | `pspikes2` |
 | Prehistoric Isle 2 | `preisle2` |
+| Project Z | `projectz` |
 | Pulstar | `pulstar` |
 | Pulstar Aegis | `pulstarae` |
 | Puzzle Bobble 2 | `pbobbl2n` |

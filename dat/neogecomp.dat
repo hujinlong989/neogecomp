@@ -1692,6 +1692,17 @@
 		<rom name="255-c6.c6" size="8388608" crc="b001bdd3" sha1="394ba8004644844ee97a120cfda48aeac685af8a"/>
 		<rom name="255-m1.m1" size="131072" crc="8efd4014" sha1="5b73809b6e4e49264d281ef3e5004ac8a9de296d"/>
 	</game>
+	<game name="projectz" romof="neogeo">
+		<description>Project Z</description>
+		<year>2026</year>
+		<rom name="pz-p1.p1" size="1048576" crc="c2b6c904" sha1="42db4be7fb73bcf5c16e7868f7c4f06d4e7a4325"/>
+		<rom name="pz-p2.sp2" size="8388608" crc="24372108" sha1="fe6a2b2e9594e2483c4aa67d01f11e8874b57b36"/>
+		<rom name="pz-c1.c1" size="33554432" crc="dd3c8f9d" sha1="b2dc3a1fb766a4614d16559bd0cd80b0f4d52802"/>
+		<rom name="pz-c2.c2" size="33554432" crc="ecfd1772" sha1="e4a132d9d2cc5ad2cb26248f6ae5f82de64aa79c"/>
+		<rom name="pz-v1.v1" size="16777216" crc="6feb8f9a" sha1="711564d181cf4332908f8b50e3530522a3176153"/>
+		<rom name="pz-s1.s1" size="131072" crc="037f157c" sha1="899e078dd7fbc563030ec80f17c663fe185d2325"/>
+		<rom name="pz-m1.m1" size="524288" crc="057e5383" sha1="e6f98c4d5a726e499a37811bafa6a54e66023d63"/>
+	</game>
 	<game name="pspikes2" romof="neogeo">
 		<description>Power Spikes II (NGM-068)</description>
 		<year>1994</year>
