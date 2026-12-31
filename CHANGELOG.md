@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Cathode shader** (Shader): Jeffrey Wilbur's slot-mask TV from [nativeshvc](https://github.com/jeff-strutb/nativeshvc). Scanlines
+  widen as they brighten, colors keep their brightness, and dithered shadows turn see-through.
 - **X-99 GP** (`x99gp`), format_c's homebrew racing game (version 0.1): start at any of its three tracks, infinite energy, online
   play and a custom soundtrack.
 - **Official releases and homebrew apart**: Filter & Sort in the Library, and the Games page, list every game, only the official
