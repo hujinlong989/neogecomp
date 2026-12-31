@@ -9,6 +9,7 @@
 #include "native68k.h"
 
 #include <algorithm>
+#include <bit>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -20,7 +21,7 @@
 namespace neogecomp {
 
 namespace {
-    // For each image (the cartridge's program, the BIOS, the program's second megabyte), by address / 2 from its base: the routine a block or an
+    // For each image (the cartridge's program, the BIOS, the program's second megabyte, a larger one's banks), by address / 2 from its base: the routine a block or an
     // instruction starting there is in; whether the instruction there is inside a translated block
     struct Image {
         uint32_t base = 0, limit = 0; // (addresses from base to limit are in the tables)
@@ -51,11 +52,18 @@ namespace {
         }
     };
     struct Tables {
-        Image image[3] = {Image(kNativeCode), Image(kNativeCode_bios), Image(kNativeCode_bank)};
-        // (`on`: M68K::nativeImages, the images whose program is loaded)
+        std::vector<Image> image = {Image(kNativeCode), Image(kNativeCode_bios), Image(kNativeCode_bank)};
+        Tables() {
+            static const NativeCode none = {nullptr, 0, nullptr, 0, nullptr, 0, 0x200000, 0, 0};
+            for (const NativeCode *bank : kNativeCode_banks) {
+                image.emplace_back(bank ? *bank : none);
+            }
+        }
+        // (`on`: M68K::ImagesAt(pc), the images whose program is loaded and seen there)
         NativeFn At(uint32_t pc, uint32_t on) const {
-            for (int n = 0; n < 3; n++) {
-                if ((on >> n & 1) && image[n].Has(pc)) {
+            for (; on; on &= on - 1) {
+                const auto n = static_cast<size_t>(std::countr_zero(on));
+                if (image[n].Has(pc)) {
                     return image[n].fn[(pc - image[n].base) / 2];
                 }
             }
@@ -63,8 +71,9 @@ namespace {
         }
         // Inside a block, not where one can be entered: time is not looked at here
         bool Inside(uint32_t pc, uint32_t on) const {
-            for (int n = 0; n < 3; n++) {
-                if ((on >> n & 1) && image[n].Has(pc)) {
+            for (; on; on &= on - 1) {
+                const auto n = static_cast<size_t>(std::countr_zero(on));
+                if (image[n].Has(pc)) {
                     const uint32_t at = (pc - image[n].base) / 2;
                     return image[n].covered[at] && !image[n].fn[at];
                 }
@@ -166,7 +175,7 @@ void M68K::CallGuest(uint32_t address) {
             continue;
         }
 #ifndef NEOGECOMP_CHECK68K
-        if (const NativeFn fn = tables.At(pc, nativeImages)) {
+        if (const NativeFn fn = tables.At(pc, ImagesAt(pc))) {
             depth = 0;
             fn(*this);
             continue;
@@ -198,13 +207,20 @@ void M68K::UseNativeCode(const uint8_t *program, size_t programSize, size_t prog
     if (bankBytes && matches(kNativeCode_bank, program + kMegabyte, kMegabyte)) {
         nativeImages |= 4u;
     }
+    for (unsigned n = 0; n < kCodeBanks && programWhole > 2 * kMegabyte; n++) {
+        const size_t at = (n + 1) * kMegabyte;
+        if (kNativeCode_banks[n] && at + kMegabyte <= programWhole && matches(*kNativeCode_banks[n], program + at, kMegabyte)) {
+            nativeImages |= 8u << n;
+        }
+    }
     biosBase = biosAt;
     biosBytes = static_cast<uint32_t>(biosSize);
 }
 
 void M68K::Record(uint32_t address) {
-    if (recording && (address < romSize || address - biosBase < biosBytes || address - 0x200000 < bankBytes) && !(address & 1) && !GetTables().At(address, nativeImages)) {
-        newEntries.push_back(address);
+    const unsigned bank = recording && address >> 20 == 2 ? bus.CodeBank() : kNoBank;
+    if (recording && (bank < kCodeBanks || address < romSize || address - biosBase < biosBytes || address - 0x200000 < bankBytes) && !(address & 1) && !GetTables().At(address, ImagesAt(address))) {
+        newEntries.push_back(bank < kCodeBanks ? BankedPlace(bank, address) : address);
         if (newEntries.size() > 100000) {
             // (kept small: the same places come again and again)
             std::sort(newEntries.begin(), newEntries.end());
@@ -269,7 +285,7 @@ void M68K::Run(uint64_t until, Mode mode, bool exact) {
             Remember(pc);
         }
         if (mode == Mode::Native && !single) {
-            if (const NativeFn fn = tables.At(pc, nativeImages)) {
+            if (const NativeFn fn = tables.At(pc, ImagesAt(pc))) {
                 depth = 0;
                 fn(*this); // (which stops by at hooks itself)
                 // (where translated code came out, if no translated code starts there; not where its time ran out)
@@ -296,7 +312,7 @@ void M68K::Run(uint64_t until, Mode mode, bool exact) {
             if (m_jumped) {
                 Record(pc); // (a computed jump, a return, an exception: a place the translator should start from)
             }
-        } while (mode != Mode::Interpreter && !single && !stopped && !stopRun && !Returned() && tables.Inside(pc, nativeImages) && cycles < until);
+        } while (mode != Mode::Interpreter && !single && !stopped && !stopRun && !Returned() && tables.Inside(pc, ImagesAt(pc)) && cycles < until);
     }
 }
 
@@ -472,7 +488,7 @@ void M68K::RunChecked(uint64_t until, bool exact) {
             m_lastTail = 4;
             continue;
         }
-        const NativeFn fn = single ? nullptr : tables.At(pc, nativeImages);
+        const NativeFn fn = single ? nullptr : tables.At(pc, ImagesAt(pc));
         Regs before = save(), native;
         if (fn) {
             // The translated block on the side: its writes go to a list, nothing else changes
@@ -494,7 +510,7 @@ void M68K::RunChecked(uint64_t until, bool exact) {
             m_cycles = 0;
             ExecuteOne();
             cycles += m_cycles;
-        } while (!single && !stopped && !Returned() && tables.Inside(pc, nativeImages) && cycles < until); // (as Run: translated code stops on time too)
+        } while (!single && !stopped && !Returned() && tables.Inside(pc, ImagesAt(pc)) && cycles < until); // (as Run: translated code stops on time too)
         check::noting = false;
         if (!fn) {
             continue;

@@ -6,8 +6,10 @@
   widen as they brighten, colors keep their brightness, and dithered shadows turn see-through.
 - **X-99 GP** (`x99gp`), format_c's homebrew racing game (version 0.1): start at any of its three tracks, infinite energy, online
   play and a custom soundtrack.
+- **Project Z** (`projectz`), NASPRICH's homebrew horizontal shoot-'em-up (version 1.0): start at any of its seven stages or
+  straight at the boss, hit boxes, infinite Z-Bursts, online play and a custom soundtrack.
 - **Official releases and homebrew apart**: Filter & Sort in the Library, and the Games page, list every game, only the official
-  releases or only the homebrew (Golden Axe Neo Geo, Digger Man, X-99 GP). Mods and translations stay with their game.
+  releases or only the homebrew (Golden Axe Neo Geo, Digger Man, X-99 GP, Project Z). Mods and translations stay with their game.
 - **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the board's exact rate as it starts, as on
   Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
 - **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the

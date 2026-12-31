@@ -212,7 +212,9 @@ it). A hack's code may be timing-sensitive: check it with the cartridge's wait s
 not run with KOF '94's `rom_wait`; 1.4.2 does).
 
 A hack often puts new code in the program's empty space, which may be its second megabyte (at 200000). In a program of two
-megabytes that is translated too, where the first calls it; in a larger one, or with `port_wait`, it is left to the interpreter.
+megabytes that is translated too, where the first calls it. A larger one changes what is there as it runs: each of its banks is
+translated by itself (`bank0_*.cpp` on), once runs have seen the game run code in it (`entries.txt` has those places with the
+bank's number + 1 in front, `22004B4`): play every stage. With `port_wait` the code there is left to the interpreter.
 Compare the instructions check68k.sh says are interpreted with its original's: far more (Samurai Shodown II's translation had
 887,161 for 3,595) means code that was not translated.
 
