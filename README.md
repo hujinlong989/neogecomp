@@ -6,34 +6,32 @@
 [![Release](https://img.shields.io/github/v/release/tmcleroy/neogecomp?include_prereleases)](https://github.com/tmcleroy/neogecomp/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**Unofficial native PC ports of Neo Geo MVS games, fighting games first, for macOS, Linux (Steam Deck and Steam Machine included)
-and Windows, in one download with one launcher.** Each game's own 68000 and Z80 code is translated ahead of time into
+**Unofficial native ports of Neo Geo MVS games for macOS, Windows, Linux (Steam Deck and Steam Machine included) and Android,
+in one download with one launcher.** Each game's own 68000 and Z80 code is translated ahead of time into
 C++ and runs on a Neo Geo board written for this project, not an emulator.
 
-- **Online play with rollback netcode** in every game, with a lobby, spectators and first-to sets.
+- **182 games**: nearly all of the Neo Geo's commercial library, plus romhacks, new English translations and homebrew, with more
+  added often.
+- **Online play with rollback netcode** in every game, with a lobby, spectators, first-to sets, and arcade play while you wait
+  for a challenger.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
-  records and replays.
-- **Experimental widescreen** in every fighting game, the Metal Slug games, and brawlers and action games such as
-  Sengoku, King of the Monsters, Magician Lord and Robo Army. Fight farther apart in 16:9 or turn on
-  Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
-  and disabled online.
-- **Stages from other games** in every fighting game: fight on a stage of any of the others, with its music, from your own
-  copy of that game
-  ([how](docs/FEATURES.md#stages-from-other-games)).
+  records and replays. Shoot-'em-ups and action games have hit boxes, a choice of stage and other practice aids.
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to
   take over from any moment.
-- **Custom soundtracks** in every game: play your own `.ogg`, `.flac`, `.mp3` or `.wav` music in place of the board's
-  music, as a playlist or song by song, while keeping the board's sound effects and voices ([how](docs/SOUNDTRACK.md)).
-  78 games can also play the **arranged soundtrack of their Neo Geo CD, PlayStation 2 or Sega Saturn version**, made
-  from your own disc by the launcher.
-- **A model viewer** in the fighting games: any character alone, any animation a frame at a time, on any stage or a plain
-  colour, saved as pictures, a sprite sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
-- **A colour editor** in every fighting game: change any character's colours while you watch, and fight in them, online too
+- **Stages from other games** in every fighting game: fight on a stage of any of the others, with its music, from your own
+  copy of that game ([how](docs/FEATURES.md#stages-from-other-games)).
+- **View in 3D and Play in 3D** in every game: the picture as flat cut-outs at their own depths, to turn and photograph, or to
+  play in ([how](docs/FEATURES.md#view-in-3d-and-play-in-3d)).
+- **A model viewer** in the fighting games: any character alone, any animation a frame at a time, saved as pictures, a sprite
+  sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
+- **A color editor** in every fighting game: change any character's colors while you watch, and fight in them, online too
   ([how](docs/FEATURES.md#colour-editor)).
+- **Experimental widescreen** in every fighting game, the Metal Slugs and many other action games. Some backgrounds repeat at
+  the edges. Off by default and disabled online.
+- **Custom soundtracks** in every game: your own music files in place of the board's music, sound effects and voices kept. 78
+  games can also play the **arranged soundtrack of their Neo Geo CD, PlayStation 2 or Sega Saturn version**, made from your own
+  disc by the launcher ([how](docs/SOUNDTRACK.md)).
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
-
-More of the advanced features of its sister project, [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp), will come
-to these games: stage select, alternative modes and more.
 
 **[Get started →](#getting-started)**
 
@@ -46,7 +44,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 
 ![The title screens of the 182 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 182 games boot and play with sound and online play, the fighting games each with the
+> **Status:** all 182 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -303,7 +301,7 @@ each other.
 ## Arcade accuracy
 
 The MVS as it is, by default: its 68000 and Z80 at the board's clocks, the cartridge's wait states, the video chip's
-line timing and raster interrupts, the YM2610, the watchdog, the board's colour circuit, at the board's 59.19 Hz. It is
+line timing and raster interrupts, the YM2610, the watchdog, the board's color circuit, at the board's 59.19 Hz. It is
 checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game compared so far the work RAM is the core's frame for
 frame from power-on through character select and a scripted fight, apart from a few bytes that differ for a frame,
 and the pictures are the same pixels.
@@ -313,18 +311,19 @@ and the pictures are the same pixels.
 ## Everything else
 
 - **A launcher** with your games as a grid of covers (downloaded for you from
-  [libretro-thumbnails](https://github.com/libretro-thumbnails) and kept on your machine, or your own pictures), Play,
-  the features and the controls of each game; LB/RB through its tabs, and **Add to Steam** on Linux.
+  [libretro-thumbnails](https://github.com/libretro-thumbnails) and kept on your machine, or your own pictures), to sort
+  and filter (by developer, or only the homebrew), with the features and controls of each game, and **Add to Steam** on Linux.
 - **An in-game menu** (Esc, F1, or Start and Select together): save states (on a gamepad button too, each slot says what it holds), reset and quit in its top row, every
-  option under the same tabs in every game, for a keyboard, a gamepad or the mouse. Its colours are yours to change, by theme or one by one.
+  option under the same tabs in every game, for a keyboard, a gamepad or the mouse. Eight themes, or your own colors.
 - **Controls**: keyboard, gamepad or arcade stick, every button changeable per player and per game, **Set up buttons**
-  on a picture of an AES control panel, and autofire.
-- **The picture your way**: sharp or smooth scaling, 4:3 or square pixels, and RetroArch shaders (CRT, scanlines and
+  on a picture of an AES control panel, autofire, and **twin-stick** aiming in the Shock Troopers games.
+- **The picture your way**: sharp or smooth scaling, 4:3 or square pixels, and RetroArch shaders (CRTs, scanlines and
   more, or your own preset).
 - **Arcade monitors and CRT TVs**: CRT output puts the game full screen on a 15 kHz CRT at the board's own rate.
+- **Secret characters** open from the start, and each game's **Region**: Japan, the USA or Europe.
 - **Low input lag**: run-ahead (Auto, or 1 to 4 frames) takes frames of the board's own lag away. Off by default.
 - **Scene export**: any moment saved as its layers, each a see-through PNG, to open as 3D cut-outs in the diorama
-  viewer. **View in 3D** shows it so in the game's own window, and **Play in 3D** plays the game that way.
+  viewer.
 - **Video recording**: what you play and hear saved as an MP4 (Alt+F12), and **instant replay**, the last 30 seconds
   saved after they happen (Alt+Shift+F12); the launcher's Tools tab exports a kept match as a video too.
 - **Free play**, and straight to the title at start-up.
@@ -394,7 +393,7 @@ make app        # build/collection/Neogecomp.app (macOS)
 ```
 
 CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker, and `make android`
-builds an app for 64-bit ARM Android phones and tablets (new: in the downloads from the next release)
+builds an app for 64-bit ARM Android phones and tablets
 ([docs/BUILDING.md](docs/BUILDING.md)). Without translated code (`tools/translate68k.sh` and `tools/translatez80.sh`
 make it from your own sets) the games run on the interpreters, still faster than the board.
 
