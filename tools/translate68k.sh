@@ -28,20 +28,13 @@ build() {
     ninja -C $B neogecomp-headless >/dev/null
 }
 translate() {
+    tools/dump_program.sh $GAME "$ROMS"
     python3 tools/m68k/recomp.py --program $W/program.bin --entries $W/entries.txt --out $W/gen --guess $W/guesses.txt \
         $(tools/hook_sources.sh $GAME) --list $W/program.lst
     python3 tools/m68k/recomp.py --program $W/bios.bin --base C00000 --name bios --entries $W/entries.txt --out $W/gen \
         --guess $W/guesses_bios.txt --list $W/bios.lst
 }
-# (the images: the program's first MB and the BIOS, as the board loads them; written by a build with no translated code,
-# as the code there may be of an older translator)
-# (the second megabyte's file only where the game was seen to run code there)
-if [ ! -f $W/program.bin ] || [ ! -f $W/bios.bin ] || { [ ! -f $W/program_bank.bin ] && grep -qi '^2[0-9a-f]\{5\}' $W/entries.txt 2>/dev/null; }; then
-    mkdir -p build/none
-    cmake -S . -B build/dump-$GAME -G Ninja -DGAME=$GAME -DCMAKE_BUILD_TYPE=Release -DWORK_DIR="$PWD/build/none" >/dev/null
-    ninja -C build/dump-$GAME neogecomp-headless >/dev/null
-    ./build/dump-$GAME/neogecomp-headless --roms "$ROMS" --dump-program $W/program.bin --dump-bios $W/bios.bin
-fi
+tools/dump_program.sh $GAME "$ROMS"
 # (the vectors are places to start from too: the cartridge's interrupts', and the BIOS's exceptions')
 [ -f $W/entries.txt ] || echo "# Places the game's code was seen to reach in ways the translator cannot follow" > $W/entries.txt
 python3 - $W/program.bin $W/bios.bin $W/entries.txt <<'PY'
