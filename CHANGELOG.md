@@ -34,6 +34,8 @@
   Windjammers among them: From a Neo Geo CD (the game's page, under Sound) makes the arranged soundtrack from your own disc
   ([the list](docs/SOUNDTRACK.md)).
 - **The Mac download is smaller**: some 5% less for the same games.
+- Build: the CMake project can be included as a subdirectory (`NEOGECOMP_ROOT`), and a parent's `SDL3::SDL3` target is
+  accepted when it already made one.
 
 ## 1.2.0
 
