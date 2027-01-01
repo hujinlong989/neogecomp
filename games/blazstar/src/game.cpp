@@ -109,8 +109,15 @@ namespace {
     // With a faster 68000 (the Slowdown feature) each round still takes what it takes on the board
     bool SoundWait(M68K &c) {
         constexpr uint64_t kRound = 10; // (a dbra that goes back)
-        c.cycles += kRound * static_cast<uint64_t>(std::max(static_cast<Board &>(c.bus).cpuSpeed, 1) - 1);
-        return false;
+        const int speed = static_cast<Board &>(c.bus).cpuSpeed;
+        const uint32_t left = c.d[0] & 0xFFFF;
+        if (speed <= 1 || left == 0) {
+            return false; // (the board's own speed, or the last round: the game's code)
+        }
+        // (the round whole, the PC where it was: time added to the game's own would be added again when it runs out here)
+        c.d[0] = (c.d[0] & 0xFFFF0000u) | (left - 1);
+        c.cycles += kRound * static_cast<uint64_t>(speed);
+        return true;
     }
 
     void InfiniteShips(Board &b) {
