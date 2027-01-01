@@ -65,6 +65,7 @@
 #include "sound_filter.h"
 #include "soundtrack.h"
 #include "state_file.h"
+#include "disc_scan.h"
 #include "ngcd_soundtrack.h"
 #include "ps2_soundtrack.h"
 #include "backdrop.h"
@@ -742,6 +743,7 @@ int main(int argc, char **argv) {
     std::string recordVideoFile, exportVideoFile;
     std::string soundtrackFolder; // (--soundtrack DIR: custom soundtrack folder; empty: soundtrack beside settings.ini)
     std::string cdDisc, cdFolder; // (--soundtrack-from-disc DISC FOLDER)
+    std::string discsIn;          // (--soundtrack-discs-in FOLDER: which games' discs are in it, port/disc_scan.h)
     uint64_t saveReplayAt = 0; // (--save-replay FRAME: the Video page's Save replay chosen at that frame: checks)
     struct Held {
         uint64_t from, count;
@@ -808,6 +810,8 @@ int main(int argc, char **argv) {
         } else if (a == "--soundtrack-from-disc" && i + 2 < argc) {
             cdDisc = argv[++i]; // (the launcher's From a disc: a custom soundtrack made in FOLDER from it, port/ngcd_soundtrack.h, port/ps2_soundtrack.h)
             cdFolder = argv[++i];
+        } else if (a == "--soundtrack-discs-in" && i + 1 < argc) {
+            discsIn = argv[++i];
         } else if (a == "--fullscreen") {
             fullscreen = true;
         } else if (a == "--mute") {
@@ -961,6 +965,18 @@ int main(int argc, char **argv) {
     if (ok && !BoardSettingsProblem().empty()) {
         error = BoardSettingsProblem(); // (a declaration in game.cfg that could not be read: runtime/board_settings.h)
         ok = false;
+    }
+    if (!discsIn.empty()) {
+        // (no set, no window: every game's discs looked for, and the program ends)
+        const auto say = [](const std::string &line) {
+            printf("%s\n", line.c_str());
+            fflush(stdout);
+        };
+        if (!port::FindDiscs(discsIn, say, error)) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return 1;
+        }
+        return 0;
     }
     if (ok && !cdDisc.empty()) {
         // (no set, no window: the folder made, a line for each step, and the game ends: 0 made, 2 no such soundtrack)
