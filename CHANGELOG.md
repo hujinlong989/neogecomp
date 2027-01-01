@@ -4,6 +4,8 @@
 
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
+- **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included.
+  Esc, F1 and a key or button given to Open the menu still do.
 - **Every soundtrack from one folder of discs** (the launcher's Tools tab, Soundtracks from discs): choose the folder your Neo
   Geo CD, PlayStation 2 and Saturn discs are in, see which games are ready and which discs are missing, and extract them all
   in one go ([how](docs/SOUNDTRACK.md)). `CustomSoundtrack.dat` lists the 79 discs for a ROM manager.
