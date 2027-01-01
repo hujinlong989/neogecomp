@@ -9746,8 +9746,7 @@ void App::controllers_page(float width) {
     }
     SDL_free(pads);
 
-    // Which of a gamepad's buttons open the in-game menu (menu_buttons.h), in every game: Start and Select together
-    // always do (Steam often takes Guide), and the keyboard's Esc and F1 are not this choice's
+    // Which of a gamepad's buttons open the in-game menu (menu_buttons.h), in every game, or none of them (Off); the keyboard's Esc and F1 are not this choice's
     ui::text("IN-GAME MENU", Font::Semibold, ui::size::kDetail, p.secondary);
     ui::gap(10);
     {
@@ -9761,9 +9760,9 @@ void App::controllers_page(float width) {
         }
         row(width, "Menu button",
 #ifdef __ANDROID__
-            "The gamepad buttons that open the in-game menu. Start and Select together always do; so do the Menu button on the touch controls and the phone's Back key.",
+            "The gamepad buttons that open the in-game menu. The touch controls' Menu button and the phone's Back key always do.",
 #else
-            "The gamepad buttons that open the in-game menu. Start and Select together always do; Esc and F1 on the keyboard too. "
+            "The gamepad buttons that open the in-game menu. Esc and F1 on the keyboard always do. "
             "Any other key or button can as well: give one to Open the menu above.",
 #endif
             300.0f, 36.0f, [&] {
