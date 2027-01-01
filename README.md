@@ -401,6 +401,7 @@ make it from your own sets) the games run on the interpreters, still faster than
 
 | Project | What |
 | --- | --- |
+| [MARE](https://github.com/tmcleroy/mare) | Native ports of Sega NAOMI, Atomiswave, ST-V and Model 2, Sony ZN, Taito G-Net and Namco System 11 and 12 arcade games, in one launcher |
 | [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp) | The same kind of port for Capcom's CPS-2 and CPS-1 games, where most of these features began |
 | [Spelunkomp](https://github.com/tmcleroy/spelunkomp) | Native ports of Cave's arcade shooting games (CV1000, Cave 68000, IGS PGM) |
 | [sf3comp](https://github.com/tmcleroy/sf3comp) | Street Fighter III: New Generation, 2nd Impact and 3rd Strike, native ports of the CPS-3 games |
