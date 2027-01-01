@@ -17,7 +17,7 @@ struct Index {
   @State selectedName: string = 'Metal Slug';
   @State selectedRomSet: string = 'mslug';
   @State romReady: boolean = false;
-  @State status: string = 'Metal Slug is built in; choose a ROM for another game.';
+  @State status: ResourceStr = $r('app.string.status_builtin_other');
   private games: NeoGameInfo[] = NEO_GAMES;
 
   aboutToAppear(): void {
@@ -40,21 +40,22 @@ struct Index {
     this.selectedRomSet = game.romSet;
     this.romReady = game.id === 'mslug';
     this.status = game.id === 'mslug'
-      ? 'Metal Slug is built in; you can also choose its ROM.'
-      : 'Choose this game\'s ROM archive (.zip).';
+      ? $r('app.string.status_builtin_self')
+      : $r('app.string.status_choose_rom');
   }
 
   private async pickRom(): Promise<void> {
     const ctx = this.getUIContext().getHostContext();
     if (!ctx) {
-      this.status = 'No application context; cannot choose a file.';
+      this.status = $r('app.string.status_no_context_pick');
       return;
     }
     try {
       const documentPicker = new picker.DocumentViewPicker(ctx);
       const options = new picker.DocumentSelectOptions();
       options.maxSelectNumber = 1;
-      options.fileSuffixFilters = ['Game ROM (.zip)|.zip'];
+      const filterName: string = ctx.resourceManager.getStringByNameSync('rom_filter');
+      options.fileSuffixFilters = [`${filterName}|.zip`];
       const uris: string[] = await documentPicker.select(options);
       if (uris.length === 0) {
         return;
@@ -77,20 +78,20 @@ struct Index {
         fs.closeSync(src);
       }
       this.romReady = true;
-      this.status = `ROM copied: ${this.selectedName} (${this.selectedRomSet}.zip)`;
+      this.status = $r('app.string.status_rom_copied', this.selectedName, this.selectedRomSet);
     } catch (err) {
-      this.status = `Choosing the ROM failed: ${String(err)}`;
+      this.status = $r('app.string.status_pick_failed', String(err));
     }
   }
 
   private startGame(): void {
     if (this.selectedId !== 'mslug' && !this.romReady) {
-      this.status = 'Choose this game\'s ROM first.';
+      this.status = $r('app.string.status_choose_first');
       return;
     }
     const ctx = this.getUIContext().getHostContext();
     if (!ctx) {
-      this.status = 'No application context; cannot start.';
+      this.status = $r('app.string.status_no_context_start');
       return;
     }
     try {
@@ -112,7 +113,7 @@ struct Index {
       hilog.info(0x0000, 'NeoLauncher', 'wrote %{public}s (%{public}d bytes)', launchPath, stat.size);
       this.started = true;
     } catch (err) {
-      this.status = `Could not write the launch file: ${String(err)}`;
+      this.status = $r('app.string.status_launch_failed', String(err));
     }
   }
 
@@ -124,7 +125,7 @@ struct Index {
           .fontSize(30)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
-        Text('Choose a game, then its ROM')
+        Text($r('app.string.launcher_hint'))
           .fontSize(13)
           .fontColor('#8b949e')
         List({ space: 4 }) {
@@ -167,18 +168,18 @@ struct Index {
           .fontColor(Color.White)
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(`ROM set: ${this.selectedRomSet}`)
+        Text($r('app.string.rom_set', this.selectedRomSet))
           .fontSize(12)
           .fontColor('#8b949e')
-        Button('Choose ROM (.zip)')
+        Button($r('app.string.choose_rom'))
           .width('100%')
           .onClick(() => {
             this.pickRom();
           })
-        Text(this.romReady ? 'ROM ready' : (this.selectedId === 'mslug' ? 'Built-in mslug is available' : 'ROM not chosen'))
+        Text(this.romReady ? $r('app.string.rom_ready') : (this.selectedId === 'mslug' ? $r('app.string.rom_builtin') : $r('app.string.rom_not_chosen')))
           .fontSize(13)
           .fontColor(this.romReady || this.selectedId === 'mslug' ? '#3fb950' : '#d29922')
-        Button('Start game')
+        Button($r('app.string.start_game'))
           .width('100%')
           .enabled(this.romReady || this.selectedId === 'mslug')
           .onClick(() => {

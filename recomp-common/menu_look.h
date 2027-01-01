@@ -62,7 +62,8 @@ struct Type {
             canvas.Chars(std::round(x), std::round(y), dot, s.c_str(), s.size(), c);
         }
     }
-    // Lines of at most `width`, broken at spaces
+    // Lines of at most `width`, broken at spaces (and, where a word alone is wider than the line, as Chinese's are,
+    // between its characters)
     std::vector<std::string> Wrap(const std::string &s, float dot, float width) const {
         std::vector<std::string> lines;
         std::string line;
@@ -85,7 +86,40 @@ struct Type {
         if (!line.empty()) {
             lines.push_back(line);
         }
-        return lines;
+        std::vector<std::string> fitted;
+        for (const std::string &one : lines) {
+            if (Width(one, dot) <= width) {
+                fitted.push_back(one);
+                continue;
+            }
+            std::string piece;
+            for (size_t i = 0; i < one.size();) {
+                size_t bytes = 1;
+                const unsigned char lead = static_cast<unsigned char>(one[i]);
+                if (lead >= 0xF0) {
+                    bytes = 4;
+                } else if (lead >= 0xE0) {
+                    bytes = 3;
+                } else if (lead >= 0xC0) {
+                    bytes = 2;
+                }
+                if (i + bytes > one.size()) {
+                    bytes = 1;
+                }
+                const std::string next = piece + one.substr(i, bytes);
+                if (!piece.empty() && Width(next, dot) > width) {
+                    fitted.push_back(piece);
+                    piece = one.substr(i, bytes);
+                } else {
+                    piece = next;
+                }
+                i += bytes;
+            }
+            if (!piece.empty()) {
+                fitted.push_back(piece);
+            }
+        }
+        return fitted;
     }
     // Cut short with ".." to fit `width`
     std::string Fit(std::string s, float dot, float width) const {

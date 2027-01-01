@@ -401,6 +401,11 @@ are shipped, and the HAP is for your own device — never share one that carries
 The launcher, ROM import, start game, menu, save/load and quit also run in the DevEco Studio 6.1.1 emulator, but
 emulator runs are not a substitute for a device: input mapping, GPU drivers and window handling can differ.
 
+**中文界面：** 中文系统上启动器全中文，游戏内菜单的页签、行标题、选项值和操作提示也是中文（菜单文字用系统字体绘制，
+点阵字库没有中文字形）；较长的说明段落暂时仍是英文。其他语言保持原样。
+**Chinese:** on a Chinese phone the launcher and the in-game menu's tabs, rows, values and hints are Chinese, drawn with
+the system's font (the dot font has no Chinese glyphs); the long descriptions stay in English for now.
+
 Not yet verified: every other phone, foldable, tablet, 2-in-1 and TV; the other 154 games (each needs its own ROM set
 and a run); online play, replays, the training mode, cheats and shaders (online play is disabled in this build); gamepads
 (SDL's OpenHarmony backend has no gamepad support yet); and the audio of the latest 156-game build has not been

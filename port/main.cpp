@@ -80,6 +80,7 @@
 #ifdef __OHOS__
 #include "ohos.h"
 #include "ohos_gl.h"
+#include "menu_font_ohos.h"
 #endif
 #include "hw_neogeo.h"
 #include "view3d.h"
@@ -1142,6 +1143,13 @@ static int GameMain(int argc, char **argv) {
     }
 
     // The features, as settings.ini (from the launcher) has them
+#if defined(__OHOS__)
+    // (the app has no launcher to say where its files go: port/ohos.cpp makes saves/ in its own folder, and the state
+    // saves, the EEPROM, the memory card and the replays are kept there)
+    if (savesFolder.empty()) {
+        savesFolder = "saves";
+    }
+#endif
     SetSavesDir(savesFolder);
     std::vector<int> features(AllFeatures().size(), 0);
     // The features as the game's tools have them: the player's own; but while a kept match is watched (Watching()), the
@@ -2685,6 +2693,13 @@ static int GameMain(int argc, char **argv) {
 
     // ---- The in-game menu (recomp-common/menu.h) ----
     recomp::Menu menu;
+#if defined(__OHOS__)
+    // (Chinese: the dot font has no such glyphs, so the system's font draws the menu's own text; port/menu_font_ohos.h)
+    port::SystemMenuFont systemFont;
+    if (recomp::i18n::Current() == "zh" && systemFont.Ready()) {
+        menu.SetFont(&systemFont);
+    }
+#endif
     int speed = recomp::layout::kFull; // (recomp::layout::kSpeeds' place: 1/8 to 8x)
     bool muted = mute;
     // (the Online page's Host a match, as cps2recomp's: the row that hosts, and while hosting the one that stops; the

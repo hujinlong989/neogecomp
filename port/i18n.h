@@ -10,6 +10,7 @@
 #include "i18n_es.h"
 #include "i18n_ko.h"
 #include "i18n_pt_br.h"
+#include "i18n_zh.h"
 
 namespace port {
 
@@ -18,6 +19,7 @@ inline void AddTranslations() {
         recomp::i18n::Add("pt-BR", kPortuguese);
         recomp::i18n::Add("es", kSpanish);
         recomp::i18n::Add("ko", kKorean);
+        recomp::i18n::Add("zh", kChinese);
         return true;
     }();
     (void)added;

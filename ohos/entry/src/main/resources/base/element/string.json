@@ -27,6 +27,74 @@
     {
       "name": "perm_reason_READ_PASTEBOARD",
       "value": "Used to read from the pasteboard"
+    },
+    {
+      "name": "launcher_hint",
+      "value": "Choose a game, then its ROM"
+    },
+    {
+      "name": "choose_rom",
+      "value": "Choose ROM (.zip)"
+    },
+    {
+      "name": "start_game",
+      "value": "Start game"
+    },
+    {
+      "name": "rom_ready",
+      "value": "ROM ready"
+    },
+    {
+      "name": "rom_builtin",
+      "value": "Built-in mslug is available"
+    },
+    {
+      "name": "rom_not_chosen",
+      "value": "ROM not chosen"
+    },
+    {
+      "name": "status_builtin_other",
+      "value": "Metal Slug is built in; choose a ROM for another game."
+    },
+    {
+      "name": "status_builtin_self",
+      "value": "Metal Slug is built in; you can also choose its ROM."
+    },
+    {
+      "name": "status_choose_rom",
+      "value": "Choose this game's ROM archive (.zip)."
+    },
+    {
+      "name": "status_no_context_pick",
+      "value": "No application context; cannot choose a file."
+    },
+    {
+      "name": "status_no_context_start",
+      "value": "No application context; cannot start."
+    },
+    {
+      "name": "status_rom_copied",
+      "value": "ROM copied: %s (%s.zip)"
+    },
+    {
+      "name": "status_pick_failed",
+      "value": "Choosing the ROM failed: %s"
+    },
+    {
+      "name": "status_choose_first",
+      "value": "Choose this game's ROM first."
+    },
+    {
+      "name": "status_launch_failed",
+      "value": "Could not write the launch file: %s"
+    },
+    {
+      "name": "rom_set",
+      "value": "ROM set: %s"
+    },
+    {
+      "name": "rom_filter",
+      "value": "Game ROM (.zip)"
     }
   ]
 }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **中文界面（HarmonyOS）**: the launcher and the in-game menu's tabs, rows, values and hints are Chinese on a Chinese
+  phone, following the system's language; the menu's text is drawn with the system's font, which has the Chinese the dot
+  font has not, and the long descriptions stay in English for now. Nothing changes in the other languages. The replays'
+  folder is now `saves/` in the app's own folder (it had none, so kept matches could not be saved).
+
 - **Hide spectator count** (Online page): others can watch your match with nothing on your screen saying that one came or
   left. Off at first: the count shows for five seconds as it changes.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >

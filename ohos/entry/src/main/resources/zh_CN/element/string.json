@@ -1,0 +1,100 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Neogeocomp"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Neogeocomp"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Neogeocomp"
+    },
+    {
+      "name": "perm_reason_MICROPHONE",
+      "value": "用于录制声音"
+    },
+    {
+      "name": "perm_reason_CAMERA",
+      "value": "用于拍摄画面"
+    },
+    {
+      "name": "perm_reason_INTERNET",
+      "value": "用于下载额外内容"
+    },
+    {
+      "name": "perm_reason_READ_PASTEBOARD",
+      "value": "用于读取剪贴板"
+    },
+    {
+      "name": "launcher_hint",
+      "value": "先选游戏，再选它的 ROM"
+    },
+    {
+      "name": "choose_rom",
+      "value": "选择 ROM（.zip）"
+    },
+    {
+      "name": "start_game",
+      "value": "开始游戏"
+    },
+    {
+      "name": "rom_ready",
+      "value": "ROM 已就绪"
+    },
+    {
+      "name": "rom_builtin",
+      "value": "已内置 mslug，可直接开始"
+    },
+    {
+      "name": "rom_not_chosen",
+      "value": "未选择 ROM"
+    },
+    {
+      "name": "status_builtin_other",
+      "value": "已内置 Metal Slug；玩其他游戏请先选择 ROM。"
+    },
+    {
+      "name": "status_builtin_self",
+      "value": "已内置 Metal Slug，也可以换成你自己的 ROM。"
+    },
+    {
+      "name": "status_choose_rom",
+      "value": "请选择这个游戏的 ROM 压缩包（.zip）。"
+    },
+    {
+      "name": "status_no_context_pick",
+      "value": "无法获取应用上下文，不能选择文件。"
+    },
+    {
+      "name": "status_no_context_start",
+      "value": "无法获取应用上下文，不能开始游戏。"
+    },
+    {
+      "name": "status_rom_copied",
+      "value": "ROM 已复制：%s（%s.zip）"
+    },
+    {
+      "name": "status_pick_failed",
+      "value": "选择 ROM 失败：%s"
+    },
+    {
+      "name": "status_choose_first",
+      "value": "请先选择这个游戏的 ROM。"
+    },
+    {
+      "name": "status_launch_failed",
+      "value": "无法写入启动文件：%s"
+    },
+    {
+      "name": "rom_set",
+      "value": "ROM 集：%s"
+    },
+    {
+      "name": "rom_filter",
+      "value": "游戏 ROM（.zip）"
+    }
+  ]
+}
