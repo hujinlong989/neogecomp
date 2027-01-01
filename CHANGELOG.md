@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Blazing Star had no sound with Slowdown on None** (2x, 4x or 8x): the faster processor didn't wait long enough for the sound
+  board to start. It now waits as long as on the real board. Arcade perfect is unchanged.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included.
