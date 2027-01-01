@@ -46,6 +46,26 @@ the game's time: pausing, the menu, slow motion, a save state, rewind and run-ah
 playlist plays on, and waits only while the game is held). Online matches and replays stay in sync whether custom
 music is on or off.
 
+## Every game's, from one folder of discs
+
+With many discs, do them all in one go: the launcher's **Tools** tab, **Soundtracks from discs**.
+
+1. **Choose…** the folder your disc images are in (`.cue` with its `.bin` files, `.chd`, `.iso`, `.zip` or `.7z`; a PlayStation 2
+   disc not in a `.7z`). Folders inside it are looked in too, and the files can have any name: a disc is known by what is on it.
+2. **Show list** says which of the games you have set up are ready, and which disc each of the others is missing.
+3. **Extract all** makes every ready game's soundtrack, one game after another. You can stop and go on later.
+
+A game that already has a soundtrack folder, its disc's or your own, is left as it is (**Clear** it on the game's page to
+have it made again). Where a game has more than one disc, **Prefer** says which to take. *Best for each game* is the
+PlayStation 2's for The Last Blade 1 and 2, and the Neo Geo CD's for The King of Fighters '95, '96 and '97, whose
+PlayStation 2 songs are duller.
+
+[`dat/CustomSoundtrack.dat`](../dat/CustomSoundtrack.dat), also in every download, lists all 79 discs with Redump's checksums, for
+a ROM manager (clrmamepro, ROMVault). It knows only Redump's own `.cue` and `.bin` files; the launcher's list also takes a
+`.chd` and other pressings with the same tracks.
+
+The sections below are about each system's discs, and doing one game alone.
+
 ## The Neo Geo CD version's soundtrack, from your own disc
 
 74 of the games came out on the Neo Geo CD with new versions of their music, played from the disc's audio tracks: Art

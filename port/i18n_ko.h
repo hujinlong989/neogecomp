@@ -58,6 +58,8 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Characters", "캐릭터"},
     {"Shots", "탄"},
     {"Stage in front", "앞쪽 스테이지"},
+    {"SOUNDTRACKS FROM DISCS", "디스크에서 사운드트랙 만들기"},
+    {"Makes arranged soundtracks from your Neo Geo CD, PlayStation 2 and Saturn discs (cue, chd, iso, zip, 7z), for every game you've set up. The discs are only read.", "설정한 모든 게임의 어레인지 사운드트랙을 네오지오 CD, 플레이스테이션 2, 새턴 디스크(cue, chd, iso, zip, 7z)로 만듭니다. 디스크는 읽기만 합니다."},
 };
 
 } // namespace port

@@ -260,6 +260,14 @@ launcher::Description describe_game(const char *config) {
         folder.make_argument = "--soundtrack-from-disc";
         // (another console's version, its music audio tracks too: game.cfg's cd_soundtrack_system)
         const std::string system = get("cd_soundtrack_system");
+        // (the discs for Tools > Soundtracks from discs, the best first: the Neo Geo CD's, unless game.cfg's
+        // soundtrack_best says the PlayStation 2's)
+        if (!cd.empty()) {
+            folder.make_discs.push_back({system.empty() ? "Neo Geo CD" : system, cd});
+        }
+        if (!ps2.empty()) {
+            folder.make_discs.insert(get("soundtrack_best") == "ps2" ? folder.make_discs.begin() : folder.make_discs.end(), {"PlayStation 2", ps2});
+        }
         if (ps2.empty() && !system.empty()) {
             folder.make_button = keep("From a " + system + " disc…");
             folder.make_folder = keep(system + " soundtrack");
@@ -425,6 +433,11 @@ const launcher::Collection &launcher::describe_collection() {
                     "Makes every game's title screen picture from your ROM sets, two games at a time, for Filter & Sort > Pictures > "
                     "Title screen. A game whose picture is made already is passed over.",
                     "Make title screens", nullptr, {"--make-title-here"}, 2, 2}};
+        // (every game's soundtrack from one folder of discs: port/disc_scan.h)
+        c.disc_scan_argument = "--soundtrack-discs-in";
+        c.disc_title = "SOUNDTRACKS FROM DISCS";
+        c.disc_detail = "Makes arranged soundtracks from your Neo Geo CD, PlayStation 2 and Saturn discs (cue, chd, iso, zip, 7z), "
+                        "for every game you've set up. The discs are only read.";
         // (the Tools tab's list of every game's saved scenes and clips, each opened in the diorama: port/scene.h)
         c.scene_viewer = "diorama.html";
         c.scenes_hint = "Save one in a game: the in-game menu's Capture tab has Save scene and Record clip (or Shift+F12). They open in "

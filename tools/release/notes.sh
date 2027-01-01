@@ -33,7 +33,8 @@ Unofficial native ports of $games Neo Geo MVS games in one download with one lau
 ([which ones](https://github.com/tmcleroy/neogecomp#what-you-need)).
 Each download includes \`neogecomp.dat\` for this version, for a ROM manager (**clrmamepro**, **ROMVault**) to check
 and rebuild your sets; see [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html) for how
-split, merged and non-merged sets work and why files may be missing.
+split, merged and non-merged sets work and why files may be missing. \`CustomSoundtrack.dat\` does the same for the discs the
+arranged soundtracks are made from.
 
 ## Download
 

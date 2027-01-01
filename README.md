@@ -30,7 +30,7 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
   the edges. Off by default and disabled online.
 - **Custom soundtracks** in every game: your own music files in place of the board's music, sound effects and voices kept. 78
   games can also play the **arranged soundtrack of their Neo Geo CD, PlayStation 2 or Sega Saturn version**, made from your own
-  disc by the launcher ([how](docs/SOUNDTRACK.md)).
+  disc by the launcher, or all of them from one folder of discs ([how](docs/SOUNDTRACK.md)).
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
 
 **[Get started →](#getting-started)**
