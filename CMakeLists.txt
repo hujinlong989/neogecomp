@@ -143,7 +143,8 @@ set(LAUNCHER_MENU_BUTTON guide)
 include(recomp-common/switchres.cmake)
 if(SDL3_FOUND)
 set(GAME_GPU port/gpu_neo.cpp)
-# (Side art's pictures of the player's own, recomp-common/own_pictures.h: stb_image, downloaded)
+# (Side art's pictures of the player's own, recomp-common/own_pictures.h, and the text over the game,
+# recomp-common/overlay_letters.h: stb_image and stb_truetype, downloaded)
 include(recomp-common/own_pictures.cmake)
 # The video recording's encoders (port/video_record.h), other projects' code compiled as it is: minih264 (H.264) and
 # minimp4 (the MP4 file), CC0, in third_party/ and compiled by port/encoders*.c; and FAAC 2.2 (AAC), LGPL-2.1,
@@ -174,11 +175,11 @@ include(port/libchdr.cmake)
 include(port/vorbis.cmake)
 # (online play: port/netplay.cpp, with the launcher's own way of finding this machine's addresses and starting curl;
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
-# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
+# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows and Linux,
 # downloaded: recomp-common/switchres.cmake)
 set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/view3d.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/ogg_writer.cpp
-    port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/content.cpp
-    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp)
+    port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/disc_scan.cpp port/content.cpp
+    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp recomp-common/overlay_letters.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
 # tools/release/android.sh)
@@ -220,6 +221,15 @@ function(neogecomp_game id prefix program)
   if(gen_sources AND NOT bios_table)
     list(APPEND gen_sources runtime/no_bios68k.cpp)
   endif()
+  file(GLOB bank_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/bank_table.cpp)
+  if(gen_sources AND NOT bank_table)
+    list(APPEND gen_sources runtime/no_bank68k.cpp)
+  endif()
+  # (a larger program's banks: bank0_*.cpp to bank7_*.cpp, and the list of them)
+  file(GLOB banks_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/banks_table.cpp)
+  if(gen_sources AND NOT banks_table)
+    list(APPEND gen_sources runtime/no_banks68k.cpp)
+  endif()
   if(gen_sources AND NOT cart_table)
     list(APPEND gen_sources runtime/no_blocks68k.cpp)
   endif()
@@ -228,7 +238,7 @@ function(neogecomp_game id prefix program)
     target_include_directories(${prefix}gen PRIVATE machine runtime)
     target_compile_options(${prefix}gen PRIVATE -O2 -Wno-unused-variable -Wno-unused-label -Wno-unused-but-set-variable)
   else()
-    add_library(${prefix}gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_z80_blocks.cpp)
+    add_library(${prefix}gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_bank68k.cpp runtime/no_banks68k.cpp runtime/no_z80_blocks.cpp)
   endif()
   # (the board's runtime needs the translations' tables (kZ80Code and the rest) and the translations call the board:
   # each needs the other, so CMake links them again after each other. GNU ld, unlike Apple's, takes a symbol only from
@@ -296,6 +306,11 @@ function(neogecomp_game id prefix program)
     # Soulcalibur II's Android build found, that is several per cent of a frame)
     target_link_libraries(${program} PRIVATE log android)
     target_link_options(${program} PRIVATE -Wl,-Bsymbolic)
+  endif()
+  if(APPLE)
+    # (what nothing calls left out, and no list of the program's own names for others to link to: some 0.5 MB less a
+    # program in the download, which GitHub holds to 2 GiB)
+    target_link_options(${program} PRIVATE -Wl,-dead_strip -Wl,-no_exported_symbols)
   endif()
   if(WIN32)
     target_link_libraries(${program} PRIVATE ws2_32 iphlpapi)

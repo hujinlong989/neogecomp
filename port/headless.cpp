@@ -57,7 +57,7 @@
 //   --stage-check                      the other stage waited for, and at the end how well its camera kept with the
 //                                      game's; fails if it was not shown or did not
 //   --no-overlay                       KOF '98's cartridge as the MiSTer core has it: no overlay at 000100
-//   --dump-program FILE / --dump-bios FILE   the translators' images (the program's first MB; the BIOS): then quits
+//   --dump-program FILE / --dump-bios FILE   the translators' images (the program's first MB, and its second in FILE_bank.bin, or all of a larger one's in FILE_banks.bin; the BIOS): then quits
 //   --z80-ramlog FILE F1-F2            after each frame F1..F2: the Z80's RAM (F800-FFFF, 2 KB), for timing songs
 //   --only-song NN                     the first piece of music the game asks for played as song NN (hex) instead, and
 //                                      every sound command after it sent as one the driver does nothing for: the song heard on its own, to time it
@@ -410,6 +410,22 @@ int main(int argc, char **argv) {
         if (FILE *f = fopen(programPath.c_str(), "wb")) {
             fwrite(board->program.data(), 1, getenv("NEOGECOMP_DUMP_ALL") ? board->program.size() : std::min<size_t>(board->program.size(), 0x100000), f);
             fclose(f);
+        }
+        // (a program of two megabytes: the second, seen at 200000, in FILE_bank.bin beside it, for tools/m68k/recomp.py)
+        if (board->program.size() == 0x200000) {
+            const std::string bank = programPath.substr(0, programPath.rfind(".bin")) + "_bank.bin";
+            if (FILE *f = fopen(bank.c_str(), "wb")) {
+                fwrite(board->program.data() + 0x100000, 1, 0x100000, f);
+                fclose(f);
+            }
+        }
+        // (a larger one: its banks, all that is after the first megabyte, in FILE_banks.bin)
+        if (board->program.size() > 0x200000) {
+            const std::string banks = programPath.substr(0, programPath.rfind(".bin")) + "_banks.bin";
+            if (FILE *f = fopen(banks.c_str(), "wb")) {
+                fwrite(board->program.data() + 0x100000, 1, board->program.size() - 0x100000, f);
+                fclose(f);
+            }
         }
         return 0;
     }

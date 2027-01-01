@@ -20,6 +20,7 @@
 //     +0x0A (u16) its quota left, +0x0E (u16) frames until lines come faster (0x005378)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -139,6 +140,7 @@ const Game &ThisGame() {
         // Data East's driver, as Windjammers has it: 16 and the song's number, 15 stops it
         g.soundtrack = {Soundtrack::Driver::DataEast, 0x7100, 0, 0, 0, 0x15, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

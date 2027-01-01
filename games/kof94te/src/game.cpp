@@ -43,7 +43,7 @@ namespace {
         k.kinds = {HitBox::Attack, HitBox::Guard, HitBox::Hurt, HitBox::Hurt, HitBox::Attack};
         k.secondAttacks = true;
         // (no throw boxes: a throw goes by how far apart the fighters are)
-        k.throwableBox = k.throwBox = k.throwBoxId = 0;
+        k.throwableBox = k.throwBox = 0;
         k.projectiles = 0x1097A2; // (the box test's own list of what may attack)
         return k;
     }

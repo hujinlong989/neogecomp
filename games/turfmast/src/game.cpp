@@ -17,6 +17,7 @@
 //   0x107076 (u32) : the score of who plays, whose third byte is the strokes (06CE14: one more for a penalty)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -245,6 +246,7 @@ const Game &ThisGame() {
         Game g = sports::MakeGame(Facts());
         g.soundtrack = {Soundtrack::Driver::Nazca, 0x0084, 0, 0, 0x36, 0x06, 0};
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

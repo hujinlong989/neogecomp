@@ -35,6 +35,12 @@ struct M68KBus {
     }
     // Set while the block checker runs a translated block on the side: reads must change nothing (a register that
     // clears when read is left as it is, for the interpreter's run of the same block to find)
+    // Which bank of the program is seen at 200000 (0 its second megabyte), where the game changes them and its code there may be
+    // translated; kNoCodeBank: not known, or not such a program (runtime/native68k.h, kNativeCode_banks)
+    static constexpr unsigned kNoCodeBank = ~0u;
+    virtual unsigned CodeBank() const {
+        return kNoCodeBank;
+    }
     // For the block checker: whether what a read at `read` gives can depend on a write at `written` to something that
     // is not memory (the same chip: its side run only notes its writes, so such a block cannot be compared). The
     // same 64 KB, unless the board knows more
@@ -216,11 +222,26 @@ public:
     // (runtime/guest.h) stops by at none of them, but at those of its own game's that `otherHooks` has
     bool hooks = true;
     const HookTable *otherHooks = nullptr;
-    // Which translated code may run: bit 0 the cartridge's (kNativeCode), bit 1 the BIOS's (kNativeCode_bios), each
-    // only if the program loaded is the one it was made from (UseNativeCode checks their CRCs: runtime/recomp68k.cpp)
+    // Which translated code may run: bit 0 the cartridge's (kNativeCode), bit 1 the BIOS's (kNativeCode_bios), bit 2 the second
+    // megabyte's (kNativeCode_bank), each only if the program loaded is the one it was made from (UseNativeCode checks their CRCs: runtime/recomp68k.cpp)
+    // Bits 3 on: the banks' (kNativeCode_banks), of which one runs only while the board shows it (ImagesAt)
     uint32_t nativeImages = 0;
-    void UseNativeCode(const uint8_t *program, size_t programSize, const uint8_t *bios, size_t biosSize, uint32_t biosAt);
+    // Those of them that may run at `address` as the board is now
+    uint32_t ImagesAt(uint32_t address) const {
+        if (address >> 20 != 2) {
+            return nativeImages & 3u;
+        }
+        const unsigned bank = nativeImages >> 3 ? bus.CodeBank() : kNoBank;
+        return (nativeImages & 4u) | (bank < 8 ? nativeImages & (8u << bank) : 0u);
+    }
+    static constexpr unsigned kNoBank = M68KBus::kNoCodeBank;
+    void UseNativeCode(const uint8_t *program, size_t programSize, size_t programWhole, const uint8_t *bios, size_t biosSize, uint32_t biosAt);
+    uint32_t bankBytes = 0; // (the second megabyte, at 200000, where the program has just the two)
     uint32_t biosBase = 0, biosBytes = 0; // (where the BIOS is: the places --record-entries notes are there or in the program)
+    // (a place in one of a larger program's banks is noted, and kept in work/<game>/entries.txt, with its bank + 1 above the address)
+    static constexpr uint32_t BankedPlace(unsigned bank, uint32_t address) {
+        return (bank + 1) << 24 | address;
+    }
     // Set by the board during a run: the run ends at the next place translated code would stop (the board's next event
     // moved earlier: a raster timer reloaded)
     bool stopRun = false;

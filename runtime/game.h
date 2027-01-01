@@ -137,6 +137,7 @@ struct CdSoundtrack {
         uint8_t track, with;
         uint32_t at, from;
     };
+    const char *system = "Neo Geo CD"; // whose version the disc is (another console's whose music is audio tracks too)
     const char *disc = nullptr; // the disc's name, as Redump has it
     std::vector<Track> tracks;
     std::vector<Song> songs;

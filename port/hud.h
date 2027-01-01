@@ -6,6 +6,8 @@
 #pragma once
 
 #include "../recomp-common/menu_turn.h"
+#include "../recomp-common/overlay_letters.h"
+#include "../recomp-common/overlay_text.h"
 #include "../recomp-common/text.h"
 
 #include <algorithm>
@@ -26,6 +28,10 @@ struct OverlayOpacity {
 constexpr OverlayOpacity kOverlayOpacity[] = {{112, 232}, {64, 190}, {220, 255}};
 inline const OverlayOpacity &OverlayOpacityOf(int choice) {
     return kOverlayOpacity[std::clamp(choice, 0, 2)];
+}
+// Whether what is written has a box behind it: in the screen's letters, which have an outline, only with High contrast
+inline bool Plates(const OverlayOpacity &o) {
+    return !recomp::overlay::g_layer || o.panel == kOverlayOpacity[2].panel;
 }
 // (a colour's alpha, red in the low byte, as Soft's made `share` of `soft`'s, at most `most`)
 inline uint32_t Faded(uint32_t colour, unsigned share, unsigned soft, unsigned most) {
@@ -97,6 +103,72 @@ public:
         m_words += "Y:" + key + "\n";
         m_custom.push_back({std::move(draw), true, solid});
     }
+    // The Overlay font (the feature "overlay_font"): the frame's words in letters of the screen's own size
+    // (recomp-common/overlay_letters.h), Retro or Smooth, kept apart from this picture (Letters) for a layer over it, `w` x
+    // `h` pixels, the picture's place on the screen. Not on an arcade monitor or in a small window. Called after Begin
+    void Font(bool retro, int w, int h) {
+        // (at most 1440 lines: letters are as good stretched from there, and the layer is not too large to make)
+        const float scale = std::min(1.0f, 1440.0f / static_cast<float>(std::max(1, h)));
+        const int lw = std::max(1, static_cast<int>(w * scale)), lh = std::max(1, static_cast<int>(h * scale));
+        int uw = 0, uh = 0, cw = 0, ch = 0;
+        recomp::turn::TurnedSize(m_turn, lw, lh, uw, uh);
+        recomp::turn::TurnedSize(m_turn, width, height, cw, ch);
+        m_screen.Retro(retro);
+        m_own.Retro(retro);
+        const bool on = !m_large && m_screen.Fit(static_cast<float>(uw), static_cast<float>(uh), ch / kScale) &&
+                        m_own.Fit(static_cast<float>(cw), static_cast<float>(ch), ch / kScale);
+        if (on != m_fontOn || retro != m_retro || lw != m_layerW || lh != m_layerH) {
+            m_fontOn = on;
+            m_retro = retro;
+            m_layerW = lw;
+            m_layerH = lh;
+            m_wordsBefore = "\x01"; // (drawn again)
+        }
+    }
+    // The words' layer is to be shown again (call each frame after Changed): it differs from the last, and that was a tenth
+    // of a second ago or more, as readings change all the time (`now`: milliseconds; `atOnce`: whenever it was)
+    bool LettersChanged(uint64_t now, bool atOnce = false) {
+        if (!m_lettersStale || (!atOnce && m_lettersShown && now < m_lettersNext)) {
+            return false;
+        }
+        m_lettersStale = false;
+        const bool any = m_apart && m_screen.Any();
+        const std::string key = any ? m_screen.Key() + "|" + std::to_string(m_turn) + "|" + std::to_string(m_opacity.ink) : std::string();
+        if (key == m_lettersKey) {
+            return false;
+        }
+        m_lettersKey = key;
+        m_lettersShown = any;
+        m_lettersNext = now + 100;
+        if (!any) {
+            return true;
+        }
+        int uw = 0, uh = 0;
+        recomp::turn::TurnedSize(m_turn, m_layerW, m_layerH, uw, uh);
+        std::vector<uint32_t> &upright = m_turn ? m_lettersUpright : m_letters;
+        upright.assign(static_cast<size_t>(uw) * uh, 0);
+        m_screen.Paint(upright.data(), uw, uh, 0, 0, m_opacity.ink);
+        if (m_turn) {
+            m_letters.resize(upright.size());
+            recomp::turn::TurnPixels(upright.data(), uw, uh, m_turn, m_letters.data());
+        }
+        return true;
+    }
+    // The layer: LettersWide() x LettersTall() pixels, as this picture's (nullptr: no words on it)
+    const uint32_t *LettersLayer() const {
+        return m_lettersShown ? m_letters.data() : nullptr;
+    }
+    int LettersWide() const {
+        return m_layerW;
+    }
+    int LettersTall() const {
+        return m_layerH;
+    }
+    // Whoever shows the layer has lost it: it is given again
+    void LettersLost() {
+        m_lettersStale = true;
+        m_lettersKey = "\x01";
+    }
     // The Overlay opacity the frame's writing is drawn with (a change draws it again)
     void Opacity(const OverlayOpacity &o) {
         m_opacity = o;
@@ -159,10 +231,74 @@ public:
             return false;
         }
         m_drawnOpacity = m_opacity;
+        m_lettersStale = true;
+        m_mergedFresh = false;
         m_drawings++;
+        // (the words on a layer of their own, but for those under something drawn over everything, a menu)
+        m_apart = m_fontOn && std::none_of(m_custom.begin(), m_custom.end(), [](const CustomDraw &c) { return c.solid; });
+        Draw(!m_apart);
+        return true;
+    }
+    // What is written this frame without the marks and the note (the scene export's readout layer, port/scene.h: the
+    // note is what the port says, as "SCENE SAVED"), drawn again into `out`, this picture's size, see-through where
+    // nothing is written. The picture itself is left as it is.
+    // (`noted`: the note too, as Play in 3D shows it)
+    void WordsPicture(std::vector<uint32_t> &out, bool noted = false) {
+        out.assign(pixels.size(), 0);
+        std::vector<MarkBox> marks;
+        marks.swap(m_marks);
+        std::string note;
+        if (!noted) {
+            note.swap(m_note);
+        }
+        DrawInto(out);
+        marks.swap(m_marks);
+        if (!noted) {
+            note.swap(m_note);
+        }
+    }
+    // How many times what is written has been drawn: another number, other writing
+    unsigned Drawings() const {
+        return m_drawings;
+    }
+    // Blended into a picture of the same size (the software path)
+    void Over(uint32_t *picture) {
+        if (m_apart && !m_mergedFresh) {
+            DrawInto(m_merged);
+            m_mergedFresh = true;
+        }
+        const std::vector<uint32_t> &from = m_apart ? m_merged : pixels;
+        for (size_t i = 0; i < from.size(); i++) {
+            const uint32_t o = from[i], a = o >> 24;
+            if (!a) {
+                continue;
+            }
+            const uint32_t p = picture[i];
+            const uint32_t r = ((p & 0xFF) * (255 - a) + (o & 0xFF) * a) / 255;
+            const uint32_t g = (((p >> 8) & 0xFF) * (255 - a) + ((o >> 8) & 0xFF) * a) / 255;
+            const uint32_t b = (((p >> 16) & 0xFF) * (255 - a) + ((o >> 16) & 0xFF) * a) / 255;
+            picture[i] = 0xFF000000u | (b << 16) | (g << 8) | r;
+        }
+    }
+
+private:
+    // This picture as Draw makes it with everything on it, into `out`; the picture itself and the layer's words are left as they are
+    void DrawInto(std::vector<uint32_t> &out) {
+        out.assign(pixels.size(), 0);
+        out.swap(pixels);
+        const recomp::overlay::ScreenLetters::Kept kept = m_screen.Take();
+        Draw(true);
+        m_screen.Give(kept);
+        out.swap(pixels);
+        m_to = pixels.data();
+    }
+    // The picture drawn from the frame's writing. `merged`: the screen's letters, if those are chosen, on it as the rest (as large
+    // as its own pixels allow), else kept in m_screen for the layer
+    void Draw(bool merged) {
         std::fill(pixels.begin(), pixels.end(), 0u);
+        m_screen.Begin(1, 1); // (none yet)
         if (m_words.empty()) {
-            return true;
+            return;
         }
         m_to = pixels.data();
         m_toW = width;
@@ -181,9 +317,9 @@ public:
             }
         }
         if (m_turn == 0) {
-            Words(width, height);
+            WordsIn(width, height, merged);
             FadePixels(pixels, m_opacity, false);
-            return true;
+            return;
         }
         // (turned: the words drawn upright on a picture of the turned screen's shape, then turned onto this one over
         // the marks)
@@ -193,7 +329,7 @@ public:
         m_to = m_upright.data();
         m_toW = uw;
         m_toH = uh;
-        Words(uw, uh);
+        WordsIn(uw, uh, merged);
         m_turned.resize(pixels.size());
         recomp::turn::TurnPixels(m_upright.data(), uw, uh, m_turn, m_turned.data());
         for (size_t i = 0; i < pixels.size(); i++) {
@@ -205,54 +341,26 @@ public:
         m_toW = width;
         m_toH = height;
         FadePixels(pixels, m_opacity, false);
-        return true;
     }
-    // What is written this frame without the marks and the note (the scene export's readout layer, port/scene.h: the
-    // note is what the port says, as "SCENE SAVED"), drawn again into `out`, this picture's size, see-through where
-    // nothing is written. The picture itself is left as it is.
-    // (`noted`: the note too, as Play in 3D shows it)
-    void WordsPicture(std::vector<uint32_t> &out, bool noted = false) {
-        const unsigned drawn = m_drawings;
-        out.assign(pixels.size(), 0);
-        std::vector<MarkBox> marks;
-        marks.swap(m_marks);
-        std::string note;
-        if (!noted) {
-            note.swap(m_note);
+    // The words, measured in the letters they are written in
+    void WordsIn(int w, int h, bool merged) {
+        m_writing = !m_fontOn ? nullptr : merged ? &m_own : &m_screen;
+        if (m_writing) {
+            m_writing->Begin(w / kScale, h / kScale);
         }
-        const std::string before = m_wordsBefore;
-        m_wordsBefore = "\x01"; // (drawn again)
-        out.swap(pixels);
-        Changed();
-        out.swap(pixels);
-        m_wordsBefore = before;
-        marks.swap(m_marks);
-        if (!noted) {
-            note.swap(m_note);
-        }
-        m_to = pixels.data();
-        m_drawings = drawn;
-    }
-    // How many times what is written has been drawn: another number, other writing
-    unsigned Drawings() const {
-        return m_drawings;
-    }
-    // Blended into a picture of the same size (the software path)
-    void Over(uint32_t *picture) const {
-        for (size_t i = 0; i < pixels.size(); i++) {
-            const uint32_t o = pixels[i], a = o >> 24;
-            if (!a) {
-                continue;
-            }
-            const uint32_t p = picture[i];
-            const uint32_t r = ((p & 0xFF) * (255 - a) + (o & 0xFF) * a) / 255;
-            const uint32_t g = (((p >> 8) & 0xFF) * (255 - a) + ((o >> 8) & 0xFF) * a) / 255;
-            const uint32_t b = (((p >> 16) & 0xFF) * (255 - a) + ((o >> 16) & 0xFF) * a) / 255;
-            picture[i] = 0xFF000000u | (b << 16) | (g << 8) | r;
+        recomp::overlay::g_layer = m_writing;
+        Words(w, h);
+        recomp::overlay::g_layer = nullptr;
+        if (merged) {
+            PaintMerged(w, h);
         }
     }
-
-private:
+    void PaintMerged(int w, int h) {
+        if (m_writing == &m_own) {
+            m_own.Paint(m_to, w, h);
+            m_own.Begin(w / kScale, h / kScale);
+        }
+    }
     struct CustomDraw {
         std::function<void(uint32_t *, int, int, float)> draw;
         bool layered, solid;
@@ -263,12 +371,19 @@ private:
         if (!m_note.empty() && m_words.find("N:") != std::string::npos) {
             // (a long one, a shader's error say, in lines across the picture)
             const float dot = Dot(), most = static_cast<float>(width) - 48;
-            const float w = std::min(recomp::text::TextWidth(m_note.c_str(), dot), most);
-            const int lines = recomp::text::TextLines(m_note.c_str(), dot, most);
+            const bool one = WordsWidth(m_note, dot) <= most; // (else the menu's letters, which break into lines)
+            const float w = one ? WordsWidth(m_note, dot) : most;
+            const int lines = one ? 1 : recomp::text::TextLines(m_note.c_str(), dot, most);
             const float x = (width - w) / 2, y = height * 0.12f;
-            Box(static_cast<int>(x - 8), static_cast<int>(y - 6), static_cast<int>(w + 16),
+            Plate(static_cast<int>(x - 8), static_cast<int>(y - 6), static_cast<int>(w + 16),
                 static_cast<int>((lines - 1) * recomp::text::kLineHeight * dot + 8 * dot + 12), PlateAlpha(0xC0000000u, m_opacity));
-            canvas.Text(x, y, dot, most, {255, 255, 255, 255}, m_note.c_str());
+            if (one) {
+                WordsAt(canvas, x, y, dot, {255, 255, 255, 255}, m_note);
+            } else {
+                Box(static_cast<int>(x - 8), static_cast<int>(y - 6), static_cast<int>(w + 16),
+                    static_cast<int>((lines - 1) * recomp::text::kLineHeight * dot + 8 * dot + 12), PlateAlpha(0xC0000000u, m_opacity));
+                canvas.Text(x, y, dot, most, {255, 255, 255, 255}, m_note.c_str());
+            }
         }
         for (const CustomDraw &c : m_custom) {
             if (!c.solid) {
@@ -277,28 +392,27 @@ private:
         }
         for (const TextAt &t : m_texts) {
             const float dot = Dot();
-            const float w = recomp::text::TextWidth(t.words.c_str(), dot);
+            const float w = WordsWidth(t.words, dot);
             float x = t.x * width - (t.align == 0 ? w / 2 : t.align > 0 ? w : 0);
             x = std::max(8.0f, std::min(x, width - w - 8.0f));
             const float y = std::max(6.0f, std::min(t.y * height, height - 8 * dot - 6.0f));
-            Box(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(8 * dot + 10), PlateAlpha(0xA0000000u, m_opacity));
-            canvas.Text(x, y, dot, 0,
-                        {static_cast<uint8_t>(t.colour), static_cast<uint8_t>(t.colour >> 8), static_cast<uint8_t>(t.colour >> 16), 255},
-                        t.words.c_str());
+            Plate(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(8 * dot + 10), PlateAlpha(0xA0000000u, m_opacity));
+            WordsAt(canvas, x, y, dot,
+                    {static_cast<uint8_t>(t.colour), static_cast<uint8_t>(t.colour >> 8), static_cast<uint8_t>(t.colour >> 16), 255}, t.words);
         }
         if (m_showCorner) {
             const float dot = Dot();
-            const float w = recomp::text::TextWidth(m_corner.c_str(), dot);
+            const float w = WordsWidth(m_corner, dot);
             const float x = width - w - 14, y = height - 8 * dot - 14;
-            Box(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(8 * dot + 10), PlateAlpha(0x90000000u, m_opacity));
-            canvas.Text(x, y, dot, 0, {255, 255, 255, 255}, m_corner.c_str());
+            Plate(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(8 * dot + 10), PlateAlpha(0x90000000u, m_opacity));
+            WordsAt(canvas, x, y, dot, {255, 255, 255, 255}, m_corner);
         }
         if (m_showLine) {
             // (at the foot of the picture, on the corner's line, clear of the game's play; moved over in the room
             // between the input display and the corner, or above whichever of those, or words along the bottom, it
             // would cover)
             const float dot = Dot();
-            const float w = recomp::text::TextWidth(m_line.c_str(), dot), h = 8 * dot + 10;
+            const float w = WordsWidth(m_line, dot), h = 8 * dot + 10;
             struct Room {
                 float x0, y0, x1, y1;
             };
@@ -308,12 +422,12 @@ private:
                                  static_cast<float>(height)});
             }
             if (m_showCorner) {
-                const float cw = recomp::text::TextWidth(m_corner.c_str(), dot);
+                const float cw = WordsWidth(m_corner, dot);
                 taken.push_back({width - cw - 20, height - 8 * dot - 19, static_cast<float>(width), static_cast<float>(height)});
             }
             for (const TextAt &t : m_texts) {
                 if (t.y > 0.85f) {
-                    const float tw = recomp::text::TextWidth(t.words.c_str(), dot);
+                    const float tw = WordsWidth(t.words, dot);
                     const float tx = std::max(8.0f, std::min(t.x * width - (t.align == 0 ? tw / 2 : t.align > 0 ? tw : 0), width - tw - 8.0f));
                     const float ty = std::max(6.0f, std::min(t.y * height, height - 8 * dot - 6.0f));
                     taken.push_back({tx - 6, ty - 5, tx + tw + 6, static_cast<float>(height)});
@@ -352,8 +466,8 @@ private:
                 y = top - h - 4 + 5; // (above the highest in the way)
                 x = (width - w) / 2;
             }
-            Box(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(h), PlateAlpha(0x90000000u, m_opacity));
-            canvas.Text(x, y, dot, 0, {255, 255, 255, 255}, m_line.c_str());
+            Plate(static_cast<int>(x - 6), static_cast<int>(y - 5), static_cast<int>(w + 12), static_cast<int>(h), PlateAlpha(0x90000000u, m_opacity));
+            WordsAt(canvas, x, y, dot, {255, 255, 255, 255}, m_line);
         }
         if (m_showInputs) {
             // (the stick as a 3 x 3 grid with the way it leans lit, then the four buttons)
@@ -371,8 +485,11 @@ private:
                 const int bx = x0 + 3 * (cell + gap) + 8 + b * (cell + gap), by = y0 + (cell + gap);
                 Box(bx, by, cell, cell, held ? 0xFF60FF60u : PlateAlpha(0xA0404040u, m_opacity));
                 const char digit[2] = {static_cast<char>('1' + b), 0};
-                canvas.Text(static_cast<float>(bx + 5), static_cast<float>(by - cell + 2), 2, 0, {220, 220, 220, 255}, digit);
+                WordsAt(canvas, static_cast<float>(bx + 5), static_cast<float>(by - cell + 2), 2, {220, 220, 220, 255}, digit);
             }
+        }
+        if (m_writing == &m_own) {
+            PaintMerged(width, height); // (under the solid ones)
         }
         for (const CustomDraw &c : m_custom) {
             if (c.solid) {
@@ -390,8 +507,17 @@ private:
             const size_t n = static_cast<size_t>(width) * height;
             m_onBlack.assign(n, 0xFF000000u);
             m_onWhite.assign(n, 0xFFFFFFFFu);
+            recomp::overlay::Layer *const letters = recomp::overlay::g_layer;
+            if (c.solid) {
+                recomp::overlay::g_layer = nullptr;
+            }
             c.draw(m_onBlack.data(), width, height, Dot());
+            const size_t written = m_writing ? m_writing->Count() : 0;
             c.draw(m_onWhite.data(), width, height, Dot());
+            if (m_writing) {
+                m_writing->Keep(written); // (the same words again)
+            }
+            recomp::overlay::g_layer = letters;
             for (size_t i = 0; i < n; i++) {
                 const uint32_t k = m_onBlack[i], w = m_onWhite[i];
                 if (k == 0xFF000000u && w == 0xFFFFFFFFu) {
@@ -424,6 +550,12 @@ private:
         return height - 12 - 3 * (kCell + kCellGap);
     }
 
+    // A box behind words (none behind the screen's letters: Plates)
+    void Plate(int x, int y, int w, int h, uint32_t colour) {
+        if (Plates(m_opacity)) {
+            Box(x, y, w, h, colour);
+        }
+    }
     struct MarkBox {
         int x0, y0, x1, y1;
         uint32_t fill, edge;
@@ -442,6 +574,21 @@ private:
     std::string m_words, m_wordsBefore, m_note;
     bool m_large = false;
     OverlayOpacity m_opacity = kOverlayOpacity[0], m_drawnOpacity = kOverlayOpacity[0];
+    // Words in the size the readouts are laid out for: the menu's letters, `dot` a dot, or the screen's
+    static float WordsWidth(const std::string &words, float dot) {
+        return recomp::overlay::WordsWidth(words.c_str(), dot, kScale);
+    }
+    static void WordsAt(const recomp::text::Canvas &canvas, float x, float y, float dot, recomp::text::Color colour, const std::string &words) {
+        recomp::overlay::Words(canvas, x, y, dot, colour, words.c_str(), kScale);
+    }
+    // (the screen's letters: the layer's, and this picture's own where they go on it; which the words are being written in)
+    recomp::overlay::ScreenLetters m_screen, m_own, *m_writing = nullptr;
+    bool m_fontOn = false, m_retro = true, m_apart = false; // (chosen and fitting; Retro; the frame's words on the layer)
+    int m_layerW = 0, m_layerH = 0;
+    std::vector<uint32_t> m_letters, m_lettersUpright, m_merged; // (the layer; upright, before its turn; Over's)
+    bool m_lettersStale = false, m_lettersShown = false, m_mergedFresh = false;
+    uint64_t m_lettersNext = 0;
+    std::string m_lettersKey;
     float Dot() const {
         return m_large ? static_cast<float>(kScale) : 2.0f;
     }

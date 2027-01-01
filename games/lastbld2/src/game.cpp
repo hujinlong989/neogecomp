@@ -25,6 +25,7 @@
 #include "../../../runtime/lastblade_model.h"
 #include "../../../runtime/native68k.h"
 #include "model_facts.h"
+#include "ngcd.h"
 #include "ps2.h"
 #include "songs.h"
 
@@ -199,13 +200,18 @@ namespace {
         fight::Facts f;
         // (Start training: its How to play, then the character select, frames after both players joined, nothing pressed)
         f.selectAfterJoin = 2030;
-        // (the player select: a byte each, at 107CF0 and 107CF1, 1 once the side has chosen)
-        f.selectClock = 0x107D00;
-        f.chosen = [](const Board &b, int p) { return fight::Byte(b, 0x107CF0 + static_cast<uint32_t>(p)) != 0; };
-        // (then the style, Power or Speed, both sides at once once both have their character: a byte each at 107CF4 and
-        // 107CF5, 1 once the side has chosen)
-        f.laterBegun = [](const Board &b) { return fight::Byte(b, 0x107CF0) != 0 && fight::Byte(b, 0x107CF1) != 0; };
-        f.laterChosen = [](const Board &b, int p) { return fight::Byte(b, 0x107CF4 + static_cast<uint32_t>(p)) != 0; };
+        // (the player select: the characters, then the style, Power or Speed, both sides at once once both have theirs)
+        f.selecting = [](const Board &b) { return lastbld2::Select(b) != 0; };
+        f.selectClockAt = [](const Board &b) {
+            const uint32_t select = lastbld2::Select(b);
+            return select ? select + lastbld2::kSelectClock : 0;
+        };
+        f.selectClock = 0x107D00; // (where it is in the original)
+        f.chosen = [](const Board &b, int p) { return lastbld2::Selected(b, lastbld2::kSelectCharacter, p); };
+        f.laterBegun = [](const Board &b) {
+            return lastbld2::Selected(b, lastbld2::kSelectCharacter, 0) && lastbld2::Selected(b, lastbld2::kSelectCharacter, 1);
+        };
+        f.laterChosen = [](const Board &b, int p) { return lastbld2::Selected(b, lastbld2::kSelectStyle, p); };
         // (the zoom out when the fighters part, as the game draws it (its objects placed by the routine at 00E354, the
         // layers' offsets made at 00A678 and 00A5B8): the bytes at 10E57A and 10E57B are the zoom across and down, FF at
         // full size, CC at the most (the hardware's (z + 1) / 256), about a point of the screen the camera routine at 058052
@@ -329,6 +335,7 @@ const Game &ThisGame() {
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x15 | 1u << 0x16 | 1u << 0x17 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
         g.soundtrack.twoParamCmds = 1u << 0x14; // (a bank's command and its voice, both)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         g.ps2 = GamePs2Soundtrack(); // (a custom soundtrack from the PlayStation 2 version's disc)
         return g;
     }();

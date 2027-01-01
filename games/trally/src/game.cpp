@@ -9,6 +9,7 @@
 //   0x103611 (u8)  : the clock, seconds in decimal digits; 0x103612 (u16) the 60ths left of one (017EF4)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -79,6 +80,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x24, 0xFF, 0};
         g.soundtrack.noopZero = true;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

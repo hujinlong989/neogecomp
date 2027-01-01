@@ -139,6 +139,11 @@ The CRT DOS presets (`shaders/retro-crisis/`) are by Retro Crisis, from the
 changed. They draw with guest(r) and Dr. Venom's NTSC version of CRT Guest from slang-shaders, GPL-2.0-or-later, whose
 three NTSC passes say only that they are based on Themaister's NTSC shader.
 
+Cathode (`shaders/cathode/`) is the CRT of Jeffrey Wilbur's [nativeshvc](https://github.com/jeff-strutb/nativeshvc) 6.43.1 (commit
+`4bd8899`), made into a slang preset (`cathode.slangp` says what changed). **AGPL-3.0**, copyright (C) 2026 Jeffrey Wilbur; its
+license and notice are beside it (`LICENSE`, `NOTICE`) and go with every build. It is shader files read as the game runs, not
+compiled into any program; the GPL-3.0's section 13 allows the two together.
+
 ## Custom soundtrack audio decoders (public domain / MIT-0)
 
 The custom soundtrack (`port/decoders.cpp`, `port/soundtrack.cpp`, adapted from cps2recomp's) reads Ogg Vorbis, FLAC,
@@ -182,10 +187,10 @@ checked against their SHA-256: `port/libchdr.cmake`, `port/vorbis.cmake`) and co
 release carries their licences in `licenses/`.
 
 Which track of each disc a game's music commands play, the tracks' loop points and how each loop is joined, and the
-discs' checksums (`games/<id>/src/ngcd.h`, written by `tools/ngcd_tables.py`; not The King of Fighters '99's, worked out
-from its disc) are from the titles of strygo's
-**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the
-cartridge games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
+discs' checksums (`games/<id>/src/ngcd.h`, those that say they were written by `tools/ngcd_tables.py`; the others were
+worked out from their discs, as was Metal Slug's Saturn one, `saturn.h`) are from the titles of strygo's
+**[NG+](https://arcadepatches.com/ng-plus/)** 1.1, which plays the Neo Geo CD versions' soundtracks in the cartridge
+games on the MiSTer: facts about the games, no code. No music is included: it is read from the player's disc.
 
 ## recomp-common (GPL-3.0-only, the same author)
 
@@ -212,10 +217,14 @@ settings, the launcher), kept by tools/sync-common.sh. Its own notices apply and
 - `recomp-common/text.h`: a generic 5x7 dot-matrix font, typed in for that project.
 - Downloaded when a game program is built and inside it: **stb_image 2.34** (https://github.com/nothings/stb, public domain or
   **MIT**, Copyright (c) 2017 Sean Barrett), its JPEG, BMP and GIF readers, for the player's own side art
-  (`recomp-common/own_pictures.cmake`).
-- Downloaded when a Windows game program is built and inside it: **Switchres 2.2.2**
+  (`recomp-common/own_pictures.cmake`); and **stb_truetype 1.28**, from the same download, which draws the text over the game.
+- The letters of the text over the game (`recomp-common/overlay_letters.h`): the Latin ones of
+  [Inter](https://github.com/rsms/inter) SemiBold (Copyright 2020 The Inter Project Authors) and of
+  [Jersey 10](https://github.com/scfried/soft-type-jersey) (Copyright 2023 The Soft Type Project Authors), both SIL Open Font
+  License 1.1 (`recomp-common/Inter-OFL.txt`, `recomp-common/Jersey10-OFL.txt`).
+- Downloaded when a Windows or Linux game program is built and inside it: **Switchres 2.2.2**
   (https://github.com/antonioginer/switchres, **GPL-2.0-or-later**, used here under GPL-3.0; Copyright 2010-2021
-  Chris Kennedy, Antonio Giner, Alexandre Wodarczyk, Gil Delescluse): its common and Windows sources, as published
+  Chris Kennedy, Antonio Giner, Alexandre Wodarczyk, Gil Delescluse): its common sources and that system's, as published
   (checked against their SHA-256: `recomp-common/switchres.cmake`), compiled into the program for the Arcade monitor
   page's modes made at the board's exact rate (`recomp-common/arcade_screen.h`). Its sources state their licence
-  (it ships no licence file); the Windows download's programs are under the GPL-3.0 in its `LICENSE.txt`.
+  (it ships no licence file); the downloads' programs are under the GPL-3.0 in its `LICENSE.txt`.

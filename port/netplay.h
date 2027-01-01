@@ -69,6 +69,10 @@ struct NetGame {
     virtual bool PutBackState(const std::vector<uint8_t> &in) = 0;
     // (hosting from the game's own play) the match begins from the board's reset: the board made anew
     virtual void MatchComing() = 0;
+    // (after MatchComing) the player whose game the match goes on from, where the host was in one: 1 or 2, else 0
+    virtual int HostIn() const {
+        return 0;
+    }
     // Reset game (Netplay::AskReset): the board made anew and run to the title as the match begins, on both sides at the
     // same frame, with no moment kept (the rollback's keeps are of the old board). `kind`: Netplay::kResetGame, or
     // kResetTraining (the host's: a training session for both, the board run on unseen to the first choice of the match,
@@ -270,10 +274,13 @@ public:
         // invited to the match, by their id, from this player's (named `name`); the invited player's name, as said
         std::string invite, from, inviteName;
         std::string set; // (hosting, with invite: the match's set as the Set format's choice says it, "Casual", "FT3"...: the invitation shows it)
-        // (an in-game menu's Host a match, as cps2recomp has; not in neogecomp's yet) hosting while the game is the
-        // player's own, offline, features and all; when someone comes the match begins from the board's reset with the
-        // match's (NetGame::MatchComing)
+        // (the in-game menu's Host a match, and --net-arcade) hosting while the game is the player's own, offline,
+        // features and all; when someone comes the match begins from the board's reset with the match's features
+        // (NetGame::MatchComing)
         bool solo = false;
+        // (--net-arcade, with solo: the launcher's Arcade while waiting) ... or from the game as it is, which the other
+        // player comes into with their Start
+        bool arcade = false;
         // (tests: each packet sent late by this many ms, give or take `jitter`, and this many in a hundred lost)
         int fakeLag = 0, fakeJitter = 0, fakeLoss = 0;
     };
@@ -612,7 +619,7 @@ private:
     int local = 0, remote = 1;     // (this side's player and the other's: 0 is player 1)
     int hostPlayer = 0;            // (the host's player: Preferred side; the host's in everything that is the host's alone)
     bool sidesTied = false;        // (both wanted the same side, and it was picked at random)
-    void GiveSides(int theirs);    // (hosting: hostPlayer, from this player's side wanted and theirs)
+    void GiveSides(int theirs, int hostIn);    // (hosting: hostPlayer, from this player's side wanted and theirs)
     int delay = kDefaultDelay, theirDelay = kDefaultDelay;
     std::array<uint16_t, kInputs> localInput{}, remoteInput{};
     uint64_t localUpTo = 0;  // this side's controls are known for the frames before this

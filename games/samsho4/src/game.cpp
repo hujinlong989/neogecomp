@@ -28,6 +28,7 @@
 #include "../../../runtime/samsho_guest.h"
 #include "../../../runtime/samsho_model.h"
 #include "../../../runtime/samsho_wide.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -387,6 +388,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0x40; // (34, the table's first of type 0, leaves the attract mode's own sounds playing on)
         g.soundtrack.twoParamCmds = 1u << 0x14 | 1u << 0x15; // (a bank's command and its voice, both)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

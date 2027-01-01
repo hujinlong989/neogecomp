@@ -2,8 +2,64 @@
 
 ## Unreleased
 
+- **Blazing Star had no sound with Slowdown on None** (2x, 4x or 8x): the faster processor didn't wait long enough for the sound
+  board to start. It now waits as long as on the real board. Arcade perfect is unchanged.
+- **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
+  for a button on it again. A button on another controller chooses that one.
+- **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included.
+  Esc, F1 and a key or button given to Open the menu still do.
+- **Every soundtrack from one folder of discs** (the launcher's Tools tab, Soundtracks from discs): choose the folder your Neo
+  Geo CD, PlayStation 2 and Saturn discs are in, see which games are ready and which discs are missing, and extract them all
+  in one go ([how](docs/SOUNDTRACK.md)). `CustomSoundtrack.dat` lists the 79 discs for a ROM manager.
+- **CRT launcher**: with CRT output on, the launcher opens on the CRT as a 240p list of the games, for a stick and buttons alone.
+  Start up's CRT launcher switch turns it off.
+- **Cathode shader** (Shader): Jeffrey Wilbur's slot-mask TV from [nativeshvc](https://github.com/jeff-strutb/nativeshvc). Scanlines
+  widen as they brighten, colors keep their brightness, and dithered shadows turn see-through.
+- **X-99 GP** (`x99gp`), format_c's homebrew racing game (version 0.1): start at any of its three tracks, infinite energy, online
+  play and a custom soundtrack.
+- **Project Z** (`projectz`), NASPRICH's homebrew horizontal shoot-'em-up (version 1.0): start at any of its seven stages or
+  straight at the boss, hit boxes, infinite Z-Bursts, online play and a custom soundtrack.
+- **Official releases and homebrew apart**: Filter & Sort in the Library, and the Games page, list every game, only the official
+  releases or only the homebrew (Golden Axe Neo Geo, Digger Man, X-99 GP, Project Z). Mods and translations stay with their game.
+- **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the board's exact rate as it starts, as on
+  Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
+- **Arcade while waiting**: host a match from the launcher and you play the game on your own until someone joins, with the
+  match's code at the bottom of the screen. They come into your game as it is and press Start to challenge you; when they
+  leave, you play on, still hosting. On unless you switch it off, under Host a match on the Online page.
+- **Flashes on another game's stage**: the white, black or red flash of a super move or a heavy blow is there again when you
+  fight on a stage from another game, as on the game's own.
+- **Metal Slug's Sega Saturn soundtrack**: From a Sega Saturn disc (the game's page, under Sound) makes the arranged music, the
+  ending's songs too, from your own disc ([how](docs/SOUNDTRACK.md)).
+- **The Neo Geo CD soundtracks of 60 more games**, The King of Fighters '96 to '98, Pulstar, Samurai Shodown, World Heroes and
+  Windjammers among them: From a Neo Geo CD (the game's page, under Sound) makes the arranged soundtrack from your own disc
+  ([the list](docs/SOUNDTRACK.md)).
+- **The Mac download is smaller**: some 5% less for the same games.
 - Build: the CMake project can be included as a subdirectory (`NEOGECOMP_ROOT`), and a parent's `SDL3::SDL3` target is
   accepted when it already made one.
+
+## 1.2.0
+
+Twenty-four more games, 180 in all: eight new English translations (The Last Blade 1 and 2, five Samurai Shodowns and Quiz King of
+Fighters), fifteen romhacks and bootlegs, and the homebrew Golden Axe. Every fighting game can be fought on the stages of every
+other and has a colour editor, every game can be seen and played in 3D, and KOF 2002's training mode shows its frame data
+to the end.
+
+- **Larger, clearer text over the game**: training readouts, the FPS line, and an online match's names, score, network stats and chat
+  are in new letters at the screen's own size, outlined, with no boxes behind them (High contrast has them). **Overlay font**
+  (Display) is Retro, in square dots, or Smooth, the launcher's font; **Overlay text** is Normal, Large or Extra large. An arcade
+  monitor keeps the game's own dots.
+- **Eight more games: new English translations.** MoriyaMug's of The Last Blade 1 and 2, Samurai Shodown I to IV and V Special, and
+  HornheaDD's of Quiz King of Fighters, which was only ever in Japanese. Each has all that its original has: online play, training,
+  replays and the rest. Patch your own sets on the authors' pages ([how](README.md#what-you-need)); the originals stay as they are.
+- **A patched ROM set is no longer taken for the original.** Some patches keep a file's CRC-32, so the original game ran with the
+  patched files. The files' SHA-1 is checked too now, and the message says what is wrong.
+- **The Last Blade 2: training's select screen** no longer depends on where in memory the game happens to put it.
+- **Frame data no longer stops in KOF 2002's training mode**: after a throw, caught or missed, no more numbers came for the
+  rest of the match. Throws have their own numbers now, in KOF '96 to 2002.
+- **The training dummy is not knocked out by a long combo**: with Health refills on, life also comes back when half of it is gone in
+  the middle of one. In every fighting game; the combo's damage counts on.
+- **Frame data for jumps**: how many frames a jump is in the air and, in KOF '96 to 2002, how many it takes to leave the ground
+  and to land.
 - **Hide spectator count** (Online page): others can watch your match with nothing on your screen saying that one came or
   left. Off at first: the count shows for five seconds as it changes.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
@@ -34,9 +90,6 @@
 - **Widescreen in KOF '98 to 2003** no longer has columns of black at the picture's edges.
 - **CRT DOS shaders** (Shader): three of Retro Crisis' presets, a sharp computer monitor made for a 4K screen: clean, dirty
   (softer, the colours bleeding) and with scanlines.
-- **The online text is larger, and you choose its size**: names, the score, network stats, notices and chat were in tiny
-  letters. **Overlay text** (Display) has Small, Medium (the usual), Large and Extra large, all made of the game's own
-  pixels, so they read on a CRT too, each letter with a dark outline.
 - **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
   the rollbacks and the input delay. The spectator count shows for a few seconds as someone comes or goes.
 - **The King of Fighters '99's Neo Geo CD soundtrack**: From a Neo Geo CD (the game's page, under Sound) makes the arranged
@@ -50,13 +103,6 @@
   recording is made, replayed several times over and from both sides, and has to be the same moves frame by frame. A replay's
   passes also begin on the beat the recording was made on (up to three frames' wait): in Fatal Fury 2 a special move could go
   another way than recorded.
-
-## 1.1.0
-
-Sixteen more games, 172 in all: fifteen romhacks and bootlegs, among them Neo Turf Masters Plus with the Scotland course, and
-the homebrew Golden Axe. Five fighting games can be fought on each other's stages, Neo Turf Masters gains five more aids, and the
-launcher says plainly when only the BIOS is missing.
-
 - **A game that only lacks the BIOS says so**: a ROM set with every file but the board's own now asks for `neogeo.zip` beside it,
   in English, Portuguese, Spanish or Korean, where the message named a missing `sp-s2.sp1`.
 - **Five more aids in Neo Turf Masters and Neo Turf Masters Plus**, on the Training mode page: Perfect impact, Greens without
@@ -65,9 +111,6 @@ launcher says plainly when only the BIOS is missing.
   Yardage is on the Game page. The hack's own menu can still be shown.
 - **A + B and C + D on one button each**: two more controls on the launcher's Controllers page, for the rolls, blowback
   attacks and supers that take two buttons at once. Neither has a key or gamepad button until you choose one.
-- **Stages from other games**: Garou, Waku Waku 7, Breakers Revenge, The King of Fighters '97 and The Last Blade 2 can be
-  fought on each other's stages, with their music, from your own copies of those games: Stage in the in-game menu. Only the
-  picture and the music change, so replays, save states and online play are as they were.
 - **Widescreen in the King of Fighters games** shows the right scenery at the picture's edges as the camera moves: a column or
   two there could be of another part of the stage.
 - **Ten hacks and bootlegs**, each a game of its own kept with the one it is made from, with that game's features (the fighting

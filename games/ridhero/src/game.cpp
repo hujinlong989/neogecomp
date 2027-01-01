@@ -10,6 +10,7 @@
 //   0x100F78 (u16) : the turbos left (01301E); 0x100F74 (s16) : frames left of the one in use (012FF6)
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/sports.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <string>
@@ -90,6 +91,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0xE4E9, 0x00, 0, 0, 0x20, 0x0A};
         g.soundtrack.paramCmds = 1u << 0x14 | 1u << 0x18 | 1u << 0x19;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

@@ -34,6 +34,7 @@ struct FnGame : NetGame {
     std::function<void(std::vector<uint8_t> &)> keep;
     std::function<bool(const std::vector<uint8_t> &)> putBack;
     std::function<void()> coming;
+    std::function<int()> hostIn;
     std::function<void(int)> reset;
     std::function<void(int)> keepAt, back, drop;
     std::function<void()> keepEarly, backEarly;
@@ -52,6 +53,7 @@ struct FnGame : NetGame {
     void KeepState(std::vector<uint8_t> &out) override { keep(out); }
     bool PutBackState(const std::vector<uint8_t> &in) override { return putBack(in); }
     void MatchComing() override { coming(); }
+    int HostIn() const override { return hostIn ? hostIn() : 0; }
     void Reset(int kind) override { reset(kind); }
     int Feature(size_t index) const override { return index < features->size() ? (*features)[index] : 0; }
     void SetFeatureForNow(size_t index, int value) override {
@@ -121,6 +123,8 @@ struct OnlineOptions {
             net.address = next();
         } else if (a == "--net-spectators") {
             net.spectators = true; // (hosting: viewers may watch the match)
+        } else if (a == "--net-arcade") {
+            net.arcade = true; // (hosting: the game played alone until the other player comes into it)
         } else if (a == "--net-list") {
             net.listed = true;
         } else if (a == "--net-name") {
@@ -213,13 +217,16 @@ inline std::string SmallHudName(const std::string &name) {
 struct BoardCanvas {
     recomp::text::Canvas canvas;
     int s, W, H;
-    BoardCanvas(uint32_t *px, int w, int h) : canvas{px, w, h}, s(BoardDot(w, h)), W(w / s), H(h / s) {}
+    bool plates; // (boxes behind the words: port/hud.h's Plates)
+    BoardCanvas(uint32_t *px, int w, int h, const OverlayOpacity &opacity) : canvas{px, w, h}, s(BoardDot(w, h)), W(w / s), H(h / s), plates(Plates(opacity)) {}
     void Fill(float x, float y, float w, float h, recomp::text::Color c) const {
         canvas.Fill(x * s, y * s, w * s, h * s, c);
     }
     // A line of the port's own (recomp-common's overlay_text.h) with its box: x of its letters, y of the box's top
     void Line(float x, float y, recomp::overlay::Size size, recomp::text::Color box, recomp::text::Color ink, const std::string &text) const {
-        Fill(x - 3, y, static_cast<float>(recomp::overlay::Width(text, size) + 6), static_cast<float>(recomp::overlay::LineHeight(size)), box);
+        if (plates) {
+            Fill(x - 3, y, static_cast<float>(recomp::overlay::Width(text, size) + 6), static_cast<float>(recomp::overlay::LineHeight(size)), box);
+        }
         Words(x, y, size, ink, text);
     }
     void Words(float x, float y, recomp::overlay::Size size, recomp::text::Color ink, const std::string &text) const {
@@ -612,7 +619,7 @@ public:
         const recomp::text::Color panel{20, 22, 30, opacity.panel};
         hud.Layer(key, [=, &net](uint32_t *px, int w, int h, float) {
             namespace overlay = recomp::overlay;
-            const BoardCanvas c(px, w, h);
+            const BoardCanvas c(px, w, h, opacity);
             const auto wide = [](const std::string &text, overlay::Size size) { return static_cast<float>(text.empty() ? 0 : overlay::Width(text, size)); };
             // (the strip along the top: in the size chosen, or the largest under it both names fit beside the score in)
             overlay::Size topSize = textSize;
@@ -651,7 +658,9 @@ public:
                 const int x1 = std::min(c.W, static_cast<int>(std::ceil(stripRight)) + 3);
                 room[0] = x0;
                 room[1] = c.W - x1;
-                c.Fill(static_cast<float>(x0), 0, static_cast<float>(x1 - x0), static_cast<float>(overlay::LineHeight(topSize)), panel);
+                if (c.plates) {
+                    c.Fill(static_cast<float>(x0), 0, static_cast<float>(x1 - x0), static_cast<float>(overlay::LineHeight(topSize)), panel);
+                }
                 if (scores) {
                     c.Words(leftAt, 0, topSize, {0, 220, 220, 255}, left);
                     c.Words(rightAt, 0, topSize, {0, 220, 220, 255}, right);
@@ -702,10 +711,10 @@ public:
                 }
             }
             if (!pausedBy.empty()) {
-                const float width = recomp::text::TextWidth(pausedBy.c_str(), 1);
+                const float dot = static_cast<float>(c.s), width = overlay::WordsWidth(pausedBy.c_str(), dot, dot) / dot;
                 const float x = (c.W - width) / 2, top = c.H / 2.0f - 40;
                 c.Fill(x - 6, top - 4, width + 12, 16, {20, 22, 30, 235});
-                c.canvas.Text(x * c.s, top * c.s, static_cast<float>(c.s), 0, {255, 210, 80, 255}, pausedBy.c_str());
+                overlay::Words(c.canvas, x * dot, top * dot, dot, {255, 210, 80, 255}, pausedBy.c_str(), dot);
             }
         }, false);
         if (menu.IsOpen()) {
@@ -742,6 +751,12 @@ private:
 
 public:
     // While no match is on: what is being waited for, the match's code to give, or why the match ended
+    // (hosting, --net-invite) what came of the invitation
+    static std::string InvitationLine(const Netplay &net) {
+        return net.Invitation() == "declined" ? net.Invited() + " declined"
+               : net.Invitation() == "away"   ? net.Invited() + " couldn't be invited"
+                                              : "Invited " + net.Invited();
+    }
     void Wait(Hud &hud, Netplay *net, const std::string &ended, uint64_t tick) {
         static const char *const kDots[] = {"", ".", "..", "..."};
         if (!ended.empty()) {
@@ -764,9 +779,7 @@ public:
             }
             if (!net->Invited().empty()) {
                 hud.Text(0.5f, 0.60f, 0,
-                         net->Invitation() == "declined" ? net->Invited() + " declined"
-                         : net->Invitation() == "away"   ? net->Invited() + " couldn't be invited"
-                                                         : "Invited " + net->Invited());
+                         InvitationLine(*net));
             }
         }
         hud.Text(0.5f, 0.70f, 0, "ESC: GIVE UP", 0xFFB0B0B0u);

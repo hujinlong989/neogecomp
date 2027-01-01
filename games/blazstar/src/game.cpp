@@ -104,6 +104,22 @@ namespace {
         return false;
     }
 
+    // The game gives the sound board time by counting (a dbra to itself): 03 starts the sound driver again, which takes
+    // it 50,000 of its cycles, and the 07 after it is lost if it comes sooner, with every song and effect from then on.
+    // With a faster 68000 (the Slowdown feature) each round still takes what it takes on the board
+    bool SoundWait(M68K &c) {
+        constexpr uint64_t kRound = 10; // (a dbra that goes back)
+        const int speed = static_cast<Board &>(c.bus).cpuSpeed;
+        const uint32_t left = c.d[0] & 0xFFFF;
+        if (speed <= 1 || left == 0) {
+            return false; // (the board's own speed, or the last round: the game's code)
+        }
+        // (the round whole, the PC where it was: time added to the game's own would be added again when it runs out here)
+        c.d[0] = (c.d[0] & 0xFFFF0000u) | (left - 1);
+        c.cycles += kRound * static_cast<uint64_t>(speed);
+        return true;
+    }
+
     void InfiniteShips(Board &b) {
         for (int side = 0; side < 2; side++) {
             const uint32_t ships = kShips + static_cast<uint32_t>(side) * 2;
@@ -231,6 +247,19 @@ namespace {
                 AddHook(kChargePc, "charge", Charge);
                 AddHook(kTestShipsPc, "ships tested", TestShips);
                 AddHook(kTestItemPc, "item tested", TestItem);
+                // (the sound's waits, every one in the program)
+                AddHook(0x04AC7C, "sound wait", SoundWait);
+                AddHook(0x05538C, "sound wait", SoundWait);
+                AddHook(0x062D7E, "sound wait", SoundWait);
+                AddHook(0x06756C, "sound wait", SoundWait);
+                AddHook(0x0675AA, "sound wait", SoundWait);
+                AddHook(0x0676D4, "sound wait", SoundWait);
+                AddHook(0x067942, "sound wait", SoundWait);
+                AddHook(0x069268, "sound wait", SoundWait);
+                AddHook(0x0692EE, "sound wait", SoundWait);
+                AddHook(0x069306, "sound wait", SoundWait);
+                AddHook(0x06932A, "sound wait", SoundWait);
+                AddHook(0x06933A, "sound wait", SoundWait);
             }
         };
         f.stage = Stage;

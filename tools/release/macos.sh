@@ -21,7 +21,8 @@ build_programs "$BUILD" $ARCH -DSDL3_DIR="$SDL3"
 APP="$OUT/$NAME.app"
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 copy_programs "$BUILD" "$APP/Contents/MacOS" ""
-strip -x "$APP/Contents/MacOS/"*
+# (all their names: the programs with them stay in build/release-macos/, but for LEAN=1, for a crash report's addresses)
+for binary in "$APP/Contents/MacOS/"*; do strip "$binary"; done
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@NAME@/$NAME/g" -e "s/@APP_ID@/$APP_ID/g" -e "s/@EXE@/$EXE-launcher/g" \
     "$ROOT/tools/release/Info.plist" > "$APP/Contents/Info.plist"
 add_notices "$APP/Contents/Resources" "$BUILD/launcher"
@@ -43,7 +44,16 @@ for binary in "$APP/Contents/MacOS/"* "$APP/Contents/Frameworks/"*; do
 done
 check_programs_start "$APP/Contents/MacOS"
 rm -f "$OUT/$ARCHIVE-macOS.zip"
-(cd "$OUT" && ditto -c -k --norsrc --noextattr --keepParent "$NAME.app" "$ARCHIVE-macOS.zip")
-check_archive "$OUT/$ARCHIVE-macOS.zip"
+# (7-Zip's strongest deflate where it is there, brew install sevenzip: some 3% smaller than ditto's, and unpacked by the same)
+if command -v 7zz >/dev/null; then
+    (cd "$OUT" && 7zz a -tzip -mm=Deflate -mx=9 -mfb=258 -mpass=8 "$ARCHIVE-macOS.zip" "$NAME.app" >/dev/null)
+else
+    (cd "$OUT" && ditto -c -k --norsrc --noextattr --keepParent "$NAME.app" "$ARCHIVE-macOS.zip")
+fi
+# (GitHub takes no file of 2 GiB or more in a release)
+size=$(wc -c < "$OUT/$ARCHIVE-macOS.zip" | tr -d ' ')
+[ "$size" -lt 2147483648 ] || { echo "error: $ARCHIVE-macOS.zip is $size bytes: GitHub's limit is 2147483647" >&2; exit 1; }
 update_files macos "$APP" "$OUT/$ARCHIVE-macOS.zip"
+[ "${LEAN:-}" != 1 ] || rm -rf "$APP" # (no room for the app twice: the check unpacks the archive)
+check_archive "$OUT/$ARCHIVE-macOS.zip"
 echo "wrote $OUT/$ARCHIVE-macOS.zip"

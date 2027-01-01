@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Tommy McLeroy. Part of neogecomp; from cps2recomp: https://github.com/tmcleroy/cps2recomp
 #
-# Writes dat/neogecomp.dat: a ROM manager's list (Logiqx XML, as clrmamepro and ROMVault read it) of every ROM set the
+# Writes dat/neogecomp.dat (and runtime/rom_sha1.inc, the loader's list of the same SHA-1s): a ROM manager's list (Logiqx XML, as clrmamepro and ROMVault read it) of every ROM set the
 # games play and of each file in it the port reads, with its size, CRC32 and SHA-1. games/*/game.cfg gives the sets
 # (rom_set, rom_base, rom_changed, rom_layout, fix, sound_program), third_party/neogeo-launcher/cart_layouts.inc gives each cartridge's
 # program, sprite and sample ROMs, and runtime/romset.cpp gives the board ROMs read from MAME's neogeo BIOS set. The
@@ -27,6 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 OUT = os.path.join(ROOT, "dat", "neogecomp.dat")
+INC = os.path.join(ROOT, "runtime", "rom_sha1.inc")
+INC_HEAD = """// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
+// Made by tools/romdat.py, with dat/neogecomp.dat: the CRC-32 and SHA-1 of every file the games' sets are read from
+"""
 HOME = "https://github.com/tmcleroy/neogecomp"
 
 
@@ -77,6 +82,13 @@ def bios_files():
     return found
 
 
+def one_crc(text):
+    """A CRC32 as game.cfg writes it, in lower case: "crc", or "crc/sha1" for a hack's file with the CRC32 of the original's,
+    which stays so all through this program: the file is another one"""
+    crc, slash, sha1 = text.lower().partition("/")
+    return crc.zfill(8) + slash + sha1
+
+
 def name_crc(text):
     """game.cfg's "name:crc ..." as (name, crc) pairs"""
     out = []
@@ -84,7 +96,7 @@ def name_crc(text):
         if ":" not in word:
             continue
         name, _, crc = word.partition(":")
-        out.append((name, crc.lower().zfill(8)))
+        out.append((name, one_crc(crc)))
     return out
 
 
@@ -132,8 +144,8 @@ def sets():
             layouts[rom_set] = []
             for word in cfg["rom_layout"].split():
                 part = word.split(":")
-                if (part[2], part[3].lower()) not in layouts[rom_set]:
-                    layouts[rom_set].append((part[2], part[3].lower()))
+                if (part[2], one_crc(part[3])) not in layouts[rom_set]:
+                    layouts[rom_set].append((part[2], one_crc(part[3])))
             base = rom_set
         if base not in layouts:
             sys.exit("romdat.py: %s names %s, which is not in cart_layouts.inc" % (path, base))
@@ -177,6 +189,15 @@ def mame(names):
     return out
 
 
+def altered(name, crc, sha1):
+    """The name one_crc gives a file of the list as it is: a hack's with the CRC32 of the original's has its SHA-1 in it"""
+    return crc + "/" + sha1 if crc + "/" + sha1 in ALTERED.get(name, ()) else crc
+
+
+# (set name -> its files' "crc/sha1"s: filled by build)
+ALTERED = {}
+
+
 def known():
     """What the list as it is already has, so --check and --out need neither MAME nor any ROM set"""
     out = {}
@@ -190,7 +211,7 @@ def known():
             "description": game.findtext("description", ""),
             "year": game.findtext("year", ""),
             "manufacturer": game.findtext("manufacturer", ""),
-            "roms": [dict(rom.attrib) for rom in game.iter("rom")],
+            "roms": [dict(rom.attrib, crc=altered(game.get("name"), rom.get("crc"), rom.get("sha1"))) for rom in game.iter("rom")],
         }
     return out
 
@@ -200,11 +221,14 @@ def scan(folder, need):
     out = {}
     if not need or not os.path.isdir(folder):
         return out
+    crcs = {crc[:8] for crc in need}
 
     def take(data):
         crc = "%08x" % (zlib.crc32(data) & 0xFFFFFFFF)
-        if crc in need and crc not in out:
-            out[crc] = (str(len(data)), hashlib.sha1(data).hexdigest())
+        sha1 = hashlib.sha1(data).hexdigest()
+        for one in (crc, crc + "/" + sha1):
+            if one in need and one not in out:
+                out[one] = (str(len(data)), sha1)
 
     for root, _, names in os.walk(folder):
         for name in sorted(names):
@@ -213,7 +237,7 @@ def scan(folder, need):
                 try:
                     with zipfile.ZipFile(path) as z:
                         for info in z.infolist():
-                            if not info.is_dir() and ("%08x" % info.CRC) in need and ("%08x" % info.CRC) not in out:
+                            if not info.is_dir() and ("%08x" % info.CRC) in crcs:
                                 take(z.read(info))
                 except zipfile.BadZipFile:
                     pass
@@ -229,6 +253,7 @@ def esc(text):
 
 def build(check, roms, version):
     found = sets()
+    ALTERED.update({name: {crc for _, crc in one["files"] if "/" in crc} for name, one in found.items()})
     listed = {} if check else mame(set(found))
     # (the parents MAME names that no game here plays)
     more = {m["cloneof"] for m in listed.values() if m["cloneof"] and m["cloneof"] not in listed}
@@ -340,10 +365,13 @@ def build(check, roms, version):
             same = [f for f, c in theirs if c == crc]
             if same:
                 rom += ' merge="%s"' % esc(file if file in same else same[0])
-            lines.append(rom + ' size="%s" crc="%s" sha1="%s"/>' % (size, crc, sha1))
+            lines.append(rom + ' size="%s" crc="%s" sha1="%s"/>' % (size, crc[:8], sha1))
         lines.append("\t</game>")
     lines.append("</datafile>")
-    return "\n".join(lines) + "\n", len(found), sum(len(one["files"]) for one in found.values())
+    # (the loader's list, runtime/romset.cpp: the SHA-1 of each CRC32, but for the hacks' files whose game.cfg has it)
+    sums = sorted({(crc, hashes[crc][1]) for one in found.values() for _, crc in one["files"] if "/" not in crc})
+    inc = "".join('{0x%s, "%s"},\n' % one for one in sums)
+    return "\n".join(lines) + "\n", len(found), sum(len(one["files"]) for one in found.values()), INC_HEAD + inc
 
 
 def main():
@@ -354,7 +382,7 @@ def main():
         roms = args[args.index("--roms") + 1]
     out = args[args.index("--out") + 1] if "--out" in args else None
     version = args[args.index("--version") + 1] if "--version" in args else default_version()
-    text, count, total = build(check or bool(out), roms, version)
+    text, count, total, inc = build(check or bool(out), roms, version)
     if out:
         parent = os.path.dirname(os.path.abspath(out))
         if parent:
@@ -363,18 +391,21 @@ def main():
             f.write(text)
         return
     if check:
-        try:
-            with open(OUT, encoding="utf-8") as f:
-                same = f.read() == text
-        except OSError:
-            same = False
-        if not same:
-            sys.exit("romdat.py: dat/neogecomp.dat is not as the games list their sets: run tools/romdat.py")
+        for path, wanted in ((OUT, text), (INC, inc)):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    same = f.read() == wanted
+            except OSError:
+                same = False
+            if not same:
+                sys.exit("romdat.py: %s is not as the games list their sets: run tools/romdat.py" % os.path.relpath(path, ROOT))
         print("romdat.py: dat/neogecomp.dat is as the games list their sets")
         return
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(text)
+    with open(INC, "w", encoding="utf-8") as f:
+        f.write(inc)
     print("romdat.py: wrote dat/neogecomp.dat, %d sets, %d files" % (count, total))
 
 
