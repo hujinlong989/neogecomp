@@ -5,7 +5,7 @@
 	<header>
 		<name>Neogecomp</name>
 		<description>Neogecomp: the ROM sets its games play, and the files it reads of each</description>
-		<version>1.2.0</version>
+		<version>1.3.0</version>
 		<author>tmcleroy</author>
 		<homepage>https://github.com/tmcleroy/neogecomp</homepage>
 		<url>https://github.com/tmcleroy/neogecomp</url>
@@ -306,6 +306,18 @@
 		<rom name="037-c4.c4" size="1048576" crc="4a24395d" sha1="943f911f40985db901eaef4c28dfcda299fca73e"/>
 		<rom name="037-s1.s1" size="131072" crc="74651f27" sha1="bff7ff2429d2be82c1647abac2ee45b339b3b310"/>
 		<rom name="037-m1.m1" size="131072" crc="9504b2c6" sha1="9ce8e681b9df6eacd0d23a36bad836bd5074233d"/>
+	</game>
+	<game name="ctomaday" romof="neogeo">
+		<description>Captain Tomaday</description>
+		<year>1999</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="249-p1.p1" size="2097152" crc="c9386118" sha1="5554662c7bc8605889cac4a67fee05bbb4eb786f"/>
+		<rom name="249-v1.v1" size="4194304" crc="de7c8f27" sha1="3681a68a702ab5da8f509b8301d6cada75959332"/>
+		<rom name="249-v2.v2" size="1048576" crc="c8e40119" sha1="738f525c381ed68c0b8a89318a3e4d0089473c45"/>
+		<rom name="249-c1.c1" size="4194304" crc="041fb8ee" sha1="dacc84d713d76818d89a26358374afaa22fa82a2"/>
+		<rom name="249-c2.c2" size="4194304" crc="74f3cdf4" sha1="55ddabaf77f4d575f4deb24fe63e4bdc2c6f31e1"/>
+		<rom name="249-s1.s1" size="131072" crc="dc9eb372" sha1="b8aa142243ba303799554479bfc88eb49260f3b1"/>
+		<rom name="249-m1.m1" size="131072" crc="80328a47" sha1="34b6b1a81eab1cf38834b2eea55454ce1b6100e2"/>
 	</game>
 	<game name="cyberlip" romof="neogeo">
 		<description>Cyber-Lip (NGM-010)</description>
@@ -1758,6 +1770,17 @@
 		<rom name="089-s1ae.s1" size="131072" crc="2a659ff9" sha1="cd8bec9be236219952cb7db3bba610fa914795b0"/>
 		<rom name="089-m1.m1" merge="089-m1.m1" size="131072" crc="ff3df7c7" sha1="59d2ef64f734f6026073b365300221909057a512"/>
 	</game>
+	<game name="puzzldpr" romof="neogeo">
+		<description>Puzzle De Pon! R!</description>
+		<year>1997</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="235-p1.p1" size="524288" crc="afed5de2" sha1="a5d82c6dbe687505e8c8d7339908da45cd379a0b"/>
+		<rom name="202-v1.v1" size="524288" crc="debeb8fb" sha1="49a3d3578c087f1a0050168571ef8d1b08c5dc05"/>
+		<rom name="202-c1.c1" size="1048576" crc="cc0095ef" sha1="3d86f455e6db10a2449b775dc386f1826ba3b62e"/>
+		<rom name="202-c2.c2" size="1048576" crc="42371307" sha1="df794f989e2883634bf7ffeea48d6bc3854529af"/>
+		<rom name="235-s1.s1" size="131072" crc="3b13a22f" sha1="4506fc340d9658a50fa415676564f10bbfba2703"/>
+		<rom name="202-m1.m1" size="131072" crc="9c0291ea" sha1="3fa67c62acba79be6b3a98cc1601e45569fa11ae"/>
+	</game>
 	<game name="puzzledp" romof="neogeo">
 		<description>Puzzle De Pon!</description>
 		<year>1995</year>
@@ -2714,6 +2737,20 @@
 		<rom name="224-c4.c4" size="1048576" crc="b5532e53" sha1="7d896c25ba97f6e5d43c13d4df4ba72964a976ed"/>
 		<rom name="224-s1.s1" size="131072" crc="eeed5758" sha1="24e48f396716e145b692468762cf595fb7267873"/>
 		<rom name="224-m1.m1" size="131072" crc="364d6f96" sha1="779b95a6476089b71f48c8368d9043ee1dba9032"/>
+	</game>
+	<game name="twsoc96" romof="neogeo">
+		<description>Tecmo World Soccer '96</description>
+		<year>1996</year>
+		<manufacturer>Tecmo</manufacturer>
+		<rom name="086-p1.p1" size="1048576" crc="03e20ab6" sha1="3a0a5a54649178ce7a6158980cb4445084b40fb5"/>
+		<rom name="086-v1.v1" size="2097152" crc="97bf1986" sha1="b80d3a37e18d0a52f1e0092dc300989c9647efd1"/>
+		<rom name="086-v2.v2" size="2097152" crc="b7eb05df" sha1="ff2b55c7021c248cfdcfc9cd3658f2896bcbca38"/>
+		<rom name="086-c1.c1" size="4194304" crc="2611bc2a" sha1="bb5a96acd4a90fcb41c49cc8e9f760c4a06d6b84"/>
+		<rom name="086-c2.c2" size="4194304" crc="6b0d6827" sha1="3cb2bbab381a26ec69f97c3d6116ce47254286b4"/>
+		<rom name="086-c3.c3" size="1048576" crc="750ddc0c" sha1="9304a83d81afd544d88be0cd3ee47ae401d2da0e"/>
+		<rom name="086-c4.c4" size="1048576" crc="7a6e7d82" sha1="b1bb82cec3d68367d5e01e63c44c11b67e577411"/>
+		<rom name="086-s1.s1" size="131072" crc="6f5e2b3a" sha1="273341489f6625d35a4a920042a60e2b86373847"/>
+		<rom name="086-m1.m1" size="131072" crc="cb82bc5d" sha1="8e3ecabec25d89adb6e0eed0ef5f94d34a4d5fc0"/>
 	</game>
 	<game name="viewpoin" romof="neogeo">
 		<description>Viewpoint</description>

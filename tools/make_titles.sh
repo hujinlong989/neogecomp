@@ -62,5 +62,6 @@ while [ $((i % COLS)) -ne 0 ]; do
     i=$((i + 1))
 done
 mkdir -p "$(dirname "$OUT")"
-magick "$@" -strip -depth 8 "$OUT"
+# (this filter packs the flat colors best: a third smaller than magick's own choice, under the audit's 6 MB)
+magick "$@" -strip -depth 8 -define png:compression-level=9 -define png:compression-filter=1 -define png:compression-strategy=0 "$OUT"
 echo "make_titles: $OUT, $n games ($(echo $GAMES | tr ' ' ,))"

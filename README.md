@@ -12,7 +12,7 @@ C++ and runs on a Neo Geo board written for this project, not an emulator.
 
 [Demo video](https://www.youtube.com/watch?v=6Cii0O9fGaY)
 
-- **182 games**: nearly all of the Neo Geo's commercial library, plus romhacks, new English translations and homebrew, with more
+- **185 games**: the Neo Geo's whole commercial arcade library, plus romhacks, new English translations and homebrew, with more
   added often.
 - **Online play with rollback netcode** in every game, with a lobby, spectators, first-to sets, and arcade play while you wait
   for a challenger.
@@ -44,9 +44,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 182 games](docs/screenshots/titles.png)
+![The title screens of the 185 games](docs/screenshots/titles.png)
 
-> **Status:** all 182 games boot and play with sound and online play, the fighting games each with the
+> **Status:** all 185 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -171,6 +171,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Pulstar Aegis** (a hack by Boomchil) | 2026 | Aicom, SNK, Boomchil | `pulstarae` |
 | **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
 | **Zed Blade** | 1994 | NMK | `zedblade` |
+| **Captain Tomaday** | 1999 | Visco | `ctomaday` |
 | **Alpha Mission II** | 1991 | SNK | `alpham2` |
 | **Ghost Pilots** | 1991 | SNK | `gpilots` |
 | **Ironclad** | 1996 | Saurus | `ironclad` |
@@ -205,6 +206,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
 | **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
 | **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
+| **Puzzle De Pon! R!** | 1997 | Visco, Taito | `puzzldpr` |
 | **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
 | **Battle Flip Shot** | 1998 | Visco | `flipshot` |
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
@@ -225,6 +227,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **The Ultimate 11** | 1996 | SNK | `ssideki4` |
 | **Neo-Geo Cup '98: The Road to the Victory** | 1998 | SNK | `neocup98` |
 | **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
+| **Tecmo World Soccer '96** | 1996 | Tecmo, SNK | `twsoc96` |
 | **Pleasure Goal: 5 on 5 Mini Soccer** | 1996 | Saurus | `pgoal` |
 | **Power Spikes II** | 1994 | Video System | `pspikes2` |
 | **Quiz Daisousa Sen: The Last Count Down** | 1991 | SNK | `quizdais` |
@@ -241,7 +244,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **V-Liner** | 2001 | Dyna, BrezzaSoft | `vliner` |
 | **Jockey Grand Prix** | 2001 | Sun Amusement, BrezzaSoft | `jockeygp` |
 
-That's nearly every Neo Geo arcade game. Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+That's every commercial Neo Geo arcade game. Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |
