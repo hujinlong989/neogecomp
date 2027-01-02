@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Windows: a log saved from the launcher is shown in its folder.** Explorer opened Documents instead, and the file, in Downloads, looked lost.
+- **Blazing Star had no sound with Slowdown on None** (2x, 4x or 8x): the faster processor didn't wait long enough for the sound
+  board to start. It now waits as long as on the real board. Arcade perfect is unchanged.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included.
@@ -33,6 +35,8 @@
   Windjammers among them: From a Neo Geo CD (the game's page, under Sound) makes the arranged soundtrack from your own disc
   ([the list](docs/SOUNDTRACK.md)).
 - **The Mac download is smaller**: some 5% less for the same games.
+- Build: the CMake project can be included as a subdirectory (`NEOGECOMP_ROOT`), and a parent's `SDL3::SDL3` target is
+  accepted when it already made one.
 
 ## 1.2.0
 
