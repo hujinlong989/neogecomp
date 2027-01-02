@@ -5,7 +5,7 @@
 
 #include "backdrop.h"
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
 #include <dlfcn.h>
 
 #include <filesystem>
@@ -54,8 +54,8 @@ namespace {
 #endif
             // (beside the program; in a macOS app, its Frameworks folder; else wherever the system finds it)
             std::vector<std::string> paths;
-#ifdef __ANDROID__
-            // (on Android, beside the game's own library: the app's folder of them)
+#if defined(__ANDROID__) || defined(__OHOS__)
+            // (on Android and HarmonyOS, beside the game's own library: the app's folder of them)
             Dl_info self;
             if (dladdr(reinterpret_cast<void *>(&Shading::Available), &self) && self.dli_fname) {
                 paths.push_back((std::filesystem::path(self.dli_fname).parent_path() / name).string());
@@ -318,7 +318,7 @@ bool Shading::Open(SDL_Window *window, std::string &error) {
         return false;
     }
     m_window = window;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
     // (OpenGL ES 3, which librashader draws with too: 3.2 where there is one, else 3.0; as cps2recomp's)
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -503,7 +503,7 @@ bool Shading::LoadNow(const std::string &preset, std::string &error) {
     }
     filter_chain_gl_opt_t options = {};
     options.version = LIBRASHADER_CURRENT_VERSION;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
     options.glsl_version = 0; // (the context's own: OpenGL ES 3's)
 #else
     options.glsl_version = 410;
@@ -711,7 +711,7 @@ void Shading::TextureNow(uint32_t &texture, int &haveWidth, int &haveHeight, con
 void Shading::Lay(uint32_t texture, int x, int y, int w, int h, int turn, bool blend) {
     if (!m_program) {
         // The whole rectangle from three corners, the texture's first row at its top, turned
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
         const char *version = "#version 300 es\nprecision mediump float;\n";
 #else
         const char *version = "#version 330 core\n";
@@ -772,7 +772,7 @@ void Shading::Lay(uint32_t texture, int x, int y, int w, int h, int turn, bool b
 // is stored from the foot up)
 void Shading::BackdropPass(uint32_t from, int frameIndex, int w, int h, int turn, float stepX, float stepY, float bright, const float *map) {
     if (!m_bdProgram) {
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OHOS__)
         const char *version = "#version 300 es\nprecision mediump float;\n";
 #else
         const char *version = "#version 330 core\n";

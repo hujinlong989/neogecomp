@@ -100,6 +100,61 @@ bool CopyAsset(const char *asset, const std::filesystem::path &to) {
 
 } // namespace
 
+// The Display page's presets, shipped in the app's rawfile (assets://shaders/…, named one a line in
+// assets://shaders.txt): librashader opens the .slangp and the files beside it as files, and assets are not files, so
+// they are copied into the player's folder once for each build (the marker says which)
+bool UnpackShaders(const std::filesystem::path &folder) {
+    SDL_IOStream *list = SDL_IOFromFile("assets://shaders.txt", "rb");
+    if (!list) {
+        OH_LOG_Print(LOG_APP, LOG_WARN, 0x0000, "neogeocomp", "ohos: no shaders.txt in the app's rawfile (%{public}s)",
+                     SDL_GetError());
+        return false;
+    }
+    std::string manifest;
+    char buffer[1 << 12];
+    size_t got = 0;
+    while ((got = SDL_ReadIO(list, buffer, sizeof buffer)) > 0) {
+        manifest.append(buffer, got);
+    }
+    SDL_CloseIO(list);
+    const std::filesystem::path target = folder / "shaders";
+    const std::filesystem::path marker = target / ".unpacked";
+    const std::string stamp = std::to_string(std::hash<std::string>{}(manifest));
+    std::error_code error;
+    if (std::filesystem::exists(marker, error)) {
+        std::ifstream in(marker);
+        std::string have((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (have == stamp) {
+            return true;
+        }
+    }
+    std::filesystem::create_directories(target, error);
+    size_t copied = 0;
+    for (size_t at = 0; at < manifest.size();) {
+        size_t end = manifest.find('\n', at);
+        if (end == std::string::npos) {
+            end = manifest.size();
+        }
+        std::string line = manifest.substr(at, end - at);
+        at = end + 1;
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) {
+            line.pop_back();
+        }
+        if (line.empty()) {
+            continue;
+        }
+        const std::filesystem::path to = folder / line;
+        std::filesystem::create_directories(to.parent_path(), error);
+        if (CopyAsset(("assets://" + line).c_str(), to)) {
+            copied++;
+        }
+    }
+    std::ofstream(marker, std::ios::trunc) << stamp;
+    OH_LOG_Print(LOG_APP, LOG_INFO, 0x0000, "neogeocomp", "ohos: %{public}zu shader files in %{public}s", copied,
+                 target.string().c_str());
+    return true;
+}
+
 void StartOnHarmonyOS() {
     static bool started = false;
     if (started) {
@@ -170,6 +225,12 @@ void StartOnHarmonyOS() {
         // there by ArkTS: rom/<rom_set>.zip.
         CopyAsset("roms/mslug.zip", folder / "rom" / "mslug.zip");
         CopyAsset("roms/neogeo.zip", folder / "rom" / "neogeo.zip");
+        // The Display page's shaders: their presets and the files beside them, which librashader opens as files
+        if (UnpackShaders(folder)) {
+            const std::string shaders = (folder / "shaders").string();
+            setenv("NEOGECOMP_SHADERS", shaders.c_str(), 1); // (the port's own: port/main.cpp's BuiltInShaders)
+            setenv("RECOMP_SHADERS", shaders.c_str(), 1);    // (the shared folder: recomp-common/own_shaders.h)
+        }
     }
     ToSystemLog();
     OH_LOG_Print(LOG_APP, LOG_INFO, 0x0000, "neogeocomp", "ohos: starting (folder %{public}s)",

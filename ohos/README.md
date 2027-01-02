@@ -65,6 +65,27 @@ devecocli run --skip-build --device <device serial>
 
 The HAP is `ohos/entry/build/default/outputs/default/entry-default-signed.hap`.
 
+## Shaders (the Display page)
+
+The presets are RetroArch's slang-shaders, made by `tools/shaders.py` and carried in `rawfile/shaders/`
+(`rawfile/shaders.txt` names every file): at start the app copies them into its own folder, since librashader opens
+the `.slangp` and the files beside it as files, and hands the folder to the port in `NEOGECOMP_SHADERS`.
+
+librashader itself is a Rust library built for the HarmonyOS targets and placed in `ohos/entry/libs/<abi>/` as
+`librashader.so` (a binary: not committed, and a HAP without it simply has the Shader row off):
+
+```powershell
+rustup default stable
+rustup target add aarch64-unknown-linux-ohos x86_64-unknown-linux-ohos
+# CC/CXX: the SDK's clang with --target=<aarch64|x86_64>-linux-ohos --sysroot=<sdk>/native/sysroot,
+# CARGO_TARGET_<TARGET>_LINKER the same, CXXSTDLIB=c++; the source is tools/librashader.sh's (librashader 0.12.1):
+cd build/deps/librashader-librashader-v0.12.1
+cargo build --release --locked -p librashader-capi --lib --no-default-features --features runtime-opengl --target aarch64-unknown-linux-ohos
+```
+
+The library needs `libc++_shared.so`, which HarmonyOS has. Tested on the Mate 70 Pro emulator (API 24): CRT Geom,
+CRT Lottes, CRT Royale and the rest at 59.2 fps.
+
 ## The launcher's files
 
 The app keeps its data in its own sandbox:
@@ -73,6 +94,7 @@ The app keeps its data in its own sandbox:
 <app files>/neogeocomp-mslug/
   launch.txt                 id=<game> and rom=<rom set>.zip
   rom/<rom set>.zip          the built-in sets and the sets chosen in the picker
+  shaders/                   the presets, unpacked from rawfile at start
   saves/ logs/
 ```
 
@@ -83,8 +105,8 @@ step when a game is added or renamed; the native side builds every game under `g
 ## Limits
 
 - There is no gamepad backend in SDL's OpenHarmony port yet; use the touch controls.
-- Online play, replays, training, cheats and shaders are not validated on HarmonyOS. Online play is disabled in this
-  build (no curl program; a later NAPI bridge can use the system HTTP API).
+- Online play, replays, training and cheats are not validated on HarmonyOS. Online play is disabled in this build (no
+  curl program; a later NAPI bridge can use the system HTTP API).
 - The HAP is a personal sideload build. It carries `mslug` and `neogeo` in its rawfile; the player imports every other
   set. Never distribute a HAP with game files.
 - The project is GPL-3.0-only; a modified binary must follow the same licence.

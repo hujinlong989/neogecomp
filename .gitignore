@@ -38,3 +38,6 @@ ohos/**/.preview/
 *.p7b
 !ohos/AppScope/resources/base/media/*.png
 !ohos/entry/src/main/resources/base/media/*.png
+
+# (librashader, built for HarmonyOS by tools/librashader.sh --ohos: a binary, not committed)
+ohos/entry/libs/
