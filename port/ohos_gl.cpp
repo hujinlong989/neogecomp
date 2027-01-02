@@ -129,6 +129,12 @@ void OhosGl::Show(const uint32_t *pixels, int w, int h, const SDL_FRect &to) {
     }
     int pw = 0, ph = 0;
     SDL_GetWindowSizeInPixels(m_window, &pw, &ph);
+    if (++m_framesSinceBind >= 60) {
+        m_framesSinceBind = 0;
+        // (the system can make the window's surface again, as it goes full screen: the context on that one, or what
+        // is drawn does not show)
+        SDL_GL_MakeCurrent(m_window, m_context);
+    }
     if (pw <= 0 || ph <= 0) {
         return;
     }
@@ -177,7 +183,14 @@ void OhosGl::Show(const uint32_t *pixels, int w, int h, const SDL_FRect &to) {
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
         glDisable(GL_BLEND);
     }
-    SDL_GL_SwapWindow(m_window);
+    if (!SDL_GL_SwapWindow(m_window)) {
+        static uint64_t toldAt = 0;
+        const uint64_t now = SDL_GetTicks();
+        if (now - toldAt >= 1000) {
+            toldAt = now;
+            fprintf(stderr, "ohos GL: swap failed: %s\n", SDL_GetError());
+        }
+    }
 }
 
 void OhosGl::SetWindowLayer(const uint32_t *pixels, int w, int h, int dirtyX, int dirtyY, int dirtyW, int dirtyH) {

@@ -27,6 +27,7 @@ public:
     void Close();
 
 private:
+    int m_framesSinceBind = 0; // (a rebind now and then: the surface can be made again under the context)
     SDL_Window *m_window = nullptr;
     SDL_GLContext m_context = nullptr;
     unsigned m_program = 0;

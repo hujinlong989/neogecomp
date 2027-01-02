@@ -102,6 +102,12 @@ The app keeps its data in its own sandbox:
 step when a game is added or renamed; the native side builds every game under `games/` when
 `-DNEOGECOMP_MULTI_GAME=ON` (the HarmonyOS app sets it).
 
+## If the game starts frozen on the loading screen
+
+Seen once on a freshly booted emulator (not on the phone): the port runs (game.log shows the frames) but the screen
+keeps the loading picture. Restart the emulator (or the app) and start the game again; nothing is lost, the settings
+and saves stay in the app's folder.
+
 ## Limits
 
 - There is no gamepad backend in SDL's OpenHarmony port yet; use the touch controls.
