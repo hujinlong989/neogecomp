@@ -10,6 +10,8 @@
 in one download with one launcher.** Each game's own 68000 and Z80 code is translated ahead of time into
 C++ and runs on a Neo Geo board written for this project, not an emulator.
 
+[Demo video](https://www.youtube.com/watch?v=6Cii0O9fGaY)
+
 - **182 games**: nearly all of the Neo Geo's commercial library, plus romhacks, new English translations and homebrew, with more
   added often.
 - **Online play with rollback netcode** in every game, with a lobby, spectators, first-to sets, and arcade play while you wait
