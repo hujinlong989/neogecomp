@@ -82,6 +82,7 @@ the in-game menu.
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
 | Burning Fight | `burningf` |
+| Captain Tomaday | `ctomaday` |
 | Chibi Maruko-chan: Maruko Deluxe Quiz | `marukodq` |
 | Crossed Swords II | `crswd2bl` |
 | Crossed Swords | `crsword` |
@@ -149,6 +150,7 @@ the in-game menu.
 | Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
+| Puzzle De Pon! R! | `puzzldpr` |
 | Puzzled | `joyjoy` |
 | Quiz Daisousa Sen: The Last Count Down | `quizdais` |
 | Quiz King of Fighters | `quizkof` |
@@ -187,6 +189,7 @@ the in-game menu.
 | Super Sidekicks | `ssideki` |
 | Super Sidekicks 2 | `ssideki2` |
 | Super Sidekicks 3 | `ssideki3` |
+| Tecmo World Soccer '96 | `twsoc96` |
 | The Irritating Maze | `irrmaze` |
 | The Super Spy | `superspy` |
 | The Ultimate 11 | `ssideki4` |

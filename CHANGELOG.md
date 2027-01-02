@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
+Five more games, 185 in all: Captain Tomaday, Tecmo World Soccer '96 and Puzzle De Pon! R! complete the Neo Geo's commercial arcade
+library, and Project Z and X-99 GP are new homebrew. 60 more games take their arranged soundtrack from your Neo Geo CD discs, a host
+can play arcade mode until a challenger joins, and a CRT gets its own launcher.
+
+- **Captain Tomaday** (`ctomaday`): start at any of its five stages or straight at the boss, invincibility, infinite tomatoes, hit
+  boxes, online play and a custom soundtrack.
+- **Tecmo World Soccer '96** (`twsoc96`): choose your first opponent from its 32 teams, infinite time, match replays, online play and a
+  custom soundtrack.
+- **Puzzle De Pon! R!** (`puzzldpr`): all that Puzzle De Pon! has: start at any level, infinite time, online play and a custom
+  soundtrack.
 - **Blazing Star had no sound with Slowdown on None** (2x, 4x or 8x): the faster processor didn't wait long enough for the sound
   board to start. It now waits as long as on the real board. Arcade perfect is unchanged.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
