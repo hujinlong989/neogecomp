@@ -12,6 +12,7 @@ can play arcade mode until a challenger joins, and a CRT gets its own launcher.
   custom soundtrack.
 - **Puzzle De Pon! R!** (`puzzldpr`): all that Puzzle De Pon! has: start at any level, infinite time, online play and a custom
   soundtrack.
+- **Windows: a log saved from the launcher is shown in its folder.** Explorer opened Documents instead, and the file, in Downloads, looked lost.
 - **Blazing Star had no sound with Slowdown on None** (2x, 4x or 8x): the faster processor didn't wait long enough for the sound
   board to start. It now waits as long as on the real board. Arcade perfect is unchanged.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
