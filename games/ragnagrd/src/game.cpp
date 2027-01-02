@@ -32,6 +32,7 @@
 #include "../../../runtime/loaded_wide.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -434,6 +435,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::SnkTable, 0x5F11, 0x00, 0, 0, 0x20, 0x0A};
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

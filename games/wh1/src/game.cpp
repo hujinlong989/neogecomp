@@ -32,6 +32,7 @@
 #include "../../../runtime/adk_model.h"
 #include "../../../runtime/adk_guest.h"
 #include "../../../runtime/adk_wide.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -274,6 +275,7 @@ const Game &ThisGame() {
         g.soundtrack = {Soundtrack::Driver::Range, 0, 0, 0x04, 0x24, 0xFF, 0};
         g.soundtrack.noopCmd = 0xFE;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

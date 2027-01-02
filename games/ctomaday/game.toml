@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "ctomaday"
+title = "Captain Tomaday"
+released = "1999"
+developer = ["Visco"]
+board = "neogeo"
+genre = "shmup"
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
+features = ["online", "rollback", "training", "soundtrack", "side-art", "crt", "save-states", "hit-boxes", "stages"]

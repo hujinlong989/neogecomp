@@ -39,6 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: tools/audit.sh
       - run: tools/romdat.py --check # (dat/neogecomp.dat, for ROM managers, is as the games list their sets)
+      - run: tools/soundtrack_discs.py --check # (the discs the soundtracks are made from, and dat/CustomSoundtrack.dat)
       - run: tools/sync-common.sh --check
       - run: python3 recomp-common/launcher/catalog/check_manifest.py --require . # (every game's catalog entry, games/<id>/game.toml)
       - run: tools/check_dummy.py --self-test # (what judges the dummy's replays, on made-up frames)
@@ -96,6 +97,8 @@ jobs:
           ccache -s
       - name: Start them
         run: tools/ci_smoke.sh
+      - name: The look in a folder of discs, on made-up discs (no game data)
+        run: tools/check_disc_scan.py build/kof97/kof97
       - name: The 68000 interpreter's self-test (no game data)
         run: ninja -C build/games m68k-test && build/games/m68k-test
       - name: Run-ahead's Auto on made-up frame times (no game data)
@@ -142,6 +145,8 @@ jobs:
           ccache -s
       - name: Start them
         run: tools/ci_smoke.sh
+      - name: The look in a folder of discs, on made-up discs (no game data)
+        run: python3 tools/check_disc_scan.py build/kof97/kof97.exe
       - name: The 68000 interpreter's self-test (no game data)
         run: ninja -C build/games m68k-test && build/games/m68k-test.exe
       - name: Run-ahead's Auto on made-up frame times (no game data)

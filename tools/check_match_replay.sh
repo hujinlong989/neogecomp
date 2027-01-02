@@ -18,7 +18,7 @@ FRAMES=${FRAMES:-9000}
 MOVES=$(awk -v n=$FRAMES 'BEGIN { f = 5200; for (i = 0; f < n; i++) { k = 2 + (i * 7) % 9; printf " --press %d:%d:%d:1 --press %d:%d:%d:2", f, k, 2 ^ (i % 8), f + 3, k, 2 ^ ((i * 3) % 8); f += k + 1 + i % 3 } }')
 START="--system 4100:5:0x10 --system 4120:5:0x20 --press 4300:5:0x10 --press 4400:5:0x10 --press 4500:5:0x10 --press 4600:5:0x10 --press 4700:5:0x10 --press 4800:5:0x10 --press 4900:5:0x10:2 --press 5000:5:0x10:2 --press 5100:5:0x10:2"
 # (The puzzle games whose one player's game is levels, not a match: 1P starts, then 2P comes in)
-puzzle() { case $1 in puzzledp|popbounc|flipshot|miexchng|bangbead|pbobbl2n) true ;; *) false ;; esac; }
+puzzle() { case $1 in puzzledp|puzzldpr|popbounc|flipshot|miexchng|bangbead|pbobbl2n) true ;; *) false ;; esac; }
 PUZZLE_START="--system 4100:5:0x10 --press 4200:5:0x10 --press 4280:5:0x10 --system 4420:5:0x20 --press 4500:5:0x10 --press 4600:5:0x10:2 --system 4700:5:0x20 --press 4800:5:0x10 --press 4860:5:0x10:2 --press 4920:5:0x10 --press 4980:5:0x10:2 --press 5040:5:0x10 --press 5100:5:0x10:2"
 # (Games whose first choice is one player's game: the one against an opponent, or a second player, is below it, or two to the right)
 versus() { case $1 in
@@ -29,7 +29,7 @@ versus() { case $1 in
     totc) echo "--system 4100:5:0x10 --press 4350:4:0x08 --press 4400:4:0x08 --press 4450:5:0x10 --press 4600:5:0x10 --press 4660:5:0x10:2" ;;
     esac; }
 # (sports games: NEOGECOMP_TEST_KO does nothing there, so nobody is sure to win)
-sports() { case $1 in sdodgeb|goalx3|bstars2|ssideki*|neocup98|pgoal|fbfrenzy|socbrawl|pspikes2) return 0 ;; *) return 1 ;; esac; }
+sports() { case $1 in sdodgeb|goalx3|twsoc96|bstars2|ssideki*|neocup98|pgoal|fbfrenzy|socbrawl|pspikes2) return 0 ;; *) return 1 ;; esac; }
 # (More puzzle games NEOGECOMP_TEST_KO does nothing in: CUT's matches are between two players there too)
 pair() { case $1 in magdrop2|gururin|panicbom|ghostlop|zintrckb|totc|pnyaa) true ;; *) puzzle $1 ;; esac; }
 fail=0
@@ -78,7 +78,7 @@ if [ -n "$CUT" ]; then
         ! pair $g || PLAYERS=2
         [ -x $BUILDS/$g/$g ] || { echo "$g cut: not built"; continue; }
         # (the rounds a file lists are the times Game::playing began: Matrimelee's goes off and on in some moves)
-        case $g in kof*|kog|kf2k*|wakuwak7|kizuna|goalx3) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac
+        case $g in kof*|kog|kf2k*|wakuwak7|kizuna|goalx3|twsoc96) most=1 ;; matrim) most=6 ;; *) most=3 ;; esac
         # (the side that loses each round in turn, counted from the attract mode's fights too: in the team battles of KOF
         # '99, 2000 and 2001 (teams of three and a striker; 2001's may be one fighter and three strikers) and 2002 player 1
         # loses fewer, or wins too few to cut)

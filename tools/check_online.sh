@@ -14,8 +14,12 @@
 #   HOSTEXTRA='...'  more options for the host's copy only (--features autofire_1=1, say: each player's own)
 #   HOSTMENU=1   the host hosts as the in-game menu's Host a match does (at frame 60, playing alone until the other
 #                copy joins; the game then made anew for the match) instead of --host
+#   ARCADE=45    the host plays alone while it waits (--net-arcade) and the other copy joins its game that many seconds
+#                later (from START the host presses Start and plays, so give it time to get there)
 #   LOG=1        every confirmed frame's controls and hash, each side's, into work/GAME/online/*-controls.txt (where two
 #                games part: the first line that differs)
+#   BUILDS=build  the folder of each game's program, BUILDS/<id>/<id>
+#   NO_LOCK=1    with no window opened (EXTRA=--software, SDL_VIDEODRIVER=dummy): several games' checks at once, each its own PORT
 # Two game windows open (hidden); each pair is run under the GPU lock other checks take.
 set -e
 cd "$(dirname "$0")/.."
@@ -40,9 +44,11 @@ play() {
         }
     }'
 }
+BUILDS=${BUILDS:-./build}
+locked() { if [ -n "${NO_LOCK:-}" ] || ! command -v lockf >/dev/null; then "$@"; else lockf -k /tmp/neogecomp-gpu.lock "$@"; fi; }
 fail=0
 for g in $GAMES; do
-    [ -x build/$g/$g ] || { echo "$g: not built"; fail=1; continue; }
+    [ -x "$BUILDS/$g/$g" ] || { echo "$g: not built"; fail=1; continue; }
     set_=$ROMS
     [ -f "$ROMS/$g.zip" ] && set_=$ROMS/$g.zip
     out=work/$g/online
@@ -54,11 +60,12 @@ for g in $GAMES; do
     log1=${LOG:+--net-log $out/host-controls.txt}; log2=${LOG:+--net-log $out/join-controls.txt}
     hosting="--host $PORT"; wait=1
     [ -n "$HOSTMENU" ] && hosting="--net-menu-host 60 --net-port $PORT" && wait=3
-    lockf -k /tmp/neogecomp-gpu.lock sh -c "
-        NEOGECOMP_HIDDEN_WINDOW=1 ./build/$g/$g --roms '$set_' --mute --frames $FRAMES $hosting --net-service off --net-delay $DELAY \
+    [ -n "$ARCADE" ] && hosting="--host $PORT --net-arcade" && wait=$ARCADE
+    locked sh -c "
+        NEOGECOMP_HIDDEN_WINDOW=1 '$BUILDS/$g/$g' --roms '$set_' --mute --frames $FRAMES $hosting --net-service off --net-delay $DELAY \
             --net-name HOST $fake $log1 $EXTRA $HOSTEXTRA --net-hashes $out/host.txt $a > $out/host.log 2>&1 &
         sleep $wait
-        NEOGECOMP_HIDDEN_WINDOW=1 ./build/$g/$g --roms '$set_' --mute --frames $FRAMES --join 127.0.0.1:$PORT --net-service off \
+        NEOGECOMP_HIDDEN_WINDOW=1 '$BUILDS/$g/$g' --roms '$set_' --mute --frames $FRAMES --join 127.0.0.1:$PORT --net-service off \
             --net-name GUEST $fake $log2 $EXTRA --net-hashes $out/join.txt $b > $out/join.log 2>&1
         wait"
     lines=$(wc -l < $out/host.txt | tr -d ' ')

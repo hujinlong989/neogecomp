@@ -12,9 +12,6 @@
 namespace neogecomp::lastbld2 {
 
 namespace {
-    // (the player select's: 1 once a side has its character, and once it has its style)
-    constexpr uint32_t kChosen = 0x107CF0, kStyleChosen = 0x107CF4;
-
     lastblade::Places GamePlaces() {
         lastblade::Places p;
         p.blocks = 0x10E344;
@@ -51,10 +48,27 @@ namespace {
     }
 } // namespace
 
+// (its number, 6000, and where its routine is: from the first choice on, 01A288, to the wait before the match, 0203DE)
+uint32_t Select(const Board &b) {
+    for (uint32_t object = 0x100000; object < 0x108000; object += 0x200) {
+        const uint32_t code = static_cast<uint32_t>(fight::Word(b, object) & 0xFFFF) << 16 | (fight::Word(b, object + 2) & 0xFFFF);
+        if ((fight::Word(b, object + 8) & 0xFFFF) == 0x6000 && ((code >= 0x01A288 && code < 0x01A400) || code == 0x0203DE)) {
+            return object;
+        }
+    }
+    return 0;
+}
+
+bool Selected(const Board &b, uint32_t choice, int player) {
+    const uint32_t select = Select(b);
+    return select && fight::Byte(b, select + choice + static_cast<uint32_t>(player)) != 0;
+}
+
 const model::Description &Model() {
     static const model::Description d = [] {
         model::Description m = lastblade::Describe(GamePlaces(), [](const Board &b) {
-            return fight::Byte(b, kChosen) && fight::Byte(b, kChosen + 1) && fight::Byte(b, kStyleChosen) && fight::Byte(b, kStyleChosen + 1);
+            return !Select(b) || (Selected(b, kSelectCharacter, 0) && Selected(b, kSelectCharacter, 1) && Selected(b, kSelectStyle, 0) &&
+                                  Selected(b, kSelectStyle, 1));
         });
         // (17 is Kaede with the hair he has before his power wakes; 18, the straw doll, only ever has another's shape, and 19
         // is Shigen's number again)

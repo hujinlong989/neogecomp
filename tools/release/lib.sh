@@ -151,11 +151,12 @@ build_programs() {
         -DCOLLECTION=ON -DCOLLECTION_VERSION="$VERSION" $CCACHE_ARGS "$@" >/dev/null || return 1
     cmake --build "$build/launcher" --target launcher
 }
-# Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3)
+# Every game's program and the launcher, from $1 (build_programs') into $2 (the end of a program's name: $3; LEAN=1:
+# moved there, not copied)
 copy_programs() {
     cp "$1/launcher/$EXE-launcher$3" "$2/"
     for game in $GAMES; do
-        cp "$1/game-$game/$game$3" "$2/"
+        if [ "${LEAN:-}" = 1 ]; then mv "$1/game-$game/$game$3" "$2/"; else cp "$1/game-$game/$game$3" "$2/"; fi
     done
 }
 check_archive() { # the archive
@@ -203,11 +204,13 @@ add_notices() {
     cp "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/README.md" "$1/"
     [ ! -f "$ROOT/CHANGELOG.md" ] || cp "$ROOT/CHANGELOG.md" "$1/"
     python3 "$ROOT/tools/romdat.py" --version "$VERSION" --out "$1/neogecomp.dat"
+    cp "$ROOT/dat/CustomSoundtrack.dat" "$1/"
     cp "$DEPS/SDL3-$SDL_VERSION/LICENSE.txt" "$1/licenses/SDL3.txt"
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
     cp "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$1/licenses/GowunDodum-OFL.txt"
     cp "$ROOT/recomp-common/Galmuri-OFL.txt" "$1/licenses/Galmuri-OFL.txt"
+    cp "$ROOT/recomp-common/Jersey10-OFL.txt" "$1/licenses/Jersey10-OFL.txt"
     cp "$ROOT/recomp-common/launcher/flags-LICENSE.txt" "$1/licenses/flag-icons-MIT.txt"
     # (the video recording's encoders, port/video_record.h: FAAC's licence, and minih264's and minimp4's CC0 statements)
     cp "$2/_deps/faac-src/COPYING" "$1/licenses/FAAC-LGPL-2.1.txt"

@@ -37,6 +37,9 @@ enum class Act : uint8_t {
     Guard, // held in its guard by an attack
 };
 
+// Where a fighter is in a jump: leaving the ground (it still stands on it), in the air, landing
+enum class Jump : uint8_t { None, Leaving, Air, Landing };
+
 struct Facts {
     NeoVideo::StageStrip strip;
     void (*stageColumns)(Board &) = nullptr;
@@ -68,6 +71,9 @@ struct Facts {
     void (*holdClock)(Board &b) = nullptr;
     // What the fighter is doing; none: frame data, the frame meter and the dummy's answers are left out
     Act (*act)(const Board &b, int player) = nullptr;
+    // Where the fighter is in a jump, for the frame data's jump line. None: only the frames it is off the ground are
+    // told, for one that left it free to act
+    Jump (*jump)(const Board &b, int player) = nullptr;
     // Whether the fighter's own attack (no projectile) landed this frame, hit or guarded, where the game notes it. None: an
     // attack the game tested and that is gone after the frame has landed (the games that clear its box as it lands)
     bool (*landed)(const Board &b, int player) = nullptr;
@@ -95,6 +101,8 @@ struct Facts {
     // The byte of work RAM the select screen's time is counted down in, a step at a time (binary or decimal digits): the
     // Character select time switch holds it. 0: the game has none that can be held, and no such switch
     uint32_t selectClock = 0;
+    uint32_t (*selectClockAt)(const Board &b) = nullptr; // (a clock in an object the game places anew: where it is now, 0 with
+                                                        // none; it stands for selectClock, which is then only not 0)
     int selectClockStep = -1; // (what a step adds to it)
     uint32_t selectClockSpace = 0; // (a clock for each side: from player 1's to player 2's)
     int selectClockFirst = 0; // (a clock that steps each frame: how many of its steps are let through first, 1 or more; 0:
@@ -151,7 +159,9 @@ struct KofBoxes {
     uint32_t screenLeft = 0;
     int groundLevel = 16;
     uint32_t slots[4] = {0x90, 0x95, 0x9A, 0x9F}; // (each out while its bit of the status byte is set)
-    uint32_t pushBox = 0xA4, throwableBox = 0x18D, throwBox = 0x188, throwBoxId = 0x192;
+    // (the throw box: made as a throw begins and tested at once, its first byte then cleared, caught or not, while the
+    // throw's id at +192 stays for good. So it is not to be seen after the frame: KofThrowTested keeps it)
+    uint32_t pushBox = 0xA4, throwableBox = 0x18D, throwBox = 0x188;
     std::vector<HitBox::Kind> kinds; // (each id's kind, from 1)
     uint32_t projectiles = 0;        // (a list of words: each the low half of an object's place, 0 at its end)
     int projectileCount = 16;
@@ -160,6 +170,11 @@ struct KofBoxes {
 };
 void ReadKofBoxes(const KofBoxes &k, const Board &b, std::vector<HitBox> &out);
 unsigned KofBoxKinds(const KofBoxes &k);
+// The hook at the engine's test of a throw (the one throwing in A4): its box, gone after it, is kept for the frame
+bool KofThrowTested(const KofBoxes &k, M68K &c);
+// What the engine has a fighter doing (KOF '96 to 2002), and where it is in a jump, by its block
+Act KofAct(const Board &b, uint32_t block);
+Jump KofJump(const Board &b, uint32_t block);
 
 // Work RAM, read and written as the games keep it (big-endian)
 inline uint8_t Byte(const Board &b, uint32_t address) {

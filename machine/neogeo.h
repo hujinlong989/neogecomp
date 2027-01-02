@@ -270,6 +270,11 @@ public:
         return a < 0x300000 || (a >= 0x400000 && a < 0x800000) || a >= 0xC00000;
     }
 
+    // (the plain bank register's, on a program of more than two megabytes. Not with a PWAIT: translated code does not count it there)
+    unsigned CodeBank() const override {
+        return cart == Cart::Plain && program.size() > 0x200000 && portWait == 0 ? (l.bankBase >> 20) - 1 : kNoCodeBank;
+    }
+
     bool SameChip(uint32_t written, uint32_t read) const override {
         return (pvcByte && (read & 0xFFFFFF) == kPvcByte && (written & 0xFFFFF0) == 0x2FFFF0) || M68KBus::SameChip(written, read);
     }

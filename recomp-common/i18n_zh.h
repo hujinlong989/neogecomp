@@ -321,6 +321,10 @@ inline constexpr Entry kChinese[] = {
     {"Gadgets", "小工具"},
     {"Your own preset", "自定义预设"},
     {"The first one found", "用找到的第一个"},
+    {"Overlay font", "叠加字体"},
+    {"Retro", "复古"},
+    {"Smooth", "平滑"},
+    {"Normal", "中等"},
     // The hint line
     {"Up/Down: choose   Left/Right: change   {}: tab   {}: back   {}: close", "上下：选择   左右：更改   {}：切换标签   {}：返回   {}：关闭"},
     {"Up/Down: choose   Left/Right or {}: change   {}: close", "上下：选择   左右或 {}：更改   {}：关闭"},

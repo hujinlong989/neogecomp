@@ -18,6 +18,12 @@ the sidebar). The launcher's **Online** page has it all, as in the user's other 
   it ([sets](#sets-first-to-three-five-or-ten)). The game shows the match's code to give the other player. If
   you've set **Your name**, the match is also listed in the lobby under it until someone joins; without a name, only
   those you give the code to can join.
+- **Arcade while waiting** (a switch under Host a match, on unless you switch it off): you play the game on your own
+  until someone joins, with "WAITING FOR A CHALLENGER" and the match's code at the bottom of the picture. They come into
+  your game as it is and press Start to challenge you; in a game already, you keep your side whatever **Preferred side**
+  says. In a mode of the game's own (training, an alternative mode), in a replay or on a home console's board, the game
+  starts over for the match instead. When they leave, you play on alone, still hosting with the same code. The in-game
+  menu works as it does offline; **Stop hosting** is on its Online page. Switched off, the game shows only the code and waits.
 - **Waiting room**: the other players whose Online page is open now, under their names. **Invite** one to a match in
   any game: your game starts and hosts, and they see the invitation on their Online page, naming you, the game and the
   match's set (a casual match, or a first-to-3, 5 or 10 set: your **Set format**), with **Accept** and **Decline**. If
@@ -41,6 +47,7 @@ From a terminal:
 
 ```sh
 kof97 --roms ROMS --host                 # the host: shows a code, waits for the other player (ROMS: your sets' folder)
+kof97 --roms ROMS --host --net-arcade    # ... playing the game meanwhile (Arcade while waiting)
 kof97 --roms ROMS --join CODE            # the other player: the host's code (or address)
 kof97 --roms ROMS --host 7900            # ... on another UDP port
 kof97 --roms ROMS --join 192.0.2.20:7900 # ... or by address and port
@@ -100,7 +107,8 @@ it); over the internet, the host's public address with UDP port 7845 forwarded t
 - **Each player plays with their own player 1 controls** (keys and player 1's gamepad: the launcher's Controllers page says which), and sees the game as their own
   settings have it (the Display page: the screen's turn, the scaling), and hears it as theirs have it (the Sound
   page's Sound filter).
-- **The host's game is the match's**: the match begins at the board's power-on with the host's battery RAM (the game's
+- **The host's game is the match's**: the match begins at the board's power-on (or, with Arcade while waiting, in the
+  host's game as it is) with the host's battery RAM (the game's
   own settings: difficulty, rounds, time, the BIOS's soft DIPs, with the host's Board page put in over them) and the
   host's Game page (free play).
   With the Game page's **Start** at **Straight to the title** (as it is unless the host changed it), both sides run

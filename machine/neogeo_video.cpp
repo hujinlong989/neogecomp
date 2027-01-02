@@ -881,14 +881,17 @@ void NeoVideo::ShowLine(int line, uint32_t *out) {
 // Another game's stage at a pixel of the wide picture, where the game has `c` (0: nothing but its own stage): false, the
 // game's own is on show
 bool NeoVideo::OnStage(int column, int row, uint16_t c, uint32_t &pixel) const {
+    if (stage.gone) {
+        return false; // (the game's own picture: its sprites, and the backdrop's colour)
+    }
     // (past its top, where that game's camera does not go as high: as in a mirror)
     const int down = row + stage.down;
     const size_t at = static_cast<size_t>(std::clamp(down < 0 ? -1 - down : down, 0, kHeight - 1)) * kWideWidth +
                       static_cast<size_t>(std::clamp(column + stage.across, 0, kWideWidth - 1));
     if (stage.front && !(c & 0x4000) && (stage.front[at] >> 24)) {
-        pixel = stage.front[at];
+        pixel = stage.Tinted(stage.front[at]);
     } else if (!c) {
-        pixel = stage.behind[at] | 0xFF000000u;
+        pixel = stage.Tinted(stage.behind[at]) | 0xFF000000u;
     } else {
         return false;
     }

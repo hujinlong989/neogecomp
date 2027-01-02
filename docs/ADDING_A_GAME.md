@@ -203,10 +203,20 @@ has a place elsewhere, the game's source names it `At(0x...)` and the hack's `sr
 (runtime/places.h; `games/samsho5x`), which also has the few other things a hack may differ in: when its select screen comes, and
 whether it has the secret characters without a switch.
 
-Files are found by checksum, so another version's are not taken for this one's. Everything else is as for any game: find
-again the addresses the hack moved, check each feature, and run the core comparison on the hack's set (`--dump-set` writes
+Files are found by checksum, so another version's are not taken for this one's. A patch can keep its original's CRC-32
+(MoriyaMug's translations do, `games/lastbladmm`): give such a file as `<file>:<crc>/<sha1>` wherever game.cfg takes a checksum.
+The sets' own SHA-1s are in `runtime/rom_sha1.inc`, written with `dat/neogecomp.dat` by `tools/romdat.py`. Everything else is as for any game: find
+again the addresses the hack moved (and the objects it moved: The Last Blade 2's select screen's is at another place in work RAM
+in its translation), check each feature, and run the core comparison on the hack's set (`--dump-set` writes
 it). A hack's code may be timing-sensitive: check it with the cartridge's wait states first (`kof94te`'s version 1.2.4 did
 not run with KOF '94's `rom_wait`; 1.4.2 does).
+
+A hack often puts new code in the program's empty space, which may be its second megabyte (at 200000). In a program of two
+megabytes that is translated too, where the first calls it. A larger one changes what is there as it runs: each of its banks is
+translated by itself (`bank0_*.cpp` on), once runs have seen the game run code in it (`entries.txt` has those places with the
+bank's number + 1 in front, `22004B4`): play every stage. With `port_wait` the code there is left to the interpreter.
+Compare the instructions check68k.sh says are interpreted with its original's: far more (Samurai Shodown II's translation had
+887,161 for 3,595) means code that was not translated.
 
 ## 2. game.cfg
 
@@ -311,6 +321,7 @@ was found (the routine's address that reads or writes it), as `games/kof2002/src
 | `fillPower` | power and stocks kept full | respect the game's own limit (KOF 2002's stocks depend on the team member) |
 | `clockValue`, `holdClock` | the round's clock, held | hold only once the round has set it |
 | `act` | Free, Busy, Hit, Guard this frame | frame data, the frame meter and the dummy's answers need it |
+| `jump` | leaving the ground, in the air, landing | the frame data's jump line; without it only the frames in the air are told |
 | `boxes`, `boxKinds` | every box the game tests now, with owner and kind | KOF-engine games use `fight::KofBoxes`/`ReadKofBoxes` |
 | `landed` | the fighter's attack landed this frame | only where the attack's box stays set as it lands (KOF '94); else it is found by the box going |
 | `start` | adds the hook at the game's box test routine: `AddHook(addr, "boxes tested", fight::BoxesTested)` | read at the test, or a first-frame hit is never seen |

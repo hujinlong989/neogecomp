@@ -2,10 +2,11 @@
 # Copyright (C) 2026 Tommy McLeroy. Part of neogecomp.
 cmake_minimum_required(VERSION 3.20)
 project(neogecomp CXX)
-# (the source root, independent of CMAKE_SOURCE_DIR: the project can be added as a subdirectory of a HarmonyOS app)
+# (the source root, independent of CMAKE_SOURCE_DIR: the project can be included as a subdirectory of an app)
 if(NOT DEFINED NEOGECOMP_ROOT)
   set(NEOGECOMP_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
+# (the HarmonyOS app sets these: only the game's program, every game built into it, chosen at run time)
 option(NEOGECOMP_GAME_ONLY "only the game's program (a HarmonyOS app): no headless runner" OFF)
 option(NEOGECOMP_MULTI_GAME "build every game into the game program, chosen at run time (the HarmonyOS launcher)" OFF)
 # (Windows: the programs' icon, a resource script, recomp_icon below)
@@ -109,7 +110,7 @@ target_link_libraries(neogecomp_common_objects PRIVATE neogecomp_machine_objects
 # The fighting games whose stages the others can be fought on (runtime/guest.h: those that say their fight::Facts::stages):
 # each one's own sources compiled a second time, once for all the programs, with their names made the game's own
 # (runtime/one_game.h) and its facts kept in place of a game made of them
-file(GLOB _facts CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/games/*/src/game.cpp)
+file(GLOB _facts CONFIGURE_DEPENDS ${NEOGECOMP_ROOT}/games/*/src/game.cpp)
 set(GUESTS "")
 foreach(file ${_facts})
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
@@ -130,7 +131,8 @@ endforeach()
 
 # The game program and the launcher need SDL3; without it only the board, the headless runner and the checks are built
 find_package(SDL3 CONFIG)
-# (on HarmonyOS, SDL3 is built first by the app's CMake: add_subdirectory(SDL), which already made the target)
+# (a parent that already made SDL3, as an app's CMake does with add_subdirectory(SDL), has the target without the
+# find_package result: accept it)
 if(NOT SDL3_FOUND AND TARGET SDL3::SDL3)
   set(SDL3_FOUND TRUE)
 endif()
@@ -144,7 +146,8 @@ set(LAUNCHER_MENU_BUTTON guide)
 include(recomp-common/switchres.cmake)
 if(SDL3_FOUND)
 set(GAME_GPU port/gpu_neo.cpp)
-# (Side art's pictures of the player's own, recomp-common/own_pictures.h: stb_image, downloaded)
+# (Side art's pictures of the player's own, recomp-common/own_pictures.h, and the text over the game,
+# recomp-common/overlay_letters.h: stb_image and stb_truetype, downloaded)
 include(recomp-common/own_pictures.cmake)
 # The video recording's encoders (port/video_record.h), other projects' code compiled as it is: minih264 (H.264) and
 # minimp4 (the MP4 file), CC0, in third_party/ and compiled by port/encoders*.c; and FAAC 2.2 (AAC), LGPL-2.1,
@@ -175,11 +178,11 @@ include(port/libchdr.cmake)
 include(port/vorbis.cmake)
 # (online play: port/netplay.cpp, with the launcher's own way of finding this machine's addresses and starting curl;
 # a touch screen's controls: port/touch.cpp; a crash's log: port/crash_log.cpp;
-# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows,
+# an arcade monitor's modes, synced to the screen: recomp-common/arcade_screen.cpp, with Switchres on Windows and Linux,
 # downloaded: recomp-common/switchres.cmake)
 set(GAME_PORT_SOURCES port/main.cpp port/match_replay.cpp port/user_cheats.cpp port/scene.cpp port/view3d.cpp port/video_record.cpp port/crash_log.cpp port/gpu_base.cpp port/shading.cpp ${GAME_GPU} port/netplay.cpp port/touch.cpp port/soundtrack.cpp port/decoders.cpp port/cd_audio.cpp port/ngcd_soundtrack.cpp port/ogg_writer.cpp
-    port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/content.cpp
-    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp)
+    port/adx.cpp port/data_disc.cpp port/ps2_soundtrack.cpp port/disc_scan.cpp port/content.cpp
+    recomp-common/launcher/src/online.cpp recomp-common/launcher/src/run_program.cpp recomp-common/arcade_screen.cpp recomp-common/own_pictures.cpp recomp-common/overlay_letters.cpp)
 set_source_files_properties(port/decoders.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # (Android: a library, lib<id>.so, which the game's activity loads and calls the main of: android/, port/android.cpp,
 # tools/release/android.sh)
@@ -231,6 +234,15 @@ function(neogecomp_game id prefix program)
   if(gen_sources AND NOT bios_table)
     list(APPEND gen_sources runtime/no_bios68k.cpp)
   endif()
+  file(GLOB bank_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/bank_table.cpp)
+  if(gen_sources AND NOT bank_table)
+    list(APPEND gen_sources runtime/no_bank68k.cpp)
+  endif()
+  # (a larger program's banks: bank0_*.cpp to bank7_*.cpp, and the list of them)
+  file(GLOB banks_table CONFIGURE_DEPENDS ${WORK_DIR}/${id}/gen/banks_table.cpp)
+  if(gen_sources AND NOT banks_table)
+    list(APPEND gen_sources runtime/no_banks68k.cpp)
+  endif()
   if(gen_sources AND NOT cart_table)
     list(APPEND gen_sources runtime/no_blocks68k.cpp)
   endif()
@@ -239,7 +251,7 @@ function(neogecomp_game id prefix program)
     target_include_directories(${prefix}gen PRIVATE machine runtime)
     target_compile_options(${prefix}gen PRIVATE -O2 -Wno-unused-variable -Wno-unused-label -Wno-unused-but-set-variable)
   else()
-    add_library(${prefix}gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_z80_blocks.cpp)
+    add_library(${prefix}gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_bank68k.cpp runtime/no_banks68k.cpp runtime/no_z80_blocks.cpp)
   endif()
   # (the board's runtime needs the translations' tables (kZ80Code and the rest) and the translations call the board:
   # each needs the other, so CMake links them again after each other. GNU ld, unlike Apple's, takes a symbol only from
@@ -252,7 +264,7 @@ function(neogecomp_game id prefix program)
   set(guests_inc "")
   set(guest_objects "")
   set(facts_of ${id}) # (a hack's facts are those of the game it is made from: a host as that is, and no guest)
-  file(STRINGS ${CMAKE_SOURCE_DIR}/games/${id}/src/game.cpp made_from REGEX "^#include \"\\.\\./\\.\\./[a-z0-9]+/src/game\\.cpp\"" LIMIT_COUNT 1)
+  file(STRINGS ${NEOGECOMP_ROOT}/games/${id}/src/game.cpp made_from REGEX "^#include \"\\.\\./\\.\\./[a-z0-9]+/src/game\\.cpp\"" LIMIT_COUNT 1)
   if(made_from MATCHES "/([a-z0-9]+)/src/game")
     set(facts_of ${CMAKE_MATCH_1})
   endif()
@@ -318,6 +330,11 @@ function(neogecomp_game id prefix program)
     # OH_Drawing, which draws the menu's Chinese, port/menu_font_ohos.cpp)
     target_link_libraries(${program} PRIVATE hilog_ndk.z GLESv3 EGL native_drawing)
   endif()
+  if(APPLE)
+    # (what nothing calls left out, and no list of the program's own names for others to link to: some 0.5 MB less a
+    # program in the download, which GitHub holds to 2 GiB)
+    target_link_options(${program} PRIVATE -Wl,-dead_strip -Wl,-no_exported_symbols)
+  endif()
   if(WIN32)
     target_link_libraries(${program} PRIVATE ws2_32 iphlpapi)
   endif()
@@ -337,7 +354,8 @@ if(NEOGECOMP_MULTI_GAME)
   add_library(neogecomp_multi_machine STATIC $<TARGET_OBJECTS:neogecomp_machine_objects>)
   target_include_directories(neogecomp_multi_machine PUBLIC machine)
   target_link_libraries(neogecomp_multi_machine PUBLIC ZLIB::ZLIB recomp_archive)
-  add_library(neogecomp_multi_gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_z80_blocks.cpp)
+  add_library(neogecomp_multi_gen STATIC runtime/no_blocks68k.cpp runtime/no_bios68k.cpp runtime/no_bank68k.cpp
+      runtime/no_banks68k.cpp runtime/no_z80_blocks.cpp)
   target_link_libraries(neogecomp_multi_machine PUBLIC neogecomp_multi_gen)
   target_link_libraries(neogecomp_multi_gen PUBLIC neogecomp_multi_machine)
 
@@ -459,7 +477,7 @@ function(game_cfg_value key out)
 endfunction()
 if(COLLECTION)
   set(LAUNCHER_COLLECTION ON)
-  set(LAUNCHER_CATALOG ${CMAKE_SOURCE_DIR}/games) # (who made each game: the Library's Developer filter)
+  set(LAUNCHER_CATALOG ${NEOGECOMP_ROOT}/games) # (who made each game: the Library's Developer filter)
   set(LAUNCHER_GAME_NAME "Neogecomp")
   set(LAUNCHER_APP_ID io.github.tmcleroy.neogecomp)
   set(LAUNCHER_DISCLAIMER "Not affiliated with SNK.")

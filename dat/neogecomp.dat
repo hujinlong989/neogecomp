@@ -5,7 +5,7 @@
 	<header>
 		<name>Neogecomp</name>
 		<description>Neogecomp: the ROM sets its games play, and the files it reads of each</description>
-		<version>1.1.0</version>
+		<version>1.3.0</version>
 		<author>tmcleroy</author>
 		<homepage>https://github.com/tmcleroy/neogecomp</homepage>
 		<url>https://github.com/tmcleroy/neogecomp</url>
@@ -306,6 +306,18 @@
 		<rom name="037-c4.c4" size="1048576" crc="4a24395d" sha1="943f911f40985db901eaef4c28dfcda299fca73e"/>
 		<rom name="037-s1.s1" size="131072" crc="74651f27" sha1="bff7ff2429d2be82c1647abac2ee45b339b3b310"/>
 		<rom name="037-m1.m1" size="131072" crc="9504b2c6" sha1="9ce8e681b9df6eacd0d23a36bad836bd5074233d"/>
+	</game>
+	<game name="ctomaday" romof="neogeo">
+		<description>Captain Tomaday</description>
+		<year>1999</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="249-p1.p1" size="2097152" crc="c9386118" sha1="5554662c7bc8605889cac4a67fee05bbb4eb786f"/>
+		<rom name="249-v1.v1" size="4194304" crc="de7c8f27" sha1="3681a68a702ab5da8f509b8301d6cada75959332"/>
+		<rom name="249-v2.v2" size="1048576" crc="c8e40119" sha1="738f525c381ed68c0b8a89318a3e4d0089473c45"/>
+		<rom name="249-c1.c1" size="4194304" crc="041fb8ee" sha1="dacc84d713d76818d89a26358374afaa22fa82a2"/>
+		<rom name="249-c2.c2" size="4194304" crc="74f3cdf4" sha1="55ddabaf77f4d575f4deb24fe63e4bdc2c6f31e1"/>
+		<rom name="249-s1.s1" size="131072" crc="dc9eb372" sha1="b8aa142243ba303799554479bfc88eb49260f3b1"/>
+		<rom name="249-m1.m1" size="131072" crc="80328a47" sha1="34b6b1a81eab1cf38834b2eea55454ce1b6100e2"/>
 	</game>
 	<game name="cyberlip" romof="neogeo">
 		<description>Cyber-Lip (NGM-010)</description>
@@ -1085,6 +1097,25 @@
 		<rom name="234-s1.s1" size="131072" crc="95561412" sha1="995de272f572fd08d909d3d0af4251b9957b3640"/>
 		<rom name="234-m1.m1" size="131072" crc="087628ea" sha1="48dcf739bb16699af4ab8ed632b7dcb25e470e06"/>
 	</game>
+	<game name="lastbladmm" cloneof="lastblad" romof="lastblad">
+		<description>The Last Blade (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="234-p1.p1" size="1048576" crc="e123a5a3" sha1="7a23c3634bb412379721734561fae6b0b1b89e67"/>
+		<rom name="234-p2.sp2" size="4194304" crc="0fdc289e" sha1="f1f0d4352adfd0d460ab687601549367d03f716a"/>
+		<rom name="234-v1.v1" merge="234-v1.v1" size="4194304" crc="ed66b76f" sha1="8a05ff06d9b6f01c6c16b3026282eaabb0e25b44"/>
+		<rom name="234-v2.v2" merge="234-v2.v2" size="4194304" crc="a0e7f6e2" sha1="753ff74fa9294f695aae511ae01ead119b114a57"/>
+		<rom name="234-v3.v3" merge="234-v3.v3" size="4194304" crc="a506e1e2" sha1="b3e04ba1a5cb50b77c6fbe9fe353b9b64b6f3f74"/>
+		<rom name="234-v4.v4" merge="234-v4.v4" size="4194304" crc="0e34157f" sha1="20a1f4833e5e29ba0073c1712d7a17ab7a2a035c"/>
+		<rom name="234-c1.c1" merge="234-c1.c1" size="8388608" crc="9f7e2bd3" sha1="2828aca0c0f5802110f10453c1cf640f69736554"/>
+		<rom name="234-c2.c2" merge="234-c2.c2" size="8388608" crc="80623d3c" sha1="ad460615115ec8fb25206f012da59ecfc8059b64"/>
+		<rom name="234-c3.c3" merge="234-c3.c3" size="8388608" crc="91ab1a30" sha1="e3cf9133784bef2c8f1bfe45f277ccf82cc6f6a1"/>
+		<rom name="234-c4.c4" merge="234-c4.c4" size="8388608" crc="3d60b037" sha1="78a50233bcd19e92c7b6f7ee1a53417d9db21f6a"/>
+		<rom name="234-c5.c5" size="4194304" crc="1ba80cee" sha1="8e576b63e1284dd84a24ab8d5e2782be55181791"/>
+		<rom name="234-c6.c6" size="4194304" crc="beafd091" sha1="f0c1d5df52c5b5a355e7417b6821f213d080b3b2"/>
+		<rom name="234-s1.s1" size="131072" crc="95561412" sha1="83cb93a2be0c79efe3a2fb65a83a7644331550e2"/>
+		<rom name="234-m1.m1" merge="234-m1.m1" size="131072" crc="087628ea" sha1="48dcf739bb16699af4ab8ed632b7dcb25e470e06"/>
+	</game>
 	<game name="lastbld2" romof="neogeo">
 		<description>The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi (NGM-2430 ~ NGH-2430)</description>
 		<year>1998</year>
@@ -1103,6 +1134,25 @@
 		<rom name="243-c6.c6" size="8388608" crc="ec9c36d0" sha1="e145e9e359000dda6e1dfe95a996bc6d29cfca21"/>
 		<rom name="243-s1.s1" size="131072" crc="c9cd2298" sha1="a9a18b5347f9dbe29a2ccb63fd4c8fd19537bf8b"/>
 		<rom name="243-m1.m1" size="131072" crc="acf12d10" sha1="6e6b98cc1fa44f24a5168877559b0055e6957b60"/>
+	</game>
+	<game name="lastbld2mm" cloneof="lastbld2" romof="lastbld2">
+		<description>The Last Blade 2 (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="243-pg1.p1" size="1048576" crc="af1e6554" sha1="8e473c4ce064923a3e5614aa45bd4a5f8ec95ccf"/>
+		<rom name="243-pg2.sp2" size="4194304" crc="add4a30b" sha1="87140c9d1c1d6c96ff832dc2e75d1c4d4582cb48"/>
+		<rom name="243-v1.v1" merge="243-v1.v1" size="4194304" crc="f7ee6fbb" sha1="55137bcabeeb590e40a9b8a7c07dd106e4d12a90"/>
+		<rom name="243-v2.v2" merge="243-v2.v2" size="4194304" crc="aa9e4df6" sha1="a0b91f63e2552a8ad9e0d1af00e2c38288637161"/>
+		<rom name="243-v3.v3" merge="243-v3.v3" size="4194304" crc="4ac750b2" sha1="585a154acc67bd84ea5b944686b78ed082b768d9"/>
+		<rom name="243-v4.v4" merge="243-v4.v4" size="4194304" crc="f5c64ba6" sha1="2eac455def8c27090862cc042f65a3a8aad88283"/>
+		<rom name="243-c1.c1" merge="243-c1.c1" size="8388608" crc="5839444d" sha1="0616921c4cce20422563578bd0e806d359508599"/>
+		<rom name="243-c2.c2" merge="243-c2.c2" size="8388608" crc="dd087428" sha1="ca27fdb60425664956a18c021ea465f452fb1527"/>
+		<rom name="243-c3.c3" merge="243-c3.c3" size="8388608" crc="6054cbe0" sha1="ec2f65e9c930250ee25fd064ee5ae76a7a9c61d9"/>
+		<rom name="243-c4.c4" merge="243-c4.c4" size="8388608" crc="8bd2a9d2" sha1="0935df65cd2b0891a708bcc0f1c188148058d4b5"/>
+		<rom name="243-c5.c5" merge="243-c5.c5" size="8388608" crc="6a503dcf" sha1="23241b16d7e20f923d41186b29487ab922c7f530"/>
+		<rom name="243-c6.c6" merge="243-c6.c6" size="8388608" crc="ec9c36d0" sha1="e145e9e359000dda6e1dfe95a996bc6d29cfca21"/>
+		<rom name="243-s1.s1" size="131072" crc="c9cd2298" sha1="022597e8ff12d0581bb86bd9e27f044f1a138371"/>
+		<rom name="243-m1.m1" merge="243-m1.m1" size="131072" crc="acf12d10" sha1="6e6b98cc1fa44f24a5168877559b0055e6957b60"/>
 	</game>
 	<game name="lbowling" romof="neogeo">
 		<description>League Bowling (NGM-019 ~ NGH-019)</description>
@@ -1654,6 +1704,17 @@
 		<rom name="255-c6.c6" size="8388608" crc="b001bdd3" sha1="394ba8004644844ee97a120cfda48aeac685af8a"/>
 		<rom name="255-m1.m1" size="131072" crc="8efd4014" sha1="5b73809b6e4e49264d281ef3e5004ac8a9de296d"/>
 	</game>
+	<game name="projectz" romof="neogeo">
+		<description>Project Z</description>
+		<year>2026</year>
+		<rom name="pz-p1.p1" size="1048576" crc="c2b6c904" sha1="42db4be7fb73bcf5c16e7868f7c4f06d4e7a4325"/>
+		<rom name="pz-p2.sp2" size="8388608" crc="24372108" sha1="fe6a2b2e9594e2483c4aa67d01f11e8874b57b36"/>
+		<rom name="pz-c1.c1" size="33554432" crc="dd3c8f9d" sha1="b2dc3a1fb766a4614d16559bd0cd80b0f4d52802"/>
+		<rom name="pz-c2.c2" size="33554432" crc="ecfd1772" sha1="e4a132d9d2cc5ad2cb26248f6ae5f82de64aa79c"/>
+		<rom name="pz-v1.v1" size="16777216" crc="6feb8f9a" sha1="711564d181cf4332908f8b50e3530522a3176153"/>
+		<rom name="pz-s1.s1" size="131072" crc="037f157c" sha1="899e078dd7fbc563030ec80f17c663fe185d2325"/>
+		<rom name="pz-m1.m1" size="524288" crc="057e5383" sha1="e6f98c4d5a726e499a37811bafa6a54e66023d63"/>
+	</game>
 	<game name="pspikes2" romof="neogeo">
 		<description>Power Spikes II (NGM-068)</description>
 		<year>1994</year>
@@ -1709,6 +1770,17 @@
 		<rom name="089-s1ae.s1" size="131072" crc="2a659ff9" sha1="cd8bec9be236219952cb7db3bba610fa914795b0"/>
 		<rom name="089-m1.m1" merge="089-m1.m1" size="131072" crc="ff3df7c7" sha1="59d2ef64f734f6026073b365300221909057a512"/>
 	</game>
+	<game name="puzzldpr" romof="neogeo">
+		<description>Puzzle De Pon! R!</description>
+		<year>1997</year>
+		<manufacturer>Visco</manufacturer>
+		<rom name="235-p1.p1" size="524288" crc="afed5de2" sha1="a5d82c6dbe687505e8c8d7339908da45cd379a0b"/>
+		<rom name="202-v1.v1" size="524288" crc="debeb8fb" sha1="49a3d3578c087f1a0050168571ef8d1b08c5dc05"/>
+		<rom name="202-c1.c1" size="1048576" crc="cc0095ef" sha1="3d86f455e6db10a2449b775dc386f1826ba3b62e"/>
+		<rom name="202-c2.c2" size="1048576" crc="42371307" sha1="df794f989e2883634bf7ffeea48d6bc3854529af"/>
+		<rom name="235-s1.s1" size="131072" crc="3b13a22f" sha1="4506fc340d9658a50fa415676564f10bbfba2703"/>
+		<rom name="202-m1.m1" size="131072" crc="9c0291ea" sha1="3fa67c62acba79be6b3a98cc1601e45569fa11ae"/>
+	</game>
 	<game name="puzzledp" romof="neogeo">
 		<description>Puzzle De Pon!</description>
 		<year>1995</year>
@@ -1759,6 +1831,21 @@
 		<rom name="080-c4.c4" size="2097152" crc="ca6f5460" sha1="ed36e244c9335f4c0a97c57b7b7f1b849dd3a90d"/>
 		<rom name="080-s1.s1" size="131072" crc="d7b86102" sha1="09e1ca6451f3035ce476e3b045541646f860aad5"/>
 		<rom name="080-m1.m1" size="131072" crc="f5f44172" sha1="eaaba1781622901b91bce9257be4e05f84df053b"/>
+	</game>
+	<game name="quizkofen" cloneof="quizkof" romof="quizkof">
+		<description>Quiz King of Fighters (English)</description>
+		<year>2026</year>
+		<manufacturer>HornheaDD</manufacturer>
+		<rom name="080-p1.p1" size="1048576" crc="f283039f" sha1="1b527c0683ffc56d73796918449b0561e3d2dcde"/>
+		<rom name="080-v1.v1" merge="080-v1.v1" size="2097152" crc="0be18f60" sha1="05c8b7d9f5a8583015f31902ad16d9c621f47d4e"/>
+		<rom name="080-v2.v2" merge="080-v2.v2" size="2097152" crc="4abde3ff" sha1="0188bfcafa9a1aac302705736a2bcb26b9d684c2"/>
+		<rom name="080-v3.v3" merge="080-v3.v3" size="2097152" crc="f02844e2" sha1="8c65ebe146f4ddb6c904f8125cb32767f74c24d5"/>
+		<rom name="080-c1.c1" size="2097152" crc="f6eadca4" sha1="0a89d8332999e98d0cbd00021d9723d1068fd1ea"/>
+		<rom name="080-c2.c2" size="2097152" crc="b34c337d" sha1="04a63266d1d91ffece3faef3e0a7386824427b6d"/>
+		<rom name="080-c3.c3" size="2097152" crc="4569914e" sha1="d6ac12aeee6d66e2895a1c8e53e9c6104dbc9623"/>
+		<rom name="080-c4.c4" size="2097152" crc="4a77b7a8" sha1="0cc32464e7f9cc615b99442d34ee9dc7799761cc"/>
+		<rom name="080-s1.s1" size="131072" crc="b2437316" sha1="fce32bd1680645a893c67d869dd8e17cc2f6c8cf"/>
+		<rom name="080-m1.m1" size="131072" crc="0a7de608" sha1="348d7100b6fff117eea6ded9e67c85596a129ce0"/>
 	</game>
 	<game name="ragnagrd" romof="neogeo">
 		<description>Ragnagard / Shin-Oh-Ken</description>
@@ -1941,6 +2028,24 @@
 		<rom name="272-c8.c8" size="8388608" crc="d49773cd" sha1="cd8cf3b762d381c1f8f12919579c84a7ef7efb3f"/>
 		<rom name="272-m1.m1" size="524288" crc="adeebf40" sha1="8cbd63dda3fff4de38060405bf70cd9308c9e66e"/>
 	</game>
+	<game name="samsh5spmm" cloneof="samsh5sp" romof="samsh5sp">
+		<description>Samurai Shodown V Special (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="272-p1.p1" size="4194304" crc="fb7a6bba" sha1="34832c0b0f3af49608b41e8ae1cb096e640d73a8"/>
+		<rom name="272-p2.sp2" size="4194304" crc="63492ea6" sha1="c866ccfe32fb8d2656f3986eebbb4c0f90faa0d5"/>
+		<rom name="272-v1.v1" merge="272-v1.v1" size="8388608" crc="76a94127" sha1="c3affd7ff1eb02345cfb755962ec173a8ec34acd"/>
+		<rom name="272-v2.v2" merge="272-v2.v2" size="8388608" crc="4ba507f1" sha1="728d139da3fe8a391fd8be4d24bb7fdd4bf9548a"/>
+		<rom name="272-c1.c1" size="8388608" crc="4f97661a" sha1="44c5f7a2ad95c605ece3b21203b1bda76bebc9c5"/>
+		<rom name="272-c2.c2" size="8388608" crc="a3afda4f" sha1="1fa89f136f30385fa08230a27ab264eba697be2d"/>
+		<rom name="272-c3.c3" size="8388608" crc="8c3c7502" sha1="cf09479a4e0d0f3b120e2f61627779da80b78dd1"/>
+		<rom name="272-c4.c4" size="8388608" crc="32d5e2e2" sha1="b8d8a65a602b87b8e719ad1136a950d4c9226a80"/>
+		<rom name="272-c5.c5" size="8388608" crc="6ce085bc" sha1="e029094a1e99d2a840059b2604ded6d95243a15c"/>
+		<rom name="272-c6.c6" size="8388608" crc="05c8dc8e" sha1="eea820ef16b7785a8e3bbcc747933e83061573a9"/>
+		<rom name="272-c7.c7" size="8388608" crc="1417b742" sha1="db740886af7f528b6e51ccf21faa43e8d92828a4"/>
+		<rom name="272-c8.c8" size="8388608" crc="d49773cd" sha1="394b557542cd44df0f1eca0b8bbb400a8d8a9b9a"/>
+		<rom name="272-m1.m1" merge="272-m1.m1" size="524288" crc="adeebf40" sha1="8cbd63dda3fff4de38060405bf70cd9308c9e66e"/>
+	</game>
 	<game name="samsho" romof="neogeo">
 		<description>Samurai Shodown / Samurai Spirits (NGM-045)</description>
 		<year>1993</year>
@@ -1977,6 +2082,26 @@
 		<rom name="063-c8.c8" size="2097152" crc="1ffc6dfa" sha1="acea18aca76c072e0bac2a364fc96d49cfc86e77"/>
 		<rom name="063-s1.s1" size="131072" crc="64a5cd66" sha1="12cdfb27bf9ccd5a8df6ddd4628ef7cf2c6d4964"/>
 		<rom name="063-m1.m1" size="131072" crc="56675098" sha1="90429fc40d056d480d0e2bbefbc691d9fa260fc4"/>
+	</game>
+	<game name="samsho2mm" cloneof="samsho2" romof="samsho2">
+		<description>Samurai Shodown II (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="063-p1.p1" size="2097152" crc="22368892" sha1="5a278e7c671c036fede0211d28b0cc615492169b"/>
+		<rom name="063-v1.v1" merge="063-v1.v1" size="2097152" crc="37703f91" sha1="a373ebef4c33ba1d8340e826981a58769aada238"/>
+		<rom name="063-v2.v2" merge="063-v2.v2" size="2097152" crc="0142bde8" sha1="0be6c53acac44802bf70b6925452f70289a139d9"/>
+		<rom name="063-v3.v3" merge="063-v3.v3" size="2097152" crc="d07fa5ca" sha1="1da7f081f8b8fc86a91feacf900f573218d82676"/>
+		<rom name="063-v4.v4" merge="063-v4.v4" size="1048576" crc="24aab4bb" sha1="10ee4c5b3579865b93dcc1e4079963276aa700a6"/>
+		<rom name="063-c1.c1" merge="063-c1.c1" size="2097152" crc="86cd307c" sha1="0d04336f7c436d74638d8c1cd8651faf436a6bec"/>
+		<rom name="063-c2.c2" merge="063-c2.c2" size="2097152" crc="cdfcc4ca" sha1="179dc81432424d68cefedd20cc1c4b2a95deb891"/>
+		<rom name="063-c3.c3" merge="063-c3.c3" size="2097152" crc="7a63ccc7" sha1="49d97c543bc2860d493a353ab0d059088c6fbd21"/>
+		<rom name="063-c4.c4" merge="063-c4.c4" size="2097152" crc="751025ce" sha1="e1bbaa7cd67fd04e4aab7f7ea77f63ae1cbc90d0"/>
+		<rom name="063-c5.c5" merge="063-c5.c5" size="2097152" crc="20d3a475" sha1="28da44a136bd14c73c62c147c3f6e6bcfa1066de"/>
+		<rom name="063-c6.c6" merge="063-c6.c6" size="2097152" crc="ae4c0a88" sha1="cc8a7d11daa3821f83a6fd0942534706f939e576"/>
+		<rom name="063-c7.c7" merge="063-c7.c7" size="2097152" crc="2df3cbcf" sha1="e54f9022359963711451c2025825b862d36c6975"/>
+		<rom name="063-c8.c8" merge="063-c8.c8" size="2097152" crc="1ffc6dfa" sha1="acea18aca76c072e0bac2a364fc96d49cfc86e77"/>
+		<rom name="063-s1.s1" size="131072" crc="64a5cd66" sha1="fad5bf5a7a9ea17208cd09d2628a41a6fb186107"/>
+		<rom name="063-m1.m1" merge="063-m1.m1" size="131072" crc="56675098" sha1="90429fc40d056d480d0e2bbefbc691d9fa260fc4"/>
 	</game>
 	<game name="samsho2x" cloneof="samsho2" romof="samsho2">
 		<description>Shin Samurai Spirits 2 X</description>
@@ -2021,6 +2146,28 @@
 		<rom name="087-s1.s1" size="131072" crc="74ec7d9f" sha1="d79c479838a7ca51735a44f91f1968ec5b3c6b91"/>
 		<rom name="087-m1.m1" size="131072" crc="8e6440eb" sha1="e3f72150af4e326543b29df71cda27d73ec087c1"/>
 	</game>
+	<game name="samsho3mm" cloneof="samsho3" romof="samsho3">
+		<description>Samurai Shodown III (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="087-epr.ep1" size="524288" crc="23e09bb8" sha1="988a7eb14070ecc67142549c7d86b7401d43f07a"/>
+		<rom name="087-epr.ep2" size="524288" crc="256f5302" sha1="b16d52410d90d18a41a595024cd3180ce3d57a22"/>
+		<rom name="087-epr.ep3" size="524288" crc="bf2db5dd" sha1="5d4e52d72c908138aad4fb55793deec868939ef8"/>
+		<rom name="087-epr.ep4" size="524288" crc="53e60c58" sha1="17d72129f7164ebe6874276c99750c2fa94f341d"/>
+		<rom name="087-p5.p5" size="1048576" crc="e86ca4af" sha1="1b554c96cd87fdcea81c6b21f5c15c735ec6facc"/>
+		<rom name="087-v1.v1" merge="087-v1.v1" size="4194304" crc="84bdd9a0" sha1="adceceb00569eca13fcc2e0f0d9f0d9b06a06851"/>
+		<rom name="087-v2.v2" merge="087-v2.v2" size="2097152" crc="ac0f261a" sha1="5411bdff24cba7fdbc3397d45a70fb468d7a44b3"/>
+		<rom name="087-c1.c1" merge="087-c1.c1" size="4194304" crc="07a233bc" sha1="654cb56cfd6eeebe6745c0b8b730317fb8ccd3d9"/>
+		<rom name="087-c2.c2" merge="087-c2.c2" size="4194304" crc="7a413592" sha1="b8c7a2d0d7a8b14d6cab94d7a5f347e73c6ab7a4"/>
+		<rom name="087-c3.c3" merge="087-c3.c3" size="4194304" crc="8b793796" sha1="053acc129ea56691607a5d255845703e61fd3ada"/>
+		<rom name="087-c4.c4" merge="087-c4.c4" size="4194304" crc="728fbf11" sha1="daa319d455f759bfc08a37b43218bdb48dc1c9e5"/>
+		<rom name="087-c5.c5" merge="087-c5.c5" size="4194304" crc="172ab180" sha1="a6122f683bdb78d0079e1e360c1b96ba28def7b7"/>
+		<rom name="087-c6.c6" merge="087-c6.c6" size="4194304" crc="002ff8f3" sha1="3a378708697d727796c4f702dd5bbf1c9eb4daec"/>
+		<rom name="087-c7.c7" size="1048576" crc="ae450e3d" sha1="b17f7632c0fadc5766ec87b73680e3eaa5a08a4a"/>
+		<rom name="087-c8.c8" size="1048576" crc="a9e82717" sha1="fe1dab2b1a909dc78e0b733f4caf83b96428d183"/>
+		<rom name="087-s1.s1" merge="087-s1.s1" size="131072" crc="74ec7d9f" sha1="d79c479838a7ca51735a44f91f1968ec5b3c6b91"/>
+		<rom name="087-m1.m1" merge="087-m1.m1" size="131072" crc="8e6440eb" sha1="e3f72150af4e326543b29df71cda27d73ec087c1"/>
+	</game>
 	<game name="samsho4" romof="neogeo">
 		<description>Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin (NGM-222 ~ NGH-222)</description>
 		<year>1996</year>
@@ -2040,6 +2187,26 @@
 		<rom name="222-c8.c8" size="4194304" crc="adfc50e3" sha1="7d7ee874355b5aa75ad9c9a5c9c3df98d098d85e"/>
 		<rom name="222-s1.s1" size="131072" crc="8d3d3bf9" sha1="9975ed9b458bdd14e23451d2534153f68a5e4e6c"/>
 		<rom name="222-m1.m1" size="131072" crc="7615bc1b" sha1="b936f7b341f6fe0921b4c41049734684583e3596"/>
+	</game>
+	<game name="samsho4mm" cloneof="samsho4" romof="samsho4">
+		<description>Samurai Shodown IV (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="222-p1.p1" size="1048576" crc="1a5cb56d" sha1="14eb4c06a7acef6e1a4fce1dbfee7edfb7f2feeb"/>
+		<rom name="222-p2.sp2" size="4194304" crc="b023cd8b" sha1="52f27d609e6422bee8b264ae06171acf84bf0299"/>
+		<rom name="222-v1.v1" merge="222-v1.v1" size="4194304" crc="7d6ba95f" sha1="03cb4e0d770e0b332b07b64cacef624460b84c78"/>
+		<rom name="222-v2.v2" merge="222-v2.v2" size="4194304" crc="6c33bb5d" sha1="fd5d4e08a962dd0d22c52c91bad5ec7f23cfb901"/>
+		<rom name="222-v3.v3" merge="222-v3.v3" size="2097152" crc="831ea8c0" sha1="f2987b7d09bdc4311e972ce8a9ab7ca9802db4db"/>
+		<rom name="222-c1.c1" merge="222-c1.c1" size="4194304" crc="68f2ed95" sha1="c0a02df012cd25bcfe341770ea861a80294148cb"/>
+		<rom name="222-c2.c2" merge="222-c2.c2" size="4194304" crc="a6e9aff0" sha1="15addca49951ed53fa3c000c8d7cd327d012a620"/>
+		<rom name="222-c3.c3" merge="222-c3.c3" size="4194304" crc="c91b40f4" sha1="dcda45e0336204e3e024de08edfd0a3217bc1fdd"/>
+		<rom name="222-c4.c4" merge="222-c4.c4" size="4194304" crc="359510a4" sha1="b6642677ebdff7788263266402080272b8a66b15"/>
+		<rom name="222-c5.c5" size="4194304" crc="9cfbb22d" sha1="457d6f105907bef7d8bcb69c2b64fbc3f1a59551"/>
+		<rom name="222-c6.c6" size="4194304" crc="685efc32" sha1="c73678c7214335c52bf5a874417b5f81ce890180"/>
+		<rom name="222-c7.c7" size="4194304" crc="d0f86f0d" sha1="b212b8befb8dad3e8f54bf05545401b840f66f16"/>
+		<rom name="222-c8.c8" size="4194304" crc="adfc50e3" sha1="840f2a17815b480ad7cbb81343b82524046958bf"/>
+		<rom name="222-s1.s1" merge="222-s1.s1" size="131072" crc="8d3d3bf9" sha1="9975ed9b458bdd14e23451d2534153f68a5e4e6c"/>
+		<rom name="222-m1.m1" merge="222-m1.m1" size="131072" crc="7615bc1b" sha1="b936f7b341f6fe0921b4c41049734684583e3596"/>
 	</game>
 	<game name="samsho5" romof="neogeo">
 		<description>Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)</description>
@@ -2076,6 +2243,23 @@
 		<rom name="270-v2d.v2" size="8388608" crc="42671607" sha1="4fa64b5a9349e9c3d5d60806c9da4a2b6beff18a"/>
 		<rom name="270-s1d.s1" size="131072" crc="2ad6048b" sha1="173c8561f0633e0d6e4a9750e632f2e46766e674"/>
 		<rom name="270-m1d.m1" size="131072" crc="f119997c" sha1="eec6cef49a7d5280e77359c0522299c3d3984149"/>
+	</game>
+	<game name="samshomm" cloneof="samsho" romof="samsho">
+		<description>Samurai Shodown (retranslation)</description>
+		<year>2026</year>
+		<manufacturer>MoriyaMug</manufacturer>
+		<rom name="045-p1.p1" size="1048576" crc="dfe51bf0" sha1="e3650c1334bf1bdadfd9bd5ea573955288a49347"/>
+		<rom name="045-pg2.sp2" merge="045-pg2.sp2" size="1048576" crc="46745b94" sha1="d9e959fd1f88c9402915c1d0dcdb4a9e3d49cdcb"/>
+		<rom name="045-v1.v1" merge="045-v1.v1" size="2097152" crc="37f78a9b" sha1="6279b497d12fa90b49ab5ac3aae20fb302ec8b81"/>
+		<rom name="045-v2.v2" merge="045-v2.v2" size="2097152" crc="568b20cf" sha1="61af858685472a1fad608e230cccc2b108509ddb"/>
+		<rom name="045-c1.c1" merge="045-c1.c1" size="2097152" crc="2e5873a4" sha1="65c74c1e2d34390666bbb630df7d1f4c9570c3db"/>
+		<rom name="045-c2.c2" merge="045-c2.c2" size="2097152" crc="04febb10" sha1="16a8cbf0fd9468e81bf9eab6dbe7a8e3623a843e"/>
+		<rom name="045-c3.c3" merge="045-c3.c3" size="2097152" crc="f3dabd1e" sha1="c80e52df42be9f8b2e89b467b11ab140a480cee8"/>
+		<rom name="045-c4.c4" merge="045-c4.c4" size="2097152" crc="935c62f0" sha1="0053d40085fac14096b683f4341f65e543b71dc1"/>
+		<rom name="045-c51.c5" merge="045-c51.c5" size="1048576" crc="81932894" sha1="550f15dc5892c4602422c51869f0d59f70f01e9e"/>
+		<rom name="045-c61.c6" merge="045-c61.c6" size="1048576" crc="be30612e" sha1="5e8b785f917c176d6796eba0caed37b13ddb3e63"/>
+		<rom name="045-s1.s1" size="131072" crc="9142a4d3" sha1="3d54efc7e6d1b6c0a5b2133cd334af61afde905d"/>
+		<rom name="045-m1.m1" merge="045-m1.m1" size="131072" crc="95170640" sha1="125c502db0693e8d11cef619b090081c14a9a300"/>
 	</game>
 	<game name="savagere" romof="neogeo">
 		<description>Savage Reign / Fu'un Mokushiroku - Kakutou Sousei</description>
@@ -2554,6 +2738,20 @@
 		<rom name="224-s1.s1" size="131072" crc="eeed5758" sha1="24e48f396716e145b692468762cf595fb7267873"/>
 		<rom name="224-m1.m1" size="131072" crc="364d6f96" sha1="779b95a6476089b71f48c8368d9043ee1dba9032"/>
 	</game>
+	<game name="twsoc96" romof="neogeo">
+		<description>Tecmo World Soccer '96</description>
+		<year>1996</year>
+		<manufacturer>Tecmo</manufacturer>
+		<rom name="086-p1.p1" size="1048576" crc="03e20ab6" sha1="3a0a5a54649178ce7a6158980cb4445084b40fb5"/>
+		<rom name="086-v1.v1" size="2097152" crc="97bf1986" sha1="b80d3a37e18d0a52f1e0092dc300989c9647efd1"/>
+		<rom name="086-v2.v2" size="2097152" crc="b7eb05df" sha1="ff2b55c7021c248cfdcfc9cd3658f2896bcbca38"/>
+		<rom name="086-c1.c1" size="4194304" crc="2611bc2a" sha1="bb5a96acd4a90fcb41c49cc8e9f760c4a06d6b84"/>
+		<rom name="086-c2.c2" size="4194304" crc="6b0d6827" sha1="3cb2bbab381a26ec69f97c3d6116ce47254286b4"/>
+		<rom name="086-c3.c3" size="1048576" crc="750ddc0c" sha1="9304a83d81afd544d88be0cd3ee47ae401d2da0e"/>
+		<rom name="086-c4.c4" size="1048576" crc="7a6e7d82" sha1="b1bb82cec3d68367d5e01e63c44c11b67e577411"/>
+		<rom name="086-s1.s1" size="131072" crc="6f5e2b3a" sha1="273341489f6625d35a4a920042a60e2b86373847"/>
+		<rom name="086-m1.m1" size="131072" crc="cb82bc5d" sha1="8e3ecabec25d89adb6e0eed0ef5f94d34a4d5fc0"/>
+	</game>
 	<game name="viewpoin" romof="neogeo">
 		<description>Viewpoint</description>
 		<year>1992</year>
@@ -2692,6 +2890,16 @@
 		<rom name="065-c4.c4" size="1048576" crc="715e15ff" sha1="ac8b8b01f5c7384b883afbe0cf977430378e3fef"/>
 		<rom name="065-s1.s1" size="131072" crc="074b5723" sha1="86d3b3bb5414f43e4d3b7a2af0db23cc71ce8412"/>
 		<rom name="065-m1.m1" size="131072" crc="52c23cfc" sha1="809a7e072ad9acbffc25e9bd27cdb97638d09d07"/>
+	</game>
+	<game name="x99gp" romof="neogeo">
+		<description>X-99 GP</description>
+		<year>2026</year>
+		<rom name="x99gp-p1.p1" size="1048576" crc="01af9c99" sha1="ff6a2ac9b42bded85116ca4086f535319772659b"/>
+		<rom name="x99gp-c1.c1" size="33554432" crc="d58904d7" sha1="907a055a5b6e8f211721e9e1b75501a6163277e8"/>
+		<rom name="x99gp-c2.c2" size="33554432" crc="920b5ac3" sha1="e87e1b8b161e0247b2cd3e76a6ac69aef7550c51"/>
+		<rom name="x99gp-v1.v1" size="16777216" crc="2cc5ce28" sha1="67e4480580da3e236283bb066f7c93fa7c3ec543"/>
+		<rom name="x99gp-s1.s1" size="131072" crc="06ec478e" sha1="5e61c1b59bf912e12184b0c5ecc5d566da67ee3a"/>
+		<rom name="x99gp-m1.m1" size="131072" crc="724f08db" sha1="aa98a57061d0939f9eb1a22c7db050f7c608dd0a"/>
 	</game>
 	<game name="zedblade" romof="neogeo">
 		<description>Zed Blade / Operation Ragnarok</description>

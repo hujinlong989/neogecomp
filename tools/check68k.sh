@@ -20,6 +20,7 @@ W=work/$GAME
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 translate() {
+    tools/dump_program.sh $GAME "$ROMS"
     python3 tools/m68k/recomp.py --program $W/program.bin --entries $W/entries.txt --out $W/gen --guess $W/guesses.txt \
         $(tools/hook_sources.sh $GAME) --list $W/program.lst
     python3 tools/m68k/recomp.py --program $W/bios.bin --base C00000 --name bios --entries $W/entries.txt --out $W/gen \

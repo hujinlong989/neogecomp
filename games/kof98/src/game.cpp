@@ -8,6 +8,7 @@
 // tests the boxes (003A1A), each found from KOF '97's.
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
+#include "ngcd.h"
 #include "songs.h"
 #include "../../../runtime/kof_wide.h"
 #include "../../../runtime/kof_model.h"
@@ -130,23 +131,8 @@ namespace {
                 fight::SetByte(b, kClock, 0x60);
             }
         };
-        f.act = [](const Board &b, int p) {
-            const uint32_t at = Block(p);
-            if (fight::Byte(b, at + 0x1B0)) {
-                return fight::Act::Hit; // (the game's own: reeling, the combo going on)
-            }
-            // (what the fighter may do now: bits for what it may start, 0F anything, 0 nothing; bit 0 a normal attack: with
-            // it the fighter can act, as pressing a button frame by frame shows. A move's last frames have only a
-            // special's cancel, a guard's last frames everything but walking) and what it is busy with (4 a guard)
-            const bool free = (fight::Byte(b, at + 0xF4) & 1) != 0;
-            if (free) {
-                return fight::Act::Free;
-            }
-            if (fight::Byte(b, at + 0xE0) == 4) {
-                return fight::Act::Guard;
-            }
-            return fight::Act::Busy;
-        };
+        f.act = [](const Board &b, int p) { return fight::KofAct(b, Block(p)); };
+        f.jump = [](const Board &b, int p) { return fight::KofJump(b, Block(p)); };
         f.boxes = [](const Board &b, std::vector<HitBox> &out) { fight::ReadKofBoxes(TheBoxes(), b, out); };
         f.boxKinds = fight::KofBoxKinds(TheBoxes());
         // (the routine that tests every attack against every fighter: an attack that lands is taken in there, its bit
@@ -179,6 +165,7 @@ namespace {
                     return true;
                 });
                 AddHook(0x003A1A, "boxes tested", fight::BoxesTested);
+                AddHook(0x003F8A, "a throw tested", [](M68K &c) { return fight::KofThrowTested(TheBoxes(), c); });
                 AddHook(0x08D330, "the model viewer's frame", fight::KofModelStep);
             }
         };
@@ -199,6 +186,7 @@ const Game &ThisGame() {
         g.soundtrack.paramCmds = 1u << 0x0E | 1u << 0x15 | 1u << 0x16 | 1u << 0x17 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B | 1u << 0x1C | 1u << 0x1D | 1u << 0x1E;
         g.soundtrack.twoParamCmds = 1u << 0x14; // (a bank's command and its voice, both)
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

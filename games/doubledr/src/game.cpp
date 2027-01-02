@@ -28,6 +28,7 @@
 #include "../../../runtime/fight.h"
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/script_model.h"
+#include "ngcd.h"
 #include "songs.h"
 
 #include <algorithm>
@@ -375,6 +376,7 @@ const Game &ThisGame() {
         g.soundtrack.prefixEndCmd = 0xF0;
         g.soundtrack.noopZero = true;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

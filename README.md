@@ -17,34 +17,34 @@
 [![Release](https://img.shields.io/github/v/release/tmcleroy/neogecomp?include_prereleases)](https://github.com/tmcleroy/neogecomp/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**Unofficial native PC ports of Neo Geo MVS games, fighting games first, for macOS, Linux (Steam Deck and Steam Machine included)
-and Windows, in one download with one launcher.** Each game's own 68000 and Z80 code is translated ahead of time into
+**Unofficial native ports of Neo Geo MVS games for macOS, Windows, Linux (Steam Deck and Steam Machine included) and Android,
+in one download with one launcher.** Each game's own 68000 and Z80 code is translated ahead of time into
 C++ and runs on a Neo Geo board written for this project, not an emulator.
 
-- **Online play with rollback netcode** in every game, with a lobby, spectators and first-to sets.
+[Demo video](https://www.youtube.com/watch?v=6Cii0O9fGaY)
+
+- **185 games**: the Neo Geo's whole commercial arcade library, plus romhacks, new English translations and homebrew, with more
+  added often.
+- **Online play with rollback netcode** in every game, with a lobby, spectators, first-to sets, and arcade play while you wait
+  for a challenger.
 - **A comprehensive training mode** in every fighting game: hit boxes, frame data, a frame meter, input history and a dummy that
-  records and replays.
-- **Experimental widescreen** in every fighting game, the Metal Slug games, and brawlers and action games such as
-  Sengoku, King of the Monsters, Magician Lord and Robo Army. Fight farther apart in 16:9 or turn on
-  Invisible walls to keep the original boundaries. Some backgrounds repeat at the edges. Off by default
-  and disabled online.
-- **Stages from other games** in every fighting game: fight on a stage of any of the others, with its music, from your own
-  copy of that game
-  ([how](docs/FEATURES.md#stages-from-other-games)).
+  records and replays. Shoot-'em-ups and action games have hit boxes, a choice of stage and other practice aids.
 - **Match replays** in every fighting game: every match you play is kept, to watch again with the training displays on and to
   take over from any moment.
-- **Custom soundtracks** in every game: play your own `.ogg`, `.flac`, `.mp3` or `.wav` music in place of the board's
-  music, as a playlist or song by song, while keeping the board's sound effects and voices ([how](docs/SOUNDTRACK.md)).
-  Twenty-two games can also play the **arranged soundtrack of their Neo Geo CD or PlayStation 2 version**, made from your own
-  disc by the launcher.
-- **A model viewer** in the fighting games: any character alone, any animation a frame at a time, on any stage or a plain
-  colour, saved as pictures, a sprite sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
-- **A colour editor** in every fighting game: change any character's colours while you watch, and fight in them, online too
+- **Stages from other games** in every fighting game: fight on a stage of any of the others, with its music, from your own
+  copy of that game ([how](docs/FEATURES.md#stages-from-other-games)).
+- **View in 3D and Play in 3D** in every game: the picture as flat cut-outs at their own depths, to turn and photograph, or to
+  play in ([how](docs/FEATURES.md#view-in-3d-and-play-in-3d)).
+- **A model viewer** in the fighting games: any character alone, any animation a frame at a time, saved as pictures, a sprite
+  sheet or a GIF ([how](docs/FEATURES.md#model-viewer)).
+- **A color editor** in every fighting game: change any character's colors while you watch, and fight in them, online too
   ([how](docs/FEATURES.md#colour-editor)).
+- **Experimental widescreen** in every fighting game, the Metal Slugs and many other action games. Some backgrounds repeat at
+  the edges. Off by default and disabled online.
+- **Custom soundtracks** in every game: your own music files in place of the board's music, sound effects and voices kept. 78
+  games can also play the **arranged soundtrack of their Neo Geo CD, PlayStation 2 or Sega Saturn version**, made from your own
+  disc by the launcher, or all of them from one folder of discs ([how](docs/SOUNDTRACK.md)).
 - **Arcade accurate by default**, checked frame by frame against the MiSTer NeoGeo core ([how](docs/ACCURACY.md)).
-
-More of the advanced features of its sister project, [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp), will come
-to these games: stage select, alternative modes and more.
 
 **HarmonyOS (sideload, experimental):** one HAP with all 156 games and a launcher; Metal Slug is built in and the
 player's own sets are chosen in the system file picker. Verified on one phone so far (Mate 70 Pro 优享版, API 26:
@@ -60,9 +60,9 @@ game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, *
 rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
 for how split, merged and non-merged sets work and why files may be missing.
 
-![The title screens of the 172 games](docs/screenshots/titles.png)
+![The title screens of the 185 games](docs/screenshots/titles.png)
 
-> **Status: 1.0.** All 172 games boot and play with sound and online play, the fighting games each with the
+> **Status:** all 185 games boot and play with sound and online play, the fighting games each with the
 > training mode and replays, beat-'em-ups with stage select, cheats and score attack, shoot-'em-ups with hit boxes,
 > stage select (straight to the boss included) and cheats, run-and-guns with hit boxes, stage select (checkpoints and
 > bosses in the Metal Slugs), cheats and score attack, and arcade sports with court select, hit boxes, practice aids and
@@ -95,7 +95,9 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **SNK vs. Capcom: SVC Chaos Super Plus** (a bootleg) | 2003 | Playmore, Capcom | `svcsplus` |
 | **Rage of the Dragons** | 2002 | Evoga, Noise Factory, Playmore | `rotd` |
 | **The Last Blade** | 1997 | SNK | `lastblad` |
+| **The Last Blade (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `lastbladmm` |
 | **The Last Blade 2** | 1998 | SNK | `lastbld2` |
+| **The Last Blade 2 (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `lastbld2mm` |
 | **Fatal Fury: King of Fighters** | 1991 | SNK | `fatfury1` |
 | **Fatal Fury 2** | 1992 | SNK | `fatfury2` |
 | **Fatal Fury Special** | 1993 | SNK | `fatfursp` |
@@ -113,13 +115,18 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Breakers Revenge** | 1998 | Visco | `breakrev` |
 | **Power Instinct Matrimelee** | 2003 | Noise Factory, Atlus | `matrim` |
 | **Samurai Shodown** | 1993 | SNK | `samsho` |
+| **Samurai Shodown (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samshomm` |
 | **Samurai Shodown II** | 1994 | SNK | `samsho2` |
+| **Samurai Shodown II (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho2mm` |
 | **Shin Samurai Spirits 2 X** (a hack by nasprich) | 2026 | SNK, nasprich | `samsho2x` |
 | **Samurai Shodown III: Blades of Blood** | 1995 | SNK | `samsho3` |
+| **Samurai Shodown III (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho3mm` |
 | **Samurai Shodown IV: Amakusa's Revenge** | 1996 | SNK | `samsho4` |
+| **Samurai Shodown IV (retranslation)** (a hack by MoriyaMug) | 2026 | SNK, MoriyaMug | `samsho4mm` |
 | **Samurai Shodown V** | 2003 | Yuki Enterprise, SNK Playmore | `samsho5` |
 | **Samurai Shodown V (X)** (a hack) | 2013 | Yuki Enterprise, SNK Playmore | `samsho5x` |
 | **Samurai Shodown V Special** | 2004 | Yuki Enterprise, SNK Playmore | `samsh5sp` |
+| **Samurai Shodown V Special (retranslation)** (a hack by MoriyaMug) | 2026 | Yuki Enterprise, SNK Playmore, MoriyaMug | `samsh5spmm` |
 | **Samurai Shodown V Perfect** (a hack) | 2020 | Yuki Enterprise, SNK Playmore | `samsh5pf` |
 | **Karnov's Revenge** | 1994 | Data East | `karnovr` |
 | **Art of Fighting 2** | 1994 | SNK | `aof2` |
@@ -150,6 +157,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Over Top** | 1996 | ADK, SNK | `overtop` |
 | **Riding Hero** | 1990 | SNK | `ridhero` |
 | **Thrash Rally** | 1991 | ADK, SNK | `trally` |
+| **X-99 GP** (homebrew) | 2026 | format_c | `x99gp` |
 | **Stakes Winner** | 1995 | Saurus | `stakwin` |
 | **Stakes Winner 2** | 1996 | Saurus | `stakwin2` |
 | **Sengoku** | 1991 | SNK | `sengoku` |
@@ -174,10 +182,12 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Andro Dunos** | 1992 | Visco | `androdun` |
 | **Last Resort** | 1992 | SNK | `lresort` |
 | **Prehistoric Isle 2** | 1999 | Yumekobo | `preisle2` |
+| **Project Z** (homebrew) | 2026 | NASPRICH | `projectz` |
 | **Pulstar** | 1995 | Aicom | `pulstar` |
 | **Pulstar Aegis** (a hack by Boomchil) | 2026 | Aicom, SNK, Boomchil | `pulstarae` |
 | **Viewpoint** | 1992 | Sammy, Aicom | `viewpoin` |
 | **Zed Blade** | 1994 | NMK | `zedblade` |
+| **Captain Tomaday** | 1999 | Visco | `ctomaday` |
 | **Alpha Mission II** | 1991 | SNK | `alpham2` |
 | **Ghost Pilots** | 1991 | SNK | `gpilots` |
 | **Ironclad** | 1996 | Saurus | `ironclad` |
@@ -212,6 +222,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **Puzzle Bobble** | 1994 | Taito | `pbobblen` |
 | **Puzzle Bobble 2** | 1999 | Taito | `pbobbl2n` |
 | **Puzzle De Pon!** | 1995 | Visco | `puzzledp` |
+| **Puzzle De Pon! R!** | 1997 | Visco, Taito | `puzzldpr` |
 | **Pop 'n Bounce** | 1997 | Video System | `popbounc` |
 | **Battle Flip Shot** | 1998 | Visco | `flipshot` |
 | **Money Puzzle Exchanger** | 1997 | Face | `miexchng` |
@@ -232,11 +243,13 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **The Ultimate 11** | 1996 | SNK | `ssideki4` |
 | **Neo-Geo Cup '98: The Road to the Victory** | 1998 | SNK | `neocup98` |
 | **Goal! Goal! Goal!** | 1995 | Visco | `goalx3` |
+| **Tecmo World Soccer '96** | 1996 | Tecmo, SNK | `twsoc96` |
 | **Pleasure Goal: 5 on 5 Mini Soccer** | 1996 | Saurus | `pgoal` |
 | **Power Spikes II** | 1994 | Video System | `pspikes2` |
 | **Quiz Daisousa Sen: The Last Count Down** | 1991 | SNK | `quizdais` |
 | **Quiz Meitantei Neo & Geo: Quiz Daisousa Sen Part 2** | 1992 | SNK | `quizdai2` |
 | **Quiz King of Fighters** | 1995 | Saurus | `quizkof` |
+| **Quiz King of Fighters (English)** (a hack by HornheaDD) | 2026 | Saurus, HornheaDD | `quizkofen` |
 | **Chibi Maruko-chan: Maruko Deluxe Quiz** | 1995 | Takara | `marukodq` |
 | **Mahjong Kyo Retsuden** | 1990 | SNK | `mahretsu` |
 | **Minna-san no Okagesama Desu! Dai Sugoroku Taikai** | 1990 | Monolith | `minasan` |
@@ -247,7 +260,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | **V-Liner** | 2001 | Dyna, BrezzaSoft | `vliner` |
 | **Jockey Grand Prix** | 2001 | Sun Amusement, BrezzaSoft | `jockeygp` |
 
-That's nearly every Neo Geo arcade game. Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
+That's every commercial Neo Geo arcade game. Neo Drift Out and The Irritating Maze are for one player (online, the other watches). I'm taking requests in [my discord](https://discord.gg/cyVJBEgvbE).
 
 | Training mode demo | Replay mode demo |
 | --- | --- |
@@ -289,8 +302,8 @@ are on the in-game menu's **Cheats** tab, to switch on and off as you play. Neve
 Two players on two machines with **rollback** netcode. Any mix of macOS, Linux, the Steam Deck and Windows can play
 each other.
 
-- **Host** a match from the launcher's **Online** page, or from the game you're playing (its menu's **Online** tab: you
-  play on until someone joins), and give the other player its **code**. With a name set, the match is listed in the
+- **Host** a match from the launcher's **Online** page, or from the game you're playing (its menu's **Online** tab): you
+  play arcade until someone joins. Give the other player its **code**. With a name set, the match is listed in the
   **lobby** too, where anyone can **Join** it.
 - The **waiting room** lists the players whose Online page is open: **Invite** one to a match in any game, and they
   **Accept** from their launcher.
@@ -309,7 +322,7 @@ each other.
 ## Arcade accuracy
 
 The MVS as it is, by default: its 68000 and Z80 at the board's clocks, the cartridge's wait states, the video chip's
-line timing and raster interrupts, the YM2610, the watchdog, the board's colour circuit, at the board's 59.19 Hz. It is
+line timing and raster interrupts, the YM2610, the watchdog, the board's color circuit, at the board's 59.19 Hz. It is
 checked against the MiSTer NeoGeo core simulated cycle by cycle: in every game compared so far the work RAM is the core's frame for
 frame from power-on through character select and a scripted fight, apart from a few bytes that differ for a frame,
 and the pictures are the same pixels.
@@ -319,18 +332,19 @@ and the pictures are the same pixels.
 ## Everything else
 
 - **A launcher** with your games as a grid of covers (downloaded for you from
-  [libretro-thumbnails](https://github.com/libretro-thumbnails) and kept on your machine, or your own pictures), Play,
-  the features and the controls of each game; LB/RB through its tabs, and **Add to Steam** on Linux.
+  [libretro-thumbnails](https://github.com/libretro-thumbnails) and kept on your machine, or your own pictures), to sort
+  and filter (by developer, or only the homebrew), with the features and controls of each game, and **Add to Steam** on Linux.
 - **An in-game menu** (Esc, F1, or Start and Select together): save states (on a gamepad button too, each slot says what it holds), reset and quit in its top row, every
-  option under the same tabs in every game, for a keyboard, a gamepad or the mouse. Its colours are yours to change, by theme or one by one.
+  option under the same tabs in every game, for a keyboard, a gamepad or the mouse. Eight themes, or your own colors.
 - **Controls**: keyboard, gamepad or arcade stick, every button changeable per player and per game, **Set up buttons**
-  on a picture of an AES control panel, and autofire.
-- **The picture your way**: sharp or smooth scaling, 4:3 or square pixels, and RetroArch shaders (CRT, scanlines and
+  on a picture of an AES control panel, autofire, and **twin-stick** aiming in the Shock Troopers games.
+- **The picture your way**: sharp or smooth scaling, 4:3 or square pixels, and RetroArch shaders (CRTs, scanlines and
   more, or your own preset).
 - **Arcade monitors and CRT TVs**: CRT output puts the game full screen on a 15 kHz CRT at the board's own rate.
+- **Secret characters** open from the start, and each game's **Region**: Japan, the USA or Europe.
 - **Low input lag**: run-ahead (Auto, or 1 to 4 frames) takes frames of the board's own lag away. Off by default.
 - **Scene export**: any moment saved as its layers, each a see-through PNG, to open as 3D cut-outs in the diorama
-  viewer. **View in 3D** shows it so in the game's own window, and **Play in 3D** plays the game that way.
+  viewer.
 - **Video recording**: what you play and hear saved as an MP4 (Alt+F12), and **instant replay**, the last 30 seconds
   saved after they happen (Alt+Shift+F12); the launcher's Tools tab exports a kept match as a video too.
 - **Free play**, and straight to the title at start-up.
@@ -366,11 +380,19 @@ While playing, Esc or `F1` opens the in-game menu (on a gamepad: Start and Selec
   split, merged and non-merged sets work and why files may be missing.
 - Some cartridges are encrypted or protected (Garou, KOF '98, KOF '99, KOF 2000, KOF 2001, KOF 2002, KOF 2003, SVC Chaos, Matrimelee, Rage of the Dragons, Samurai Shodown V and V Special); the program undoes that as the
   set loads, from the set itself.
-- Sixteen of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
+- Twenty-four of the games are hacks or bootlegs of another here (marked in the table), each played from its own set, by FBNeo's
   name, beside the set of the game it is made from: KOF '94: Team Edit Edition is the version 1.4.2 (the one with KOF '95
   style portraits), Neo Turf Masters Plus the version 3. Boomchil's four and Shin Samurai Spirits 2 X are not in FBNeo: apply
   the patches on their authors' pages to your own set, and put what they make in a folder of the name in the table.
-- Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set. None of these is shipped here.
+- **The new translations** are patched the same way, from your own sets, on their authors' pages:
+  [MoriyaMug's](https://moriyamug.neocities.org/patch/) for The Last Blade 1 and 2 and Samurai Shodown I to IV and V Special,
+  [HornheaDD's](https://github.com/HornheaDD/QuizKOF_Eng) for Quiz King of Fighters (the localized edition of 1.0). Name what
+  you get after the set in the table (`lastbladmm.zip`) and keep the original beside it: the files inside have the same names, and
+  the launcher tells the two apart.
+- Golden Axe Neo Geo is a homebrew game, played from FBNeo's `goldnaxeng` set; X-99 GP is another, played from
+  the MAME package on [its author's page](https://format-c.itch.io/x99-gp) (version 0.1: the `x99gp.zip` inside it), and Project Z a third,
+  from the MAME package on [its author's page](https://nasprich.itch.io/project-z-neo-geo) (version 1.0: the `projectz` folder
+  inside it). None of these is shipped here.
 - macOS 13 or later (Apple silicon or Intel), Linux x86_64 (SteamOS included) or Windows 10 or 11, 64-bit.
 - A gamepad or stick is recommended (four buttons).
 
@@ -421,7 +443,7 @@ make app        # build/collection/Neogecomp.app (macOS)
 ```
 
 CMake, Ninja, SDL 3 and a C++20 compiler; the Linux and Windows downloads are built in Docker, and `make android`
-builds an app for 64-bit ARM Android phones and tablets (new: in the downloads from the next release)
+builds an app for 64-bit ARM Android phones and tablets
 ([docs/BUILDING.md](docs/BUILDING.md)). Without translated code (`tools/translate68k.sh` and `tools/translatez80.sh`
 make it from your own sets) the games run on the interpreters, still faster than the board.
 
@@ -429,6 +451,7 @@ make it from your own sets) the games run on the interpreters, still faster than
 
 | Project | What |
 | --- | --- |
+| [MARE](https://github.com/tmcleroy/mare) | Native ports of Sega NAOMI, Atomiswave, ST-V and Model 2, Sony ZN, Taito G-Net and Namco System 11 and 12 arcade games, in one launcher |
 | [CPS-2 Recomp](https://github.com/tmcleroy/cps2recomp) | The same kind of port for Capcom's CPS-2 and CPS-1 games, where most of these features began |
 | [Spelunkomp](https://github.com/tmcleroy/spelunkomp) | Native ports of Cave's arcade shooting games (CV1000, Cave 68000, IGS PGM) |
 | [sf3comp](https://github.com/tmcleroy/sf3comp) | Street Fighter III: New Generation, 2nd Impact and 3rd Strike, native ports of the CPS-3 games |
@@ -450,7 +473,7 @@ Security reports go by [SECURITY.md](SECURITY.md).
 - Dammit's and peon2's work on KOF '97's memory, for the training mode.
 - The launcher's look comes from [wiiparty-recomp](https://github.com/arelkair/wiiparty-recomp) by arelkair
   (GPL-3.0-or-later), through [recomp-common](https://github.com/tmcleroy/recomp-common).
-- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
+- SDL 3 (zlib), Dear ImGui (MIT), the Inter, Jersey 10, Gowun Dodum and Galmuri fonts (SIL OFL 1.1) and librashader (MPL-2.0 or GPL-3.0); the release
   archives carry their licenses.
 
 The repository holds no game data and nothing derived from it.

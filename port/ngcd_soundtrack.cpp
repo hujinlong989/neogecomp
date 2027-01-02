@@ -96,7 +96,7 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
                       const std::function<void(const std::string &)> &say, std::string &error) {
     using Join = neogecomp::CdSoundtrack::Join;
     if (cd.songs.empty()) {
-        error = "This game has no Neo Geo CD soundtrack.";
+        error = std::string("This game has no ") + cd.system + " soundtrack.";
         return false;
     }
     CdAudio image;
@@ -110,7 +110,7 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
         wanted.insert(song.track);
         looped[song.track] = looped[song.track] || !song.once;
     }
-    const std::string which = std::string("It needs the Neo Geo CD disc ") + cd.disc + " (or another region's with the same music).";
+    const std::string which = std::string("It needs the ") + cd.system + " disc " + cd.disc + " (or another region's with the same music).";
     std::set<int> needed = wanted; // (and the second tracks of the songs in two)
     for (const auto &next : cd.next) {
         needed.insert(next.with);
@@ -230,9 +230,9 @@ bool MakeCdSoundtrack(const neogecomp::CdSoundtrack &cd, const std::string &disc
 
     // soundtrack.ini: which music command plays which file (port/soundtrack.h)
     std::ofstream ini(Path(folder) / "soundtrack.ini", std::ios::binary);
-    ini << "; The Neo Geo CD version's soundtrack, made from the disc " << cd.disc << ".\n"
+    ini << "; The " << cd.system << " version's soundtrack, made from the disc " << cd.disc << ".\n"
         << "; Each section is a music command of the game's (songs.txt lists them), with the file it plays; the files'\n"
-        << "; loops are in their tags. Made by the launcher's From a Neo Geo CD: made again, this file is written over.\n"
+        << "; loops are in their tags. Made by the launcher: made again, this file is written over.\n"
         << "volume = " << cd.volume << "\n";
     for (const auto &song : cd.songs) {
         char section[16];

@@ -14,6 +14,7 @@
 #   make check         the four above, and check-dummy's judging on made-up frames (no game needed)
 #   make check-dummy [GAME=<id>]  a fighting game's training dummy: what it records comes back the same, frame by frame
 #                      (tools/check_dummy.py; without GAME every fighting game; ROMS: ../neogeo-roms unless given)
+#   make check-frames  KOF 2002's frame data after throws and jumps, and the refills (tools/check_frames.py)
 #   make collection    every game and the launcher together in build/collection (tools/collection.sh)
 #   make app           the macOS app with every game (tools/make_app.sh --collection)
 # These two stop unless every game has its translated code (tools/check_gen.sh names those that have none and the
@@ -39,7 +40,7 @@ endif
 export CCACHE_ARGS
 GAMES := $(notdir $(patsubst %/game.cfg,%,$(wildcard games/*/game.cfg)))
 
-.PHONY: all game games launcher audit check-common check-catalog smoke check check-dummy check-dummy-self collection app android
+.PHONY: all game games launcher audit check-common check-catalog smoke check check-dummy check-frames check-dummy-self collection app android
 
 all: game
 
@@ -71,6 +72,10 @@ check: audit check-common check-catalog smoke check-dummy-self
 
 check-dummy:
 	@tools/check_dummy.py --roms $(ROMS) $(if $(GAME_GIVEN),$(GAME))
+
+check-frames:
+	@tools/build_headless.sh build/check-frames kof2002
+	@tools/check_frames.py build/check-frames/kof2002 --roms $(ROMS)
 
 check-dummy-self:
 	@tools/check_dummy.py --self-test

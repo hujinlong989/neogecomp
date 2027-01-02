@@ -14,6 +14,7 @@
 //   0x107D76, 78   : nonzero once 1P / 2P has lost the round
 //   0x107D22 (u16) : the clock, from 120 (set at 00D1E8, counted at 00E792)
 #include "../../../runtime/native68k.h"
+#include "../../../runtime/places.h"
 #include "../../../runtime/sports.h"
 #include "songs.h"
 
@@ -31,8 +32,8 @@ namespace {
     constexpr uint32_t kShotCount[] = {0x107D24, 0x107D2A};
     constexpr uint16_t kClockFull = 120;
     constexpr int kLevels = 39;
-    // A level or a round is about to be set up
-    constexpr uint32_t kSetUpPc = 0x00D174;
+    // A level or a round is about to be set up (At: Puzzle De Pon! R! takes these facts in too, its code moved)
+    constexpr uint32_t kSetUpPc = At(0x00D174);
 
     bool Started(const Board &b) {
         return b.l.cartVectors && b.frame >= 600 && (Byte(b, 0x10FDB6) == 1 || Byte(b, 0x10FDB7) == 1);

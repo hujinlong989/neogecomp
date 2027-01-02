@@ -42,6 +42,12 @@ struct NativeCode {
 // an empty set when there is none: runtime/no_blocks68k.cpp, runtime/no_bios68k.cpp)
 extern const NativeCode kNativeCode;
 extern const NativeCode kNativeCode_bios;
+// The code in the second megabyte of a two-megabyte program, at 200000 (runtime/no_bank68k.cpp: none)
+extern const NativeCode kNativeCode_bank;
+// Larger programs change what is there as they run: the code in each of their banks (the program's second megabyte is bank 0), or null
+// (runtime/no_banks68k.cpp: none). One runs only while the board shows its bank (M68KBus::CodeBank)
+constexpr unsigned kCodeBanks = 8;
+extern const NativeCode *const kNativeCode_banks[kCodeBanks];
 bool HasNativeCode();
 
 // A hook: the game's sources' own code at a place in the program (where a block starts). True: it has done the

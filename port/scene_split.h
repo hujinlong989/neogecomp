@@ -318,9 +318,12 @@ private:
     // A pixel of that stage (`of`: its picture, or what of it is in front) at the wide picture's column `x`, line `y`, as
     // NeoVideo::OnStage puts it on show
     static uint32_t OtherStage(const Video &video, const Shown::Line &line, const uint32_t *of, int x, int y) {
+        if (video.stage.gone) { // (the game shows its backdrop's colour in place of its stage, and nothing in front)
+            return of == video.stage.behind ? video.sceneBackdrop | 0xFF000000u : 0;
+        }
         const int down = y + video.stage.down;
-        const uint32_t pixel = of[static_cast<size_t>(std::clamp(down < 0 ? -1 - down : down, 0, Video::kHeight - 1)) * Video::kWideWidth +
-                                  static_cast<size_t>(std::clamp(x + video.stage.across, 0, Video::kWideWidth - 1))];
+        const uint32_t pixel = video.stage.Tinted(of[static_cast<size_t>(std::clamp(down < 0 ? -1 - down : down, 0, Video::kHeight - 1)) * Video::kWideWidth +
+                                                     static_cast<size_t>(std::clamp(x + video.stage.across, 0, Video::kWideWidth - 1))]);
         return line.shadow ? (pixel & 0xFF000000u) | ((pixel >> 1) & 0x7F7F7Fu) : pixel;
     }
     // Whose a palette is: 0 or 1, or -1

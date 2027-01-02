@@ -65,6 +65,7 @@
 #include "sound_filter.h"
 #include "soundtrack.h"
 #include "state_file.h"
+#include "disc_scan.h"
 #include "ngcd_soundtrack.h"
 #include "ps2_soundtrack.h"
 #include "backdrop.h"
@@ -170,7 +171,7 @@ const char *const kOnlineTrainingRows[] = {"training_clock", "training_health", 
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "system_mode", "region", "slowdown", "start_in", "select_time", "run_ahead", "early_frame", "one_frame_less", "twin_stick", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6", // Game
-        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "overlay_text", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
+        "shader", "widescreen", "widescreen_walls", "aspect", "overscan", "scaling", "display_vsync", "overlay_opacity", "overlay_text", "overlay_font", "fps_counter", "input_lag", "speed_readout", "gadgets", "side_art", "side_art_picture", "side_art_size", "side_art_blur", // Display
         "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                          // Sound
         "training_clock", "training_health", "training_power", "training_combo", "training_history", "input_display",
         "training_frame_data", "training_frame_meter", "hit_boxes",                                  // Training: the fighting
@@ -366,7 +367,7 @@ void MarkHitBoxes(port::Hud &hud, const Board &board, int degrees, const std::ve
 const char *const kShaderPresets[] = {
     "crt/crt-geom-mini.slangp", "crt/crt-lottes.slangp", "crt/crt-royale.slangp", "crt/crt-guest-advanced-fast.slangp",
     "crt/zfast-crt.slangp", "crt/newpixie-crt.slangp",
-    "retro-crisis/crt-dos-clean.slangp", "retro-crisis/crt-dos-dirty.slangp",
+    "cathode/cathode.slangp", "retro-crisis/crt-dos-clean.slangp", "retro-crisis/crt-dos-dirty.slangp",
     "retro-crisis/crt-dos-scanlines.slangp",
     "scanlines/scanline-fract.slangp",
     "pixel-art-scaling/sharp-bilinear-scanlines.slangp", "scanlines/ossc.slangp",
@@ -752,6 +753,7 @@ static int GameMain(int argc, char **argv) {
     std::string recordVideoFile, exportVideoFile;
     std::string soundtrackFolder; // (--soundtrack DIR: custom soundtrack folder; empty: soundtrack beside settings.ini)
     std::string cdDisc, cdFolder; // (--soundtrack-from-disc DISC FOLDER)
+    std::string discsIn;          // (--soundtrack-discs-in FOLDER: which games' discs are in it, port/disc_scan.h)
     uint64_t saveReplayAt = 0; // (--save-replay FRAME: the Video page's Save replay chosen at that frame: checks)
     struct Held {
         uint64_t from, count;
@@ -818,6 +820,8 @@ static int GameMain(int argc, char **argv) {
         } else if (a == "--soundtrack-from-disc" && i + 2 < argc) {
             cdDisc = argv[++i]; // (the launcher's From a disc: a custom soundtrack made in FOLDER from it, port/ngcd_soundtrack.h, port/ps2_soundtrack.h)
             cdFolder = argv[++i];
+        } else if (a == "--soundtrack-discs-in" && i + 1 < argc) {
+            discsIn = argv[++i];
         } else if (a == "--fullscreen") {
             fullscreen = true;
         } else if (a == "--mute") {
@@ -972,6 +976,18 @@ static int GameMain(int argc, char **argv) {
         error = BoardSettingsProblem(); // (a declaration in game.cfg that could not be read: runtime/board_settings.h)
         ok = false;
     }
+    if (!discsIn.empty()) {
+        // (no set, no window: every game's discs looked for, and the program ends)
+        const auto say = [](const std::string &line) {
+            printf("%s\n", line.c_str());
+            fflush(stdout);
+        };
+        if (!port::FindDiscs(discsIn, say, error)) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return 1;
+        }
+        return 0;
+    }
     if (ok && !cdDisc.empty()) {
         // (no set, no window: the folder made, a line for each step, and the game ends: 0 made, 2 no such soundtrack)
         const auto &cd = ThisGame().cd;
@@ -993,7 +1009,7 @@ static int GameMain(int argc, char **argv) {
             fprintf(stderr, "%s\n", error.c_str());
             return 1;
         }
-        printf("Made the %s soundtrack in %s\n", isPs2 ? "PlayStation 2" : "Neo Geo CD", cdFolder.c_str());
+        printf("Made the %s soundtrack in %s\n", isPs2 ? "PlayStation 2" : cd.system, cdFolder.c_str());
         return 0;
     }
     guest::SetsIn(romFolder);
@@ -2488,9 +2504,34 @@ static int GameMain(int argc, char **argv) {
     // (Overlay text, as the menu has it now: the online match's names, readings and chat; the first choice the usual)
     auto overlaySize = [&]() {
         using recomp::overlay::Size;
-        static constexpr Size kSizes[] = {Size::Medium, Size::Large, Size::ExtraLarge, Size::Small};
+        static constexpr Size kSizes[] = {Size::Medium, Size::Large, Size::ExtraLarge};
         const size_t at = FeatureIndex("overlay_text");
-        return kSizes[at < features.size() ? std::clamp(features[at], 0, 3) : 0];
+        return kSizes[at < features.size() ? std::clamp(features[at], 0, 2) : 0];
+    };
+    // (Overlay font, as the menu has it now: the frame's words in the screen's letters, on the picture's place on it)
+    const size_t overlayFontAt = FeatureIndex("overlay_font");
+    auto overlayFont = [&]() {
+        const SDL_FRect at = place();
+        hud.Font(overlayFontAt >= features.size() || features[overlayFontAt] == 0, static_cast<int>(at.w), static_cast<int>(at.h));
+    };
+    // What is written given to what shows it, after hud.Changed (`changed`: its), or all of it again (`again`)
+    auto showWords = [&](bool changed, bool atOnce, bool again = false) {
+        if (changed || again) {
+            hw.SetOverlay(hud);
+            if (shading) {
+                shading->SetOverlay(hud.Any() ? hud.pixels.data() : nullptr, hud.width, hud.height);
+            }
+        }
+        if (again) {
+            hud.LettersLost();
+        }
+        if ((useGpu || shading) && hud.LettersChanged(SDL_GetTicks(), atOnce)) {
+            if (shading) {
+                shading->SetLetters(hud.LettersLayer(), hud.LettersWide(), hud.LettersTall());
+            } else {
+                hw.gpu.SetLetters(hud.LettersLayer(), hud.LettersWide(), hud.LettersTall());
+            }
+        }
     };
 
     std::string note;
@@ -2797,7 +2838,7 @@ static int GameMain(int argc, char **argv) {
                                      "The picture's size and place on the CRT, set on the CRT itself: a test grid in place of the "
                                      "game, the d-pad or the arrows moving it, the shoulders or Q and E making it narrower or wider "
                                      "(the mode's own timings, never scaled). Kept for every game on this computer. Only with the "
-                                     "CRT output on, on Windows."};
+                                     "CRT output on, on Windows or Linux (X11)."};
     // (Set up buttons: recomp-common's button_panel.h, drawn over the menu, which stays open; the panel is laid out as an AES
     // control panel's: the stick, then A B C D in one row)
     const recomp::MenuCommand buttonSetupRow{"Game", "Set up buttons",
@@ -4402,7 +4443,7 @@ static int GameMain(int argc, char **argv) {
                 if (recomp::sdl::SwitchresActive()) {
                     crtPictureAsked = true;
                 } else {
-                    menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows.");
+                    menu.Note("Only with the CRT output on, in full screen on the CRT, on Windows or Linux (X11).");
                     return;
                 }
             } else if (chosen.id == sceneCommand + 2) {
@@ -4841,7 +4882,9 @@ static int GameMain(int argc, char **argv) {
     // comes it becomes `net`, and after the match the player's game goes on alone, their features as they were)
     std::unique_ptr<port::Netplay> waitingHost;
     port::Netplay::Settings hostSettings;
-    bool hostedFromMenu = false;
+    bool hostedFromMenu = false; // (or with --net-arcade)
+    bool ownMode = false;        // (the board was last made anew for a mode of the game's own: Game::command, beginNow)
+    bool joinedGame = false;     // (--net-arcade: this match goes on from the host's game)
     std::vector<int> ownFeatures;
     std::string hostNote;
     uint64_t hostNoteUntil = 0;
@@ -5270,11 +5313,15 @@ static int GameMain(int argc, char **argv) {
         hw.ToolsLost();
         return true;
     };
-    // (someone has come to a match hosted from the menu: it begins from the board's reset, as one hosted from the
-    // launcher does)
+    // (someone has come to a match hosted while playing: it begins from the board's reset, as one hosted from the
+    // launcher does; or, with --net-arcade, from the game as it is, unless that is no plain arcade game: a mode or a
+    // training session, a home console's board, a replay)
     netGame.coming = [&]() {
+        joinedGame = false;
         if (waitingHost) {
-            fprintf(stderr, "online: someone joined: the match starts from the board's reset\n");
+            joinedGame = hostSettings.arcade && !ownMode && !board->aes && !replayRun.playing && !(ThisGame().inTraining && ThisGame().inTraining(*board)) &&
+                         !(ThisGame().noCheats && ThisGame().noCheats(*board));
+            fprintf(stderr, "online: someone joined: the match %s\n", joinedGame ? "goes on from the host's game" : "starts from the board's reset");
             if (replayRun.playing) {
                 replayStop(false); // (the match is made from the player's board and features, not the replay's)
             }
@@ -5291,8 +5338,25 @@ static int GameMain(int argc, char **argv) {
             hostedFromMenu = true;
             setHostRow(false);
         }
-        resetBoard(true);
+        if (!joinedGame) {
+            resetBoard(true);
+            ownMode = false;
+            return;
+        }
+        if (!aheadKept.frames.empty()) {
+            hw.NetBack(aheadKept.frames.front().place); // (the board back from run-ahead's frames to the game's own)
+        }
+        aheadForget();
+        hw.ToolsLost();
+        lag.look = 0;
+        replayRun.lost = true; // (one being recorded ends here, as at a reset)
     };
+    // (each player's mode as the Neo Geo BIOS keeps it, while a game is played: matchModes)
+    auto playerIn = [&](int player) {
+        const uint8_t mode = board->ram[0xFDB6 + player];
+        return board->ram[0xFDAF] == 2 && (mode == 1 || mode == 2);
+    };
+    netGame.hostIn = [&]() { return !joinedGame ? 0 : playerIn(0) ? 1 : playerIn(1) ? 2 : 0; };
     // (Reset game, either player's, from the match's menu: both sides at the same frame, from the same board made anew and
     // run to the title as a match begins; Netplay::AskReset)
     // A training session (the host's, kResetTraining) is such a reset whose board is a session's, run on unseen to the
@@ -5486,7 +5550,9 @@ static int GameMain(int argc, char **argv) {
     };
     if (online.wanted) {
         online.net.set = online.net.hosting ? setLabel() : "";
-        netBegin(online.net);
+        if (!online.net.hosting || !online.net.arcade) {
+            netBegin(online.net);
+        }
     }
     // The player's own name for the lobby: --net-name's, else the launcher's Online page's (its launcher.ini, beside
     // settings.ini or a folder up, in a collection)
@@ -5544,6 +5610,7 @@ static int GameMain(int argc, char **argv) {
         port::Netplay::Settings settings = online.net;
         settings.hosting = true;
         settings.solo = true;
+        settings.arcade = false;
         settings.address.clear();
         settings.name = launcherName();
         settings.listed = !settings.name.empty();
@@ -5557,6 +5624,15 @@ static int GameMain(int argc, char **argv) {
             fprintf(stderr, "online: hosting from the menu; playing alone until someone joins\n");
         }
     };
+    if (online.wanted && online.net.hosting && online.net.arcade) {
+        // (Arcade while waiting: hosting from the start, as the menu's row does, the match in the game as it is then)
+        port::Netplay::Settings settings = online.net;
+        settings.solo = true;
+        startHosting(settings);
+        if (waitingHost) {
+            fprintf(stderr, "online: playing alone until someone joins\n");
+        }
+    }
     // After a match hosted from the menu (or the wait for its player given up): the player's game alone again, as the
     // match left it, with their own features; still hosted with the same code if the other player left or dropped
     auto backToSolo = [&](bool stillHosting) {
@@ -5595,12 +5671,28 @@ static int GameMain(int argc, char **argv) {
             setHostRow(false);
         }
     };
+    // (the settings to join the match `code` with, in place of hosting this side's own)
+    auto joinCrossed = [&](const std::string &code) {
+        port::Netplay::Settings joining = online.net;
+        joining.hosting = joining.arcade = false;
+        joining.address = code;
+        joining.invite.clear();
+        joining.from.clear();
+        joining.inviteName.clear();
+        joining.set.clear();
+        joining.listed = false;
+        joining.spectators = false;
+        joining.renewCode.clear();
+        joining.renewSecret.clear();
+        return joining;
+    };
     // While no match is on (waiting, or after one has ended): the wait, the code, or why it ended, on black
     auto netWaitScreen = [&]() {
         int w = 0, h = 0;
         canvasSize(w, h);
         hud.Begin(w, h, menuTurnNow(), compactMenu());
         hud.Opacity(overlayOpacity());
+        overlayFont();
         netScreen.Wait(hud, net.get(), netEnded, tick);
         hud.Changed();
         shown.assign(static_cast<size_t>(w) * h, 0xFF000000u);
@@ -5760,12 +5852,10 @@ static int GameMain(int argc, char **argv) {
         canvasSize(w, h);
         hud.Begin(w, h, menuTurnNow(), compactMenu());
         hud.Opacity(overlayOpacity());
+        overlayFont();
         hud.Text(0.5f, 0.45f, 0, "RESUMING IN " + std::to_string(left), 0xFFB469FFu); // (pink: red in the low byte)
         hud.Changed();
-        hw.SetOverlay(hud);
-        if (shading) {
-            shading->SetOverlay(hud.pixels.data(), hud.width, hud.height);
-        }
+        showWords(true, true);
         turnPicture(!useGpu && !shading);
         presentPicture();
         SDL_Delay(16);
@@ -6194,7 +6284,7 @@ static int GameMain(int argc, char **argv) {
             }
             own.push_back(std::move(row));
         }
-        for (const char *name : {"online_stats", "online_ping", "online_delay", "overlay_text"}) {
+        for (const char *name : {"online_stats", "online_ping", "online_delay", "overlay_text", "overlay_font"}) {
             const size_t i = FeatureIndex(name);
             if (i >= features.size()) {
                 continue;
@@ -6613,12 +6703,14 @@ static int GameMain(int argc, char **argv) {
         if (replayRun.playing && !netOn && (beginWanted || gameCommandWanted >= 0 || resetWanted)) {
             replayStop(false); // (the new board is made from the player's, with their EEPROM, flash and features, not the replay's)
         }
+        bool ownModeWanted = false;
         if (beginWanted && !netOn) {
             if (ThisGame().command) {
                 ThisGame().command(-1); // (the game itself at the stage: no mode)
             }
             ThisGame().beginNow(); // (the board made anew is run on unseen to the stage: Game::unseen)
             resetWanted = true;
+            ownModeWanted = true;
         }
         beginWanted = false;
         // (a choice the game's tools changed themselves: the model viewer's animation, stepped through with the stick)
@@ -6634,6 +6726,7 @@ static int GameMain(int argc, char **argv) {
             gameCommandWanted = -1;
         }
         if (gameCommandWanted >= 0 && !netOn) {
+            ownModeWanted = true;
             ThisGame().command(gameCommandWanted); // (an alternative mode begun: the board made anew is run to it)
             commandOnMvs = ThisGame().commandOnMvs && ThisGame().commandOnMvs(gameCommandWanted);
             if (ThisGame().commandValues) {
@@ -6662,6 +6755,7 @@ static int GameMain(int argc, char **argv) {
             controls.testFrames = 0; // (a press still under way is not the new board's)
             resetBoard(commandOnMvs);
             commandOnMvs = false;
+            ownMode = ownModeWanted;
         }
         if (exportAt && frameCount == exportAt && hasPictures) {
             wantExport();
@@ -6676,7 +6770,18 @@ static int GameMain(int argc, char **argv) {
         if (waitingHost) {
             std::string why;
             port::Netplay *host = waitingHost.get();
-            if (host->Waiting(netGame, why) < 0 && waitingHost.get() == host) {
+            const int state = host->Waiting(netGame, why);
+            if (state == 0 && waitingHost.get() == host && !host->Crossed().empty()) {
+                // (the invited player had invited this one too: their match joined, as below, from the board's reset)
+                online.net = joinCrossed(host->Crossed());
+                stopHosting();
+                menu.Close();
+                stop(false);
+                resetBoard(true); // (none of the play so far, nor run-ahead's frames, is the match's)
+                netBegin(online.net);
+                continue;
+            }
+            if (state < 0 && waitingHost.get() == host) {
                 fprintf(stderr, "online: stopped hosting: %s\n", why.c_str());
                 hostNote = "STOPPED HOSTING: " + why;
                 hostNoteUntil = tick + 300;
@@ -6702,18 +6807,7 @@ static int GameMain(int argc, char **argv) {
             if (state == 0 && net->Hosting() && !net->Crossed().empty() && !net->Found()) {
                 // (the invited player had invited this one to the same game at about the same moment: their match joined,
                 // this one let go, so that the two don't both wait for the other)
-                port::Netplay::Settings joining = online.net;
-                joining.hosting = false;
-                joining.address = net->Crossed();
-                joining.invite.clear();
-                joining.from.clear();
-                joining.inviteName.clear();
-                joining.set.clear();
-                joining.listed = false;
-                joining.spectators = false;
-                joining.renewCode.clear();
-                joining.renewSecret.clear();
-                online.net = joining;
+                online.net = joinCrossed(net->Crossed());
                 net.reset(); // (the socket closed, and the service's question about the code no longer asked)
                 netBegin(online.net);
                 continue;
@@ -6736,7 +6830,12 @@ static int GameMain(int argc, char **argv) {
                     localIn = true; // (a viewer has the host's game as it is: no boot to run, and no one to start)
                 } else {
                     bootUnseen(net.get()); // (straight to the title, as the host has it: both sides alike)
-                    localIn = false;
+                    localIn = playerIn(net->Local()); // (the host, playing while it waited)
+                }
+                if (joinedGame) {
+                    netScreen.Told((net->Name(1 - net->Local()).empty() ? "A challenger" : net->Name(1 - net->Local())) + " joined your game", tick);
+                    fprintf(stderr, "online: the match goes on from the board's frame %llu, the host %s\n",
+                            static_cast<unsigned long long>(board->frame), localIn ? "playing" : "not in a game");
                 }
                 frameCount = 0;
                 // (this player wanted a side and hasn't it: the other wanted it too, and the host picked at random)
@@ -6982,12 +7081,10 @@ static int GameMain(int argc, char **argv) {
                 canvasSize(w, h);
                 hud.Begin(w, h, menuTurnNow(), compactMenu());
                 hud.Opacity(overlayOpacity());
+                overlayFont();
                 hud.Note(("STOPPED  FRAME " + std::to_string(frameCount)).c_str());
                 hud.Changed();
-                hw.SetOverlay(hud);
-                if (shading) {
-                    shading->SetOverlay(hud.pixels.data(), hud.width, hud.height);
-                }
+                showWords(true, true);
                 turnPicture(!useGpu && !shading);
                 presentPicture();
             }
@@ -7623,6 +7720,7 @@ static int GameMain(int argc, char **argv) {
             canvasSize(canvasW, canvasH);
             hud.Begin(canvasW, canvasH, menuTurnNow(), compactMenu());
             hud.Opacity(overlayOpacity());
+            overlayFont();
             if (paused) {
                 hud.Note(("STOPPED  FRAME " + std::to_string(frameCount)).c_str()); // (a frame on: which it is)
             } else if (noteFrames > 0) {
@@ -7708,6 +7806,12 @@ static int GameMain(int argc, char **argv) {
             // (hosting from the menu, the game the player's own meanwhile: the match's code to give; or why it stopped)
             if (waitingHost) {
                 const std::string &code = waitingHost->code;
+                if (hostSettings.arcade) {
+                    static const char *const kDots[] = {"   ", ".  ", ".. ", "..."};
+                    hud.Text(0.5f, 0.915f, 0,
+                             waitingHost->Invited().empty() ? std::string("WAITING FOR A CHALLENGER") + kDots[(tick / 30) % 4]
+                                                            : port::OnlineScreen::InvitationLine(*waitingHost));
+                }
                 hud.Text(0.5f, 0.955f, 0,
                          code.empty() ? "HOSTING  UDP PORT " + std::to_string(hostSettings.port)
                                       : "HOSTING  CODE " + code + (waitingHost->Listed() ? "  IN THE LOBBY" : ""),
@@ -7733,13 +7837,8 @@ static int GameMain(int argc, char **argv) {
             }
             followSideArt();
             const bool changed = hud.Changed();
-            if (changed) {
-                hw.SetOverlay(hud);
-            }
-            if (shading && (changed || overlayStale)) {
-                shading->SetOverlay(hud.Any() ? hud.pixels.data() : nullptr, hud.width, hud.height);
-                overlayStale = false;
-            }
+            showWords(changed, paused, overlayStale);
+            overlayStale = false;
         }
 
         // (a scene clip's frame, or Play in 3D's: the picture as shown, run-ahead's too, taken apart, and whose each palette

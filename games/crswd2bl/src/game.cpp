@@ -9,6 +9,7 @@
 //   0x106240, 0x1062A0 (u8)  : 1 = that player plays
 #include "../../../runtime/beat.h"
 #include "../../../runtime/native68k.h"
+#include "ngcd.h"
 #include "songs.h"
 
 namespace neogecomp {
@@ -179,6 +180,7 @@ const Game &ThisGame() {
         g.soundtrack.noopCmd = 0xFE;
         g.soundtrack.fadeOutCmd = 0xF8;
         g.songs = GameSongs();
+        g.cd = GameCdSoundtrack(); // (a custom soundtrack from the Neo Geo CD version's disc)
         return g;
     }();
     return game;

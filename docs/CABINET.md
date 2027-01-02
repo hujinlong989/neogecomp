@@ -82,6 +82,7 @@ the in-game menu.
 | Breakers | `breakers` |
 | Breakers Revenge | `breakrev` |
 | Burning Fight | `burningf` |
+| Captain Tomaday | `ctomaday` |
 | Chibi Maruko-chan: Maruko Deluxe Quiz | `marukodq` |
 | Crossed Swords II | `crswd2bl` |
 | Crossed Swords | `crsword` |
@@ -143,26 +144,34 @@ the in-game menu.
 | Power Instinct Matrimelee | `matrim` |
 | Power Spikes II | `pspikes2` |
 | Prehistoric Isle 2 | `preisle2` |
+| Project Z | `projectz` |
 | Pulstar | `pulstar` |
 | Pulstar Aegis | `pulstarae` |
 | Puzzle Bobble 2 | `pbobbl2n` |
 | Puzzle Bobble | `pbobblen` |
 | Puzzle De Pon! | `puzzledp` |
+| Puzzle De Pon! R! | `puzzldpr` |
 | Puzzled | `joyjoy` |
 | Quiz Daisousa Sen: The Last Count Down | `quizdais` |
 | Quiz King of Fighters | `quizkof` |
+| Quiz King of Fighters (English) | `quizkofen` |
 | Quiz Meitantei Neo & Geo: Quiz Daisousa Sen Part 2 | `quizdai2` |
 | Ragnagard | `ragnagrd` |
 | Riding Hero | `ridhero` |
 | Robo Army | `roboarmy` |
 | Samurai Shodown | `samsho` |
+| Samurai Shodown (retranslation) | `samshomm` |
 | Samurai Shodown II | `samsho2` |
+| Samurai Shodown II (retranslation) | `samsho2mm` |
 | Shin Samurai Spirits 2 X | `samsho2x` |
 | Samurai Shodown III: Blades of Blood | `samsho3` |
+| Samurai Shodown III (retranslation) | `samsho3mm` |
 | Samurai Shodown IV: Amakusa's Revenge | `samsho4` |
+| Samurai Shodown IV (retranslation) | `samsho4mm` |
 | Samurai Shodown V | `samsho5` |
 | Samurai Shodown V (X) | `samsho5x` |
 | Samurai Shodown V Special | `samsh5sp` |
+| Samurai Shodown V Special (retranslation) | `samsh5spmm` |
 | Samurai Shodown V Perfect | `samsh5pf` |
 | Savage Reign | `savagere` |
 | Sengoku | `sengoku` |
@@ -180,6 +189,7 @@ the in-game menu.
 | Super Sidekicks | `ssideki` |
 | Super Sidekicks 2 | `ssideki2` |
 | Super Sidekicks 3 | `ssideki3` |
+| Tecmo World Soccer '96 | `twsoc96` |
 | The Irritating Maze | `irrmaze` |
 | The Super Spy | `superspy` |
 | The Ultimate 11 | `ssideki4` |
@@ -206,7 +216,9 @@ the in-game menu.
 | SNK vs. Capcom: SVC Chaos Super Plus | `svcsplus` |
 | Rage of the Dragons | `rotd` |
 | The Last Blade | `lastblad` |
+| The Last Blade (retranslation) | `lastbladmm` |
 | The Last Blade 2 | `lastbld2` |
+| The Last Blade 2 (retranslation) | `lastbld2mm` |
 | Thrash Rally | `trally` |
 | Top Hunter: Roddy & Cathy | `tophuntr` |
 | Top Player's Golf | `tpgolf` |
@@ -222,6 +234,7 @@ the in-game menu.
 | World Heroes | `wh1` |
 | World Heroes 2 Jet | `wh2j` |
 | World Heroes Perfect | `whp` |
+| X-99 GP | `x99gp` |
 | Zed Blade | `zedblade` |
 | Zintrick | `zintrckb` |
 | Zupapa! | `zupapa` |

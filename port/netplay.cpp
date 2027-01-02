@@ -726,7 +726,15 @@ void Netplay::MakeWelcome(NetGame &game, const std::vector<uint8_t> &raw, bool f
 
 // (hosting) the sides, as the other player's hello said what they want (Preferred side): one who wants a side gets it;
 // both wanting the same one, it is picked at random; neither, the host is player 1. Both sides take it from the welcome
-void Netplay::GiveSides(int theirs) {
+// (`hostIn`: NetGame::HostIn)
+void Netplay::GiveSides(int theirs, int hostIn) {
+    if (hostIn) {
+        // (the host is in a game already, which the match goes on from: --net-arcade. It keeps its side)
+        sidesTied = false;
+        hostPlayer = local = hostIn - 1;
+        remote = 1 - local;
+        return;
+    }
     const int mine = settings.side;
     bool swap = false;
     sidesTied = mine && mine == theirs;
@@ -1461,7 +1469,7 @@ int Netplay::Waiting(NetGame &game, std::string &error) {
                     theirName = name;
                     TakeTheirFeatures(theirOwn);
                     StartAt(delay, in.ok ? delayAsked : delay);
-                    GiveSides(in.ok && sideAsked >= 0 && sideAsked <= 2 ? sideAsked : 0);
+                    GiveSides(in.ok && sideAsked >= 0 && sideAsked <= 2 ? sideAsked : 0, settings.solo ? game.HostIn() : 0);
                     chunksHad = 0;
                     Welcome(game);
                     fprintf(stderr, "online: the other player is here (heard %s)\n",
